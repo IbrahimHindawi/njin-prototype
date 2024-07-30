@@ -11,6 +11,7 @@ add_executable(${PROJECT_NAME}
     src/main.c
     src/fileops.c
     src/Component.c
+    # src/haikal-tests.c
 )
 include_directories(src/)
 add_subdirectory(extern)
