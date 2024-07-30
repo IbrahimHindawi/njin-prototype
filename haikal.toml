@@ -1,0 +1,7 @@
+[core]
+metapath = "extern/haikal/src/meta/"
+[meta]
+hkArray = ["vec3"]
+hkNode = ["vec3"]
+hkQueue = []
+hkList = ["vec3"]
