@@ -11,9 +11,12 @@ add_executable(${PROJECT_NAME}
     src/main.c
     src/fileops.c
     src/Component.c
+    src/gl.c
+    src/wgl.c
     # src/haikal-tests.c
 )
 include_directories(src/)
+include_directories(include/)
 add_subdirectory(extern)
 include_directories(extern/haikal/src)
 include_directories(extern/haikal/src/meta/gen)

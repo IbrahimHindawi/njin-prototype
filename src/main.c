@@ -2,7 +2,9 @@
 #define WIN32_LEAN_AND_MEAN
 
 #include <windows.h>
-#include <gl/gl.h>
+// #include <gl/gl.h>
+#include <glad/wgl.h>
+#include <glad/gl.h>
 #include <xinput.h>
 #include <tchar.h>
 
@@ -65,8 +67,7 @@ internal void loadXInput(void) {
 }
 
 //GL
-typedef HGLRC WINAPI wglCreateContextAttribsARB_type(HDC hdc, HGLRC hShareContext,
-        const int *attribList);
+typedef HGLRC WINAPI wglCreateContextAttribsARB_type(HDC hdc, HGLRC hShareContext, const int *attribList);
 wglCreateContextAttribsARB_type *wglCreateContextAttribsARB;
 
 // See https://www.khronos.org/registry/OpenGL/extensions/ARB/WGL_ARB_create_context.txt for all values
@@ -93,232 +94,60 @@ wglChoosePixelFormatARB_type *wglChoosePixelFormatARB;
 #define WGL_FULL_ACCELERATION_ARB                 0x2027
 #define WGL_TYPE_RGBA_ARB                         0x202B
 
-internal void init_opengl_extensions(void) {
-    // Before we can load extensions, we need a dummy OpenGL context, created using a dummy window.
-    // We use a dummy window because you can only set the pixel format for a window once. For the
-    // real window, we want to use wglChoosePixelFormatARB (so we can potentially specify options
-    // that aren't available in PIXELFORMATDESCRIPTOR), but we can't load and use that before we
-    // have a context.
-    WNDCLASSA window_class = {
-        .style = CS_HREDRAW | CS_VREDRAW | CS_OWNDC,
-        .lpfnWndProc = DefWindowProcA,
-        .hInstance = GetModuleHandle(0),
-        .lpszClassName = "Dummy_WGL_djuasiodwa",
-    };
-
-    if (!RegisterClassA(&window_class)) {
-        fatal_error("Failed to register dummy OpenGL window.");
-    }
-
-    HWND dummy_window = CreateWindowExA(
-        0,
-        window_class.lpszClassName,
-        "Dummy OpenGL Window",
-        0,
-        CW_USEDEFAULT,
-        CW_USEDEFAULT,
-        CW_USEDEFAULT,
-        CW_USEDEFAULT,
-        0,
-        0,
-        window_class.hInstance,
-        0);
-
-    if (!dummy_window) {
-        fatal_error("Failed to create dummy OpenGL window.");
-    }
-
-    HDC dummy_dc = GetDC(dummy_window);
-
-    PIXELFORMATDESCRIPTOR pfd = {
-        .nSize = sizeof(pfd),
-        .nVersion = 1,
-        .iPixelType = PFD_TYPE_RGBA,
-        .dwFlags = PFD_DRAW_TO_WINDOW | PFD_SUPPORT_OPENGL | PFD_DOUBLEBUFFER,
-        .cColorBits = 32,
-        .cAlphaBits = 8,
-        .iLayerType = PFD_MAIN_PLANE,
-        .cDepthBits = 24,
-        .cStencilBits = 8,
-    };
-
-    int pixel_format = ChoosePixelFormat(dummy_dc, &pfd);
-    if (!pixel_format) {
-        fatal_error("Failed to find a suitable pixel format.");
-    }
-    if (!SetPixelFormat(dummy_dc, pixel_format, &pfd)) {
-        fatal_error("Failed to set the pixel format.");
-    }
-
-    HGLRC dummy_context = wglCreateContext(dummy_dc);
-    if (!dummy_context) {
-        fatal_error("Failed to create a dummy OpenGL rendering context.");
-    }
-
-    if (!wglMakeCurrent(dummy_dc, dummy_context)) {
-        fatal_error("Failed to activate dummy OpenGL rendering context.");
-    }
-
-    wglCreateContextAttribsARB = (wglCreateContextAttribsARB_type*)wglGetProcAddress(
-        "wglCreateContextAttribsARB");
-    wglChoosePixelFormatARB = (wglChoosePixelFormatARB_type*)wglGetProcAddress(
-        "wglChoosePixelFormatARB");
-
-    wglMakeCurrent(dummy_dc, 0);
-    wglDeleteContext(dummy_context);
-    ReleaseDC(dummy_window, dummy_dc);
-    DestroyWindow(dummy_window);
-}
-
-internal HGLRC init_opengl(HDC real_dc) {
-    init_opengl_extensions();
-
-    // Now we can choose a pixel format the modern way, using wglChoosePixelFormatARB.
-    int pixel_format_attribs[] = {
-        WGL_DRAW_TO_WINDOW_ARB,     GL_TRUE,
-        WGL_SUPPORT_OPENGL_ARB,     GL_TRUE,
-        WGL_DOUBLE_BUFFER_ARB,      GL_TRUE,
-        WGL_ACCELERATION_ARB,       WGL_FULL_ACCELERATION_ARB,
-        WGL_PIXEL_TYPE_ARB,         WGL_TYPE_RGBA_ARB,
-        WGL_COLOR_BITS_ARB,         32,
-        WGL_DEPTH_BITS_ARB,         24,
-        WGL_STENCIL_BITS_ARB,       8,
-        0
-    };
-
-    int pixel_format;
-    UINT num_formats;
-    wglChoosePixelFormatARB(real_dc, pixel_format_attribs, 0, 1, &pixel_format, &num_formats);
-    if (!num_formats) {
-        fatal_error("Failed to set the OpenGL 3.3 pixel format.");
-    }
-
-    PIXELFORMATDESCRIPTOR pfd;
-    DescribePixelFormat(real_dc, pixel_format, sizeof(pfd), &pfd);
-    if (!SetPixelFormat(real_dc, pixel_format, &pfd)) {
-        fatal_error("Failed to set the OpenGL 3.3 pixel format.");
-    }
-
-    // Specify that we want to create an OpenGL 3.3 core profile context
-    int gl33_attribs[] = {
-        WGL_CONTEXT_MAJOR_VERSION_ARB, 3,
-        WGL_CONTEXT_MINOR_VERSION_ARB, 3,
-        WGL_CONTEXT_PROFILE_MASK_ARB,  WGL_CONTEXT_CORE_PROFILE_BIT_ARB,
-        0,
-    };
-
-    HGLRC gl33_context = wglCreateContextAttribsARB(real_dc, 0, gl33_attribs);
-    if (!gl33_context) {
-        fatal_error("Failed to create OpenGL 3.3 context.");
-    }
-
-    if (!wglMakeCurrent(real_dc, gl33_context)) {
-        fatal_error("Failed to activate OpenGL 3.3 rendering context.");
-    }
-
-    return gl33_context;
-}
-
-
+//global
+global TCHAR window_title[] = TEXT("njin");
 global bool running = false;
+global f32 vertices[] = {
+    -.5f, -.5f, .0f, 
+     .5f, -.5f, .0f,
+     .0f,  .5f, .0f
+};
+global const char *vertexShaderSource = "#version 330 core\n"
+    "layout (location = 0) in vec3 aPos;\n"
+    "void main()\n"
+    "{\n"
+    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
+    "}\0";
+global const char *fragmentShaderSource = "#version 330 core\n"
+    "out vec4 FragColor;\n"
+    "void main()\n"
+    "{\n"
+    "    FragColor = vec4(1.0f, 1.0f, 0.0f, 1.0f);\n"
+    "}\0";
+global u32 vao;
+global u32 shaderProgram;
 
-TCHAR szAppName[] = TEXT("njin");
+internal void setup() {
+    u32 vertexShader = glCreateShader(GL_VERTEX_SHADER);
+    glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
+    glCompileShader(vertexShader);
 
-LRESULT CALLBACK Win32Proc(HWND, UINT, WPARAM, LPARAM);
+    u32 fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
+    glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
+    glCompileShader(fragmentShader);
 
-#ifdef _CONSOLE
-int main(int argc, char* argv[]) {
-#else
-int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine, int nShowCmd) {
-#endif
-    loadXInput();
-	printf("njin initialized\n");
-	int cxScreen = GetSystemMetrics(SM_CXSCREEN);
-	int cyScreen = GetSystemMetrics(SM_CYSCREEN);
-	HWND window_handle;
-    MSG message = {0};
-#ifdef _CONSOLE
-	HINSTANCE hInstance = GetModuleHandle(NULL);
-	int nShowCmd = 10;
-#endif
-	WNDCLASS wndclass = {0};
-	wndclass.style = CS_HREDRAW | CS_VREDRAW;
-	wndclass.lpfnWndProc = Win32Proc;
-	wndclass.cbClsExtra = 0;
-	wndclass.cbWndExtra = 0;
-	wndclass.hInstance = hInstance;
-	wndclass.hIcon = LoadIcon(NULL, IDI_APPLICATION);
-	wndclass.hCursor = LoadCursor(NULL, IDC_ARROW);
-	wndclass.hbrBackground = (HBRUSH)GetStockObject(DKGRAY_BRUSH);
-	wndclass.lpszMenuName = NULL;
-	wndclass.lpszClassName = szAppName;
+    // u32 shaderProgram = glCreateProgram();
+    shaderProgram = glCreateProgram();
+    glAttachShader(shaderProgram, vertexShader);
+    glAttachShader(shaderProgram, fragmentShader);
+    glLinkProgram(shaderProgram);
 
-    RECT rect = {0};
-    rect.right = 1024;
-    rect.bottom = 576;
-    DWORD window_style = WS_OVERLAPPEDWINDOW;
-    AdjustWindowRect(&rect, window_style, false);
+    glDeleteShader(vertexShader);
+    glDeleteShader(fragmentShader);  
 
-	if (RegisterClass(&wndclass)) {
-        window_handle = CreateWindow(szAppName, szAppName, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
-        HDC gldc = GetDC(window_handle);
-        HGLRC glrc = init_opengl(gldc);
+    u32 vbo;
+    // u32 vao;
+    glGenVertexArrays(1, &vao);
+    glGenBuffers(1, &vbo);
+    glBindVertexArray(vao);
 
-        ShowWindow(window_handle, nShowCmd);
-        UpdateWindow(window_handle);
-        if (window_handle) {
-            running = true;
-            while (running) {
-                while (PeekMessage(&message, NULL, 0, 0, PM_REMOVE)) {
-                    if (message.message == WM_QUIT) {
-                        running = false;
-                    }
-                    TranslateMessage(&message);
-                    DispatchMessage(&message);
-                }
-                glClearColor(1.0f, 0.5f, 0.5f, 1.0f);
-                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-                // Do OpenGL rendering here
-
-                SwapBuffers(gldc);
-                for (int controller_index = 0; controller_index < 4/*MAX_USER_COUNT*/; ++controller_index) {
-                    XINPUT_STATE controller_state = {0};
-                    if (XInputGetState(controller_index, &controller_state) == ERROR_SUCCESS) {
-                        XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
-                        bool pad_up = pad->wButtons & XINPUT_GAMEPAD_DPAD_UP;
-                        bool pad_down = pad->wButtons & XINPUT_GAMEPAD_DPAD_DOWN;
-                        bool pad_left = pad->wButtons & XINPUT_GAMEPAD_DPAD_LEFT;
-                        bool pad_right = pad->wButtons & XINPUT_GAMEPAD_DPAD_RIGHT;
-                        bool pad_start = pad->wButtons & XINPUT_GAMEPAD_START;
-                        bool pad_back = pad->wButtons & XINPUT_GAMEPAD_BACK;
-                        bool pad_l_thumb = pad->wButtons & XINPUT_GAMEPAD_LEFT_THUMB;
-                        bool pad_r_thumb = pad->wButtons & XINPUT_GAMEPAD_RIGHT_THUMB;
-                        bool pad_l_shoulder = pad->wButtons & XINPUT_GAMEPAD_LEFT_SHOULDER;
-                        bool pad_r_shoulder = pad->wButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER;
-                        bool pad_a = pad->wButtons & XINPUT_GAMEPAD_A;
-                        bool pad_b = pad->wButtons & XINPUT_GAMEPAD_B;
-                        bool pad_x = pad->wButtons & XINPUT_GAMEPAD_X;
-                        bool pad_y = pad->wButtons & XINPUT_GAMEPAD_Y;
-                        i16 stick_l_x = pad->sThumbLX;
-                        i16 stick_l_y = pad->sThumbLY;
-                        i16 stick_r_x = pad->sThumbRX;
-                        i16 stick_r_y = pad->sThumbRY;
-                    } else {
-                        // controller unavailable
-                    }
-                }
-                // game stuff
-            }
-        } else {
-            MessageBox(NULL, TEXT("Window Creation Failure."), szAppName, MB_ICONERROR);
-            return 0;
-        }
-	} else {
-		MessageBox(NULL, TEXT("Class Registration Failure."), szAppName, MB_ICONERROR);
-		return 0;
-    }
-	return message.wParam;
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+    glEnableVertexAttribArray(0); 
+    glBindBuffer(GL_ARRAY_BUFFER, 0);
+    glBindVertexArray(0);
 }
 
 LRESULT CALLBACK Win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
@@ -386,7 +215,7 @@ LRESULT CALLBACK Win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
         case WM_PAINT:
             hdc = BeginPaint(hwnd, &ps);
             GetClientRect(hwnd, &rect);
-            // DrawText(hdc, szAppName, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
+            // DrawText(hdc, window_title, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
             // TextOut(hdc, 0, cyChar * 1, strr, lstrlen(strr));
             EndPaint(hwnd, &ps);
             return 0;
@@ -397,4 +226,176 @@ LRESULT CALLBACK Win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
             break;
 	}
 	return DefWindowProc(hwnd, message, wParam, lParam);
+}
+
+#ifdef _CONSOLE
+int main(int argc, char* argv[]) {
+#else
+int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine, int nShowCmd) {
+#endif
+    loadXInput();
+	printf("njin initialized\n");
+	int cxScreen = GetSystemMetrics(SM_CXSCREEN);
+	int cyScreen = GetSystemMetrics(SM_CYSCREEN);
+	HWND window_handle;
+    MSG message = {0};
+#ifdef _CONSOLE
+	HINSTANCE hInstance = GetModuleHandle(NULL);
+	int nShowCmd = 10;
+#endif
+	WNDCLASS wndclass = {0};
+	wndclass.style = CS_HREDRAW | CS_VREDRAW;
+	wndclass.lpfnWndProc = Win32Proc;
+	wndclass.cbClsExtra = 0;
+	wndclass.cbWndExtra = 0;
+	wndclass.hInstance = hInstance;
+	wndclass.hIcon = LoadIcon(NULL, IDI_APPLICATION);
+	wndclass.hCursor = LoadCursor(NULL, IDC_ARROW);
+	wndclass.hbrBackground = (HBRUSH)GetStockObject(DKGRAY_BRUSH);
+	wndclass.lpszMenuName = NULL;
+	wndclass.lpszClassName = window_title;
+
+    RECT rect = {0};
+    rect.right = 1024;
+    rect.bottom = 576;
+    DWORD window_style = WS_OVERLAPPEDWINDOW;
+    AdjustWindowRect(&rect, window_style, false);
+
+    // u32 vbo;
+    // glGenBuffers(1, &vbo);
+	if (RegisterClass(&wndclass)) {
+        window_handle = CreateWindow(window_title, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
+        HDC hdc = GetDC(window_handle);
+        // init_opengl(window_handle);
+        // Get a device context so I can set the pixel format later:
+        if (hdc == NULL) {
+            DestroyWindow(window_handle);
+            MessageBox(NULL, TEXT("Failed to get Window's device context!"), window_title, MB_ICONERROR);
+            return -1;
+        }
+        // Set the pixel format for the device context:
+        PIXELFORMATDESCRIPTOR pfd = { };
+        pfd.nSize = sizeof(pfd);
+        pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);  // Set the size of the PFD to the size of the class
+        pfd.dwFlags = PFD_DOUBLEBUFFER | PFD_SUPPORT_OPENGL | PFD_DRAW_TO_WINDOW;   // Enable double buffering, opengl support and drawing to a window
+        pfd.iPixelType = PFD_TYPE_RGBA; // Set our application to use RGBA pixels
+        pfd.cColorBits = 32;        // Give us 32 bits of color information (the higher, the more colors)
+        pfd.cDepthBits = 32;        // Give us 32 bits of depth information (the higher, the more depth levels)
+        pfd.iLayerType = PFD_MAIN_PLANE;    // Set the layer of the PFD
+        int format = ChoosePixelFormat(hdc, &pfd);
+        if (format == 0 || SetPixelFormat(hdc, format, &pfd) == FALSE) {
+            ReleaseDC(window_handle, hdc);
+            DestroyWindow(window_handle);
+            MessageBox(NULL, TEXT("Failed to set a compatible pixel format!"), window_title, MB_ICONERROR);
+            return -1;
+        }
+        // Create and enable a temporary (helper) opengl context:
+        HGLRC temp_context = NULL;
+        if (NULL == (temp_context = wglCreateContext(hdc))) {
+            ReleaseDC(window_handle, hdc);
+            DestroyWindow(window_handle);
+            MessageBox(NULL, TEXT("Failed to create the initial rendering context!"), window_title, MB_ICONERROR);
+            return -1;
+        }
+        wglMakeCurrent(hdc, temp_context);
+
+        // Load WGL Extensions:
+        gladLoaderLoadWGL(hdc);
+        wglCreateContextAttribsARB = (wglCreateContextAttribsARB_type*)wglGetProcAddress("wglCreateContextAttribsARB");
+
+        // Set the desired OpenGL version:
+        int attributes[] = {
+            WGL_CONTEXT_MAJOR_VERSION_ARB, 3,   // Set the MAJOR version of OpenGL to 3
+            WGL_CONTEXT_MINOR_VERSION_ARB, 3,   // Set the MINOR version of OpenGL to 3
+            // WGL_CONTEXT_FLAGS_ARB,
+            // WGL_CONTEXT_FORWARD_COMPATIBLE_BIT_ARB, // Set our OpenGL context to be forward compatible
+            0
+        };
+
+        // Create the final opengl context and get rid of the temporary one:
+        HGLRC opengl_context = NULL;
+        if (NULL == (opengl_context = wglCreateContextAttribsARB(hdc, NULL, attributes))) {
+            wglDeleteContext(temp_context);
+            ReleaseDC(window_handle, hdc);
+            DestroyWindow(window_handle);
+            MessageBox(NULL, TEXT("Failed to create the final rendering context!"), window_title, MB_ICONERROR);
+            return -1;
+        }
+        wglMakeCurrent(NULL, NULL); // Remove the temporary context from being active
+        wglDeleteContext(temp_context); // Delete the temporary OpenGL context
+        wglMakeCurrent(hdc, opengl_context);    // Make our OpenGL 3.2 context current
+
+        // Glad Loader!
+        if (!gladLoaderLoadGL()) {
+            wglMakeCurrent(NULL, NULL);
+            wglDeleteContext(opengl_context);
+            ReleaseDC(window_handle, hdc);
+            DestroyWindow(window_handle);
+            MessageBox(NULL, TEXT("Glad Loader failed!"), window_title, MB_ICONERROR);
+            return -1;
+        }
+
+        ShowWindow(window_handle, nShowCmd);
+        UpdateWindow(window_handle);
+
+        setup();
+        if (window_handle) {
+            running = true;
+            while (running) {
+                while (PeekMessage(&message, NULL, 0, 0, PM_REMOVE)) {
+                    if (message.message == WM_QUIT) {
+                        running = false;
+                    }
+                    TranslateMessage(&message);
+                    DispatchMessage(&message);
+                }
+                //input
+                for (int controller_index = 0; controller_index < 4/*MAX_USER_COUNT*/; ++controller_index) {
+                    XINPUT_STATE controller_state = {0};
+                    if (XInputGetState(controller_index, &controller_state) == ERROR_SUCCESS) {
+                        XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
+                        bool pad_up = pad->wButtons & XINPUT_GAMEPAD_DPAD_UP;
+                        bool pad_down = pad->wButtons & XINPUT_GAMEPAD_DPAD_DOWN;
+                        bool pad_left = pad->wButtons & XINPUT_GAMEPAD_DPAD_LEFT;
+                        bool pad_right = pad->wButtons & XINPUT_GAMEPAD_DPAD_RIGHT;
+                        bool pad_start = pad->wButtons & XINPUT_GAMEPAD_START;
+                        bool pad_back = pad->wButtons & XINPUT_GAMEPAD_BACK;
+                        bool pad_l_thumb = pad->wButtons & XINPUT_GAMEPAD_LEFT_THUMB;
+                        bool pad_r_thumb = pad->wButtons & XINPUT_GAMEPAD_RIGHT_THUMB;
+                        bool pad_l_shoulder = pad->wButtons & XINPUT_GAMEPAD_LEFT_SHOULDER;
+                        bool pad_r_shoulder = pad->wButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER;
+                        bool pad_a = pad->wButtons & XINPUT_GAMEPAD_A;
+                        bool pad_b = pad->wButtons & XINPUT_GAMEPAD_B;
+                        bool pad_x = pad->wButtons & XINPUT_GAMEPAD_X;
+                        bool pad_y = pad->wButtons & XINPUT_GAMEPAD_Y;
+                        i16 stick_l_x = pad->sThumbLX;
+                        i16 stick_l_y = pad->sThumbLY;
+                        i16 stick_r_x = pad->sThumbRX;
+                        i16 stick_r_y = pad->sThumbRY;
+                    } else {
+                        // controller unavailable
+                    }
+                }
+                //update
+                //render
+                glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+                // render start
+                glUseProgram(shaderProgram);
+                glBindVertexArray(vao);
+                glDrawArrays(GL_TRIANGLES, 0, 3);
+                // render end
+
+                SwapBuffers(hdc);
+            }
+        } else {
+            MessageBox(NULL, TEXT("Window Creation Failure."), window_title, MB_ICONERROR);
+            return 0;
+        }
+	} else {
+		MessageBox(NULL, TEXT("Class Registration Failure."), window_title, MB_ICONERROR);
+		return 0;
+    }
+	return message.wParam;
 }
