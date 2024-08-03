@@ -9,8 +9,6 @@ set(CMAKE_C_STANDARD_REQUIRED True)
 
 add_executable(${PROJECT_NAME}
     src/win32_njin.c
-    # src/njin.c
-    src/fileops.c
     src/Component.c
     src/gl.c
     src/wgl.c
@@ -37,4 +35,4 @@ endif()
 if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
-# add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/resource ${CMAKE_CURRENT_BINARY_DIR}/resource)
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/resources ${CMAKE_CURRENT_BINARY_DIR}/resources)

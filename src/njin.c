@@ -1,24 +1,59 @@
 #include "njin.h"
+#include "win32_njin.h"
 #include <glad/gl.h>
 
+void shaderCompileCheck(u32 shader) {
+    int success;
+    char info_log[512];
+    glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
+    if (!success) {
+        glGetShaderInfoLog(shader, 512, NULL, info_log);
+        printf("shader compile error:\n%s", info_log);
+    }
+}
+
+void shaderLinkCheck(u32 shader) {
+    int success;
+    char info_log[512];
+    glGetProgramiv(shader, GL_LINK_STATUS, &success);
+    if (!success) {
+        glGetProgramInfoLog(shader, 512, NULL, info_log);
+        printf("shader compile error:\n%s", info_log);
+    }
+}
+
+u32 shaderCompile(const char* shader_source, GLenum shader_type) {
+    u32 shader = glCreateShader(shader_type);
+    glShaderSource(shader, 1, &shader_source, NULL);
+    glCompileShader(shader);
+    shaderCompileCheck(shader);
+    return shader;
+}
+
+u32 shaderLink(u32 vertex_shader, u32 fragment_shader) {
+    u32 shader_program = glCreateProgram();
+    glAttachShader(shader_program, vertex_shader);
+    glAttachShader(shader_program, fragment_shader);
+    glLinkProgram(shader_program);
+    shaderLinkCheck(shader_program);
+    return shader_program;
+}
+
+void shaderCreate(u32 *shader_id, const char *vertex_shader_path, const char *fragment_shader_path) {
+    platformReadFile(vertex_shader_path);
+    u32 vertex_shader = shaderCompile(fops_buffer, GL_VERTEX_SHADER);
+    // printf("%s", fops_buffer);
+    platformReadFile(fragment_shader_path);
+    u32 fragment_shader = shaderCompile(fops_buffer, GL_FRAGMENT_SHADER);
+    // printf("%s", fops_buffer);
+    // shader_program = shaderLink(vertex_shader, fragment_shader);
+    *shader_id = shaderLink(vertex_shader, fragment_shader);
+    glDeleteShader(vertex_shader);
+    glDeleteShader(fragment_shader);
+    return;
+}
 void gameSetup() {
-    u32 vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-    glCompileShader(vertexShader);
-
-    u32 fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-    glCompileShader(fragmentShader);
-
-    // u32 shaderProgram = glCreateProgram();
-    shaderProgram = glCreateProgram();
-    glAttachShader(shaderProgram, vertexShader);
-    glAttachShader(shaderProgram, fragmentShader);
-    glLinkProgram(shaderProgram);
-
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);  
-
+    shaderCreate(&shaderProgram, "resources/vert.glsl", "resources/frag.glsl");
     u32 vbo;
     // u32 vao;
     glGenVertexArrays(1, &vao);
@@ -42,6 +77,11 @@ void gameUpdateAndRender() {
 
     // render start
     glUseProgram(shaderProgram);
+    glUniform4f(glGetUniformLocation(shaderProgram, "ourColor"), 0.0f, 1.0f, 0.0f, 1.0f);
+    localpersist f32 xpos = 0.f;
+    localpersist f32 ypos = 0.f;
+    xpos += 0.01f;
+    glUniform3f(glGetUniformLocation(shaderProgram, "inputPos"), xpos, ypos, 0.0f);
     glBindVertexArray(vao);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     // render end
