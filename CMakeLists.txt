@@ -8,7 +8,7 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED True)
 
 add_executable(${PROJECT_NAME}
-    src/main.c
+    src/win32_njin.c
     src/fileops.c
     src/Component.c
     src/gl.c
@@ -25,6 +25,7 @@ include_directories(extern/haikal/src/meta/gen)
 # target_link_libraries(${PROJECT_NAME} PRIVATE cglm::cglm)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
+    target_link_libraries(${PROJECT_NAME} opengl32.lib)
 endif()
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
