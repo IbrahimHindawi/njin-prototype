@@ -17,6 +17,8 @@
 #define local_persist static
 #define global static
 
+#include "njin.c"
+
 // #include "vec3.h"
 
 // #define HKARRAY_IMPL
@@ -92,57 +94,8 @@ wglChoosePixelFormatARB_type *wglChoosePixelFormatARB;
 //global
 global TCHAR window_title[] = TEXT("njin");
 global bool running = false;
-global f32 vertices[] = {
-    -.5f, -.5f, .0f, 
-     .5f, -.5f, .0f,
-     .0f,  .5f, .0f
-};
-global const char *vertexShaderSource = "#version 330 core\n"
-    "layout (location = 0) in vec3 aPos;\n"
-    "void main()\n"
-    "{\n"
-    "   gl_Position = vec4(aPos.x, aPos.y, aPos.z, 1.0);\n"
-    "}\0";
-global const char *fragmentShaderSource = "#version 330 core\n"
-    "out vec4 FragColor;\n"
-    "void main()\n"
-    "{\n"
-    "    FragColor = vec4(1.0f, 1.0f, 0.0f, 1.0f);\n"
-    "}\0";
-global u32 vao;
-global u32 shaderProgram;
 
 internal void setup() {
-    u32 vertexShader = glCreateShader(GL_VERTEX_SHADER);
-    glShaderSource(vertexShader, 1, &vertexShaderSource, NULL);
-    glCompileShader(vertexShader);
-
-    u32 fragmentShader = glCreateShader(GL_FRAGMENT_SHADER);
-    glShaderSource(fragmentShader, 1, &fragmentShaderSource, NULL);
-    glCompileShader(fragmentShader);
-
-    // u32 shaderProgram = glCreateProgram();
-    shaderProgram = glCreateProgram();
-    glAttachShader(shaderProgram, vertexShader);
-    glAttachShader(shaderProgram, fragmentShader);
-    glLinkProgram(shaderProgram);
-
-    glDeleteShader(vertexShader);
-    glDeleteShader(fragmentShader);  
-
-    u32 vbo;
-    // u32 vao;
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
-    glBindVertexArray(vao);
-
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0); 
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
 }
 
 LRESULT CALLBACK Win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
@@ -333,7 +286,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         ShowWindow(window_handle, nShowCmd);
         UpdateWindow(window_handle);
 
-        setup();
+        // setup();
+        gameSetup();
         if (window_handle) {
             running = true;
             while (running) {
@@ -371,16 +325,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         // controller unavailable
                     }
                 }
-                //update
-                //render
-                glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-                glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+                gameUpdateAndRender();
+                // //update
+                // //render
+                // glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+                // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-                // render start
-                glUseProgram(shaderProgram);
-                glBindVertexArray(vao);
-                glDrawArrays(GL_TRIANGLES, 0, 3);
-                // render end
+                // // render start
+                // glUseProgram(shaderProgram);
+                // glBindVertexArray(vao);
+                // glDrawArrays(GL_TRIANGLES, 0, 3);
+                // // render end
 
                 SwapBuffers(hdc);
             }

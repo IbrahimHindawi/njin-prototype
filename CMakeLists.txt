@@ -9,6 +9,7 @@ set(CMAKE_C_STANDARD_REQUIRED True)
 
 add_executable(${PROJECT_NAME}
     src/win32_njin.c
+    # src/njin.c
     src/fileops.c
     src/Component.c
     src/gl.c
@@ -18,7 +19,9 @@ add_executable(${PROJECT_NAME}
 include_directories(src/)
 include_directories(include/)
 add_subdirectory(extern)
+#include core.h
 include_directories(extern/haikal/src)
+#include generated meta
 include_directories(extern/haikal/src/meta/gen)
 
 # find_package(cglm CONFIG REQUIRED)
