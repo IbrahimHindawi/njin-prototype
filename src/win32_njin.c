@@ -50,24 +50,24 @@ internal void fatal_error(char *msg) {
 //FILEOPS
 //---------------------------------------------------------------------------------------------------
 void platformReadFile(const char *file_path) {
-    FILE *input;
-    // input = fopen(file_path, "r");
+    FILE *file_input;
+    // file_input = fopen(file_path, "r");
 
-    input = fopen(file_path, "r");
-    fseek(input, 0L, SEEK_END);
-    u64 filesize = ftell(input);
-    fseek(input, 0L, SEEK_SET);
+    file_input = fopen(file_path, "r");
+    fseek(file_input, 0L, SEEK_END);
+    u64 filesize = ftell(file_input);
+    fseek(file_input, 0L, SEEK_SET);
     // printf("filesize = %lld\n", filesize);
     assert(filesize <= fops_buffer_size);
-    if (input != NULL) {
-        size_t newlen = fread(fops_buffer, sizeof(char), fops_buffer_size, input);
-        if (ferror(input) != 0) {
+    if (file_input != NULL) {
+        size_t newlen = fread(fops_buffer, sizeof(char), fops_buffer_size, file_input);
+        if (ferror(file_input) != 0) {
             fputs("error reading file!", stderr);
         } else {
             fops_buffer[newlen++] = '\0';
         }
     }
-    fclose(input);
+    fclose(file_input);
 }
 
 //XINPUT
@@ -189,7 +189,12 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
 
 //WIN32
 //---------------------------------------------------------------------------------------------------
-LRESULT CALLBACK Win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
+internal void Win32ProcessXInputDigitalButton(DWORD XInputButtonState, GameButtonState *old_state, DWORD button_bit, GameButtonState *new_state) {
+    new_state->EndedDown = (XInputButtonState & button_bit) == button_bit;
+    new_state->HalfTransitionCount = (old_state->EndedDown != new_state->EndedDown) ? 1 : 0;
+}
+
+LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
 	static int cxChar;
 	static int cxCaps;
 	static int cyChar;
@@ -288,7 +293,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 #endif
 	WNDCLASS wndclass = {0};
 	wndclass.style = CS_HREDRAW | CS_VREDRAW;
-	wndclass.lpfnWndProc = Win32Proc;
+	wndclass.lpfnWndProc = win32Proc;
 	wndclass.cbClsExtra = 0;
 	wndclass.cbWndExtra = 0;
 	wndclass.hInstance = hInstance;
@@ -314,12 +319,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         gameSetup();
         if (window_handle) {
             running = true;
+            GameInput game_input[2];
+            GameInput *new_input = &game_input[0];
+            GameInput *old_input = &game_input[1];
             i32 TickCount;
             LARGE_INTEGER LastCounter;
             QueryPerformanceCounter(&LastCounter);
             i64 LastCycleCount = __rdtsc();
             while (running) {
-                printf("njin stats:\n");
                 while (PeekMessage(&message, NULL, 0, 0, PM_REMOVE)) {
                     if (message.message == WM_QUIT) {
                         running = false;
@@ -327,25 +334,34 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     TranslateMessage(&message);
                     DispatchMessage(&message);
                 }
-                //input
-                for (int controller_index = 0; controller_index < 4/*MAX_USER_COUNT*/; ++controller_index) {
+                //game input
+                i32 MaxControllerCount = XUSER_MAX_COUNT;
+                if (MaxControllerCount > sizeofarray(new_input->Controllers)) {
+                    MaxControllerCount = sizeofarray(new_input->Controllers);
+                }
+                for (int controller_index = 0; controller_index < MaxControllerCount; ++controller_index) {
+                    GameControllerInput *old_controller = &old_input->Controllers[controller_index];
+                    GameControllerInput *new_controller = &new_input->Controllers[controller_index];
                     XINPUT_STATE controller_state = {0};
                     if (XInputGetState(controller_index, &controller_state) == ERROR_SUCCESS) {
                         XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
-                        bool pad_up = pad->wButtons & XINPUT_GAMEPAD_DPAD_UP;
-                        bool pad_down = pad->wButtons & XINPUT_GAMEPAD_DPAD_DOWN;
-                        bool pad_left = pad->wButtons & XINPUT_GAMEPAD_DPAD_LEFT;
-                        bool pad_right = pad->wButtons & XINPUT_GAMEPAD_DPAD_RIGHT;
-                        bool pad_start = pad->wButtons & XINPUT_GAMEPAD_START;
-                        bool pad_back = pad->wButtons & XINPUT_GAMEPAD_BACK;
-                        bool pad_l_thumb = pad->wButtons & XINPUT_GAMEPAD_LEFT_THUMB;
-                        bool pad_r_thumb = pad->wButtons & XINPUT_GAMEPAD_RIGHT_THUMB;
-                        bool pad_l_shoulder = pad->wButtons & XINPUT_GAMEPAD_LEFT_SHOULDER;
-                        bool pad_r_shoulder = pad->wButtons & XINPUT_GAMEPAD_RIGHT_SHOULDER;
-                        bool pad_a = pad->wButtons & XINPUT_GAMEPAD_A;
-                        bool pad_b = pad->wButtons & XINPUT_GAMEPAD_B;
-                        bool pad_x = pad->wButtons & XINPUT_GAMEPAD_X;
-                        bool pad_y = pad->wButtons & XINPUT_GAMEPAD_Y;
+                        // deadzone processing:
+                        // XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE
+                        // XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->X, XINPUT_GAMEPAD_X, &new_controller->X);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Y, XINPUT_GAMEPAD_Y, &new_controller->Y);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Up, XINPUT_GAMEPAD_DPAD_UP, &new_controller->Up);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Down, XINPUT_GAMEPAD_DPAD_DOWN, &new_controller->Down);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Left, XINPUT_GAMEPAD_DPAD_LEFT, &new_controller->Left);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Right, XINPUT_GAMEPAD_DPAD_RIGHT, &new_controller->Right);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Start, XINPUT_GAMEPAD_START, &new_controller->Start);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Back, XINPUT_GAMEPAD_BACK, &new_controller->Back);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->LeftThumb, XINPUT_GAMEPAD_LEFT_THUMB, &new_controller->LeftThumb);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightThumb, XINPUT_GAMEPAD_RIGHT_THUMB, &new_controller->RightThumb);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->LeftShoulder, XINPUT_GAMEPAD_LEFT_SHOULDER, &new_controller->LeftShoulder);
+                        Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightShoulder, XINPUT_GAMEPAD_RIGHT_SHOULDER, &new_controller->RightShoulder);
                         i16 stick_l_x = pad->sThumbLX;
                         i16 stick_l_y = pad->sThumbLY;
                         i16 stick_r_x = pad->sThumbRX;
@@ -354,7 +370,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         // controller unavailable
                     }
                 }
-                gameUpdateAndRender();
+                gameUpdateAndRender(game_input);
                 SwapBuffers(hdc);
 
                 i64 EndCycleCount = __rdtsc();
@@ -371,12 +387,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                 i32 MSPerFrame = (1000 * CounterElapsed) / PerfCountFrequency;
                 i32 Fps = PerfCountFrequency / CounterElapsed;
 
+                printf("njin stats:\n");
                 printf("%dms %dfps %dcpf\n", MSPerFrame, Fps, MegaCycles);
                 printf("\n");
-                // system("cls");
+                // system("cls"); // too slow
 
                 LastCounter = EndCounter;
                 LastCycleCount = EndCycleCount;
+
+                GameInput *temp = new_input;
+                new_input = old_input;
+                old_input = temp;
             }
         } else {
             MessageBox(NULL, TEXT("Window Creation Failure."), window_title, MB_ICONERROR);

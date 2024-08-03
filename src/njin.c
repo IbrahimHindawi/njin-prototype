@@ -69,7 +69,20 @@ void gameSetup() {
     glBindVertexArray(0);
 }
 
-void gameUpdateAndRender() {
+void gameUpdateAndRender(GameInput *input) {
+    localpersist f32 xpos = 0.f;
+    localpersist f32 ypos = 0.f;
+    //input
+    GameControllerInput *input0 = &input->Controllers[0];
+    if (input0->IsAnalogue) {
+    } else {
+    }
+    if(input0->Left.EndedDown) {
+        xpos -= 0.01f;
+    }
+    if(input0->Right.EndedDown) {
+        xpos += 0.01f;
+    }
     //update
     //render
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
@@ -78,9 +91,6 @@ void gameUpdateAndRender() {
     // render start
     glUseProgram(shaderProgram);
     glUniform4f(glGetUniformLocation(shaderProgram, "ourColor"), 0.0f, 1.0f, 0.0f, 1.0f);
-    localpersist f32 xpos = 0.f;
-    localpersist f32 ypos = 0.f;
-    xpos += 0.01f;
     glUniform3f(glGetUniformLocation(shaderProgram, "inputPos"), xpos, ypos, 0.0f);
     glBindVertexArray(vao);
     glDrawArrays(GL_TRIANGLES, 0, 3);
