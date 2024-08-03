@@ -422,28 +422,29 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             new_controller->IsAnalogue = true;
                             new_controller->Begin.x = old_controller->End.x;
                             new_controller->Begin.y = old_controller->End.y;
-                            f32 x;
-                            if (pad->sThumbLX < 0) {
-                                x = (f32)pad->sThumbLX / 32768.f;
+                            f32 x = 0;
+                            const i32 deadzone = 8689;
+                            if (!(pad->sThumbLX > -deadzone) || !(pad->sThumbLX < deadzone)) {
+                                if (pad->sThumbLX < 0) {
+                                    x = (f32)pad->sThumbLX / 32768.f;
+                                } else {
+                                    x = (f32)pad->sThumbLX / 32767.f;
+                                }
                             } else {
-                                x = (f32)pad->sThumbLX / 32767.f;
+                                x = 0;
                             }
                             new_controller->Min.x = new_controller->Max.x = new_controller->End.x = x;
-                            f32 y;
-                            if (pad->sThumbLY < 0) {
-                                y = (f32)pad->sThumbLY / 32768.f;
+                            f32 y = 0;
+                            if (!(pad->sThumbLY > -deadzone) || !(pad->sThumbLY < deadzone)) {
+                                if (pad->sThumbLY < 0) {
+                                    y = (f32)pad->sThumbLY / 32768.f;
+                                } else {
+                                    y = (f32)pad->sThumbLY / 32767.f;
+                                }
                             } else {
-                                y = (f32)pad->sThumbLY / 32767.f;
+                                y = 0;
                             }
                             new_controller->Min.y = new_controller->Max.y = new_controller->End.y = y;
-
-                            // vec2 l_stick = {0};
-                            // l_stick.x = pad->sThumbLX;
-                            // l_stick.y = pad->sThumbLY;
-                            // vec2 r_stick = {0};
-                            // r_stick.x = pad->sThumbRX;
-                            // r_stick.y = pad->sThumbRY;
-                            // deadzone processing:
 
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
@@ -480,9 +481,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     i32 MSPerFrame = (i32)((1000 * CounterElapsed) / PerfCountFrequency);
                     i32 Fps = (i32)(PerfCountFrequency / CounterElapsed);
 
-                    printf("njin stats:\n");
-                    printf("%dms %dfps %dcpf\n", MSPerFrame, Fps, MegaCycles);
-                    printf("\n");
+                    // printf("njin stats:\n");
+                    // printf("%dms %dfps %dcpf\n", MSPerFrame, Fps, MegaCycles);
+                    // printf("\n");
                     // system("cls"); // too slow
 
                     LastCounter = EndCounter;
