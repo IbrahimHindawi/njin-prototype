@@ -10,8 +10,23 @@ f32 vertices[] = {
      .0f,  .5f, .0f
 };
 
-u32 vao;
-u32 shaderProgram;
+structdef(GameMemory) {
+    u64 PermanentStorageSize;
+    void *PermanentStorage;
+    u64 TransientStorageSize;
+    void *TransientStorage;
+    bool Initialized;
+};
+
+structdef(GameState) {
+    vec3 pos;
+    u32 vao;
+    u32 shaderProgram;
+};
+
+structdef(GameClocks) {
+    u64 TimeElapsed;
+};
 
 structdef(GameButtonState) {
     int HalfTransitionCount;
@@ -43,4 +58,4 @@ structdef(GameInput) {
 };
 
 void gameSetup();
-void gameUpdateAndRender(GameInput *input);
+void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input);

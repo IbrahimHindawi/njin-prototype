@@ -52,43 +52,45 @@ void shaderCreate(u32 *shader_id, const char *vertex_shader_path, const char *fr
     glDeleteShader(fragment_shader);
     return;
 }
-void gameSetup() {
-    shaderCreate(&shaderProgram, "resources/vert.glsl", "resources/frag.glsl");
-    u32 vbo;
-    // u32 vao;
-    glGenVertexArrays(1, &vao);
-    glGenBuffers(1, &vbo);
-    glBindVertexArray(vao);
 
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input) {
+    GameState *game_state = memory->PermanentStorage;
+    // memory is zero
+    if (!memory->Initialized) {
+        memory->Initialized = true;
+        shaderCreate(&game_state->shaderProgram, "resources/vert.glsl", "resources/frag.glsl");
+        u32 vbo;
+        // u32 vao;
+        glGenVertexArrays(1, &game_state->vao);
+        glGenBuffers(1, &vbo);
 
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-    glEnableVertexAttribArray(0); 
-    glBindBuffer(GL_ARRAY_BUFFER, 0);
-    glBindVertexArray(0);
-}
+        glBindVertexArray(game_state->vao);
+        glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-void gameUpdateAndRender(GameInput *input) {
-    localpersist vec3 pos = {0};
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+        glEnableVertexAttribArray(0); 
+        glBindBuffer(GL_ARRAY_BUFFER, 0);
+        glBindVertexArray(0);
+    }
     //input
     GameControllerInput *input0 = &input->Controllers[0];
     if (input0->IsAnalogue) {
-        pos.x += input0->End.x * .1f;
-        pos.y += input0->End.y * .1f;
+        game_state->pos.x += input0->End.x * .1f;
+        game_state->pos.y += input0->End.y * .1f;
     } else {
     }
     if(input0->Left.EndedDown) {
-        pos.x -= 0.01f;
+        game_state->pos.x -= 0.01f;
     } 
     if (input0->Right.EndedDown) {
-        pos.x += 0.01f;
+        game_state->pos.x += 0.01f;
     } 
     if (input0->Up.EndedDown) {
-        pos.y += 0.01f;
+        game_state->pos.y += 0.01f;
     }
     if (input0->Down.EndedDown) {
-        pos.y -= 0.01f;
+        game_state->pos.y -= 0.01f;
     } 
     //update
     //render
@@ -96,10 +98,10 @@ void gameUpdateAndRender(GameInput *input) {
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // render start
-    glUseProgram(shaderProgram);
-    glUniform4f(glGetUniformLocation(shaderProgram, "ourColor"), 0.0f, 1.0f, 0.0f, 1.0f);
-    glUniform3f(glGetUniformLocation(shaderProgram, "inputPos"), pos.x, pos.y, pos.z);
-    glBindVertexArray(vao);
+    glUseProgram(game_state->shaderProgram);
+    glUniform4f(glGetUniformLocation(game_state->shaderProgram, "ourColor"), 0.0f, 1.0f, 0.0f, 1.0f);
+    glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), game_state->pos.x, game_state->pos.y, game_state->pos.z);
+    glBindVertexArray(game_state->vao);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     // render end
 }
