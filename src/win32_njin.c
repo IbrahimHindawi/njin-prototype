@@ -345,9 +345,34 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     XINPUT_STATE controller_state = {0};
                     if (XInputGetState(controller_index, &controller_state) == ERROR_SUCCESS) {
                         XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
-                        // deadzone processing:
                         // XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE
                         // XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE
+                        new_controller->IsAnalogue = true;
+                        new_controller->Begin.x = old_controller->End.x;
+                        new_controller->Begin.y = old_controller->End.y;
+                        f32 x;
+                        if (pad->sThumbLX < 0) {
+                            x = (f32)pad->sThumbLX / 32768.f;
+                        } else {
+                            x = (f32)pad->sThumbLX / 32767.f;
+                        }
+                        new_controller->Min.x = new_controller->Max.x = new_controller->End.x = x;
+                        f32 y;
+                        if (pad->sThumbLY < 0) {
+                            y = (f32)pad->sThumbLY / 32768.f;
+                        } else {
+                            y = (f32)pad->sThumbLY / 32767.f;
+                        }
+                        new_controller->Min.y = new_controller->Max.y = new_controller->End.y = y;
+
+                        // vec2 l_stick = {0};
+                        // l_stick.x = pad->sThumbLX;
+                        // l_stick.y = pad->sThumbLY;
+                        // vec2 r_stick = {0};
+                        // r_stick.x = pad->sThumbRX;
+                        // r_stick.y = pad->sThumbRY;
+                        // deadzone processing:
+
                         Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
                         Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
                         Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->X, XINPUT_GAMEPAD_X, &new_controller->X);
@@ -362,10 +387,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightThumb, XINPUT_GAMEPAD_RIGHT_THUMB, &new_controller->RightThumb);
                         Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->LeftShoulder, XINPUT_GAMEPAD_LEFT_SHOULDER, &new_controller->LeftShoulder);
                         Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightShoulder, XINPUT_GAMEPAD_RIGHT_SHOULDER, &new_controller->RightShoulder);
-                        i16 stick_l_x = pad->sThumbLX;
-                        i16 stick_l_y = pad->sThumbLY;
-                        i16 stick_r_x = pad->sThumbRX;
-                        i16 stick_r_y = pad->sThumbRY;
                     } else {
                         // controller unavailable
                     }

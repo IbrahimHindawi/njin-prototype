@@ -2,6 +2,7 @@
 #include <core.h>
 
 structdef(vec2) { f32 x; f32 y; };
+structdef(vec3) { f32 x; f32 y; f32 z; };
 
 f32 vertices[] = {
     -.5f, -.5f, .0f, 
