@@ -74,24 +74,27 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glBindVertexArray(0);
     }
     //input
-    GameControllerInput *input0 = &input->Controllers[0];
-    if (input0->IsAnalogue) {
-        game_state->pos.x += input0->End.x * .1f;
-        game_state->pos.y += input0->End.y * .1f;
-    } else {
+    // GameControllerInput *input0 = &input->Controllers[0];
+    for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
+        if (input->Controllers[controller_index].IsAnalogue) {
+            game_state->pos.x += input->Controllers[controller_index].End.x * .1f;
+            game_state->pos.y += input->Controllers[controller_index].End.y * .1f;
+        } else {
+        }
+        if(input->Controllers[controller_index].Left.EndedDown) {
+            // printf("on\n");
+            game_state->pos.x -= 0.01f;
+        } 
+        if (input->Controllers[controller_index].Right.EndedDown) {
+            game_state->pos.x += 0.01f;
+        } 
+        if (input->Controllers[controller_index].Up.EndedDown) {
+            game_state->pos.y += 0.01f;
+        }
+        if (input->Controllers[controller_index].Down.EndedDown) {
+            game_state->pos.y -= 0.01f;
+        } 
     }
-    if(input0->Left.EndedDown) {
-        game_state->pos.x -= 0.01f;
-    } 
-    if (input0->Right.EndedDown) {
-        game_state->pos.x += 0.01f;
-    } 
-    if (input0->Up.EndedDown) {
-        game_state->pos.y += 0.01f;
-    }
-    if (input0->Down.EndedDown) {
-        game_state->pos.y -= 0.01f;
-    } 
     //update
     //render
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
@@ -101,6 +104,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     glUseProgram(game_state->shaderProgram);
     glUniform4f(glGetUniformLocation(game_state->shaderProgram, "ourColor"), 0.0f, 1.0f, 0.0f, 1.0f);
     glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), game_state->pos.x, game_state->pos.y, game_state->pos.z);
+    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), 0.f, 0.f, 0.f);
     glBindVertexArray(game_state->vao);
     glDrawArrays(GL_TRIANGLES, 0, 3);
     // render end

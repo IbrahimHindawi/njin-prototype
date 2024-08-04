@@ -256,6 +256,92 @@ internal void Win32ProcessXInputDigitalButton(DWORD XInputButtonState, GameButto
     new_state->HalfTransitionCount = (old_state->EndedDown != new_state->EndedDown) ? 1 : 0;
 }
 
+internal void Win32ProcessKeyboardMessage(GameButtonState *new_state, bool is_down)
+{
+    assert(new_state->EndedDown != is_down);
+    new_state->EndedDown = is_down;
+    ++new_state->HalfTransitionCount;
+}
+
+internal f32 Win32ProcessXInputStickValue(SHORT value) {
+    f32 result = 0;
+    const i32 deadzone = 8689;
+    if (value < -deadzone) {
+        result = (f32)value / 32768.f;
+    } else if (value > deadzone) {
+        result = (f32)value / 32767.f;
+    }
+    return result;
+}
+
+internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardController) {
+    MSG message;
+    while(PeekMessage(&message, 0, 0, 0, PM_REMOVE)) {
+        switch(message.message) {
+            case WM_QUIT: {
+                running = false;
+            } break;
+            case WM_SYSKEYDOWN:
+            case WM_SYSKEYUP:
+            case WM_KEYDOWN:
+            case WM_KEYUP: {
+                u32 vkcode = (u32)message.wParam;
+                bool was_down = ((message.lParam & (1 << 30)) != 0);
+                bool is_down = ((message.lParam & (1 << 31)) == 0);
+                if (was_down != is_down) {
+                    if (vkcode == VK_ESCAPE) {
+                        printf("shut down\n");
+                        running = false;
+                        return;
+                    } else if (vkcode == 'W') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
+                        // printf("w: ");
+                        // if (is_down) {
+                        //     printf("is down");
+                        // }
+                        // if (was_down) {
+                        //     printf("was down");
+                        // }
+                        // printf("\n");
+                    } else if (vkcode == 'S') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Down, is_down);
+                        // printf("s\n");
+                    } else if (vkcode == 'A') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Left, is_down);
+                        // printf("a\n");
+                    } else if (vkcode == 'D') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Right, is_down);
+                        // printf("d\n");
+                    } else if (vkcode == VK_SPACE) {
+                        // printf("space\n");
+                    } else if (vkcode == VK_UP) {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
+                        // printf("up\n");
+                    } else if (vkcode == VK_DOWN) {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Down, is_down);
+                        // printf("down\n");
+                    } else if (vkcode == VK_LEFT) {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Left, is_down);
+                        // printf("left\n");
+                    } else if (vkcode == VK_RIGHT) {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Right, is_down);
+                        // printf("right\n");
+                    }
+                    bool alt_key_was_down = (message.lParam & (1 << 29));
+                    if((vkcode == VK_F4) && alt_key_was_down)
+                    {
+                        running = false;
+                    }
+                }
+            } break;
+            default: {
+                TranslateMessage(&message);
+                DispatchMessageA(&message);
+            } break;
+        }
+    }
+}
+
 LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
 	static int cxChar;
 	static int cxCaps;
@@ -281,43 +367,8 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
         case WM_CHAR:
         case WM_KEYDOWN:
         case WM_KEYUP: {
-            u32 vkcode = (u32)wParam;
-            bool was_down = ((lParam & (1 << 30)) != 0);
-            bool is_down = ((lParam & (1 << 31)) == 0);
-            if (was_down != is_down) {
-                if (vkcode == VK_ESCAPE) {
-                    printf("shut down\n");
-                    running = false;
-                    return 0;
-                } else if (vkcode == 'W') {
-                    printf("w: ");
-                    if (is_down) {
-                        printf("is down");
-                    }
-                    if (was_down) {
-                        printf("was down");
-                    }
-                    printf("\n");
-                } else if (vkcode == 'A') {
-                    printf("a\n");
-                } else if (vkcode == 'S') {
-                    printf("s\n");
-                } else if (vkcode == 'D') {
-                    printf("d\n");
-                } else if (vkcode == VK_SPACE) {
-                    printf("space\n");
-                } else if (vkcode == VK_UP) {
-                    printf("up\n");
-                } else if (vkcode == VK_DOWN) {
-                    printf("down\n");
-                } else if (vkcode == VK_LEFT) {
-                    printf("left\n");
-                } else if (vkcode == VK_RIGHT) {
-                    printf("right\n");
-                }
-            }
+            // printf("Keyboard input came in through a non-dispatch message!\n");
         }
-        return 0;
         case WM_PAINT:
             hdc = BeginPaint(hwnd, &ps);
             GetClientRect(hwnd, &rect);
@@ -385,7 +436,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         UpdateWindow(window_handle);
         if (window_handle) {
             running = true;
-            GameInput game_input[2];
+            GameInput game_input[2] = {0};
             GameInput *new_input = &game_input[0];
             GameInput *old_input = &game_input[1];
             GameClocks game_clocks = {0};
@@ -399,51 +450,35 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             game_memory.TransientStorage = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
             if (game_memory.PermanentStorage && game_memory.TransientStorage) {
                 while (running) {
-                    while (PeekMessage(&message, NULL, 0, 0, PM_REMOVE)) {
-                        if (message.message == WM_QUIT) {
-                            running = false;
-                        }
-                        TranslateMessage(&message);
-                        DispatchMessage(&message);
-                    }
                     //game input
+                    // keyboard
+                    GameControllerInput *old_keyboard_controller = &old_input->Controllers[0];
+                    GameControllerInput *new_keyboard_controller = &new_input->Controllers[0];
+                    GameControllerInput zero_controller = {0};
+                    *new_keyboard_controller = zero_controller;
+                    for (i32 button_index = 0; button_index < sizeofarray(new_keyboard_controller->Buttons); ++button_index) {
+                        new_keyboard_controller->Buttons[button_index].EndedDown = old_keyboard_controller->Buttons[button_index].EndedDown;
+                    }
+
+                    Win32ProcessPendingMessages(new_keyboard_controller);
+                    // gamepad
                     i32 MaxControllerCount = XUSER_MAX_COUNT;
-                    if (MaxControllerCount > sizeofarray(new_input->Controllers)) {
-                        MaxControllerCount = sizeofarray(new_input->Controllers);
+                    if (MaxControllerCount > sizeofarray(new_input->Controllers) - 1) {
+                        MaxControllerCount = sizeofarray(new_input->Controllers) - 1;
                     }
                     for (int controller_index = 0; controller_index < MaxControllerCount; ++controller_index) {
-                        GameControllerInput *old_controller = &old_input->Controllers[controller_index];
-                        GameControllerInput *new_controller = &new_input->Controllers[controller_index];
+                        i32 pad_controller_index = 1 + controller_index;
+                        GameControllerInput *old_controller = &old_input->Controllers[pad_controller_index];
+                        GameControllerInput *new_controller = &new_input->Controllers[pad_controller_index];
                         XINPUT_STATE controller_state = {0};
                         if (XInputGetState(controller_index, &controller_state) == ERROR_SUCCESS) {
                             XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
-                            // XINPUT_GAMEPAD_LEFT_THUMB_DEADZONE
-                            // XINPUT_GAMEPAD_RIGHT_THUMB_DEADZONE
                             new_controller->IsAnalogue = true;
                             new_controller->Begin.x = old_controller->End.x;
                             new_controller->Begin.y = old_controller->End.y;
-                            f32 x = 0;
-                            const i32 deadzone = 8689;
-                            if (!(pad->sThumbLX > -deadzone) || !(pad->sThumbLX < deadzone)) {
-                                if (pad->sThumbLX < 0) {
-                                    x = (f32)pad->sThumbLX / 32768.f;
-                                } else {
-                                    x = (f32)pad->sThumbLX / 32767.f;
-                                }
-                            } else {
-                                x = 0;
-                            }
+                            f32 x = Win32ProcessXInputStickValue(pad->sThumbLX);
                             new_controller->Min.x = new_controller->Max.x = new_controller->End.x = x;
-                            f32 y = 0;
-                            if (!(pad->sThumbLY > -deadzone) || !(pad->sThumbLY < deadzone)) {
-                                if (pad->sThumbLY < 0) {
-                                    y = (f32)pad->sThumbLY / 32768.f;
-                                } else {
-                                    y = (f32)pad->sThumbLY / 32767.f;
-                                }
-                            } else {
-                                y = 0;
-                            }
+                            f32 y = Win32ProcessXInputStickValue(pad->sThumbLY);
                             new_controller->Min.y = new_controller->Max.y = new_controller->End.y = y;
 
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
