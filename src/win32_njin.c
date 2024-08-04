@@ -474,13 +474,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         if (XInputGetState(controller_index, &controller_state) == ERROR_SUCCESS) {
                             XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
                             new_controller->IsAnalogue = true;
-                            new_controller->Begin.x = old_controller->End.x;
-                            new_controller->Begin.y = old_controller->End.y;
-                            f32 x = Win32ProcessXInputStickValue(pad->sThumbLX);
-                            new_controller->Min.x = new_controller->Max.x = new_controller->End.x = x;
-                            f32 y = Win32ProcessXInputStickValue(pad->sThumbLY);
-                            new_controller->Min.y = new_controller->Max.y = new_controller->End.y = y;
-
+                            new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
+                            new_controller->StickAverage.y = Win32ProcessXInputStickValue(pad->sThumbLY);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->X, XINPUT_GAMEPAD_X, &new_controller->X);

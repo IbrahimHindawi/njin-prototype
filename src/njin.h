@@ -35,10 +35,7 @@ structdef(GameButtonState) {
 
 structdef(GameControllerInput) {
     bool IsAnalogue;
-    vec2 Begin;
-    vec2 Min;
-    vec2 Max;
-    vec2 End;
+    vec2 StickAverage;
     union {
         GameButtonState Buttons[14];
         struct {

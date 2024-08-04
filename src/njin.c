@@ -77,8 +77,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // GameControllerInput *input0 = &input->Controllers[0];
     for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
         if (input->Controllers[controller_index].IsAnalogue) {
-            game_state->pos.x += input->Controllers[controller_index].End.x * .1f;
-            game_state->pos.y += input->Controllers[controller_index].End.y * .1f;
+            game_state->pos.x += input->Controllers[controller_index].StickAverage.x * .1f;
+            game_state->pos.y += input->Controllers[controller_index].StickAverage.y * .1f;
         } else {
         }
         if(input->Controllers[controller_index].Left.EndedDown) {
