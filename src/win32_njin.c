@@ -15,6 +15,9 @@
 #include "win32_njin.h"
 #include "njin.c"
 
+#include <immintrin.h>
+#include <timeapi.h>
+
 // #include "vec3.h"
 
 // #define HKARRAY_IMPL
@@ -42,6 +45,8 @@
 //---------------------------------------------------------------------------------------------------
 global TCHAR window_title[] = TEXT("njin");
 global bool running = false;
+global bool paused = false;
+global u64 GlobalPerfCountFrequency;
 
 internal void fatal_error(char *msg) {
     MessageBoxA(NULL, msg, "Error", MB_OK | MB_ICONEXCLAMATION);
@@ -251,6 +256,22 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
 
 //WIN32
 //---------------------------------------------------------------------------------------------------
+inline f32 RoundReal32ToInt32(f32 Real32) {
+    f32 Result = _mm_cvtss_si32(_mm_set_ss(Real32));
+    return(Result);
+}
+
+inline LARGE_INTEGER Win32GetWallClock(void) {
+    LARGE_INTEGER Result;
+    QueryPerformanceCounter(&Result);
+    return(Result);
+}
+
+inline f32 Win32GetSecondsElapsed(LARGE_INTEGER Start, LARGE_INTEGER End) {
+    f32 Result = ((f32)(End.QuadPart - Start.QuadPart) / (f32)GlobalPerfCountFrequency);
+    return(Result);
+}
+
 internal void Win32ProcessXInputDigitalButton(DWORD XInputButtonState, GameButtonState *old_state, DWORD button_bit, GameButtonState *new_state) {
     new_state->EndedDown = (XInputButtonState & button_bit) == button_bit;
     new_state->HalfTransitionCount = (old_state->EndedDown != new_state->EndedDown) ? 1 : 0;
@@ -258,9 +279,11 @@ internal void Win32ProcessXInputDigitalButton(DWORD XInputButtonState, GameButto
 
 internal void Win32ProcessKeyboardMessage(GameButtonState *new_state, bool is_down)
 {
-    assert(new_state->EndedDown != is_down);
-    new_state->EndedDown = is_down;
-    ++new_state->HalfTransitionCount;
+    // assert(new_state->EndedDown != is_down);
+    if (new_state->EndedDown != is_down) {
+        new_state->EndedDown = is_down;
+        ++new_state->HalfTransitionCount;
+    }
 }
 
 internal f32 Win32ProcessXInputStickValue(SHORT value) {
@@ -281,6 +304,7 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
             case WM_QUIT: {
                 running = false;
             } break;
+            // case WM_MOUSE: // should we process mouse from here?
             case WM_SYSKEYDOWN:
             case WM_SYSKEYUP:
             case WM_KEYDOWN:
@@ -290,9 +314,9 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                 bool is_down = ((message.lParam & (1 << 31)) == 0);
                 if (was_down != is_down) {
                     if (vkcode == VK_ESCAPE) {
-                        printf("shut down\n");
+                        printf("njin shut down\n");
                         running = false;
-                        return;
+                        Win32ProcessKeyboardMessage(&KeyboardController->Start, is_down);
                     } else if (vkcode == 'W') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
                         // printf("w: ");
@@ -330,6 +354,7 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                     bool alt_key_was_down = (message.lParam & (1 << 29));
                     if((vkcode == VK_F4) && alt_key_was_down)
                     {
+                        printf("njin shut down\n");
                         running = false;
                     }
                 }
@@ -385,6 +410,7 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
 	return DefWindowProc(hwnd, message, wParam, lParam);
 }
 
+
 #ifdef _CONSOLE
 int main(int argc, char* argv[]) {
 #else
@@ -427,6 +453,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         DEBUGWin32FreeFileMemory(result.ContentMemory);
     }
 
+    // NOTE(casey): Set the Windows scheduler granularity to 1ms
+    // so that our Sleep() can be more granular.
+    UINT DesiredSchedulerMS = 1;
+    bool SleepIsGranular = (timeBeginPeriod(DesiredSchedulerMS) == TIMERR_NOERROR);
+    // bool SleepIsGranular = true;
+
 	printf("njin initialized\n");
 	if (RegisterClass(&wndclass)) {
         window_handle = CreateWindow(window_title, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
@@ -440,7 +472,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             GameInput *new_input = &game_input[0];
             GameInput *old_input = &game_input[1];
             GameClocks game_clocks = {0};
-            LARGE_INTEGER LastCounter;
+            LARGE_INTEGER LastCounter = Win32GetWallClock();
+            LARGE_INTEGER FlipWallClock = Win32GetWallClock();
             QueryPerformanceCounter(&LastCounter);
             i64 LastCycleCount = __rdtsc();
             GameMemory game_memory = {0};
@@ -448,6 +481,15 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             game_memory.PermanentStorage = VirtualAlloc(0, game_memory.PermanentStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
             game_memory.TransientStorageSize = Gigabytes(4);
             game_memory.TransientStorage = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
+
+            int MonitorRefreshHz = 60;
+            int Win32RefreshRate = GetDeviceCaps(hdc, VREFRESH);
+            if(Win32RefreshRate > 1) {
+                MonitorRefreshHz = Win32RefreshRate;
+            }
+            f32 GameUpdateHz = (f32)(MonitorRefreshHz) / 2;
+            u32 ExpectedFramesPerUpdate = 1;
+            f32 TargetSecondsPerFrame = (f32)ExpectedFramesPerUpdate / (f32)GameUpdateHz;
             if (game_memory.PermanentStorage && game_memory.TransientStorage) {
                 while (running) {
                     //game input
@@ -456,11 +498,23 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     GameControllerInput *new_keyboard_controller = &new_input->Controllers[0];
                     GameControllerInput zero_controller = {0};
                     *new_keyboard_controller = zero_controller;
+                    new_keyboard_controller->IsConnected = true;
                     for (i32 button_index = 0; button_index < sizeofarray(new_keyboard_controller->Buttons); ++button_index) {
                         new_keyboard_controller->Buttons[button_index].EndedDown = old_keyboard_controller->Buttons[button_index].EndedDown;
                     }
 
                     Win32ProcessPendingMessages(new_keyboard_controller);
+                    // mouse
+                    POINT mousepos;
+                    GetCursorPos(&mousepos);
+                    ScreenToClient(window_handle, &mousepos);
+                    new_input->MousePos.x = mousepos.x;
+                    new_input->MousePos.y = mousepos.y;
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[0], GetKeyState(VK_LBUTTON) & (1 << 15));
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[1], GetKeyState(VK_MBUTTON) & (1 << 15));
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[2], GetKeyState(VK_RBUTTON) & (1 << 15));
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[3], GetKeyState(VK_XBUTTON1) & (1 << 15));
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[4], GetKeyState(VK_XBUTTON2) & (1 << 15));
                     // gamepad
                     i32 MaxControllerCount = XUSER_MAX_COUNT;
                     if (MaxControllerCount > sizeofarray(new_input->Controllers) - 1) {
@@ -473,6 +527,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         XINPUT_STATE controller_state = {0};
                         if (XInputGetState(controller_index, &controller_state) == ERROR_SUCCESS) {
                             XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
+                            new_controller->IsConnected = true;
                             new_controller->IsAnalogue = true;
                             new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
                             new_controller->StickAverage.y = Win32ProcessXInputStickValue(pad->sThumbLY);
@@ -491,6 +546,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->LeftShoulder, XINPUT_GAMEPAD_LEFT_SHOULDER, &new_controller->LeftShoulder);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightShoulder, XINPUT_GAMEPAD_RIGHT_SHOULDER, &new_controller->RightShoulder);
                         } else {
+                            new_controller->IsConnected = false;
                             // controller unavailable
                         }
                     }
@@ -498,26 +554,74 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     gameUpdateAndRender(&game_memory, game_clocks, game_input);
                     SwapBuffers(hdc);
 
+                    if(!paused)
+                    {
+                        LARGE_INTEGER WorkCounter = Win32GetWallClock();
+                        f32 WorkSecondsElapsed = Win32GetSecondsElapsed(LastCounter, WorkCounter);
+                        
+                        // TODO(casey): NOT TESTED YET!  PROBABLY BUGGY!!!!!
+                        f32 SecondsElapsedForFrame = WorkSecondsElapsed;
+                        if(SecondsElapsedForFrame < TargetSecondsPerFrame)
+                        {
+                            if(SleepIsGranular)
+                            {
+                                DWORD SleepMS = (DWORD)(1000.0f * (TargetSecondsPerFrame -
+                                                                   SecondsElapsedForFrame));
+                                if(SleepMS > 0)
+                                {
+                                    Sleep(SleepMS);
+                                }
+                            }
+                            
+                            f32 TestSecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter,
+                                                                                       Win32GetWallClock());
+                            if(TestSecondsElapsedForFrame < TargetSecondsPerFrame)
+                            {
+                                // TODO(casey): LOG MISSED SLEEP HERE
+                            }
+                            
+                            while(SecondsElapsedForFrame < TargetSecondsPerFrame)
+                            {
+                                SecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter,
+                                                                                Win32GetWallClock());
+                            }
+                        }
+                        else
+                        {
+                            // TODO(casey): MISSED FRAME RATE!
+                            // TODO(casey): Logging
+                        }
+                    }
+                    // LastCounter = EndCounter;
+                    // LastCycleCount = EndCycleCount;
+
+                    FlipWallClock = Win32GetWallClock();
+
+                    LARGE_INTEGER EndCounter = Win32GetWallClock();
+                    f32 MSPerFrame = 1000.f * Win32GetSecondsElapsed(LastCounter, EndCounter);
+                    LastCounter = EndCounter;
+                    
                     i64 EndCycleCount = __rdtsc();
-
-                    LARGE_INTEGER EndCounter;
-                    QueryPerformanceCounter(&EndCounter);
-
-
                     i64 CyclesElapsed = EndCycleCount - LastCycleCount;
-                    i32 MegaCycles = (i32)(CyclesElapsed / (1000 * 1000));
+                    LastCycleCount = EndCycleCount;
 
-                    i64 CounterElapsed = EndCounter.QuadPart - LastCounter.QuadPart;
-                    i32 MSPerFrame = (i32)((1000 * CounterElapsed) / PerfCountFrequency);
-                    i32 Fps = (i32)(PerfCountFrequency / CounterElapsed);
+                    f64 Fps = 0.f;
+                    f64 MegaCycles = (f64)CyclesElapsed / (1000.f * 1000.f);
 
                     // printf("njin stats:\n");
-                    // printf("%dms %dfps %dcpf\n", MSPerFrame, Fps, MegaCycles);
+                    // printf("%fms %ffps %fcpf\n", MSPerFrame, Fps, MegaCycles);
                     // printf("\n");
                     // system("cls"); // too slow
 
+
+                    f32 MeasuredSecondsPerFrame = Win32GetSecondsElapsed(LastCounter, EndCounter);
+                    f32 ExactTargetFramesPerUpdate = MeasuredSecondsPerFrame * (f32)MonitorRefreshHz;
+                    u32 NewExpectedFramesPerUpdate = RoundReal32ToInt32(ExactTargetFramesPerUpdate);
+                    ExpectedFramesPerUpdate = NewExpectedFramesPerUpdate;
+                    
+                    TargetSecondsPerFrame = MeasuredSecondsPerFrame;
+                    
                     LastCounter = EndCounter;
-                    LastCycleCount = EndCycleCount;
 
                     GameInput *temp = new_input;
                     new_input = old_input;

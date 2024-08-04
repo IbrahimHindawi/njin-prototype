@@ -3,6 +3,8 @@
 
 structdef(vec2) { f32 x; f32 y; };
 structdef(vec3) { f32 x; f32 y; f32 z; };
+structdef(vec2i32) { i32 x; i32 y; };
+structdef(vec3i32) { i32 x; i32 y; i32 z; };
 
 f32 vertices[] = {
     -.5f, -.5f, .0f, 
@@ -35,6 +37,7 @@ structdef(GameButtonState) {
 
 structdef(GameControllerInput) {
     bool IsAnalogue;
+    bool IsConnected;
     vec2 StickAverage;
     union {
         GameButtonState Buttons[14];
@@ -58,6 +61,8 @@ structdef(GameControllerInput) {
 };
 
 structdef(GameInput) {
+    GameButtonState MouseButtons[5];
+    vec3i32 MousePos;
     GameControllerInput Controllers[5];
 };
 

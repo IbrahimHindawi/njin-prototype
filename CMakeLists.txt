@@ -27,6 +27,7 @@ include_directories(extern/haikal/src/meta/gen)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     target_link_libraries(${PROJECT_NAME} opengl32.lib)
+    target_link_libraries(${PROJECT_NAME} winmm.lib)
 endif()
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")

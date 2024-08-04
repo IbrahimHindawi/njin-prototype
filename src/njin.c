@@ -104,6 +104,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     glUseProgram(game_state->shaderProgram);
     glUniform4f(glGetUniformLocation(game_state->shaderProgram, "ourColor"), 0.0f, 1.0f, 0.0f, 1.0f);
     glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), game_state->pos.x, game_state->pos.y, game_state->pos.z);
+    glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), ((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f);
+    localpersist bool s = true;
+    // printf("%d\n", input->MouseButtons[0].EndedDown);
+    if (input->MouseButtons[0].EndedDown) { s = false; } else { s = true; }
+    glUniform1f(glGetUniformLocation(game_state->shaderProgram, "scl"), s);
+
+    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), input->MousePos.x, 0.f, 0.f);
     // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), 0.f, 0.f, 0.f);
     glBindVertexArray(game_state->vao);
     glDrawArrays(GL_TRIANGLES, 0, 3);
