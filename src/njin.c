@@ -2,6 +2,8 @@
 #include "win32_njin.h"
 #include <glad/gl.h>
 
+// #include "stb_image.h"
+
 void shaderCompileCheck(u32 shader) {
     int success;
     char info_log[512];
@@ -58,20 +60,50 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // memory is zero
     if (!memory->Initialized) {
         memory->Initialized = true;
+
+        i32 width;
+        i32 height;
+        i32 nchannels;
+        glGenTextures(1, &game_state->tex);
+        glBindTexture(GL_TEXTURE_2D, game_state->tex);
+        u8 *data = stbi_load("resources/container.jpg", &width, &height, &nchannels, 0);
+        if (data) {
+            glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
+            glGenerateMipmap(GL_TEXTURE_2D);
+        }
+        stbi_image_free(data);
+
         shaderCreate(&game_state->shaderProgram, "resources/vert.glsl", "resources/frag.glsl");
         u32 vbo;
         // u32 vao;
+        u32 ebo;
         glGenVertexArrays(1, &game_state->vao);
         glGenBuffers(1, &vbo);
+        glGenBuffers(1, &ebo);
 
         glBindVertexArray(game_state->vao);
         glBindBuffer(GL_ARRAY_BUFFER, vbo);
         glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-        glEnableVertexAttribArray(0); 
+        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+
+        // position attribute
+        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+        glEnableVertexAttribArray(0);
+        // color attribute
+        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+        glEnableVertexAttribArray(1);
+        // texture coord attribute
+        glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+        glEnableVertexAttribArray(2);
+
+        // glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
+        // glEnableVertexAttribArray(0); 
+
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);
+
     }
     //input
     // GameControllerInput *input0 = &input->Controllers[0];
@@ -101,6 +133,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     // render start
+    glBindTexture(GL_TEXTURE_2D, game_state->tex);
     glUseProgram(game_state->shaderProgram);
     glUniform4f(glGetUniformLocation(game_state->shaderProgram, "ourColor"), 0.0f, 1.0f, 0.0f, 1.0f);
     glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), game_state->pos.x, game_state->pos.y, game_state->pos.z);
@@ -113,6 +146,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), input->MousePos.x, 0.f, 0.f);
     // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), 0.f, 0.f, 0.f);
     glBindVertexArray(game_state->vao);
-    glDrawArrays(GL_TRIANGLES, 0, 3);
+    // glDrawArrays(GL_TRIANGLES, 0, 3);
+    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
     // render end
 }

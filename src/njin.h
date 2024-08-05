@@ -6,10 +6,23 @@ structdef(vec3) { f32 x; f32 y; f32 z; };
 structdef(vec2i32) { i32 x; i32 y; };
 structdef(vec3i32) { i32 x; i32 y; i32 z; };
 
+// f32 vertices[] = {
+//     -.5f, -.5f, .0f, 
+//      .5f, -.5f, .0f,
+//      .0f,  .5f, .0f
+// };
+
 f32 vertices[] = {
-    -.5f, -.5f, .0f, 
-     .5f, -.5f, .0f,
-     .0f,  .5f, .0f
+    // positions          // colors           // texture coords
+     0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   1.0f, 1.0f,   // top right
+     0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,   // bottom right
+    -0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 0.0f,   // bottom left
+    -0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 1.0f    // top left 
+};
+
+u32 indices[] = {  
+        0, 1, 3, // first triangle
+        1, 2, 3  // second triangle
 };
 
 structdef(GameMemory) {
@@ -24,6 +37,7 @@ structdef(GameState) {
     vec3 pos;
     u32 vao;
     u32 shaderProgram;
+    u32 tex;
 };
 
 structdef(GameClocks) {

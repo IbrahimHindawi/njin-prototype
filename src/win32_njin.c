@@ -1,3 +1,6 @@
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
 #define UNICODE
 #define WIN32_LEAN_AND_MEAN
 
@@ -11,7 +14,6 @@
 
 #define CORE_IMPL
 #include <core.h>
-
 #include "win32_njin.h"
 #include "njin.c"
 
