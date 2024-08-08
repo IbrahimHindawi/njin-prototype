@@ -1,8 +1,13 @@
 #pragma once
-#include <core.h>
 
-structdef(vec2) { f32 x; f32 y; };
-structdef(vec3) { f32 x; f32 y; f32 z; };
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
+
+#include <core.h>
+#include <cglm/struct.h>
+
+// structdef(vec2) { f32 x; f32 y; };
+// structdef(vec3) { f32 x; f32 y; f32 z; };
 structdef(vec2i32) { i32 x; i32 y; };
 structdef(vec3i32) { i32 x; i32 y; i32 z; };
 
@@ -34,7 +39,10 @@ structdef(GameMemory) {
 };
 
 structdef(GameState) {
-    vec3 pos;
+    mat4s model;
+    mat4s view;
+    mat4s proj;
+    vec3s pos;
     u32 vao;
     u32 shaderProgram;
     u32 tex;
@@ -52,7 +60,7 @@ structdef(GameButtonState) {
 structdef(GameControllerInput) {
     bool IsAnalogue;
     bool IsConnected;
-    vec2 StickAverage;
+    vec2s StickAverage;
     union {
         GameButtonState Buttons[14];
         struct {

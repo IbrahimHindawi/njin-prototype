@@ -1,5 +1,4 @@
-#define STB_IMAGE_IMPLEMENTATION
-#include "stb_image.h"
+// #include "stb_image.h"
 
 #define UNICODE
 #define WIN32_LEAN_AND_MEAN
@@ -10,15 +9,18 @@
 #include <xinput.h>
 #include <tchar.h>
 
+#include <cglm/struct.h>
+
 #define _CONSOLE
 
-#define CORE_IMPL
-#include <core.h>
-#include "win32_njin.h"
 #include "njin.c"
+#include "win32_njin.h"
 
 #include <immintrin.h>
 #include <timeapi.h>
+
+#define CORE_IMPL
+#include <core.h>
 
 // #include "vec3.h"
 
@@ -59,7 +61,6 @@ internal void fatal_error(char *msg) {
 void platformReadFile(const char *file_path) {
     FILE *file_input;
     // file_input = fopen(file_path, "r");
-
     file_input = fopen(file_path, "r");
     fseek(file_input, 0L, SEEK_END);
     u64 filesize = ftell(file_input);
@@ -609,13 +610,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
                     f64 Fps = 0.f;
                     f64 MegaCycles = (f64)CyclesElapsed / (1000.f * 1000.f);
-
-                    // printf("njin stats:\n");
-                    // printf("%fms %ffps %fcpf\n", MSPerFrame, Fps, MegaCycles);
-                    // printf("\n");
+#if 0
+                    printf("njin stats:\n");
+                    printf("%fms %ffps %fcpf\n", MSPerFrame, Fps, MegaCycles);
+                    printf("\n");
                     // system("cls"); // too slow
-
-
+#endif
                     f32 MeasuredSecondsPerFrame = Win32GetSecondsElapsed(LastCounter, EndCounter);
                     f32 ExactTargetFramesPerUpdate = MeasuredSecondsPerFrame * (f32)MonitorRefreshHz;
                     u32 NewExpectedFramesPerUpdate = RoundReal32ToInt32(ExactTargetFramesPerUpdate);

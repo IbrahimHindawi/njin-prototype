@@ -21,6 +21,8 @@ add_subdirectory(extern)
 include_directories(extern/haikal/src)
 #include generated meta
 include_directories(extern/haikal/src/meta/gen)
+#include cglm
+include_directories(extern/cglm/include)
 
 # find_package(cglm CONFIG REQUIRED)
 # target_link_libraries(${PROJECT_NAME} PRIVATE cglm::cglm)

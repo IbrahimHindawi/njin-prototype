@@ -2,7 +2,6 @@
 #include "win32_njin.h"
 #include <glad/gl.h>
 
-// #include "stb_image.h"
 
 void shaderCompileCheck(u32 shader) {
     int success;
@@ -104,6 +103,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);
 
+        game_state->model = glms_mat4_identity();
+        game_state->view = glms_mat4_identity();
+        game_state->view = glms_translate(game_state->view, (vec3s){0.f, 0.f, -3.f});
+        game_state->proj = glms_mat4_identity();
+        game_state->proj = glms_perspective(glm_rad(45.f), 800.f / 600.f, 0.1f, 100.f);
+        // game_state->model = glms_rotate(game_state->model, glm_rad(90.f), (vec3s){0.f, 0.f, 1.f});
+        // game_state->model = glms_scale(game_state->model, (vec3s){.5f, .5f, .5f});
+
     }
     //input
     // GameControllerInput *input0 = &input->Controllers[0];
@@ -136,8 +143,19 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     glBindTexture(GL_TEXTURE_2D, game_state->tex);
     glUseProgram(game_state->shaderProgram);
     glUniform4f(glGetUniformLocation(game_state->shaderProgram, "ourColor"), 0.0f, 1.0f, 0.0f, 1.0f);
-    glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), game_state->pos.x, game_state->pos.y, game_state->pos.z);
-    glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), ((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f);
+    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), game_state->pos.x, game_state->pos.y, game_state->pos.z);
+    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), ((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderProgram, "model"), 1, GL_FALSE, &game_state->model.m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderProgram, "view"), 1, GL_FALSE, &game_state->view.m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderProgram, "proj"), 1, GL_FALSE, &game_state->proj.m00);
+    localpersist f32 rot = 0.f;
+    rot += 0.1f;
+    game_state->model = glms_mat4_identity();
+    game_state->model = glms_rotate(game_state->model, glm_rad(rot), (vec3s){1.f, 0.f, 0.f});
+    // printf("rot = %f\n", rot);
+    // game_state->model = glms_translate(game_state->model, (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});
+    // game_state->model = glms_translate(game_state->model, game_state->pos);
+    // game_state->model = glms_rotate(game_state->model, glm_rad(rot), (vec3s){1.f, 0.f, 1.f});
     localpersist bool s = true;
     // printf("%d\n", input->MouseButtons[0].EndedDown);
     if (input->MouseButtons[0].EndedDown) { s = false; } else { s = true; }
