@@ -2,7 +2,68 @@
 #include "win32_njin.h"
 #include <glad/gl.h>
 
+#include "models/circle.h"
 
+// sops
+//---------------------------------------------------------------------------------------------------
+enum MeshName {
+    Circle,
+    MeshCount
+};
+
+structdef(MeshRawData) {
+    f32 *vertices;
+    u32 vertices_count;
+    u32 *indices;
+    u32 indices_count;
+};
+
+MeshRawData MeshRawDataArray[MeshCount];
+u32 MeshVAOArray[MeshCount];
+
+MeshRawData MeshDataInitialize(f32 *vertices, u32 vertices_count, u32 *indices, u32 indices_count) {
+    MeshRawData result = {0};
+    result.vertices = vertices;
+    result.vertices_count = vertices_count;
+    result.indices = indices;
+    result.indices_count = indices_count;
+    return result;
+}
+
+void MeshVAOGen(u32 *vao, MeshRawData *mesh_data) {
+
+    u32 vbo = 0;
+    u32 ebo = 0;
+
+    glGenVertexArrays(1, vao);
+    glGenBuffers(1, &vbo);
+    glGenBuffers(1, &ebo);
+
+    glBindVertexArray(*vao);
+
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, mesh_data->vertices_count * sizeof(f32), mesh_data->vertices, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh_data->indices_count * sizeof(i32), mesh_data->indices, GL_STATIC_DRAW);
+
+    // pos
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)0);
+    glEnableVertexAttribArray(0);  
+
+    // tex
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 3));
+    glEnableVertexAttribArray(1);  
+
+    // nor
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 6));
+    glEnableVertexAttribArray(2);  
+
+    return;
+}
+
+// shops
+//---------------------------------------------------------------------------------------------------
 void shaderCompileCheck(u32 shader) {
     int success;
     char info_log[512];
@@ -54,6 +115,8 @@ void shaderCreate(u32 *shader_id, const char *vertex_shader_path, const char *fr
     return;
 }
 
+// game
+//---------------------------------------------------------------------------------------------------
 void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input) {
     GameState *game_state = memory->PermanentStorage;
     // memory is zero
@@ -72,30 +135,30 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         }
         stbi_image_free(data);
 
-        shaderCreate(&game_state->shaderProgram, "resources/vert.glsl", "resources/frag.glsl");
-        u32 vbo;
-        // u32 vao;
-        u32 ebo;
-        glGenVertexArrays(1, &game_state->vao);
-        glGenBuffers(1, &vbo);
-        glGenBuffers(1, &ebo);
+        // shaderCreate(&game_state->shaderProgram, "resources/vert.glsl", "resources/frag.glsl");
+        // u32 vbo;
+        // // u32 vao;
+        // u32 ebo;
+        // glGenVertexArrays(1, &game_state->vao);
+        // glGenBuffers(1, &vbo);
+        // glGenBuffers(1, &ebo);
 
-        glBindVertexArray(game_state->vao);
-        glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
+        // glBindVertexArray(game_state->vao);
+        // glBindBuffer(GL_ARRAY_BUFFER, vbo);
+        // glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
 
-        glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-        glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
+        // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+        // glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
 
-        // position attribute
-        glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-        glEnableVertexAttribArray(0);
-        // color attribute
-        glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-        glEnableVertexAttribArray(1);
-        // texture coord attribute
-        glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-        glEnableVertexAttribArray(2);
+        // // position attribute
+        // glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
+        // glEnableVertexAttribArray(0);
+        // // color attribute
+        // glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
+        // glEnableVertexAttribArray(1);
+        // // texture coord attribute
+        // glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
+        // glEnableVertexAttribArray(2);
 
         // glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
         // glEnableVertexAttribArray(0); 
@@ -103,9 +166,18 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glBindBuffer(GL_ARRAY_BUFFER, 0);
         glBindVertexArray(0);
 
+        MeshRawDataArray[Circle] = MeshDataInitialize(circle_vertices, sizeofarray(circle_vertices), circle_indices, sizeofarray(circle_indices));
+        MeshVAOGen(&MeshVAOArray[Circle], &MeshRawDataArray[Circle]);
+        game_state->vao = MeshVAOArray[Circle];
+        shaderCreate(&game_state->shaderProgram, "resources/dbg.vert", "resources/dbg.frag");
+
         game_state->model = glms_mat4_identity();
+
         game_state->view = glms_mat4_identity();
         game_state->view = glms_translate(game_state->view, (vec3s){0.f, 0.f, -3.f});
+        game_state->view = glms_rotate(game_state->view, glm_rad(80.f), (vec3s){1.f, 0.f, 0.f});
+        game_state->view = glms_scale(game_state->view, (vec3s){1.f, 1.f, 1.f});
+
         game_state->proj = glms_mat4_identity();
         game_state->proj = glms_perspective(glm_rad(45.f), 800.f / 600.f, 0.1f, 100.f);
         // game_state->model = glms_rotate(game_state->model, glm_rad(90.f), (vec3s){0.f, 0.f, 1.f});
@@ -151,7 +223,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     localpersist f32 rot = 0.f;
     rot += 0.1f;
     game_state->model = glms_mat4_identity();
-    game_state->model = glms_rotate(game_state->model, glm_rad(rot), (vec3s){1.f, 0.f, 0.f});
+    game_state->model = glms_translate(game_state->model, (vec3s){0.f, 0.f, 0.f});
+    game_state->model = glms_rotate(game_state->model, glm_rad(rot), (vec3s){0.f, 1.f, 0.f});
+    game_state->model = glms_scale(game_state->model, (vec3s){1.f, 1.f, 1.f});
     // printf("rot = %f\n", rot);
     // game_state->model = glms_translate(game_state->model, (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});
     // game_state->model = glms_translate(game_state->model, game_state->pos);
@@ -159,12 +233,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     localpersist bool s = true;
     // printf("%d\n", input->MouseButtons[0].EndedDown);
     if (input->MouseButtons[0].EndedDown) { s = false; } else { s = true; }
-    glUniform1f(glGetUniformLocation(game_state->shaderProgram, "scl"), s);
-
-    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), input->MousePos.x, 0.f, 0.f);
-    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), 0.f, 0.f, 0.f);
+    // glUniform1f(glGetUniformLocation(game_state->shaderProgram, "scl"), s);
+    // // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), input->MousePos.x, 0.f, 0.f);
+    // // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), 0.f, 0.f, 0.f);
+    // glBindVertexArray(game_state->vao);
+    // // glDrawArrays(GL_TRIANGLES, 0, 3);
+    // glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
     glBindVertexArray(game_state->vao);
-    // glDrawArrays(GL_TRIANGLES, 0, 3);
-    glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
+    glBindTexture(GL_TEXTURE_2D, game_state->tex);
+    glDrawElements(GL_TRIANGLES, sizeofarray(circle_indices), GL_UNSIGNED_INT, 0);
     // render end
 }

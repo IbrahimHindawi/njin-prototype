@@ -3,8 +3,8 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
-#include <core.h>
 #include <cglm/struct.h>
+#include <core.h>
 
 // structdef(vec2) { f32 x; f32 y; };
 // structdef(vec3) { f32 x; f32 y; f32 z; };
