@@ -43,6 +43,9 @@ structdef(GameState) {
     mat4s view;
     mat4s proj;
     vec3s pos;
+    vec3s rot;
+    vec3s scl;
+    f32 angle;
     u32 vao;
     u32 shaderProgram;
     u32 tex;
