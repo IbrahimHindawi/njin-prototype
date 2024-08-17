@@ -8,13 +8,12 @@ uniform mat4 model;
 uniform mat4 view;
 uniform mat4 proj;
 
-out vec3 ourColor;
+out vec3 Color;
 out vec2 TexCoord;
 
-void main()
-{
+void main() {
    gl_Position = proj * view * model * vec4(aPos, 1.f);
    // gl_Position += vec4(inputPos, 1.0);
-   ourColor = aColor;
+   Color = aColor;
    TexCoord = aTexCoord;
 }

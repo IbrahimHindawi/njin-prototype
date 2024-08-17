@@ -31,7 +31,6 @@ MeshRawData MeshDataInitialize(f32 *vertices, u32 vertices_count, u32 *indices, 
 }
 
 void MeshVAOGen(u32 *vao, MeshRawData *mesh_data) {
-
     u32 vbo = 0;
     u32 ebo = 0;
 
@@ -118,8 +117,8 @@ void shaderCreate(u32 *shader_id, const char *vertex_shader_path, const char *fr
 // game
 //---------------------------------------------------------------------------------------------------
 void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input) {
-    GameState *game_state = memory->PermanentStorage;
     // memory is zero
+    GameState *game_state = memory->PermanentStorage;
     if (!memory->Initialized) {
         memory->Initialized = true;
 
@@ -130,62 +129,35 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glBindTexture(GL_TEXTURE_2D, game_state->tex);
         // u8 *data = stbi_load("resources/container.jpg", &width, &height, &nchannels, 0);
         u8 *data = stbi_load("resources/white.jpg", &width, &height, &nchannels, 0);
+        // u8 *data = stbi_load("resources/lowres.jpg", &width, &height, &nchannels, 0);
         if (data) {
             glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
             glGenerateMipmap(GL_TEXTURE_2D);
         }
         stbi_image_free(data);
 
-        // shaderCreate(&game_state->shaderProgram, "resources/vert.glsl", "resources/frag.glsl");
-        // u32 vbo;
-        // // u32 vao;
-        // u32 ebo;
-        // glGenVertexArrays(1, &game_state->vao);
-        // glGenBuffers(1, &vbo);
-        // glGenBuffers(1, &ebo);
-
-        // glBindVertexArray(game_state->vao);
-        // glBindBuffer(GL_ARRAY_BUFFER, vbo);
-        // glBufferData(GL_ARRAY_BUFFER, sizeof(vertices), vertices, GL_STATIC_DRAW);
-
-        // glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-        // glBufferData(GL_ELEMENT_ARRAY_BUFFER, sizeof(indices), indices, GL_STATIC_DRAW);
-
-        // // position attribute
-        // glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)0);
-        // glEnableVertexAttribArray(0);
-        // // color attribute
-        // glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(3 * sizeof(float)));
-        // glEnableVertexAttribArray(1);
-        // // texture coord attribute
-        // glVertexAttribPointer(2, 2, GL_FLOAT, GL_FALSE, 8 * sizeof(float), (void*)(6 * sizeof(float)));
-        // glEnableVertexAttribArray(2);
-
-        // glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 3 * sizeof(float), (void*)0);
-        // glEnableVertexAttribArray(0); 
-
-        glBindBuffer(GL_ARRAY_BUFFER, 0);
-        glBindVertexArray(0);
-
         MeshRawDataArray[Circle] = MeshDataInitialize(circle_vertices, sizeofarray(circle_vertices), circle_indices, sizeofarray(circle_indices));
         MeshVAOGen(&MeshVAOArray[Circle], &MeshRawDataArray[Circle]);
         game_state->vao = MeshVAOArray[Circle];
         shaderCreate(&game_state->shaderProgram, "resources/dbg.vert", "resources/dbg.frag");
+        // shaderCreate(&game_state->shaderProgram, "resources/simple.vert", "resources/simple.frag");
 
         game_state->model = glms_mat4_identity();
 
         game_state->view = glms_mat4_identity();
         game_state->view = glms_translate(game_state->view, (vec3s){0.f, 0.f, -10.f});
-        game_state->view = glms_rotate(game_state->view, glm_rad(0.f), (vec3s){1.f, 0.f, 0.f});
+        // game_state->view = glms_rotate(game_state->view, glm_rad(-90.f), (vec3s){1.f, 0.f, 0.f});
+        game_state->view = glms_rotate(game_state->view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
         game_state->view = glms_scale(game_state->view, (vec3s){1.f, 1.f, 1.f});
 
         game_state->proj = glms_mat4_identity();
         game_state->proj = glms_perspective(glm_rad(45.f), 800.f / 600.f, 0.1f, 100.f);
         // game_state->model = glms_rotate(game_state->model, glm_rad(90.f), (vec3s){0.f, 0.f, 1.f});
         // game_state->model = glms_scale(game_state->model, (vec3s){.5f, .5f, .5f});
-
     }
+
     //input
+    //--------------------------------------------------------------------------------------------------- 
     // GameControllerInput *input0 = &input->Controllers[0];
     for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
         if (input->Controllers[controller_index].IsAnalogue) {
@@ -207,24 +179,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             game_state->pos.y -= 0.01f;
         } 
     }
-    //update
-    //render
-    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
-    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-
-    // render start
-    glBindTexture(GL_TEXTURE_2D, game_state->tex);
-    glUseProgram(game_state->shaderProgram);
-    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), game_state->pos.x, game_state->pos.y, game_state->pos.z);
-    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), ((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f);
-    glUniform4f(glGetUniformLocation(game_state->shaderProgram, "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
-    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderProgram, "model"), 1, GL_FALSE, &game_state->model.m00);
-    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderProgram, "view"), 1, GL_FALSE, &game_state->view.m00);
-    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderProgram, "proj"), 1, GL_FALSE, &game_state->proj.m00);
     // rot += 0.1f;
     // vec3s a = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
     // vec3s b = (vec3s){0.f, input->Controllers[0].StickAverage.y, 0.f};
-    vec3s a = (vec3s){input->Controllers[1].StickAverage.x, -input->Controllers[1].StickAverage.y, 0.f};
+    vec3s a = (vec3s){input->Controllers[1].StickAverage.x, input->Controllers[1].StickAverage.y, 0.f};
     a = glms_vec3_normalize(a);
     printf("a = {%f, %f, %f}\n", a.x, a.y, a.z);
     // vec2s a = input->Controllers[1].StickAverage;
@@ -245,11 +203,20 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     printf("angle = %f\n", glm_deg(last_angle));
     printf("norm = %f\n", glms_vec3_norm(a));
     printf("dot = %f\n", glms_vec3_dot(a, b));
+
+    //update
+    //--------------------------------------------------------------------------------------------------- 
+    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), game_state->pos.x, game_state->pos.y, game_state->pos.z);
+    // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), ((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f);
+    glUniform4f(glGetUniformLocation(game_state->shaderProgram, "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderProgram, "model"), 1, GL_FALSE, &game_state->model.m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderProgram, "view"), 1, GL_FALSE, &game_state->view.m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderProgram, "proj"), 1, GL_FALSE, &game_state->proj.m00);
     game_state->model = glms_mat4_identity();
-    game_state->model = glms_translate(game_state->model, (vec3s){game_state->pos.x, game_state->pos.y, 0.f});
-    // game_state->model = glms_translate(game_state->model, (vec3s){0.f, 0.f, 0.f});
+    // game_state->model = glms_translate(game_state->model, (vec3s){game_state->pos.x, game_state->pos.y, 0.f});
+    game_state->model = glms_translate(game_state->model, (vec3s){0.f, 0.f, 0.f});
     // game_state->model = glms_rotate(game_state->model, 0.f, (vec3s){0.f, 1.f, 0.f});
-    game_state->model = glms_rotate(game_state->model, last_angle, (vec3s){0.f, 0.f, 1.f});
+    game_state->model = glms_rotate(game_state->model, last_angle, (vec3s){0.f, 0.f, -1.f});
     game_state->model = glms_scale(game_state->model, (vec3s){1.f, 1.f, 1.f});
     // printf("rot = %f\n", rot);
     // game_state->model = glms_translate(game_state->model, (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});
@@ -261,6 +228,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // glUniform1f(glGetUniformLocation(game_state->shaderProgram, "scl"), s);
     // // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), input->MousePos.x, 0.f, 0.f);
     // // glUniform3f(glGetUniformLocation(game_state->shaderProgram, "inputPos"), 0.f, 0.f, 0.f);
+
+    //render
+    //--------------------------------------------------------------------------------------------------- 
+    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+    glEnable(GL_DEPTH_TEST);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+
+    // render start
+    glBindTexture(GL_TEXTURE_2D, game_state->tex);
+    glUseProgram(game_state->shaderProgram);
     // glBindVertexArray(game_state->vao);
     // // glDrawArrays(GL_TRIANGLES, 0, 3);
     // glDrawElements(GL_TRIANGLES, 6, GL_UNSIGNED_INT, 0);
@@ -268,4 +245,5 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     glBindTexture(GL_TEXTURE_2D, game_state->tex);
     glDrawElements(GL_TRIANGLES, sizeofarray(circle_indices), GL_UNSIGNED_INT, 0);
     // render end
+    // swap handled by win32_njin
 }

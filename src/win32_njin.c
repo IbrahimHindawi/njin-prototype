@@ -290,14 +290,38 @@ internal void Win32ProcessKeyboardMessage(GameButtonState *new_state, bool is_do
 }
 
 internal f32 Win32ProcessXInputStickValue(SHORT value) {
-    f32 result = 0;
     const i32 deadzone = 8689;
-    if (value < -deadzone) {
-        result = (f32)value / 32768.f;
-    } else if (value > deadzone) {
-        result = (f32)value / 32767.f;
+    f32 result = 0;
+    if(value < -deadzone) {
+        result = (f32)((value + deadzone) / (32768.0f - deadzone));
     }
-    return result;
+    else if(value > deadzone) {
+        result = (f32)((value - deadzone) / (32767.0f - deadzone));
+    }
+    return(result);
+}
+
+internal vec2s Win32ProcessXInputStickValueVector(SHORT x, SHORT y) {
+    vec2s input = {x, y};
+    vec2s result = {0.f};
+    f32 magnitude = glms_vec2_norm(input);
+    f32 nx = x / magnitude;
+    f32 ny = y / magnitude;
+    f32 normalized_magnitude = 0;
+    const i32 deadzone = 8689;
+    if (magnitude > deadzone) {
+        if (magnitude > 32767.f) {
+            magnitude = 32767.f;
+        }
+        magnitude -= deadzone;
+        result = (vec2s){x, y};
+        normalized_magnitude = magnitude / (32767.f - deadzone);
+    } else {
+        magnitude = 0.f;
+        normalized_magnitude = 0.f;
+        result = (vec2s){0.f};
+    }
+    return(result);
 }
 
 internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardController) {
@@ -532,8 +556,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
                             new_controller->IsConnected = true;
                             new_controller->IsAnalogue = true;
-                            new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
-                            new_controller->StickAverage.y = Win32ProcessXInputStickValue(pad->sThumbLY);
+                            vec2s input_vector = Win32ProcessXInputStickValueVector(pad->sThumbLX, pad->sThumbLY);
+                            new_controller->StickAverage.x = input_vector.x;
+                            new_controller->StickAverage.y = input_vector.y;
+                            // new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
+                            // new_controller->StickAverage.y = Win32ProcessXInputStickValue(pad->sThumbLY);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->X, XINPUT_GAMEPAD_X, &new_controller->X);
