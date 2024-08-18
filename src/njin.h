@@ -5,6 +5,7 @@
 
 #include <cglm/struct.h>
 #include <core.h>
+#include <hkArray.h>
 
 // structdef(vec2) { f32 x; f32 y; };
 // structdef(vec3) { f32 x; f32 y; f32 z; };
@@ -38,17 +39,27 @@ structdef(GameMemory) {
     bool Initialized;
 };
 
+/*
+structdef(GameStateArchetype) {
+
+};
+
+structdef(GfxStateArchetype) {
+
+};
+*/
+
 structdef(GameState) {
-    mat4s model;
     mat4s view;
     mat4s proj;
-    vec3s pos;
-    vec3s rot;
-    vec3s scl;
-    f32 angle;
-    u32 vao;
-    u32 shaderProgram;
-    u32 tex;
+    hkArray_mat4s models;
+    hkArray_vec3s positions;
+    hkArray_vec3s rotations;
+    hkArray_vec3s scales;
+    hkArray_f32 angles;
+    hkArray_u32 vaos;
+    hkArray_u32 shaderPrograms;
+    hkArray_u32 textures;
 };
 
 structdef(GameClocks) {

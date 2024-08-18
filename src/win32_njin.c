@@ -13,6 +13,16 @@
 
 #define _CONSOLE
 
+// haikal metaprogramming monomorphization
+//---------------------------------------------------------------------------------------------------
+// haikal@hkArray:mat4s
+// haikal@hkArray:vec3s
+// haikal@hkArray:f32
+// haikal@hkArray:u32
+
+#define HKARRAY_IMPL
+#include <hkArray.h>
+
 #include "njin.c"
 #include "win32_njin.h"
 
@@ -556,11 +566,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
                             new_controller->IsConnected = true;
                             new_controller->IsAnalogue = true;
-                            vec2s input_vector = Win32ProcessXInputStickValueVector(pad->sThumbLX, pad->sThumbLY);
-                            new_controller->StickAverage.x = input_vector.x;
-                            new_controller->StickAverage.y = input_vector.y;
-                            // new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
-                            // new_controller->StickAverage.y = Win32ProcessXInputStickValue(pad->sThumbLY);
+                            // rework this code for proper deadzone without axial lock
+                            // rather, enforce radial deadzone, !Win32ProcessXInputStickValue()!
+                            // vec2s input_vector = Win32ProcessXInputStickValueVector(pad->sThumbLX, pad->sThumbLY);
+                            // new_controller->StickAverage.x = input_vector.x;
+                            // new_controller->StickAverage.y = input_vector.y;
+                            new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
+                            new_controller->StickAverage.y = Win32ProcessXInputStickValue(pad->sThumbLY);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->X, XINPUT_GAMEPAD_X, &new_controller->X);
