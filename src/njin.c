@@ -155,13 +155,17 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         game_state->vaos.data[EntityIdHero] = MeshVAOArray[Circle];
         game_state->scales.data[EntityIdHero] = (vec3s){1.f, 1.f, 1.f};
         shaderCreate(&game_state->shaderPrograms.data[EntityIdHero], "resources/dbg.vert", "resources/dbg.frag");
-        textureCreate(&game_state->textures.data[EntityIdHero], "resources/white.jpg");
+        // shaderCreate(&game_state->shaderPrograms.data[EntityIdHero], "resources/simple.vert", "resources/simple.frag");
+        textureCreate(&game_state->textures.data[EntityIdStatic], "resources/white.jpg");
+        // textureCreate(&game_state->textures.data[EntityIdHero], "resources/lowres.jpg");
 
         game_state->vaos.data[EntityIdStatic] = MeshVAOArray[Circle];
         game_state->positions.data[EntityIdStatic] = (vec3s){0.f, 4.f, 0.f};
         game_state->scales.data[EntityIdStatic] = (vec3s){2.f, 2.f, 2.f};
         shaderCreate(&game_state->shaderPrograms.data[EntityIdStatic], "resources/dbg.vert", "resources/dbg.frag");
+        // shaderCreate(&game_state->shaderPrograms.data[EntityIdStatic], "resources/simple.vert", "resources/simple.frag");
         textureCreate(&game_state->textures.data[EntityIdStatic], "resources/white.jpg");
+        // textureCreate(&game_state->textures.data[EntityIdStatic], "resources/lowres.jpg");
 
         // shaderCreate(&game_state->shaderPrograms.data[EntityIdHero], "resources/simple.vert", "resources/simple.frag");
         // textureCreate(&game_state->textures.data[EntityIdHero], "resources/container.jpg");
