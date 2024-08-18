@@ -3,9 +3,9 @@
 #include <glad/gl.h>
 
 #include "models/circle.h"
-#define TotalEntityCount 1024
+#define TotalEntityCount 32
 #define HeroEntityId 0
-#define StaticEntityId 0
+#define StaticEntityId 1
 
 // sops
 //---------------------------------------------------------------------------------------------------
@@ -156,6 +156,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         shaderCreate(&game_state->shaderPrograms.data[HeroEntityId], "resources/dbg.vert", "resources/dbg.frag");
         textureCreate(&game_state->textures.data[HeroEntityId], "resources/white.jpg");
 
+        game_state->vaos.data[StaticEntityId] = MeshVAOArray[Circle];
+        shaderCreate(&game_state->shaderPrograms.data[StaticEntityId], "resources/dbg.vert", "resources/dbg.frag");
+        textureCreate(&game_state->textures.data[StaticEntityId], "resources/white.jpg");
+
         // shaderCreate(&game_state->shaderPrograms.data[HeroEntityId], "resources/simple.vert", "resources/simple.frag");
         // textureCreate(&game_state->textures.data[HeroEntityId], "resources/container.jpg");
         // textureCreate(&game_state->textures.data[HeroEntityId], "resources/lowres.jpg");
@@ -226,15 +230,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "inputPos"), game_state->positions.data[HeroEntityId].x, game_state->positions.data[HeroEntityId].y, game_state->positions.data[HeroEntityId].z);
     // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "inputPos"), ((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f);
-    glUniform4f(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
-    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "model"), 1, GL_FALSE, &game_state->models.data[HeroEntityId].m00);
-    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "view"), 1, GL_FALSE, &game_state->view.m00);
-    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "proj"), 1, GL_FALSE, &game_state->proj.m00);
+
+    // hero
     game_state->models.data[HeroEntityId] = glms_mat4_identity();
     // game_state->models.data[HeroEntityId] = glms_translate(game_state->models.data[HeroEntityId], (vec3s){0.f, 0.f, 0.f});
     game_state->models.data[HeroEntityId] = glms_translate(game_state->models.data[HeroEntityId], (vec3s){game_state->positions.data[HeroEntityId].x, game_state->positions.data[HeroEntityId].y, 0.f});
     game_state->models.data[HeroEntityId] = glms_rotate(game_state->models.data[HeroEntityId], game_state->angles.data[HeroEntityId], (vec3s){0.f, 0.f, -1.f});
     game_state->models.data[HeroEntityId] = glms_scale(game_state->models.data[HeroEntityId], (vec3s){1.f, 1.f, 1.f});
+
+    // static
+    game_state->models.data[StaticEntityId] = glms_mat4_identity();
+    game_state->models.data[StaticEntityId] = glms_translate(game_state->models.data[StaticEntityId], (vec3s){0.f, 0.f, 0.f});
+    game_state->models.data[StaticEntityId] = glms_rotate(game_state->models.data[StaticEntityId], 0.f, (vec3s){0.f, 0.f, -1.f});
+    game_state->models.data[StaticEntityId] = glms_scale(game_state->models.data[StaticEntityId], (vec3s){2.f, 2.f, 2.f});
+
+    // mouse deprojection
     // printf("rot = %f\n", rot);
     // game_state->models.data[HeroEntityId] = glms_translate(game_state->models.data[HeroEntityId], (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});
     // game_state->models.data[HeroEntityId] = glms_translate(game_state->models.data[HeroEntityId], game_state->positions.data[HeroEntityId]);
@@ -254,8 +264,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
     glBindTexture(GL_TEXTURE_2D, game_state->textures.data[HeroEntityId]);
     glUseProgram(game_state->shaderPrograms.data[HeroEntityId]);
+    glUniform4f(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "model"), 1, GL_FALSE, &game_state->models.data[HeroEntityId].m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "view"), 1, GL_FALSE, &game_state->view.m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[HeroEntityId], "proj"), 1, GL_FALSE, &game_state->proj.m00);
     glBindVertexArray(game_state->vaos.data[HeroEntityId]);
     glDrawElements(GL_TRIANGLES, sizeofarray(circle_indices), GL_UNSIGNED_INT, 0);
 
-    // swap handled by win32_njin
+    glBindTexture(GL_TEXTURE_2D, game_state->textures.data[StaticEntityId]);
+    glUseProgram(game_state->shaderPrograms.data[StaticEntityId]);
+    glUniform4f(glGetUniformLocation(game_state->shaderPrograms.data[StaticEntityId], "Color"), 0.0f, 0.0f, 1.0f, 1.0f);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[StaticEntityId], "model"), 1, GL_FALSE, &game_state->models.data[StaticEntityId].m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[StaticEntityId], "view"), 1, GL_FALSE, &game_state->view.m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[StaticEntityId], "proj"), 1, GL_FALSE, &game_state->proj.m00);
+    glBindVertexArray(game_state->vaos.data[StaticEntityId]);
+    glDrawElements(GL_TRIANGLES, sizeofarray(circle_indices), GL_UNSIGNED_INT, 0);
+
+    return;
 }
