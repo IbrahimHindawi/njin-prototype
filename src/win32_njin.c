@@ -19,6 +19,7 @@
 // haikal@hkArray:vec3s
 // haikal@hkArray:f32
 // haikal@hkArray:u32
+// haikal@hkArray:i32
 
 #define HKARRAY_IMPL
 #include <hkArray.h>
@@ -204,7 +205,7 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
         return -1;
     }
     // Set the pixel format for the device context:
-    PIXELFORMATDESCRIPTOR pfd = { };
+    PIXELFORMATDESCRIPTOR pfd = {0};
     pfd.nSize = sizeof(pfd);
     pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);  // Set the size of the PFD to the size of the class
     pfd.dwFlags = PFD_DOUBLEBUFFER | PFD_SUPPORT_OPENGL | PFD_DRAW_TO_WINDOW;   // Enable double buffering, opengl support and drawing to a window
@@ -615,8 +616,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                                 }
                             }
                             
-                            f32 TestSecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter,
-                                                                                       Win32GetWallClock());
+                            f32 TestSecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter, Win32GetWallClock());
                             if(TestSecondsElapsedForFrame < TargetSecondsPerFrame)
                             {
                                 // TODO(casey): LOG MISSED SLEEP HERE
@@ -624,8 +624,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             
                             while(SecondsElapsedForFrame < TargetSecondsPerFrame)
                             {
-                                SecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter,
-                                                                                Win32GetWallClock());
+                                SecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter, Win32GetWallClock());
                             }
                         }
                         else

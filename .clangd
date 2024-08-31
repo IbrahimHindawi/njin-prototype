@@ -1,2 +1,4 @@
 CompileFlags:
   Add: [ -xc, -xc-header ]
+Diagnostics:
+  Suppress: missing-braces
