@@ -499,7 +499,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
 	printf("njin initialized\n");
 	if (RegisterClass(&wndclass)) {
-        window_handle = CreateWindow(window_title, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
+        // window_handle = CreateWindow(window_title, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
+        window_handle = CreateWindow(window_title, window_title, window_style, 400, 200, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
         HDC hdc = GetDC(window_handle);
         initOpenGL(window_handle, hdc);
         ShowWindow(window_handle, nShowCmd);

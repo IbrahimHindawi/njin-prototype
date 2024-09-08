@@ -62,6 +62,7 @@ structdef(GameState) {
     hkArray_u32 vaos;
     hkArray_u32 shaderPrograms;
     hkArray_u32 textures;
+    hkArray_u32 shapes;
 };
 
 structdef(GameClocks) {
