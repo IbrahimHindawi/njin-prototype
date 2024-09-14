@@ -235,7 +235,7 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
     f32 dist = sqrt((distx * distx) + (disty * disty));
     // printf("dist = %f\n", dist);
     f32 r0r1 = game_state->scales.data[entity_a].x * .5f + game_state->scales.data[entity_b].x * .5f;
-    printf("r0r1 = %f\n", r0r1);
+    // printf("r0r1 = %f\n", r0r1);
     localpersist bool bccoll = false;
     if (dist <= game_state->scales.data[entity_a].x) {
         bccoll = true;
@@ -245,10 +245,10 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
         vec3s np0p1 = glms_vec3_normalize(p0p1);
         vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
         game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
-        printf("bccoll = %d\n", bccoll);
+        // printf("bccoll = %d\n", bccoll);
     } else {
         bccoll = false;
-        printf("bccoll = %d\n", bccoll);
+        // printf("bccoll = %d\n", bccoll);
     }
 }
 
@@ -373,29 +373,36 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // GameControllerInput *input0 = &input->Controllers[0];
     for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
+        const f32 speed = .01f;
         if (input->Controllers[controller_index].IsAnalogue) {
-            game_state->velocities.data[EntityHero].x = input->Controllers[controller_index].StickAverage.x * .1f;
-            game_state->velocities.data[EntityHero].y = input->Controllers[controller_index].StickAverage.y * .1f;
-        } else {
+            game_state->velocities.data[EntityHero].x = input->Controllers[controller_index].StickAverage.x * speed;
+            game_state->velocities.data[EntityHero].y = input->Controllers[controller_index].StickAverage.y * speed;
         }
-        if(input->Controllers[controller_index].Left.EndedDown) {
-            // printf("on\n");
-            // game_state->positions.data[EntityHero].x -= 0.01f;
-        } 
-        if (input->Controllers[controller_index].Right.EndedDown) {
-            // game_state->positions.data[EntityHero].x += 0.01f;
-        } 
-        if (input->Controllers[controller_index].Up.EndedDown) {
-            // game_state->positions.data[EntityHero].y += 0.01f;
+        // game_state->velocities.data[EntityHero].x = -speed * (f32)(input->Controllers[0].Left.EndedDown);
+        // game_state->velocities.data[EntityHero].x = speed * (f32)(input->Controllers[0].Right.EndedDown);
+        // game_state->velocities.data[EntityHero].y = -speed * (f32)(input->Controllers[0].Down.EndedDown);
+        // game_state->velocities.data[EntityHero].y = speed * (f32)(input->Controllers[0].Up.EndedDown);
+        // run only on index zero (which is keyboard)
+        game_state->velocities.data[EntityHero].x = 0.f;
+        game_state->velocities.data[EntityHero].y = 0.f;
+        if (input->Controllers[0].Left.EndedDown) {
+            game_state->velocities.data[EntityHero].x = -speed;
         }
-        if (input->Controllers[controller_index].Down.EndedDown) {
-            // game_state->positions.data[EntityHero].y -= 0.01f;
-        } 
+        if (input->Controllers[0].Right.EndedDown) {
+            game_state->velocities.data[EntityHero].x = speed;
+        }
+        if (input->Controllers[0].Up.EndedDown) {
+            game_state->velocities.data[EntityHero].y = speed;
+        }
+        if (input->Controllers[0].Down.EndedDown) {
+            game_state->velocities.data[EntityHero].y = -speed;
+        }
     }
     // rot += 0.1f;
     // vec3s a = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
     // vec3s b = (vec3s){0.f, input->Controllers[0].StickAverage.y, 0.f};
-    vec3s a = (vec3s){ input->Controllers[1].StickAverage.x, input->Controllers[1].StickAverage.y, 0.f };
+    // vec3s a = (vec3s){ input->Controllers[1].StickAverage.x, input->Controllers[1].StickAverage.y, 0.f };
+    vec3s a = (vec3s){ game_state->velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, 0.f };
     a = glms_vec3_normalize(a);
     // printf("a = {%f, %f, %f}\n", a.x, a.y, a.z);
     // vec2s a = input->Controllers[1].StickAverage;
