@@ -10,6 +10,7 @@
 #define EntityStatic 1
 #define EntityStatic2 2
 #define EntityStatic3 3
+#define EntityStatic4 4
 
 // sops
 //---------------------------------------------------------------------------------------------------
@@ -219,8 +220,6 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
     f32 ry = game_state->positions.data[entity_b].y - game_state->scales.data[entity_b].y;
     f32 rw = game_state->scales.data[entity_b].x * 2.f;
     f32 rh = game_state->scales.data[entity_b].y * 2.f;
-    // f32 rw = game_state->scales.data[entity_b].x;
-    // f32 rh = game_state->scales.data[entity_b].y;
     if (cx < rx) {
         testx = rx;
     } else if (cx > rx + rw) {
@@ -231,13 +230,21 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
     } else if (cy > ry + rh) {
         testy = ry + rh;
     }
-    f32 distx = cx-testx;
-    f32 disty = cy-testy;
-    f32 dist = sqrt( (distx * distx) + (disty * disty));
+    f32 distx = cx - testx;
+    f32 disty = cy - testy;
+    f32 dist = sqrt((distx * distx) + (disty * disty));
     // printf("dist = %f\n", dist);
+    f32 r0r1 = game_state->scales.data[entity_a].x * .5f + game_state->scales.data[entity_b].x * .5f;
+    printf("r0r1 = %f\n", r0r1);
     localpersist bool bccoll = false;
-    if (dist <= 1.f) {
+    if (dist <= game_state->scales.data[entity_a].x) {
         bccoll = true;
+        f32 impulse = r0r1 - dist;
+        // f32 impulse = 1.f - dist;
+        vec3s p0p1 = glms_vec3_sub(game_state->positions.data[entity_a], game_state->positions.data[entity_b]);
+        vec3s np0p1 = glms_vec3_normalize(p0p1);
+        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
+        game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
         printf("bccoll = %d\n", bccoll);
     } else {
         bccoll = false;
@@ -330,6 +337,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         textureCreate(&game_state->textures.data[EntityStatic3], "resources/white.jpg");
         // shaderCreate(&game_state->shaderPrograms.data[EntityStatic3], "resources/simple.vert", "resources/simple.frag");
         // textureCreate(&game_state->textures.data[EntityStatic3], "resources/lowres.jpg");
+
+        // object
+        game_state->vaos.data[EntityStatic4] = MeshVAOArray[Box];
+        game_state->positions.data[EntityStatic4] = (vec3s){4.f, 2.f, 0.f};
+        game_state->scales.data[EntityStatic4] = (vec3s){1.f, 1.f, 1.f};
+        game_state->speeds.data[EntityStatic4] = .0f;
+        game_state->shapes.data[EntityStatic4] = ShapeBox;
+        shaderCreate(&game_state->shaderPrograms.data[EntityStatic4], "resources/dbg.vert", "resources/dbg.frag");
+        textureCreate(&game_state->textures.data[EntityStatic4], "resources/white.jpg");
 
         // shaderCreate(&game_state->shaderPrograms.data[EntityHero], "resources/simple.vert", "resources/simple.frag");
         // textureCreate(&game_state->textures.data[EntityHero], "resources/container.jpg");
@@ -425,17 +441,23 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     game_state->models.data[EntityStatic3] = glms_translate(game_state->models.data[EntityStatic3], game_state->positions.data[EntityStatic3]);
     game_state->models.data[EntityStatic3] = glms_rotate(game_state->models.data[EntityStatic3], 0.f, (vec3s){0.f, 0.f, -1.f});
     game_state->models.data[EntityStatic3] = glms_scale(game_state->models.data[EntityStatic3], game_state->scales.data[EntityStatic3]);
+    // static
+    game_state->models.data[EntityStatic4] = glms_mat4_identity();
+    game_state->models.data[EntityStatic4] = glms_translate(game_state->models.data[EntityStatic4], game_state->positions.data[EntityStatic4]);
+    game_state->models.data[EntityStatic4] = glms_rotate(game_state->models.data[EntityStatic4], 0.f, (vec3s){0.f, 0.f, -1.f});
+    game_state->models.data[EntityStatic4] = glms_scale(game_state->models.data[EntityStatic4], game_state->scales.data[EntityStatic4]);
 
     // collisions
     // collide_circles(game_state, EntityHero, EntityStatic);
-    for (int i = 0; i < 4; ++i) {
-        for (int j = 0; j < 4; ++j) {
+    for (int i = 0; i < 5; ++i) {
+        for (int j = 0; j < 5; ++j) {
             // collide_circles_single(game_state, i, j);
             collide(game_state, i, j);
         }
     }
     // collide_circles(game_state, EntityStatic, EntityHero);
     // collide_circles(game_state, EntityStatic2, EntityHero);
+    // printf("{%f, %f, %f}\n", game_state->positions.data[EntityHero].x, game_state->positions.data[EntityHero].y, game_state->positions.data[EntityHero].z);
 
     // integration
     for (int i = 0; i < TotalEntityCount; ++i) {
@@ -495,6 +517,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[EntityStatic3], "view"), 1, GL_FALSE, &game_state->view.m00);
     glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[EntityStatic3], "proj"), 1, GL_FALSE, &game_state->proj.m00);
     glBindVertexArray(game_state->vaos.data[EntityStatic3]);
+    glDrawElements(GL_TRIANGLES, sizeofarray(circle_indices), GL_UNSIGNED_INT, 0);
+
+    glBindTexture(GL_TEXTURE_2D, game_state->textures.data[EntityStatic4]);
+    glUseProgram(game_state->shaderPrograms.data[EntityStatic4]);
+    glUniform4f(glGetUniformLocation(game_state->shaderPrograms.data[EntityStatic4], "Color"), 0.0f, 0.0f, 1.0f, 1.0f);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[EntityStatic4], "model"), 1, GL_FALSE, &game_state->models.data[EntityStatic4].m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[EntityStatic4], "view"), 1, GL_FALSE, &game_state->view.m00);
+    glUniformMatrix4fv(glGetUniformLocation(game_state->shaderPrograms.data[EntityStatic4], "proj"), 1, GL_FALSE, &game_state->proj.m00);
+    glBindVertexArray(game_state->vaos.data[EntityStatic4]);
     glDrawElements(GL_TRIANGLES, sizeofarray(circle_indices), GL_UNSIGNED_INT, 0);
 
     return;
