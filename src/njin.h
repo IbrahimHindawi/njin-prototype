@@ -60,6 +60,7 @@ structdef(GameState) {
     hkArray_f32 angles;
     hkArray_f32 speeds;
     hkArray_u32 vaos;
+    hkArray_u32 idxcounts;
     hkArray_u32 shaderPrograms;
     hkArray_u32 textures;
     hkArray_u32 shapes;
