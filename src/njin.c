@@ -8,8 +8,8 @@
 // sops
 //---------------------------------------------------------------------------------------------------
 enum MeshName {
-    Circle,
-    Box,
+    MeshCircle,
+    MeshBox,
     MeshCount
 };
 
@@ -288,17 +288,16 @@ i32 entityData_add(EntityData *entity_data) {
 
 EntityData entity_data;
 
-#define entityData_config(EntityID, PosX, PosY, PosZ) \
+#define entityData_config(EntityID, PosX, PosY, PosZ, Model) \
     EntityID = entityData_add(&entity_data); \
-    game_state->vaos.data[EntityID] = MeshVAOArray[Box]; \
-    game_state->idxcounts.data[EntityID] = MeshRawDataArray[Box].indices_count; \
+    game_state->vaos.data[EntityID] = MeshVAOArray[(Mesh##Model)]; \
+    game_state->idxcounts.data[EntityID] = MeshRawDataArray[(Mesh##Model)].indices_count; \
     game_state->positions.data[EntityID] = (vec3s){(PosX), (PosY), (PosZ)}; \
     game_state->scales.data[EntityID] = (vec3s){1.f, 1.f, 1.f}; \
     game_state->speeds.data[EntityID] = .0f; \
-    game_state->shapes.data[EntityID] = ShapeBox; \
+    game_state->shapes.data[EntityID] = Shape##Model; \
     shaderCreate(&game_state->shaderPrograms.data[EntityID], "resources/dbg.vert", "resources/dbg.frag"); \
     textureCreate(&game_state->textures.data[EntityID], "resources/white.jpg"); \
-
 
 // game
 //---------------------------------------------------------------------------------------------------
@@ -323,16 +322,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         game_state->textures = hkArray_u32_create(MaxEntityAllocCount);   
         game_state->shapes = hkArray_u32_create(MaxEntityAllocCount);   
 
-        MeshRawDataArray[Circle] = MeshDataInitialize(circle_vertices, sizeofarray(circle_vertices), circle_indices, sizeofarray(circle_indices));
-        MeshVAOGen(&MeshVAOArray[Circle], &MeshRawDataArray[Circle]);
+        MeshRawDataArray[MeshCircle] = MeshDataInitialize(circle_vertices, sizeofarray(circle_vertices), circle_indices, sizeofarray(circle_indices));
+        MeshVAOGen(&MeshVAOArray[MeshCircle], &MeshRawDataArray[MeshCircle]);
 
-        MeshRawDataArray[Box] = MeshDataInitialize(box_vertices, sizeofarray(box_vertices), box_indices, sizeofarray(box_indices));
-        MeshVAOGen(&MeshVAOArray[Box], &MeshRawDataArray[Box]);
+        MeshRawDataArray[MeshBox] = MeshDataInitialize(box_vertices, sizeofarray(box_vertices), box_indices, sizeofarray(box_indices));
+        MeshVAOGen(&MeshVAOArray[MeshBox], &MeshRawDataArray[MeshBox]);
 
         // hero
         EntityHero = entityData_add(&entity_data);
-        game_state->vaos.data[EntityHero] = MeshVAOArray[Circle];
-        game_state->idxcounts.data[EntityHero] = MeshRawDataArray[Circle].indices_count;
+        game_state->vaos.data[EntityHero] = MeshVAOArray[MeshCircle];
+        game_state->idxcounts.data[EntityHero] = MeshRawDataArray[MeshCircle].indices_count;
         game_state->positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
         game_state->scales.data[EntityHero] = (vec3s){1.f, 1.f, 1.f};
         game_state->speeds.data[EntityHero] = .2f;
@@ -344,8 +343,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         // circle
         EntityStatic1 = entityData_add(&entity_data);
-        game_state->vaos.data[EntityStatic1] = MeshVAOArray[Circle];
-        game_state->idxcounts.data[EntityStatic1] = MeshRawDataArray[Circle].indices_count;
+        game_state->vaos.data[EntityStatic1] = MeshVAOArray[MeshCircle];
+        game_state->idxcounts.data[EntityStatic1] = MeshRawDataArray[MeshCircle].indices_count;
         game_state->positions.data[EntityStatic1] = (vec3s){0.f, 40.f, 0.f};
         game_state->scales.data[EntityStatic1] = (vec3s){2.f, 2.f, 2.f};
         game_state->speeds.data[EntityStatic1] = .0f;
@@ -357,11 +356,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         // circle
         EntityStatic2 = entityData_add(&entity_data);
-        game_state->vaos.data[EntityStatic2] = MeshVAOArray[Circle];
-        game_state->idxcounts.data[EntityStatic2] = MeshRawDataArray[Circle].indices_count;
-        game_state->positions.data[EntityStatic2] = (vec3s){0.f, -40.f, 0.f};
-        game_state->scales.data[EntityStatic2] = (vec3s){2.f, 2.f, 2.f};
-        game_state->speeds.data[EntityStatic2] = .1f;
+        game_state->vaos.data[EntityStatic2] = MeshVAOArray[MeshCircle];
+        game_state->idxcounts.data[EntityStatic2] = MeshRawDataArray[MeshCircle].indices_count;
+        game_state->positions.data[EntityStatic2] = (vec3s){0.f, -3.f, 0.f};
+        game_state->scales.data[EntityStatic2] = (vec3s){1.5f, 1.5f, 1.5f};
+        game_state->speeds.data[EntityStatic2] = .0f;
         game_state->shapes.data[EntityStatic2] = ShapeCircle;
         shaderCreate(&game_state->shaderPrograms.data[EntityStatic2], "resources/dbg.vert", "resources/dbg.frag");
         textureCreate(&game_state->textures.data[EntityStatic2], "resources/white.jpg");
@@ -370,8 +369,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         // box
         EntityBox0 = entityData_add(&entity_data);
-        game_state->vaos.data[EntityBox0] = MeshVAOArray[Box];
-        game_state->idxcounts.data[EntityBox0] = MeshRawDataArray[Box].indices_count;
+        game_state->vaos.data[EntityBox0] = MeshVAOArray[MeshBox];
+        game_state->idxcounts.data[EntityBox0] = MeshRawDataArray[MeshBox].indices_count;
         game_state->positions.data[EntityBox0] = (vec3s){0.f, 4.f, 0.f};
         game_state->scales.data[EntityBox0] = (vec3s){1.f, 1.f, 1.f};
         game_state->speeds.data[EntityBox0] = .0f;
@@ -381,15 +380,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // shaderCreate(&game_state->shaderPrograms.data[EntityBox0], "resources/simple.vert", "resources/simple.frag");
         // textureCreate(&game_state->textures.data[EntityBox0], "resources/lowres.jpg");
 
-        entityData_config(EntityBox1,  4.0f, 0.f, 0.f);
-        entityData_config(EntityBox2,  4.0f, 2.f, 0.f);
-        entityData_config(EntityBox3,  4.0f, 4.f, 0.f);
-        entityData_config(EntityBox4, -4.0f, 0.f, 0.f);
-        entityData_config(EntityBox5, -4.0f, 2.f, 0.f);
-        entityData_config(EntityBox6, -4.0f, 4.f, 0.f);
-        // shaderCreate(&game_state->shaderPrograms.data[EntityHero], "resources/simple.vert", "resources/simple.frag");
-        // textureCreate(&game_state->textures.data[EntityHero], "resources/container.jpg");
-        // textureCreate(&game_state->textures.data[EntityHero], "resources/lowres.jpg");
+        entityData_config(EntityBox1,  4.0f, 0.f, 0.f, Box);
+        entityData_config(EntityBox2,  4.0f, 2.f, 0.f, Box);
+        entityData_config(EntityBox3,  4.0f, 4.f, 0.f, Box);
+        entityData_config(EntityBox4, -4.0f, 0.f, 0.f, Box);
+        entityData_config(EntityBox5, -4.0f, 2.f, 0.f, Box);
+        entityData_config(EntityBox6, -4.0f, 4.f, 0.f, Box);
 
         for (int i = 0; i < entity_data.MaxEntityCount; ++i) {
             game_state->models.data[i] = glms_mat4_identity();
