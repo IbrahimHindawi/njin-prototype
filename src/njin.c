@@ -186,7 +186,7 @@ void collide_circles_single(GameState *game_state, i32 entity_a, i32 entity_b) {
         coll = true;
         f32 impulse = r0r1 - dist;
         vec3s np0p1 = glms_vec3_normalize(p0p1);
-        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
+        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse * 4.f);
         // game_state->positions.data[entity_a] = glms_vec3_add(game_state->positions.data[entity_a], impulse_vec);
         game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
 
@@ -237,7 +237,25 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
         // f32 impulse = 1.f - dist;
         vec3s p0p1 = glms_vec3_sub(game_state->positions.data[entity_a], game_state->positions.data[entity_b]);
         vec3s np0p1 = glms_vec3_normalize(p0p1);
-        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
+        // vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
+        // printf("np0p1 = {%f, %f, %f}\n", np0p1.x, np0p1.y, np0p1.z);
+        vec3s ortho = (vec3s){0.f, 0.f, 0.f};
+        const f32 threshold = .85f;
+        if (np0p1.x > threshold) {
+            ortho.x = 1.f;
+        } else if (np0p1.x < -threshold) {
+            ortho.x = -1.f;
+        } else if (np0p1.y > threshold) {
+            ortho.y = 1.f;
+        } else if (np0p1.y < -threshold) {
+            ortho.y = -1.f;
+        } else {
+            ortho.x = np0p1.x;
+            ortho.y = np0p1.y;
+            ortho.z = np0p1.z;
+        }
+        // printf("ortho = {%f, %f, %f}\n", ortho.x, ortho.y, ortho.z);
+        vec3s impulse_vec = glms_vec3_scale(ortho, impulse);
         game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
         // printf("bccoll = %d\n", bccoll);
     } else {
