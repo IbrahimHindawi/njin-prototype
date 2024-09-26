@@ -226,7 +226,7 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
     }
     f32 distx = cx - testx;
     f32 disty = cy - testy;
-    f32 dist = sqrt((distx * distx) + (disty * disty));
+    f32 dist = (f32)sqrt((distx * distx) + (disty * disty));
     // printf("dist = %f\n", dist);
     f32 r0r1 = game_state->scales.data[entity_a].x * .5f + game_state->scales.data[entity_b].x * .5f;
     // printf("r0r1 = %f\n", r0r1);
@@ -476,6 +476,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
     //update
     //--------------------------------------------------------------------------------------------------- 
+    game_state->view = glms_mat4_identity();
+    // game_state->view = glms_mat4_mul(game_state->view, game_state->models.data[EntityHero]);
+    // game_state->view = glms_translate(game_state->view, (vec3s){0.f, 0.f, -15.f});
+    // game_state->view = glms_rotate(game_state->view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
+
+    game_state->view = glms_rotate(game_state->view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
+    // game_state->view = glms_rotate(game_state->view, glm_rad(-45.f), (vec3s){0.f, 0.f, 1.f});
+    game_state->view = glms_translate(game_state->view, (vec3s){-game_state->positions.data[EntityHero].x, -game_state->positions.data[EntityHero].y + 10.f, -10.f});
+    game_state->view = glms_scale(game_state->view, (vec3s){1.f, 1.f, 1.f});
+
     // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), game_state->positions.data[EntityHero].x, game_state->positions.data[EntityHero].y, game_state->positions.data[EntityHero].z);
     // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), ((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f);
     for (i32 i = 0; i < entity_data.MaxEntityCount; ++i) {

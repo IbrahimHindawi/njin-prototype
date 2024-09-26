@@ -271,7 +271,7 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
 //WIN32
 //---------------------------------------------------------------------------------------------------
 inline f32 RoundReal32ToInt32(f32 Real32) {
-    f32 Result = _mm_cvtss_si32(_mm_set_ss(Real32));
+    f32 Result = (f32)_mm_cvtss_si32(_mm_set_ss(Real32));
     return(Result);
 }
 
@@ -657,7 +657,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 #endif
                     f32 MeasuredSecondsPerFrame = Win32GetSecondsElapsed(LastCounter, EndCounter);
                     f32 ExactTargetFramesPerUpdate = MeasuredSecondsPerFrame * (f32)MonitorRefreshHz;
-                    u32 NewExpectedFramesPerUpdate = RoundReal32ToInt32(ExactTargetFramesPerUpdate);
+                    u32 NewExpectedFramesPerUpdate = (u32)RoundReal32ToInt32(ExactTargetFramesPerUpdate);
                     ExpectedFramesPerUpdate = NewExpectedFramesPerUpdate;
                     
                     TargetSecondsPerFrame = MeasuredSecondsPerFrame;
