@@ -186,9 +186,10 @@ void collide_circles_single(GameState *game_state, i32 entity_a, i32 entity_b) {
         coll = true;
         f32 impulse = r0r1 - dist;
         vec3s np0p1 = glms_vec3_normalize(p0p1);
-        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse * 4.f);
-        // game_state->positions.data[entity_a] = glms_vec3_add(game_state->positions.data[entity_a], impulse_vec);
-        game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
+        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
+        // update pos vs vel
+        // game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
+        game_state->positions.data[entity_a] = glms_vec3_add(game_state->positions.data[entity_a], impulse_vec);
 
         // impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
         // game_state->velocities.data[entity_b] = glms_vec3_add(game_state->velocities.data[entity_b], impulse_vec);
@@ -256,7 +257,9 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
         }
         // printf("ortho = {%f, %f, %f}\n", ortho.x, ortho.y, ortho.z);
         vec3s impulse_vec = glms_vec3_scale(ortho, impulse);
-        game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
+        // update pos vs vel
+        // game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
+        game_state->positions.data[entity_a] = glms_vec3_add(game_state->positions.data[entity_a], impulse_vec);
         // printf("bccoll = %d\n", bccoll);
     } else {
         bccoll = false;
