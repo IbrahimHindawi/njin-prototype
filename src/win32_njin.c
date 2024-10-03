@@ -352,9 +352,9 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                 bool is_down = ((message.lParam & (1 << 31)) == 0);
                 if (was_down != is_down) {
                     if (vkcode == VK_ESCAPE) {
-                        printf("njin shut down\n");
-                        running = false;
                         Win32ProcessKeyboardMessage(&KeyboardController->Start, is_down);
+                        running = false;
+                        printf("njin::shut down\n");
                     } else if (vkcode == 'W') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
                         // printf("w: ");
@@ -392,7 +392,7 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                     bool alt_key_was_down = (message.lParam & (1 << 29));
                     if((vkcode == VK_F4) && alt_key_was_down)
                     {
-                        printf("njin shut down\n");
+                        printf("njin::shut down\n");
                         running = false;
                     }
                 }
@@ -497,7 +497,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
     bool SleepIsGranular = (timeBeginPeriod(DesiredSchedulerMS) == TIMERR_NOERROR);
     // bool SleepIsGranular = true;
 
-	printf("njin initialized\n");
+	printf("njin::initialized\n");
 	if (RegisterClass(&wndclass)) {
         // window_handle = CreateWindow(window_title, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
         window_handle = CreateWindow(window_title, window_title, window_style, 400, 200, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
