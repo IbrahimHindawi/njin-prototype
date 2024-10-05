@@ -197,8 +197,10 @@ void collide_circles_single(GameState *game_state, i32 entity_a, i32 entity_b) {
         // game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
         game_state->positions.data[entity_a] = glms_vec3_add(game_state->positions.data[entity_a], impulse_vec);
 
-        // impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
-        // game_state->velocities.data[entity_b] = glms_vec3_add(game_state->velocities.data[entity_b], impulse_vec);
+        // push vector
+        impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
+        impulse_vec = glms_vec3_scale(impulse_vec, game_state->speeds.data[entity_b]);
+        game_state->positions.data[entity_b] = glms_vec3_add(game_state->positions.data[entity_b], impulse_vec);
         // printf("%d, %f\n", coll, dist);
     } else {
         coll = false;
@@ -278,6 +280,7 @@ void collide(GameState *game_state, i32 entity_a, i32 entity_b) {
     u32 shape_b = game_state->shapes.data[entity_b];
     if (shape_a == ShapeCircle && shape_b == ShapeCircle) {
         collide_circles_single(game_state, entity_a, entity_b);
+        // collide_circles_single(game_state, entity_b, entity_a);
     } else if (shape_a == ShapeBox && shape_b == ShapeBox) {
         collide_boxes_single(game_state, entity_a, entity_b);
     } else if (shape_a == ShapeCircle && shape_b == ShapeBox) {
@@ -435,8 +438,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         game_state->vaos.data[EntityStatic2] = MeshVAOArray[MeshCircle];
         game_state->idxcounts.data[EntityStatic2] = MeshRawDataArray[MeshCircle].indices_count;
         game_state->positions.data[EntityStatic2] = (vec3s){0.f, -10.f, 0.f};
-        game_state->scales.data[EntityStatic2] = (vec3s){1.5f, 1.5f, 1.5f};
-        game_state->speeds.data[EntityStatic2] = .0f;
+        game_state->scales.data[EntityStatic2] = (vec3s){1.0f, 1.0f, 1.0f};
+        game_state->speeds.data[EntityStatic2] = .8f;
         game_state->shapes.data[EntityStatic2] = ShapeCircle;
         shaderCreate(&game_state->shaderPrograms.data[EntityStatic2], "resources/dbg.vert", "resources/dbg.frag");
         textureCreate(&game_state->textures.data[EntityStatic2], "resources/white.jpg");
@@ -536,7 +539,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // collisions
     // collide_circles(game_state, EntityHero, EntityStatic1);
-    for (i32 p = 0; p < 3; ++p) {
+    for (i32 p = 0; p < 1; ++p) {
         for (int i = 0; i < entity_data.MaxEntityCount; ++i) {
             for (int j = 0; j < entity_data.MaxEntityCount; ++j) {
                 // collide_circles_single(game_state, i, j);
