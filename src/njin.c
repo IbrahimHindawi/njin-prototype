@@ -11,42 +11,32 @@
 // sops
 //---------------------------------------------------------------------------------------------------
 enum MeshName {
-    MeshCircle,
-    MeshBox,
-    MeshWall,
-    MeshPig,
-    MeshCrag,
-    MeshCount
+    circle_mesh,
+    box_mesh,
+    wall_mesh,
+    pig_mesh,
+    crag_mesh,
+    nmeshes
 };
 
-structdef(MeshRawData) {
+structdef(MeshData) {
     f32 *vertices;
     u32 vertices_count;
     u32 *indices;
     u32 indices_count;
+    u32 vao;
 };
+MeshData MeshDataArray[nmeshes];
 
-MeshRawData MeshRawDataArray[MeshCount];
-u32 MeshVAOArray[MeshCount];
-
-MeshRawData MeshDataInitialize(f32 *vertices, u32 vertices_count, u32 *indices, u32 indices_count) {
-    MeshRawData result = {0};
-    result.vertices = vertices;
-    result.vertices_count = vertices_count;
-    result.indices = indices;
-    result.indices_count = indices_count;
-    return result;
-}
-
-void MeshVAOGen(u32 *vao, MeshRawData *mesh_data) {
+void MeshVAOGen(MeshData *mesh_data) {
     u32 vbo = 0;
     u32 ebo = 0;
 
-    glGenVertexArrays(1, vao);
+    glGenVertexArrays(1, &mesh_data->vao);
     glGenBuffers(1, &vbo);
     glGenBuffers(1, &ebo);
 
-    glBindVertexArray(*vao);
+    glBindVertexArray(mesh_data->vao);
 
     glBindBuffer(GL_ARRAY_BUFFER, vbo);
     glBufferData(GL_ARRAY_BUFFER, mesh_data->vertices_count * sizeof(f32), mesh_data->vertices, GL_STATIC_DRAW);
@@ -65,8 +55,18 @@ void MeshVAOGen(u32 *vao, MeshRawData *mesh_data) {
     // nor
     glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 6));
     glEnableVertexAttribArray(2);  
-
     return;
+}
+
+#define MeshDataInitialize(meshname) MeshDataInitialize_(meshname##_vertices, sizeofarray(meshname##_vertices), meshname##_indices, sizeofarray(meshname##_indices))
+MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u32 indices_count) {
+    MeshData result = {0};
+    result.vertices = vertices;
+    result.vertices_count = vertices_count;
+    result.indices = indices;
+    result.indices_count = indices_count;
+    MeshVAOGen(&result);
+    return result;
 }
 
 // shops
@@ -89,6 +89,7 @@ void shaderLinkCheck(u32 shader) {
         glGetProgramInfoLog(shader, 512, NULL, info_log);
         printf("shader compile error:\n%s", info_log);
     }
+    return;
 }
 
 u32 shaderCompile(const char* shader_source, GLenum shader_type) {
@@ -140,9 +141,9 @@ void textureCreate(u32 *texture, char *texture_path) {
 // physics
 //---------------------------------------------------------------------------------------------------
 enum Shape {
-    ShapeCircle,
-    ShapeBox,
-    ShapeCount
+    circle_shape,
+    box_shape,
+    nshapes
 };
 
 void collide_circles(GameState *game_state, i32 entity_a, i32 entity_b) {
@@ -278,14 +279,14 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
 void collide(GameState *game_state, i32 entity_a, i32 entity_b) {
     u32 shape_a = game_state->shapes.data[entity_a];
     u32 shape_b = game_state->shapes.data[entity_b];
-    if (shape_a == ShapeCircle && shape_b == ShapeCircle) {
+    if (shape_a == circle_shape && shape_b == circle_shape) {
         collide_circles_single(game_state, entity_a, entity_b);
         // collide_circles_single(game_state, entity_b, entity_a);
-    } else if (shape_a == ShapeBox && shape_b == ShapeBox) {
+    } else if (shape_a == box_shape && shape_b == box_shape) {
         collide_boxes_single(game_state, entity_a, entity_b);
-    } else if (shape_a == ShapeCircle && shape_b == ShapeBox) {
+    } else if (shape_a == circle_shape && shape_b == box_shape) {
         collide_circles_boxes_single(game_state, entity_a, entity_b);
-    } else if (shape_a == ShapeBox && shape_b == ShapeCircle) {
+    } else if (shape_a == box_shape && shape_b == circle_shape) {
         collide_circles_boxes_single(game_state, entity_b, entity_a);
     }
 }
@@ -318,20 +319,20 @@ i32 entityData_add(EntityData *entity_data) {
 
 EntityData entity_data;
 
-#define gameEntityDataConfig(EntityID, PosX, PosY, PosZ, Model) \
+#define gameEntityDataConfig(EntityID, PosX, PosY, PosZ, Mesh, Shape) \
     EntityID = entityData_add(&entity_data); \
-    game_state->vaos.data[EntityID] = MeshVAOArray[(Mesh##Model)]; \
-    game_state->idxcounts.data[EntityID] = MeshRawDataArray[(Mesh##Model)].indices_count; \
+    game_state->vaos.data[EntityID] = MeshDataArray[(Mesh)].vao; \
+    game_state->idxcounts.data[EntityID] = MeshDataArray[(Mesh)].indices_count; \
     game_state->positions.data[EntityID] = (vec3s){(PosX), (PosY), (PosZ)}; \
     game_state->scales.data[EntityID] = (vec3s){1.f, 1.f, 1.f}; \
     game_state->speeds.data[EntityID] = .0f; \
-    game_state->shapes.data[EntityID] = Shape##Model; \
+    game_state->shapes.data[EntityID] = Shape; \
     shaderCreate(&game_state->shaderPrograms.data[EntityID], "resources/dbg.vert", "resources/dbg.frag"); \
     textureCreate(&game_state->textures.data[EntityID], "resources/white.jpg");
 
-#define gfxEntityDataConfig(EntityID, MeshName, ShaderName, TextureName) \
-    gfx_state->vaos.data[EntityID] = MeshVAOArray[Mesh##MeshName]; \
-    gfx_state->idxcounts.data[EntityID] = MeshRawDataArray[Mesh##MeshName].indices_count; \
+#define gfxEntityDataConfig(EntityID, Mesh, ShaderName, TextureName) \
+    gfx_state->vaos.data[EntityID] = MeshDataArray[(Mesh)].vao; \
+    gfx_state->idxcounts.data[EntityID] = MeshDataArray[(Mesh)].indices_count; \
     shaderCreate(&gfx_state->shaderPrograms.data[EntityID], "resources/"ShaderName".vert", "resources/"ShaderName".frag"); \
     textureCreate(&gfx_state->textures.data[EntityID], "resources/"TextureName);
 // game
@@ -380,90 +381,83 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         gameStateAlloc(game_state);
         gfxStateAlloc(gfx_state);
 
-        MeshRawDataArray[MeshCircle] = MeshDataInitialize(circle_vertices, sizeofarray(circle_vertices), circle_indices, sizeofarray(circle_indices));
-        MeshVAOGen(&MeshVAOArray[MeshCircle], &MeshRawDataArray[MeshCircle]);
-
-        MeshRawDataArray[MeshBox] = MeshDataInitialize(box_vertices, sizeofarray(box_vertices), box_indices, sizeofarray(box_indices));
-        MeshVAOGen(&MeshVAOArray[MeshBox], &MeshRawDataArray[MeshBox]);
-
-        MeshRawDataArray[MeshWall] = MeshDataInitialize(wall_vertices, sizeofarray(wall_vertices), wall_indices, sizeofarray(wall_indices));
-        MeshVAOGen(&MeshVAOArray[MeshWall], &MeshRawDataArray[MeshWall]);
-
-        MeshRawDataArray[MeshPig] = MeshDataInitialize(pig_vertices, sizeofarray(pig_vertices), pig_indices, sizeofarray(pig_indices));
-        MeshVAOGen(&MeshVAOArray[MeshPig], &MeshRawDataArray[MeshPig]);
-
-        MeshRawDataArray[MeshCrag] = MeshDataInitialize(crag_vertices, sizeofarray(crag_vertices), crag_indices, sizeofarray(crag_indices));
-        MeshVAOGen(&MeshVAOArray[MeshCrag], &MeshRawDataArray[MeshCrag]);
-        // for (i32 meshiter = 0; meshiter < MeshCount; ++meshiter) {
-        //     MeshRawDataArray[MeshWall] = MeshDataInitialize(wall_vertices, sizeofarray(wall_vertices), wall_indices, sizeofarray(wall_indices));
-        //     MeshVAOGen(&MeshVAOArray[MeshWall], &MeshRawDataArray[MeshWall]);
+        // i32 m[] = {circle_mesh, box_mesh, wall_mesh, pig_mesh, crag_mesh};
+        MeshDataArray[circle_mesh] = MeshDataInitialize(circle);
+        MeshDataArray[box_mesh] = MeshDataInitialize(box);
+        MeshDataArray[wall_mesh] = MeshDataInitialize(wall);
+        MeshDataArray[pig_mesh] = MeshDataInitialize(pig);
+        MeshDataArray[crag_mesh] = MeshDataInitialize(crag);
+        // MeshVAOGen(&MeshDataArray->MeshVAOArray[crag_mesh], &MeshDataArray[crag_mesh]);
+        // for (i32 meshiter = 0; meshiter < nmeshes; ++meshiter) {
+        //     MeshDataArray[wall_mesh] = MeshDataInitialize(wall_vertices, sizeofarray(wall_vertices), wall_indices, sizeofarray(wall_indices));
+        //     MeshVAOGen(&MeshVAOArray[wall_mesh], &MeshDataArray[wall_mesh]);
         // }
 
         // hero
         EntityHero = entityData_add(&entity_data);
-        game_state->vaos.data[EntityHero] = MeshVAOArray[MeshCircle];
-        game_state->idxcounts.data[EntityHero] = MeshRawDataArray[MeshCircle].indices_count;
+        game_state->vaos.data[EntityHero] = MeshDataArray[circle_mesh].vao;
+        game_state->idxcounts.data[EntityHero] = MeshDataArray[circle_mesh].indices_count;
         game_state->positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
         game_state->scales.data[EntityHero] = (vec3s){1.f, 1.f, 1.f};
         game_state->speeds.data[EntityHero] = .1f;
-        game_state->shapes.data[EntityHero] = ShapeCircle;
+        game_state->shapes.data[EntityHero] = circle_shape;
         shaderCreate(&game_state->shaderPrograms.data[EntityHero], "resources/dbg.vert", "resources/dbg.frag");
         textureCreate(&game_state->textures.data[EntityHero], "resources/white.jpg");
         // shaderCreate(&game_state->shaderPrograms.data[EntityHero], "resources/simple.vert", "resources/simple.frag");
         // textureCreate(&game_state->textures.data[EntityHero], "resources/lowres.jpg");
-        gfx_state->vaos.data[EntityHero] = MeshVAOArray[MeshCrag];
-        gfx_state->idxcounts.data[EntityHero] = MeshRawDataArray[MeshCrag].indices_count;
+        gfx_state->vaos.data[EntityHero] = MeshDataArray[crag_mesh].vao;
+        gfx_state->idxcounts.data[EntityHero] = MeshDataArray[crag_mesh].indices_count;
         shaderCreate(&gfx_state->shaderPrograms.data[EntityHero], "resources/simple.vert", "resources/simple.frag");
         textureCreate(&gfx_state->textures.data[EntityHero], "resources/CragColor2.jpg");
 
         // circle
         EntityStatic1 = entityData_add(&entity_data);
-        game_state->vaos.data[EntityStatic1] = MeshVAOArray[MeshCircle];
-        game_state->idxcounts.data[EntityStatic1] = MeshRawDataArray[MeshCircle].indices_count;
+        game_state->vaos.data[EntityStatic1] = MeshDataArray[circle_mesh].vao;
+        game_state->idxcounts.data[EntityStatic1] = MeshDataArray[circle_mesh].indices_count;
         game_state->positions.data[EntityStatic1] = (vec3s){0.f, 40.f, 0.f};
         game_state->scales.data[EntityStatic1] = (vec3s){2.f, 2.f, 2.f};
         game_state->speeds.data[EntityStatic1] = .0f;
-        game_state->shapes.data[EntityStatic1] = ShapeCircle;
+        game_state->shapes.data[EntityStatic1] = circle_shape;
         shaderCreate(&game_state->shaderPrograms.data[EntityStatic1], "resources/dbg.vert", "resources/dbg.frag");
         textureCreate(&game_state->textures.data[EntityStatic1], "resources/white.jpg");
         // shaderCreate(&game_state->shaderPrograms.data[EntityStatic1], "resources/simple.vert", "resources/simple.frag");
         // textureCreate(&game_state->textures.data[EntityStatic1], "resources/lowres.jpg");
-        gfx_state->vaos.data[EntityStatic1] = MeshVAOArray[MeshWall];
-        gfx_state->idxcounts.data[EntityStatic1] = MeshRawDataArray[MeshWall].indices_count;
+        gfx_state->vaos.data[EntityStatic1] = MeshDataArray[wall_mesh].vao;
+        gfx_state->idxcounts.data[EntityStatic1] = MeshDataArray[wall_mesh].indices_count;
         shaderCreate(&gfx_state->shaderPrograms.data[EntityStatic1], "resources/simple.vert", "resources/simple.frag");
         textureCreate(&gfx_state->textures.data[EntityStatic1], "resources/stone.jpg");
 
         // circle
         EntityStatic2 = entityData_add(&entity_data);
-        game_state->vaos.data[EntityStatic2] = MeshVAOArray[MeshCircle];
-        game_state->idxcounts.data[EntityStatic2] = MeshRawDataArray[MeshCircle].indices_count;
+        game_state->vaos.data[EntityStatic2] = MeshDataArray[circle_mesh].vao;
+        game_state->idxcounts.data[EntityStatic2] = MeshDataArray[circle_mesh].indices_count;
         game_state->positions.data[EntityStatic2] = (vec3s){0.f, -10.f, 0.f};
         game_state->scales.data[EntityStatic2] = (vec3s){1.0f, 1.0f, 1.0f};
         game_state->speeds.data[EntityStatic2] = .8f;
-        game_state->shapes.data[EntityStatic2] = ShapeCircle;
+        game_state->shapes.data[EntityStatic2] = circle_shape;
         shaderCreate(&game_state->shaderPrograms.data[EntityStatic2], "resources/dbg.vert", "resources/dbg.frag");
         textureCreate(&game_state->textures.data[EntityStatic2], "resources/white.jpg");
         // shaderCreate(&game_state->shaderPrograms.data[EntityStatic2], "resources/simple.vert", "resources/simple.frag");
         // textureCreate(&game_state->textures.data[EntityStatic2], "resources/lowres.jpg");
-        gfx_state->vaos.data[EntityStatic2] = MeshVAOArray[MeshWall];
-        gfx_state->idxcounts.data[EntityStatic2] = MeshRawDataArray[MeshWall].indices_count;
+        gfx_state->vaos.data[EntityStatic2] = MeshDataArray[wall_mesh].vao;
+        gfx_state->idxcounts.data[EntityStatic2] = MeshDataArray[wall_mesh].indices_count;
         shaderCreate(&gfx_state->shaderPrograms.data[EntityStatic2], "resources/simple.vert", "resources/simple.frag");
         textureCreate(&gfx_state->textures.data[EntityStatic2], "resources/stone.jpg");
 
-        gameEntityDataConfig(EntityBox0,  0.0f, 4.f, 0.f, Box);
-        gfxEntityDataConfig(EntityBox0, Wall, "simple", "stone.jpg");
-        gameEntityDataConfig(EntityBox1,  4.0f, 0.f, 0.f, Box);
-        gfxEntityDataConfig(EntityBox1, Wall, "simple", "stone.jpg");
-        gameEntityDataConfig(EntityBox2,  4.0f, 2.f, 0.f, Box);
-        gfxEntityDataConfig(EntityBox2, Wall, "simple", "stone.jpg");
-        gameEntityDataConfig(EntityBox3,  4.0f, 4.f, 0.f, Box);
-        gfxEntityDataConfig(EntityBox3, Wall, "simple", "stone.jpg");
-        gameEntityDataConfig(EntityBox4, -4.0f, 0.f, 0.f, Box);
-        gfxEntityDataConfig(EntityBox4, Wall, "simple", "stone.jpg");
-        gameEntityDataConfig(EntityBox5, -4.0f, 2.f, 0.f, Box);
-        gfxEntityDataConfig(EntityBox5, Wall, "simple", "stone.jpg");
-        gameEntityDataConfig(EntityBox6, -4.0f, 4.f, 0.f, Box);
-        gfxEntityDataConfig(EntityBox6, Wall, "simple", "stone.jpg");
+        gameEntityDataConfig(EntityBox0,  0.0f, 4.f, 0.f, box_mesh, box_shape);
+        gfxEntityDataConfig(EntityBox0, wall_mesh, "simple", "stone.jpg");
+        gameEntityDataConfig(EntityBox1,  4.0f, 0.f, 0.f, box_mesh, box_shape);
+        gfxEntityDataConfig(EntityBox1, wall_mesh, "simple", "stone.jpg");
+        gameEntityDataConfig(EntityBox2,  4.0f, 2.f, 0.f, box_mesh, box_shape);
+        gfxEntityDataConfig(EntityBox2, wall_mesh, "simple", "stone.jpg");
+        gameEntityDataConfig(EntityBox3,  4.0f, 4.f, 0.f, box_mesh, box_shape);
+        gfxEntityDataConfig(EntityBox3, wall_mesh, "simple", "stone.jpg");
+        gameEntityDataConfig(EntityBox4, -4.0f, 0.f, 0.f, box_mesh, box_shape);
+        gfxEntityDataConfig(EntityBox4, wall_mesh, "simple", "stone.jpg");
+        gameEntityDataConfig(EntityBox5, -4.0f, 2.f, 0.f, box_mesh, box_shape);
+        gfxEntityDataConfig(EntityBox5, wall_mesh, "simple", "stone.jpg");
+        gameEntityDataConfig(EntityBox6, -4.0f, 4.f, 0.f, box_mesh, box_shape);
+        gfxEntityDataConfig(EntityBox6, wall_mesh, "simple", "stone.jpg");
 
         for (int i = 0; i < entity_data.MaxEntityCount; ++i) {
             game_state->models.data[i] = glms_mat4_identity();
@@ -497,8 +491,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // game_state->velocities.data[EntityHero].y = -speed * (f32)(input->Controllers[0].Down.EndedDown);
         // game_state->velocities.data[EntityHero].y = speed * (f32)(input->Controllers[0].Up.EndedDown);
         // run only on index zero (which is keyboard)
-        // game_state->velocities.data[EntityHero].x = 0.f;
-        // game_state->velocities.data[EntityHero].y = 0.f;
+        // idk why this doesnt work the same way on 
+        // different machines... investigate this!
+        game_state->velocities.data[EntityHero].x = 0.f;
+        game_state->velocities.data[EntityHero].y = 0.f;
         if (input->Controllers[0].Left.EndedDown) {
             game_state->velocities.data[EntityHero].x = -speed;
         }
@@ -512,6 +508,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             game_state->velocities.data[EntityHero].y = -speed;
         }
     }
+    // printf("EntityHero vel = {%f, %f, %f}\n", game_state->velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
     // rot += 0.1f;
     // vec3s a = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
     // vec3s b = (vec3s){0.f, input->Controllers[0].StickAverage.y, 0.f};
