@@ -311,6 +311,8 @@ structdef(EntityData) {
     i32 MaxEntityCount;
     i32 LastEntityID;
 };
+EntityData entity_data;
+EntityData entity_data;
 
 i32 entityData_add(EntityData *entity_data) {
     entity_data->MaxEntityCount += 1;
@@ -318,8 +320,6 @@ i32 entityData_add(EntityData *entity_data) {
     entity_data->LastEntityID += 1;
     return old;
 }
-
-EntityData entity_data;
 
 #define gameEntityDataConfig(EntityID, PosX, PosY, PosZ, Mesh, Shape) \
     EntityID = entityData_add(&entity_data); \

@@ -115,8 +115,8 @@ StaticArchetype *staticArchetypeAlloc(usize AllocCount) {
 }
 
 structdef(DynamicArchetype) {
-    GameState game_state;
-    GfxState gfx_state;
+    GameState game_state; // physics
+    GfxState gfx_state; // render
     // AiState *ai_state;
 };
 
