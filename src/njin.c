@@ -312,7 +312,6 @@ structdef(EntityData) {
     i32 LastEntityID;
 };
 EntityData entity_data;
-EntityData entity_data;
 
 i32 entityData_add(EntityData *entity_data) {
     entity_data->MaxEntityCount += 1;
