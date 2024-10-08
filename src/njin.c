@@ -332,10 +332,10 @@ void collide_circles_boxes_system(GameState *game_state_a, i32 entity_a, GameSta
         // update pos vs vel
         // game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
         game_state_a->positions.data[entity_a] = glms_vec3_add(game_state_a->positions.data[entity_a], impulse_vec);
-        printf("bccoll = %d\n", bccoll);
+        // printf("bccoll = %d\n", bccoll);
     } else {
         bccoll = false;
-        printf("bccoll = %d\n", bccoll);
+        // printf("bccoll = %d\n", bccoll);
     }
 }
 
@@ -455,7 +455,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         EntityEnemy = entityData_add(&entity_data_dynamic);
         dynamic_archetype->game_state.vaos.data[EntityEnemy] = MeshDataArray[circle_mesh].vao;
         dynamic_archetype->game_state.idxcounts.data[EntityEnemy] = MeshDataArray[circle_mesh].indices_count;
-        dynamic_archetype->game_state.positions.data[EntityEnemy] = (vec3s){0.f, -4.f, 0.f};
+        dynamic_archetype->game_state.positions.data[EntityEnemy] = (vec3s){-15.f, -4.f, 0.f};
         dynamic_archetype->game_state.scales.data[EntityEnemy] = (vec3s){1.f, 1.f, 1.f};
         dynamic_archetype->game_state.speeds.data[EntityEnemy] = .1f;
         dynamic_archetype->game_state.shapes.data[EntityEnemy] = circle_shape;
@@ -616,6 +616,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->game_state.velocities.data[EntityHero].y = -speed;
         }
     }
+    static f32 val = 0.f;
+    val += .01f;
+    // f32 result = sin(val) * 0.00001f;
+    f32 result = sin(val) * 0.001;
+    dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
+    printf("val = %f\n", result);
     // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->game_state.velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
     // rot += 0.1f;
     // vec3s a = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
@@ -640,6 +646,18 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // printf("norm = %f\n", glms_vec3_norm(a));
     // printf("dot = %f\n", glms_vec3_dot(a, b));
 
+    vec3s c = (vec3s){ dynamic_archetype->game_state.velocities.data[EntityEnemy].x, dynamic_archetype->game_state.velocities.data[EntityEnemy].y, 0.f };
+    c = glms_vec3_normalize(c);
+    vec3s d = (vec3s){ 0.f, 1.f, 0.f };
+    if (glms_vec3_norm(c) != 0) {
+        dynamic_archetype->game_state.angles.data[EntityEnemy] = glms_vec3_angle(c, d);
+        if (c.x < 0) {
+            d = glms_vec3_scale(d, -1.f);
+            dynamic_archetype->game_state.angles.data[EntityEnemy] = glms_vec3_angle(c, d);
+            dynamic_archetype->game_state.angles.data[EntityEnemy] += Pi;
+        }
+    }
+
     // update
     //--------------------------------------------------------------------------------------------------- 
     // collisions
@@ -647,6 +665,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         for (i32 i = 0; i < entity_data_dynamic.MaxEntityCount; ++i) {
             for (i32 j = 0; j < entity_data_static.MaxEntityCount; ++j) {
                 collide(&dynamic_archetype->game_state, i, &static_archetype->game_state, j);
+                collide(&dynamic_archetype->game_state, i, &dynamic_archetype->game_state, j);
             }
         }
     }
