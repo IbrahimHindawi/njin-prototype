@@ -166,6 +166,7 @@ void collide_circles_system(GameState *game_state_a, i32 entity_a, GameState *ga
 
 structdef(GameClocks) {
     u64 TimeElapsed;
+    f32 DeltaTime;
 };
 
 structdef(GameButtonState) {
