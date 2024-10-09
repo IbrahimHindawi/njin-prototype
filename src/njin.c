@@ -588,6 +588,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // game_state->model = glms_rotate(game_state->model, glm_rad(90.f), (vec3s){0.f, 0.f, 1.f});
         // game_state->model = glms_scale(game_state->model, (vec3s){.5f, .5f, .5f});
     }
+    // printf("entity_data_dynamic.MaxEntityCount = %d\n", entity_data_dynamic.MaxEntityCount);
+    // printf("entity_data_static.MaxEntityCount = %d\n", entity_data_static.MaxEntityCount);
 
     //input
     //--------------------------------------------------------------------------------------------------- 
@@ -617,8 +619,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->game_state.velocities.data[EntityHero].y = -speed;
         }
     }
-    printf("entity_data_dynamic.MaxEntityCount = %d\n", entity_data_dynamic.MaxEntityCount);
-    printf("entity_data_static.MaxEntityCount = %d\n", entity_data_static.MaxEntityCount);
     // result = amplitude * sin(period * (x + phase)) + vertical
     f32 period = (2.f * Pi) / 3;
     f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->game_state.speeds.data[EntityEnemy] * game_clocks.DeltaTime;
