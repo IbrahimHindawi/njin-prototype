@@ -46,6 +46,25 @@ structdef(GameStateArchetype) {
 */
 #define MaxEntityAllocCount 1024
 
+// -------------------------------------------------------------------------
+// components
+// -------------------------------------------------------------------------
+
+structdef(AttribState) {
+    hkArray_f32 health;
+    hkArray_f32 damage;
+    hkArray_i8 alive;
+};
+
+AttribState attribStateAlloc(usize AllocCount) {
+    return (AttribState) {
+        .health = hkArray_f32_create(AllocCount),
+        .damage = hkArray_f32_create(AllocCount),
+        .alive = hkArray_i8_create(AllocCount),
+    };
+}
+
+
 structdef(GfxState) {
     hkArray_mat4s models;
     hkArray_vec3s positions;
@@ -58,16 +77,16 @@ structdef(GfxState) {
 };
 
 GfxState gfxStateAlloc(usize AllocCount) {
-    GfxState gfx_state = {0};// malloc(sizeof(GfxState));
-    gfx_state.models = hkArray_mat4s_create(AllocCount);
-    gfx_state.positions = hkArray_vec3s_create(AllocCount);
-    gfx_state.rotations = hkArray_vec3s_create(AllocCount);
-    gfx_state.scales = hkArray_vec3s_create(AllocCount);
-    gfx_state.vaos = hkArray_u32_create(AllocCount);
-    gfx_state.idxcounts = hkArray_u32_create(AllocCount);
-    gfx_state.shaderPrograms = hkArray_u32_create(AllocCount);
-    gfx_state.textures = hkArray_u32_create(AllocCount);
-    return gfx_state;
+    return (GfxState) {
+        .models = hkArray_mat4s_create(AllocCount),
+        .positions = hkArray_vec3s_create(AllocCount),
+        .rotations = hkArray_vec3s_create(AllocCount),
+        .scales = hkArray_vec3s_create(AllocCount),
+        .vaos = hkArray_u32_create(AllocCount),
+        .idxcounts = hkArray_u32_create(AllocCount),
+        .shaderPrograms = hkArray_u32_create(AllocCount),
+        .textures = hkArray_u32_create(AllocCount),
+    };
 }
 
 structdef(GameState) {
@@ -85,23 +104,44 @@ structdef(GameState) {
     hkArray_u32 shapes;
 };
 
+structdef(GameStateX) {
+    hkArray_vec3s positions;
+    hkArray_vec3s velocities;
+    hkArray_vec3s rotations;
+    hkArray_vec3s scales;
+    hkArray_f32 angles;
+    hkArray_f32 speeds;
+};
+
+structdef(DebugState) {
+    hkArray_mat4s models;
+    hkArray_u32 vaos;
+    hkArray_u32 idxcounts;
+    hkArray_u32 shaderPrograms;
+    hkArray_u32 textures;
+    hkArray_u32 shapes;
+};
+
 GameState gameStateAlloc(usize AllocCount) {
-    GameState game_state = {0};// malloc(sizeof(GameState));
-    game_state.models = hkArray_mat4s_create(AllocCount);
-    game_state.positions = hkArray_vec3s_create(AllocCount); 
-    game_state.velocities = hkArray_vec3s_create(AllocCount); 
-    game_state.rotations = hkArray_vec3s_create(AllocCount); 
-    game_state.scales = hkArray_vec3s_create(AllocCount); 
-    game_state.angles = hkArray_f32_create(AllocCount);   
-    game_state.speeds = hkArray_f32_create(AllocCount);   
-    game_state.vaos = hkArray_u32_create(AllocCount);  
-    game_state.idxcounts = hkArray_u32_create(AllocCount);  
-    game_state.shaderPrograms = hkArray_u32_create(AllocCount);
-    game_state.textures = hkArray_u32_create(AllocCount);   
-    game_state.shapes = hkArray_u32_create(AllocCount);   
-    return game_state;
+    return (GameState) {
+        .models = hkArray_mat4s_create(AllocCount),
+        .positions = hkArray_vec3s_create(AllocCount), 
+        .velocities = hkArray_vec3s_create(AllocCount), 
+        .rotations = hkArray_vec3s_create(AllocCount),
+        .scales = hkArray_vec3s_create(AllocCount),
+        .angles = hkArray_f32_create(AllocCount),
+        .speeds = hkArray_f32_create(AllocCount),
+        .vaos = hkArray_u32_create(AllocCount),
+        .idxcounts = hkArray_u32_create(AllocCount),
+        .shaderPrograms = hkArray_u32_create(AllocCount),
+        .textures = hkArray_u32_create(AllocCount),
+        .shapes = hkArray_u32_create(AllocCount),
+    };
 }
 
+// -------------------------------------------------------------------------
+// archetypes
+// -------------------------------------------------------------------------
 structdef(StaticArchetype) {
     GameState game_state;
     GfxState gfx_state;
@@ -115,8 +155,9 @@ StaticArchetype *staticArchetypeAlloc(usize AllocCount) {
 }
 
 structdef(DynamicArchetype) {
-    GameState game_state; // physics
-    GfxState gfx_state; // render
+    GameState game_state;
+    GfxState gfx_state;
+    AttribState attrib_state;
     // AiState *ai_state;
 };
 
@@ -124,9 +165,13 @@ DynamicArchetype *dynamicArchetypeAlloc(usize AllocCount) {
     DynamicArchetype *dynamic_archetype = malloc(sizeof(DynamicArchetype));
     dynamic_archetype->game_state = gameStateAlloc(AllocCount);
     dynamic_archetype->gfx_state = gfxStateAlloc(AllocCount);
+    dynamic_archetype->attrib_state = attribStateAlloc(AllocCount);
     return dynamic_archetype;
 }
 
+// -------------------------------------------------------------------------
+// systems
+// -------------------------------------------------------------------------
 void collide_circles_system(GameState *game_state_a, i32 entity_a, GameState *game_state_b, i32 entity_b) {
     // collisions
     // component0

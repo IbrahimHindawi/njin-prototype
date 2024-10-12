@@ -9,6 +9,8 @@
 #include "models/crag.h"
 #include "models/column.h"
 
+static i8 can_attack = 0;
+
 // sops
 //---------------------------------------------------------------------------------------------------
 enum TexName {
@@ -474,6 +476,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfx_state.idxcounts.data[EntityHero] = MeshDataArray[crag_mesh].indices_count;
         dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[simple_shader];
         dynamic_archetype->gfx_state.textures.data[EntityHero] = TexDataArray[CragColor2_tex];
+        dynamic_archetype->attrib_state.health.data[EntityHero] = 100.f;
+        dynamic_archetype->attrib_state.damage.data[EntityHero] = 10.f;
+        dynamic_archetype->attrib_state.alive.data[EntityHero] = true;
 
         EntityEnemy = entityData_add(&entity_data_dynamic);
         dynamic_archetype->game_state.vaos.data[EntityEnemy] = MeshDataArray[circle_mesh].vao;
@@ -488,6 +493,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfx_state.idxcounts.data[EntityEnemy] = MeshDataArray[crag_mesh].indices_count;
         dynamic_archetype->gfx_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[simple_shader];
         dynamic_archetype->gfx_state.textures.data[EntityEnemy] = TexDataArray[CragColor2_tex];
+        dynamic_archetype->attrib_state.health.data[EntityEnemy] = 100.f;
+        dynamic_archetype->attrib_state.damage.data[EntityEnemy] = 10.f;
+        dynamic_archetype->attrib_state.alive.data[EntityEnemy] = true;
 
         EntityBox0 = entityData_add(&entity_data_static);
         static_archetype->game_state.vaos.data[EntityBox0] = MeshDataArray[box_mesh].vao;
@@ -621,6 +629,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         if (input->Controllers[controller_index].IsAnalogue) {
             dynamic_archetype->game_state.velocities.data[EntityHero].x = input->Controllers[controller_index].StickAverage.x * speed;
             dynamic_archetype->game_state.velocities.data[EntityHero].y = input->Controllers[controller_index].StickAverage.y * speed;
+            if (input->Controllers[controller_index].RightShoulder.EndedDown) {
+                if (can_attack) {
+                    dynamic_archetype->attrib_state.health.data[EntityEnemy] -= dynamic_archetype->attrib_state.damage.data[EntityHero];
+                }
+            }
         }
         // run only on index zero (which is keyboard)
         // BUG idk why this doesnt work the same way on 
@@ -639,6 +652,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         }
         if (input->Controllers[0].Down.EndedDown) {
             dynamic_archetype->game_state.velocities.data[EntityHero].y = -speed;
+        }
+        if (input->Controllers[0].RightShoulder.EndedDown) {
+            if (can_attack) {
+                dynamic_archetype->attrib_state.health.data[EntityEnemy] -= dynamic_archetype->attrib_state.damage.data[EntityHero];
+                if (dynamic_archetype->attrib_state.health.data[EntityEnemy] <= 0.f) {
+                    dynamic_archetype->attrib_state.health.data[EntityEnemy] = 0.f;
+                }
+            }
         }
     }
     // result = amplitude * sin(period * (x + phase)) + vertical
@@ -682,6 +703,22 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->game_state.angles.data[EntityEnemy] += Pi;
         }
     }
+
+    vec3s pos_hero = dynamic_archetype->game_state.positions.data[EntityHero];
+    // printf("pos_hero = {%f, %f, %f}\n", pos_hero.x, pos_hero.y, pos_hero.z);
+    vec3s pos_enemy = dynamic_archetype->game_state.positions.data[EntityEnemy];
+    vec3s enemy2hero = glms_vec3_sub(pos_hero, pos_enemy);
+    vec3s hero2enemy = glms_vec3_sub(pos_enemy, pos_hero);
+    f32 dist = glms_vec3_norm(enemy2hero);
+    // printf("distance hero enemy = %f\n", dist);
+    vec3s herofacing = (vec3s){0.f, 1.f, 0.f};
+    herofacing = glms_vec3_rotate(herofacing, dynamic_archetype->game_state.angles.data[EntityHero], (vec3s){0.f, 0.f, -1.f});
+    // printf("herofacing = {%f, %f, %f}\n", herofacing.x, herofacing.y, herofacing.z);
+    f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
+    // printf("dot = %f\n", dot);
+    can_attack = dist < 3.f && dot > .8f ? 1 : 0;
+    // printf("can_attack = %d\n", can_attack);
+    printf("enemy health = %f\n", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
 
     // update
     //--------------------------------------------------------------------------------------------------- 
@@ -741,6 +778,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->game_state.positions.data[i] = glms_vec3_add(static_archetype->game_state.positions.data[i], static_archetype->game_state.velocities.data[i]);
     }
 
+    for (int i = 0; i < entity_data_dynamic.MaxEntityCount; ++i) {
+        if (dynamic_archetype->attrib_state.health.data[i] == 0.f) {
+            // dynamic_archetype->game_state.positions.data[i] = (vec3s){0.f, 0.f, 0.f};
+            dynamic_archetype->game_state.positions.data[i] = (vec3s){1000.f, 1000.f, 1000.f};
+        }
+    }
     // mouse deprojection
     // printf("rot = %f\n", rot);
     // game_state->models.data[EntityHero] = glms_translate(game_state->models.data[EntityHero], (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});

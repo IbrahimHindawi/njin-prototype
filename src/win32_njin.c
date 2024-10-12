@@ -20,6 +20,7 @@
 // haikal@hkArray:f32
 // haikal@hkArray:u32
 // haikal@hkArray:i32
+// haikal@hkArray:i8
 
 #define HKARRAY_IMPL
 #include <hkArray.h>
@@ -375,6 +376,7 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                         Win32ProcessKeyboardMessage(&KeyboardController->Right, is_down);
                         // printf("d\n");
                     } else if (vkcode == VK_SPACE) {
+                        Win32ProcessKeyboardMessage(&KeyboardController->RightShoulder, is_down);
                         // printf("space\n");
                     } else if (vkcode == VK_UP) {
                         Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
