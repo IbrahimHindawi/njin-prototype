@@ -446,11 +446,11 @@ i8 isFacing(GameState *game_state, i32 entity_a, i32 entity_b) {
     f32 dist = glms_vec3_norm(enemy2hero);
     // printf("distance hero enemy = %f\n", dist);
     vec3s herofacing = (vec3s){0.f, 1.f, 0.f};
-    herofacing = glms_vec3_rotate(herofacing, game_state->rotations.data[entity_a].z, (vec3s){0.f, 0.f, -1.f});
+    herofacing = glms_vec3_rotate(herofacing, game_state->rotations.data[entity_a].z, (vec3s){0.f, 0.f, 1.f});
     // printf("herofacing = {%f, %f, %f}\n", herofacing.x, herofacing.y, herofacing.z);
     f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
     // printf("dot = %f\n", dot);
-    return dist < 3.f && dot > .6f ? 1 : 0;
+    return dist < 3.f && dot > .75f ? 1 : 0;
     // printf("can_attack = %d\n", can_attack);
     // printf("enemy health = %f\n", game_state->health.data[entity_b]);
 }
@@ -537,7 +537,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfx_state.idxcounts.data[EntityEnemy] = MeshDataArray[crag_mesh].indices_count;
         dynamic_archetype->gfx_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[simple_shader];
         dynamic_archetype->gfx_state.textures.data[EntityEnemy] = TexDataArray[CragColor2_tex];
-        dynamic_archetype->attrib_state.health.data[EntityEnemy] = 100.f;
+        dynamic_archetype->attrib_state.health.data[EntityEnemy] = 100000.f;
         dynamic_archetype->attrib_state.damage.data[EntityEnemy] = 10.f;
         dynamic_archetype->attrib_state.alive.data[EntityEnemy] = true;
 
@@ -678,7 +678,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->game_state.velocities.data[EntityHero].x = input->Controllers[controller_index].StickAverage.x * speed;
             dynamic_archetype->game_state.velocities.data[EntityHero].y = input->Controllers[controller_index].StickAverage.y * speed;
             if (input->Controllers[controller_index].RightShoulder.EndedDown) {
-                printf("boom\n");
                 attack_buffer[EntityHero] = true;
                 // dynamic_archetype->attrib_state.health.data[EntityEnemy] -= dynamic_archetype->attrib_state.damage.data[EntityHero];
             }
@@ -749,8 +748,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         attack_buffer[i] = false;
     }
     // death
+    printf("health = %f\n", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-        printf("health[%d] = %f\n", i, dynamic_archetype->attrib_state.health.data[i]);
+        // printf("health[%d] = %f\n", i, dynamic_archetype->attrib_state.health.data[i]);
         if (dynamic_archetype->attrib_state.health.data[i] == 0.f) {
             dynamic_archetype->game_state.positions.data[i] = (vec3s){1000.f, 1000.f, 1000.f};
         }
