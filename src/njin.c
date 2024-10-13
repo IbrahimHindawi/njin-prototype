@@ -395,7 +395,6 @@ void gameStateSetAngleToVelocity(GameState *game_state, i32 entity) {
             game_state->rotations.data[entity].z += Pi;
         }
     }
-    // printf("radians = %f\n", dynamic_archetype->game_state.angles.data[EntityHero]);
     // printf("rot.z = %f\n", glm_deg(game_state->rotations.data[entity].z));
     // printf("norm = %f\n", glms_vec3_norm(vel));
     // printf("dot = %f\n", glms_vec3_dot(vel, b));
@@ -691,7 +690,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     f32 dist = glms_vec3_norm(enemy2hero);
     // printf("distance hero enemy = %f\n", dist);
     vec3s herofacing = (vec3s){0.f, 1.f, 0.f};
-    herofacing = glms_vec3_rotate(herofacing, dynamic_archetype->game_state.angles.data[EntityHero], (vec3s){0.f, 0.f, -1.f});
+    herofacing = glms_vec3_rotate(herofacing, dynamic_archetype->game_state.rotations.data[EntityHero].z, (vec3s){0.f, 0.f, -1.f});
     // printf("herofacing = {%f, %f, %f}\n", herofacing.x, herofacing.y, herofacing.z);
     f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
     // printf("dot = %f\n", dot);
@@ -731,29 +730,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
     // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), game_state->positions.data[EntityHero].x, game_state->positions.data[EntityHero].y, game_state->positions.data[EntityHero].z);
     // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), ((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f);
-    // old
-    // for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-    //     dynamic_archetype->game_state.models.data[i] = glms_mat4_identity();
-    //     dynamic_archetype->game_state.models.data[i] = glms_translate(dynamic_archetype->game_state.models.data[i], dynamic_archetype->game_state.positions.data[i]);
-    //     dynamic_archetype->game_state.models.data[i] = glms_rotate(dynamic_archetype->game_state.models.data[i], dynamic_archetype->game_state.angles.data[i], (vec3s){0.f, 0.f, -1.f});
-    //     dynamic_archetype->game_state.models.data[i] = glms_scale(dynamic_archetype->game_state.models.data[i], dynamic_archetype->game_state.scales.data[i]);
-    //     dynamic_archetype->gfx_state.models.data[i] = dynamic_archetype->game_state.models.data[i];
-    // }
-    // for (i32 i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
-    //     static_archetype->game_state.models.data[i] = glms_mat4_identity();
-    //     static_archetype->game_state.models.data[i] = glms_translate(static_archetype->game_state.models.data[i], static_archetype->game_state.positions.data[i]);
-    //     static_archetype->game_state.models.data[i] = glms_rotate(static_archetype->game_state.models.data[i], static_archetype->game_state.angles.data[i], (vec3s){0.f, 0.f, -1.f});
-    //     static_archetype->game_state.models.data[i] = glms_scale(static_archetype->game_state.models.data[i], static_archetype->game_state.scales.data[i]);
-    //     static_archetype->gfx_state.models.data[i] = static_archetype->game_state.models.data[i];
-    // }
-    // new
     for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         dynamic_archetype->gfx_state.models.data[i] = glms_mat4_identity();
         dynamic_archetype->gfx_state.models.data[i] = glms_translate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.positions.data[i]);
-        // dynamic_archetype->gfx_state.models.data[i] = glms_rotate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.angles.data[i], (vec3s){0.f, 0.f, -1.f});
-        // dynamic_archetype->gfx_state.models.data[i] = glms_rotate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].x, (vec3s){1.f, 0.f, 0.f});
-        // dynamic_archetype->gfx_state.models.data[i] = glms_rotate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].y, (vec3s){0.f, 1.f, 0.f});
-        // dynamic_archetype->gfx_state.models.data[i] = glms_rotate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].z, (vec3s){0.f, 0.f, -1.f});
         dynamic_archetype->gfx_state.models.data[i] = glms_rotate_x(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].x);
         dynamic_archetype->gfx_state.models.data[i] = glms_rotate_y(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].y);
         dynamic_archetype->gfx_state.models.data[i] = glms_rotate_z(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].z);
@@ -765,7 +744,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
         static_archetype->gfx_state.models.data[i] = glms_mat4_identity();
         static_archetype->gfx_state.models.data[i] = glms_translate(static_archetype->gfx_state.models.data[i], static_archetype->game_state.positions.data[i]);
-        static_archetype->gfx_state.models.data[i] = glms_rotate(static_archetype->gfx_state.models.data[i], static_archetype->game_state.angles.data[i], (vec3s){0.f, 0.f, -1.f});
+        // static_archetype->gfx_state.models.data[i] = glms_rotate_x(static_archetype->gfx_state.models.data[i], static_archetype->game_state.rotations.data[i].x);
+        // static_archetype->gfx_state.models.data[i] = glms_rotate_y(static_archetype->gfx_state.models.data[i], static_archetype->game_state.rotations.data[i].y);
+        // static_archetype->gfx_state.models.data[i] = glms_rotate_z(static_archetype->gfx_state.models.data[i], static_archetype->game_state.rotations.data[i].z);
         static_archetype->gfx_state.models.data[i] = glms_scale(static_archetype->gfx_state.models.data[i], static_archetype->game_state.scales.data[i]);
         static_archetype->dbg_state.models.data[i] = static_archetype->gfx_state.models.data[i];
         // static_archetype->gfx_state.models.data[i] = static_archetype->game_state.models.data[i];

@@ -70,7 +70,6 @@ structdef(GfxState) {
     hkArray_vec3s positions;
     hkArray_vec3s rotations;
     hkArray_vec3s scales;
-    hkArray_f32 angles;
     hkArray_u32 vaos;
     hkArray_u32 idxcounts;
     hkArray_u32 shaderPrograms;
@@ -83,7 +82,6 @@ GfxState gfxStateAlloc(usize AllocCount) {
         .positions = hkArray_vec3s_create(AllocCount),
         .rotations = hkArray_vec3s_create(AllocCount),
         .scales = hkArray_vec3s_create(AllocCount),
-        .angles = hkArray_f32_create(AllocCount),
         .vaos = hkArray_u32_create(AllocCount),
         .idxcounts = hkArray_u32_create(AllocCount),
         .shaderPrograms = hkArray_u32_create(AllocCount),
@@ -96,7 +94,6 @@ structdef(GameState) {
     hkArray_vec3s velocities;
     hkArray_vec3s rotations;
     hkArray_vec3s scales;
-    hkArray_f32 angles;
     hkArray_f32 speeds;
     hkArray_u32 shapes;
 };
@@ -107,7 +104,6 @@ GameState gameStateAlloc(usize AllocCount) {
         .velocities = hkArray_vec3s_create(AllocCount), 
         .rotations = hkArray_vec3s_create(AllocCount),
         .scales = hkArray_vec3s_create(AllocCount),
-        .angles = hkArray_f32_create(AllocCount),
         .speeds = hkArray_f32_create(AllocCount),
         .shapes = hkArray_u32_create(AllocCount),
     };
