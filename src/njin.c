@@ -716,6 +716,46 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // update
     //--------------------------------------------------------------------------------------------------- 
+    // ai
+    // result = amplitude * sin(period * (x + phase)) + vertical
+    f32 period = (2.f * Pi) / 3;
+    f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->game_state.speeds.data[EntityEnemy] * game_clocks.DeltaTime;
+    dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
+    // printf("result = %f\n", result);
+    // printf("timeel= %llu\n", game_clocks.TimeElapsed);
+    // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->game_state.velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
+    // rot += 0.1f;
+    static f32 val;
+    val += 1.0f;
+    // dynamic_archetype->game_state.rotations.data[EntityEnemy].x = glm_rad(val);
+    // dynamic_archetype->game_state.rotations.data[EntityEnemy].y = glm_rad(val);
+    // dynamic_archetype->game_state.rotations.data[EntityEnemy].z = glm_rad(val);
+
+    // attributes
+    for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
+        for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
+            if (i != j) {
+                if (attack_buffer[i]) {
+                    if (isFacing(&dynamic_archetype->game_state, i, j)) {
+                        dynamic_archetype->attrib_state.health.data[j] -= dynamic_archetype->attrib_state.damage.data[i];
+                        glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
+                        attack_buffer[i] = false;
+                    }
+                }
+            }
+        }
+    }
+    for (i32 i = 0; i < EntityMaxCount; ++i) {
+        attack_buffer[i] = false;
+    }
+    // death
+    for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
+        printf("health[%d] = %f\n", i, dynamic_archetype->attrib_state.health.data[i]);
+        if (dynamic_archetype->attrib_state.health.data[i] == 0.f) {
+            dynamic_archetype->game_state.positions.data[i] = (vec3s){1000.f, 1000.f, 1000.f};
+        }
+    }
+
     // collisions
     for (i32 pass = 0; pass < 1; pass += 1) {
         for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
@@ -731,53 +771,46 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             }
         }
     }
+    // integration
+    for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
+        dynamic_archetype->game_state.velocities.data[i] = glms_vec3_normalize(dynamic_archetype->game_state.velocities.data[i]);
+        // printf("delta = %f\n", game_clocks.DeltaTime);
+        // printf("speed = %f\n", dynamic_archetype->game_state.speeds.data[i]);
+        // printf("speed x delta = %f\n", dynamic_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
+        dynamic_archetype->game_state.velocities.data[i] = glms_vec3_scale(dynamic_archetype->game_state.velocities.data[i], dynamic_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
+        dynamic_archetype->game_state.positions.data[i] = glms_vec3_add(dynamic_archetype->game_state.positions.data[i], dynamic_archetype->game_state.velocities.data[i]);
+        gameStateSetAngleToVelocity(&dynamic_archetype->game_state, i);
+    }
+    for (int i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
+        static_archetype->game_state.velocities.data[i] = glms_vec3_normalize(static_archetype->game_state.velocities.data[i]);
+        static_archetype->game_state.velocities.data[i] = glms_vec3_scale(static_archetype->game_state.velocities.data[i], static_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
+        static_archetype->game_state.positions.data[i] = glms_vec3_add(static_archetype->game_state.positions.data[i], static_archetype->game_state.velocities.data[i]);
+    }
 
     // camera
     view = glms_mat4_identity();
     // game_state->view = glms_mat4_mul(game_state->view, game_state->models.data[EntityHero]);
     // game_state->view = glms_translate(game_state->view, (vec3s){0.f, 0.f, -15.f});
     // game_state->view = glms_rotate(game_state->view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
-
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
     // game_state->view = glms_rotate(game_state->view, glm_rad(-45.f), (vec3s){0.f, 0.f, 1.f});
     view = glms_translate(view, (vec3s){-dynamic_archetype->game_state.positions.data[EntityHero].x, -dynamic_archetype->game_state.positions.data[EntityHero].y + 10.f, -10.f});
     view = glms_scale(view, (vec3s){1.f, 1.f, 1.f});
 
-    // simple ai movement
-    // result = amplitude * sin(period * (x + phase)) + vertical
-    f32 period = (2.f * Pi) / 3;
-    f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->game_state.speeds.data[EntityEnemy] * game_clocks.DeltaTime;
-    dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
-    // printf("result = %f\n", result);
-    // printf("timeel= %llu\n", game_clocks.TimeElapsed);
-    // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->game_state.velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
-    // rot += 0.1f;
-    static f32 val;
-    val += 1.0f;
-    // dynamic_archetype->game_state.rotations.data[EntityEnemy].x = glm_rad(val);
-    // dynamic_archetype->game_state.rotations.data[EntityEnemy].y = glm_rad(val);
-    // dynamic_archetype->game_state.rotations.data[EntityEnemy].z = glm_rad(val);
 
-    // isFacing
-    // vec3s pos_hero = dynamic_archetype->game_state.positions.data[EntityHero];
-    // // printf("pos_hero = {%f, %f, %f}\n", pos_hero.x, pos_hero.y, pos_hero.z);
-    // vec3s pos_enemy = dynamic_archetype->game_state.positions.data[EntityEnemy];
-    // vec3s enemy2hero = glms_vec3_sub(pos_hero, pos_enemy);
-    // vec3s hero2enemy = glms_vec3_sub(pos_enemy, pos_hero);
-    // f32 dist = glms_vec3_norm(enemy2hero);
-    // // printf("distance hero enemy = %f\n", dist);
-    // vec3s herofacing = (vec3s){0.f, 1.f, 0.f};
-    // herofacing = glms_vec3_rotate(herofacing, dynamic_archetype->game_state.rotations.data[EntityHero].z, (vec3s){0.f, 0.f, -1.f});
-    // // printf("herofacing = {%f, %f, %f}\n", herofacing.x, herofacing.y, herofacing.z);
-    // f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
-    // // printf("dot = %f\n", dot);
-    // can_attack = dist < 3.f && dot > .8f ? 1 : 0;
-    // // printf("can_attack = %d\n", can_attack);
-    // // printf("enemy health = %f\n", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
+    // mouse deprojection
+    // printf("rot = %f\n", rot);
+    // game_state->models.data[EntityHero] = glms_translate(game_state->models.data[EntityHero], (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});
+    // game_state->models.data[EntityHero] = glms_translate(game_state->models.data[EntityHero], game_state->positions.data[EntityHero]);
+    // game_state->models.data[EntityHero] = glms_rotate(game_state->models.data[EntityHero], glm_rad(rot), (vec3s){1.f, 0.f, 1.f});
+    localpersist bool s = true;
+    // printf("%d\n", input->MouseButtons[0].EndedDown);
+    if (input->MouseButtons[0].EndedDown) { s = false; } else { s = true; }
+    // glUniform1f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "scl"), s);
+    // // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), input->MousePos.x, 0.f, 0.f);
+    // // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), 0.f, 0.f, 0.f);
 
-
-    // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), game_state->positions.data[EntityHero].x, game_state->positions.data[EntityHero].y, game_state->positions.data[EntityHero].z);
-    // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), ((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f);
+    // model matrices
     for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         dynamic_archetype->gfx_state.models.data[i] = glms_mat4_identity();
         dynamic_archetype->gfx_state.models.data[i] = glms_translate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.positions.data[i]);
@@ -799,58 +832,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.models.data[i] = static_archetype->gfx_state.models.data[i];
         // static_archetype->gfx_state.models.data[i] = static_archetype->game_state.models.data[i];
     }
-
-    // integration
-    for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-        dynamic_archetype->game_state.velocities.data[i] = glms_vec3_normalize(dynamic_archetype->game_state.velocities.data[i]);
-        // printf("delta = %f\n", game_clocks.DeltaTime);
-        // printf("speed = %f\n", dynamic_archetype->game_state.speeds.data[i]);
-        // printf("speed x delta = %f\n", dynamic_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
-        dynamic_archetype->game_state.velocities.data[i] = glms_vec3_scale(dynamic_archetype->game_state.velocities.data[i], dynamic_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
-        dynamic_archetype->game_state.positions.data[i] = glms_vec3_add(dynamic_archetype->game_state.positions.data[i], dynamic_archetype->game_state.velocities.data[i]);
-        gameStateSetAngleToVelocity(&dynamic_archetype->game_state, i);
-    }
-    for (int i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
-        static_archetype->game_state.velocities.data[i] = glms_vec3_normalize(static_archetype->game_state.velocities.data[i]);
-        static_archetype->game_state.velocities.data[i] = glms_vec3_scale(static_archetype->game_state.velocities.data[i], static_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
-        static_archetype->game_state.positions.data[i] = glms_vec3_add(static_archetype->game_state.positions.data[i], static_archetype->game_state.velocities.data[i]);
-    }
-
-    for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-        for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
-            if (i != j) {
-                if (attack_buffer[i]) {
-                    if (isFacing(&dynamic_archetype->game_state, i, j)) {
-                        dynamic_archetype->attrib_state.health.data[j] -= dynamic_archetype->attrib_state.damage.data[i];
-                        glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
-                        attack_buffer[i] = false;
-                    }
-                }
-            }
-        }
-    }
-    for (i32 i = 0; i < EntityMaxCount; ++i) {
-        attack_buffer[i] = false;
-    }
-
-    // death
-    for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-        printf("health[%d] = %f\n", i, dynamic_archetype->attrib_state.health.data[i]);
-        if (dynamic_archetype->attrib_state.health.data[i] == 0.f) {
-            dynamic_archetype->game_state.positions.data[i] = (vec3s){1000.f, 1000.f, 1000.f};
-        }
-    }
-    // mouse deprojection
-    // printf("rot = %f\n", rot);
-    // game_state->models.data[EntityHero] = glms_translate(game_state->models.data[EntityHero], (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});
-    // game_state->models.data[EntityHero] = glms_translate(game_state->models.data[EntityHero], game_state->positions.data[EntityHero]);
-    // game_state->models.data[EntityHero] = glms_rotate(game_state->models.data[EntityHero], glm_rad(rot), (vec3s){1.f, 0.f, 1.f});
-    localpersist bool s = true;
-    // printf("%d\n", input->MouseButtons[0].EndedDown);
-    if (input->MouseButtons[0].EndedDown) { s = false; } else { s = true; }
-    // glUniform1f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "scl"), s);
-    // // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), input->MousePos.x, 0.f, 0.f);
-    // // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), 0.f, 0.f, 0.f);
 
     //--------------------------------------------------------------------------------------------------- 
     // render
