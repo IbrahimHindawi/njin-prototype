@@ -142,19 +142,38 @@ GameState gameStateAlloc(usize AllocCount) {
 // -------------------------------------------------------------------------
 // archetypes
 // -------------------------------------------------------------------------
+structdef(EntityData) {
+    i32 MaxEntityCount;
+};
+
+i32 entityData_add(EntityData *entity_data) {
+    i32 old = entity_data->MaxEntityCount;
+    entity_data->MaxEntityCount += 1;
+    return old;
+}
+
 structdef(StaticArchetype) {
+    EntityData entity_data;
     GameState game_state;
     GfxState gfx_state;
 };
 
 StaticArchetype *staticArchetypeAlloc(usize AllocCount) {
     StaticArchetype *static_archetype = malloc(sizeof(StaticArchetype));
+    static_archetype->entity_data.MaxEntityCount = 0;
     static_archetype->game_state = gameStateAlloc(AllocCount);
     static_archetype->gfx_state = gfxStateAlloc(AllocCount);
     return static_archetype;
 }
 
+i32 staticArchetypeEntityAdd(StaticArchetype *static_archetype) {
+    i32 old = static_archetype->entity_data.MaxEntityCount;
+    static_archetype->entity_data.MaxEntityCount += 1;
+    return old;
+}
+
 structdef(DynamicArchetype) {
+    EntityData entity_data;
     GameState game_state;
     GfxState gfx_state;
     AttribState attrib_state;
@@ -163,10 +182,17 @@ structdef(DynamicArchetype) {
 
 DynamicArchetype *dynamicArchetypeAlloc(usize AllocCount) {
     DynamicArchetype *dynamic_archetype = malloc(sizeof(DynamicArchetype));
+    dynamic_archetype->entity_data.MaxEntityCount = 0;
     dynamic_archetype->game_state = gameStateAlloc(AllocCount);
     dynamic_archetype->gfx_state = gfxStateAlloc(AllocCount);
     dynamic_archetype->attrib_state = attribStateAlloc(AllocCount);
     return dynamic_archetype;
+}
+
+i32 dynamicArchetypeEntityAdd(DynamicArchetype *dynamic_archetype) {
+    i32 old = dynamic_archetype->entity_data.MaxEntityCount;
+    dynamic_archetype->entity_data.MaxEntityCount += 1;
+    return old;
 }
 
 // -------------------------------------------------------------------------
