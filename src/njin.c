@@ -450,7 +450,7 @@ i8 isFacing(GameState *game_state, i32 entity_a, i32 entity_b) {
     // printf("herofacing = {%f, %f, %f}\n", herofacing.x, herofacing.y, herofacing.z);
     f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
     // printf("dot = %f\n", dot);
-    return dist < 3.f && dot > .8f ? 1 : 0;
+    return dist < 3.f && dot > .6f ? 1 : 0;
     // printf("can_attack = %d\n", can_attack);
     // printf("enemy health = %f\n", game_state->health.data[entity_b]);
 }
