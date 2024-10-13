@@ -57,3 +57,4 @@ build/
 .cache/
 vimsess
 scripts/psClang
+assets/backup
