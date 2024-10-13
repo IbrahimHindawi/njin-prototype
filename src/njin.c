@@ -378,27 +378,27 @@ void collide(GameState *game_state_a, i32 entity_a, GameState *game_state_b, i32
 // game state
 //---------------------------------------------------------------------------------------------------
 void gameStateSetAngleToVelocity(GameState *game_state, i32 entity) {
-    // vec3s a = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
+    // vec3s vel = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
     // vec3s b = (vec3s){0.f, input->Controllers[0].StickAverage.y, 0.f};
-    // vec3s a = (vec3s){ input->Controllers[1].StickAverage.x, input->Controllers[1].StickAverage.y, 0.f };
-    vec3s a = (vec3s){ game_state->velocities.data[entity].x, game_state->velocities.data[entity].y, 0.f };
-    a = glms_vec3_normalize(a);
-    // printf("a = {%f, %f, %f}\n", a.x, a.y, a.z);
-    // vec2s a = input->Controllers[1].StickAverage;
-    // printf("%f, %f\n", a.x, a.y);
+    // vec3s vel = (vec3s){ input->Controllers[1].StickAverage.x, input->Controllers[1].StickAverage.y, 0.f };
+    vec3s vel = (vec3s){ game_state->velocities.data[entity].x, game_state->velocities.data[entity].y, 0.f };
+    vel = glms_vec3_normalize(vel);
+    // printf("vel = {%f, %f, %f}\n", vel.x, vel.y, vel.z);
+    // vec2s vel = input->Controllers[1].StickAverage;
+    // printf("%f, %f\n", vel.x, vel.y);
     vec3s b = (vec3s){ 0.f, 1.f, 0.f }; // reference vector to extract angle
-    if (glms_vec3_norm(a) != 0) {
-        game_state->angles.data[entity] = glms_vec3_angle(a, b);
-        if (a.x < 0) {
+    if (glms_vec3_norm(vel)) {
+        game_state->rotations.data[entity].z = glms_vec3_angle(vel, b);
+        if (vel.x > 0.f) {
             b = glms_vec3_scale(b, -1.f);
-            game_state->angles.data[entity] = glms_vec3_angle(a, b);
-            game_state->angles.data[entity] += Pi;
+            game_state->rotations.data[entity].z = glms_vec3_angle(vel, b);
+            game_state->rotations.data[entity].z += Pi;
         }
     }
     // printf("radians = %f\n", dynamic_archetype->game_state.angles.data[EntityHero]);
-    // printf("angle = %f\n", glm_deg(dynamic_archetype->game_state.angles.data[EntityHero]));
-    // printf("norm = %f\n", glms_vec3_norm(a));
-    // printf("dot = %f\n", glms_vec3_dot(a, b));
+    // printf("rot.z = %f\n", glm_deg(game_state->rotations.data[entity].z));
+    // printf("norm = %f\n", glms_vec3_norm(vel));
+    // printf("dot = %f\n", glms_vec3_dot(vel, b));
 }
 
 //---------------------------------------------------------------------------------------------------
@@ -664,10 +664,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             }
         }
     }
+    // simple ai movement
     // result = amplitude * sin(period * (x + phase)) + vertical
-    f32 period = (2.f * Pi) / 3;
-    f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->game_state.speeds.data[EntityEnemy] * game_clocks.DeltaTime;
-    dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
+    // f32 period = (2.f * Pi) / 3;
+    // f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->game_state.speeds.data[EntityEnemy] * game_clocks.DeltaTime;
+    // dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
     // printf("result = %f\n", result);
     // printf("timeel= %llu\n", game_clocks.TimeElapsed);
     // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->game_state.velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
@@ -675,6 +676,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         gameStateSetAngleToVelocity(&dynamic_archetype->game_state, i);
     }
+    static f32 val;
+    val += 1.0f;
+    // dynamic_archetype->game_state.rotations.data[EntityEnemy].x = glm_rad(val);
+    // dynamic_archetype->game_state.rotations.data[EntityEnemy].y = glm_rad(val);
+    // dynamic_archetype->game_state.rotations.data[EntityEnemy].z = glm_rad(val);
 
     // attack
     vec3s pos_hero = dynamic_archetype->game_state.positions.data[EntityHero];
@@ -744,7 +750,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         dynamic_archetype->gfx_state.models.data[i] = glms_mat4_identity();
         dynamic_archetype->gfx_state.models.data[i] = glms_translate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.positions.data[i]);
-        dynamic_archetype->gfx_state.models.data[i] = glms_rotate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.angles.data[i], (vec3s){0.f, 0.f, -1.f});
+        // dynamic_archetype->gfx_state.models.data[i] = glms_rotate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.angles.data[i], (vec3s){0.f, 0.f, -1.f});
+        // dynamic_archetype->gfx_state.models.data[i] = glms_rotate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].x, (vec3s){1.f, 0.f, 0.f});
+        // dynamic_archetype->gfx_state.models.data[i] = glms_rotate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].y, (vec3s){0.f, 1.f, 0.f});
+        // dynamic_archetype->gfx_state.models.data[i] = glms_rotate(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].z, (vec3s){0.f, 0.f, -1.f});
+        dynamic_archetype->gfx_state.models.data[i] = glms_rotate_x(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].x);
+        dynamic_archetype->gfx_state.models.data[i] = glms_rotate_y(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].y);
+        dynamic_archetype->gfx_state.models.data[i] = glms_rotate_z(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].z);
+
         dynamic_archetype->gfx_state.models.data[i] = glms_scale(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.scales.data[i]);
         dynamic_archetype->dbg_state.models.data[i] = dynamic_archetype->gfx_state.models.data[i];
         // dynamic_archetype->gfx_state.models.data[i] = dynamic_archetype->game_state.models.data[i];

@@ -91,21 +91,6 @@ GfxState gfxStateAlloc(usize AllocCount) {
     };
 }
 
-// structdef(GameState) {
-//     hkArray_mat4s models;
-//     hkArray_vec3s positions;
-//     hkArray_vec3s velocities;
-//     hkArray_vec3s rotations;
-//     hkArray_vec3s scales;
-//     hkArray_f32 angles;
-//     hkArray_f32 speeds;
-//     hkArray_u32 vaos;
-//     hkArray_u32 idxcounts;
-//     hkArray_u32 shaderPrograms;
-//     hkArray_u32 textures;
-//     hkArray_u32 shapes;
-// };
-
 structdef(GameState) {
     hkArray_vec3s positions;
     hkArray_vec3s velocities;
