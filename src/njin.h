@@ -45,6 +45,7 @@ structdef(GameStateArchetype) {
 };
 */
 #define MaxEntityAllocCount 1024
+#define EntityMaxCount 1000
 
 // -------------------------------------------------------------------------
 // components

@@ -404,7 +404,10 @@ void gameStateSetAngleToVelocity(GameState *game_state, i32 entity) {
 // entity
 //---------------------------------------------------------------------------------------------------
 i32 EntityHero;
+
 i32 EntityEnemy;
+// i32 EntityEnemy[EntityMaxCount];
+
 i32 EntityBox0;
 i32 EntityBox1;
 i32 EntityBox2;
@@ -414,6 +417,25 @@ i32 EntityBox5;
 i32 EntityBox6;
 i32 EntityBox7;
 i32 EntityBox8;
+
+void proc(i32 entity, DynamicArchetype *dynamic_archetype, vec3s pos) {
+        // entity = entityDataAdd(&dynamic_archetype->entity_data);
+        dynamic_archetype->game_state.positions.data[entity] = pos;
+        dynamic_archetype->game_state.scales.data[entity] = (vec3s){1.f, 1.f, 1.f};
+        dynamic_archetype->game_state.speeds.data[entity] = 5.f;
+        dynamic_archetype->game_state.shapes.data[entity] = circle_shape;
+        dynamic_archetype->dbg_state.vaos.data[entity] = MeshDataArray[circle_mesh].vao;
+        dynamic_archetype->dbg_state.idxcounts.data[entity] = MeshDataArray[circle_mesh].indices_count;
+        dynamic_archetype->dbg_state.shaderPrograms.data[entity] = ShaderDataArray[dbg_shader];
+        dynamic_archetype->dbg_state.textures.data[entity] = TexDataArray[white_tex];
+        dynamic_archetype->gfx_state.vaos.data[entity] = MeshDataArray[crag_mesh].vao;
+        dynamic_archetype->gfx_state.idxcounts.data[entity] = MeshDataArray[crag_mesh].indices_count;
+        dynamic_archetype->gfx_state.shaderPrograms.data[entity] = ShaderDataArray[simple_shader];
+        dynamic_archetype->gfx_state.textures.data[entity] = TexDataArray[CragColor2_tex];
+        dynamic_archetype->attrib_state.health.data[entity] = 100.f;
+        dynamic_archetype->attrib_state.damage.data[entity] = 10.f;
+        dynamic_archetype->attrib_state.alive.data[entity] = true;
+}
 
 //---------------------------------------------------------------------------------------------------
 // game
@@ -498,6 +520,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->attrib_state.health.data[EntityEnemy] = 100.f;
         dynamic_archetype->attrib_state.damage.data[EntityEnemy] = 10.f;
         dynamic_archetype->attrib_state.alive.data[EntityEnemy] = true;
+
+//         for (i32 i = 0; i < EntityMaxCount; ++i) {
+//             EntityEnemy[i] = entityDataAdd(&dynamic_archetype->entity_data);
+//             proc(EntityEnemy[i], dynamic_archetype, (vec3s){-0.f, (f32)i * -4.f, 0.f});
+//         }
 
         EntityBox0 = entityDataAdd(&static_archetype->entity_data);
         static_archetype->game_state.positions.data[EntityBox0] = (vec3s){0.f, 4.f, 0.f};
@@ -632,7 +659,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->game_state.velocities.data[EntityHero].y = input->Controllers[controller_index].StickAverage.y * speed;
             if (input->Controllers[controller_index].RightShoulder.EndedDown) {
                 if (can_attack) {
-                    dynamic_archetype->attrib_state.health.data[EntityEnemy] -= dynamic_archetype->attrib_state.damage.data[EntityHero];
+                    // dynamic_archetype->attrib_state.health.data[EntityEnemy] -= dynamic_archetype->attrib_state.damage.data[EntityHero];
                 }
             }
         }
@@ -656,10 +683,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         }
         if (input->Controllers[0].RightShoulder.EndedDown) {
             if (can_attack) {
-                dynamic_archetype->attrib_state.health.data[EntityEnemy] -= dynamic_archetype->attrib_state.damage.data[EntityHero];
-                if (dynamic_archetype->attrib_state.health.data[EntityEnemy] <= 0.f) {
-                    dynamic_archetype->attrib_state.health.data[EntityEnemy] = 0.f;
-                }
+                // dynamic_archetype->attrib_state.health.data[EntityEnemy] -= dynamic_archetype->attrib_state.damage.data[EntityHero];
+                // if (dynamic_archetype->attrib_state.health.data[EntityEnemy] <= 0.f) {
+                //     dynamic_archetype->attrib_state.health.data[EntityEnemy] = 0.f;
+                // }
             }
         }
     }
