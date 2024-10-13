@@ -435,23 +435,24 @@ void proc(i32 entity, DynamicArchetype *dynamic_archetype, vec3s pos) {
         dynamic_archetype->attrib_state.alive.data[entity] = true;
 }
 
+// is a facing b?
 i8 isFacing(GameState *game_state, i32 entity_a, i32 entity_b) {
     // attack
-    vec3s pos_hero = game_state->positions.data[EntityHero];
+    vec3s pos_hero = game_state->positions.data[entity_a];
     // printf("pos_hero = {%f, %f, %f}\n", pos_hero.x, pos_hero.y, pos_hero.z);
-    vec3s pos_enemy = game_state->positions.data[EntityEnemy];
+    vec3s pos_enemy = game_state->positions.data[entity_b];
     vec3s enemy2hero = glms_vec3_sub(pos_hero, pos_enemy);
     vec3s hero2enemy = glms_vec3_sub(pos_enemy, pos_hero);
     f32 dist = glms_vec3_norm(enemy2hero);
     // printf("distance hero enemy = %f\n", dist);
     vec3s herofacing = (vec3s){0.f, 1.f, 0.f};
-    herofacing = glms_vec3_rotate(herofacing, game_state->rotations.data[EntityHero].z, (vec3s){0.f, 0.f, -1.f});
+    herofacing = glms_vec3_rotate(herofacing, game_state->rotations.data[entity_a].z, (vec3s){0.f, 0.f, -1.f});
     // printf("herofacing = {%f, %f, %f}\n", herofacing.x, herofacing.y, herofacing.z);
     f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
     // printf("dot = %f\n", dot);
     return dist < 3.f && dot > .8f ? 1 : 0;
     // printf("can_attack = %d\n", can_attack);
-    // printf("enemy health = %f\n", game_state->health.data[EntityEnemy]);
+    // printf("enemy health = %f\n", game_state->health.data[entity_b]);
 }
 
 //---------------------------------------------------------------------------------------------------
@@ -821,12 +822,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
                 if (attack_buffer[i]) {
                     if (isFacing(&dynamic_archetype->game_state, i, j)) {
                         dynamic_archetype->attrib_state.health.data[j] -= dynamic_archetype->attrib_state.damage.data[i];
-                        if (dynamic_archetype->attrib_state.health.data[j] <= 0.f) { dynamic_archetype->attrib_state.health.data[j] = 0.f; }
+                        glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
                         attack_buffer[i] = false;
                     }
                 }
             }
         }
+    }
+    for (i32 i = 0; i < EntityMaxCount; ++i) {
+        attack_buffer[i] = false;
     }
 
     // death
