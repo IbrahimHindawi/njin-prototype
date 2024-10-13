@@ -576,6 +576,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             // new_controller->StickAverage.y = input_vector.y;
                             new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
                             new_controller->StickAverage.y = Win32ProcessXInputStickValue(pad->sThumbLY);
+                            old_controller->LeftTrigger = pad->bLeftTrigger;
+                            old_controller->RightTrigger = pad->bRightTrigger;
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->X, XINPUT_GAMEPAD_X, &new_controller->X);
@@ -590,6 +592,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightThumb, XINPUT_GAMEPAD_RIGHT_THUMB, &new_controller->RightThumb);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->LeftShoulder, XINPUT_GAMEPAD_LEFT_SHOULDER, &new_controller->LeftShoulder);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightShoulder, XINPUT_GAMEPAD_RIGHT_SHOULDER, &new_controller->RightShoulder);
+                            // Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->LeftTrigger, XINPUT_GAMEPAD_RIGHT_, &new_controller->LeftShoulder);
+                            // Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightTrigger, XINPUT_GAMEPAD_RIGHT_SHOULDER, &new_controller->RightShoulder);
                         } else {
                             // controller unavailable
                             new_controller->IsConnected = false;

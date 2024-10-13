@@ -231,6 +231,8 @@ structdef(GameControllerInput) {
     bool IsAnalogue;
     bool IsConnected;
     vec2s StickAverage;
+    i8 LeftTrigger;
+    i8 RightTrigger;
     union {
         GameButtonState Buttons[14];
         struct {
