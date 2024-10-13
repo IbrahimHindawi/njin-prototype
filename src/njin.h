@@ -146,7 +146,7 @@ structdef(EntityData) {
     i32 MaxEntityCount;
 };
 
-i32 entityData_add(EntityData *entity_data) {
+i32 entityDataAdd(EntityData *entity_data) {
     i32 old = entity_data->MaxEntityCount;
     entity_data->MaxEntityCount += 1;
     return old;
@@ -166,12 +166,6 @@ StaticArchetype *staticArchetypeAlloc(usize AllocCount) {
     return static_archetype;
 }
 
-i32 staticArchetypeEntityAdd(StaticArchetype *static_archetype) {
-    i32 old = static_archetype->entity_data.MaxEntityCount;
-    static_archetype->entity_data.MaxEntityCount += 1;
-    return old;
-}
-
 structdef(DynamicArchetype) {
     EntityData entity_data;
     GameState game_state;
@@ -187,12 +181,6 @@ DynamicArchetype *dynamicArchetypeAlloc(usize AllocCount) {
     dynamic_archetype->gfx_state = gfxStateAlloc(AllocCount);
     dynamic_archetype->attrib_state = attribStateAlloc(AllocCount);
     return dynamic_archetype;
-}
-
-i32 dynamicArchetypeEntityAdd(DynamicArchetype *dynamic_archetype) {
-    i32 old = dynamic_archetype->entity_data.MaxEntityCount;
-    dynamic_archetype->entity_data.MaxEntityCount += 1;
-    return old;
 }
 
 // -------------------------------------------------------------------------

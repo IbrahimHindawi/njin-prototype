@@ -11,6 +11,7 @@
 
 static i8 can_attack = 0;
 
+//---------------------------------------------------------------------------------------------------
 // sops
 //---------------------------------------------------------------------------------------------------
 enum TexName {
@@ -89,6 +90,7 @@ MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u3
     return result;
 }
 
+//---------------------------------------------------------------------------------------------------
 // shops
 //---------------------------------------------------------------------------------------------------
 void shaderCompileCheck(u32 shader) {
@@ -158,6 +160,7 @@ void textureCreate(u32 *texture, char *texture_path) {
     return;
 }
 
+//---------------------------------------------------------------------------------------------------
 // physics
 //---------------------------------------------------------------------------------------------------
 enum Shape {
@@ -371,6 +374,34 @@ void collide(GameState *game_state_a, i32 entity_a, GameState *game_state_b, i32
     }
 }
 
+//---------------------------------------------------------------------------------------------------
+// game state
+//---------------------------------------------------------------------------------------------------
+void gameStateSetAngleToVelocity(GameState *game_state, i32 entity) {
+    // vec3s a = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
+    // vec3s b = (vec3s){0.f, input->Controllers[0].StickAverage.y, 0.f};
+    // vec3s a = (vec3s){ input->Controllers[1].StickAverage.x, input->Controllers[1].StickAverage.y, 0.f };
+    vec3s a = (vec3s){ game_state->velocities.data[entity].x, game_state->velocities.data[entity].y, 0.f };
+    a = glms_vec3_normalize(a);
+    // printf("a = {%f, %f, %f}\n", a.x, a.y, a.z);
+    // vec2s a = input->Controllers[1].StickAverage;
+    // printf("%f, %f\n", a.x, a.y);
+    vec3s b = (vec3s){ 0.f, 1.f, 0.f }; // reference vector to extract angle
+    if (glms_vec3_norm(a) != 0) {
+        game_state->angles.data[entity] = glms_vec3_angle(a, b);
+        if (a.x < 0) {
+            b = glms_vec3_scale(b, -1.f);
+            game_state->angles.data[entity] = glms_vec3_angle(a, b);
+            game_state->angles.data[entity] += Pi;
+        }
+    }
+    // printf("radians = %f\n", dynamic_archetype->game_state.angles.data[EntityHero]);
+    // printf("angle = %f\n", glm_deg(dynamic_archetype->game_state.angles.data[EntityHero]));
+    // printf("norm = %f\n", glms_vec3_norm(a));
+    // printf("dot = %f\n", glms_vec3_dot(a, b));
+}
+
+//---------------------------------------------------------------------------------------------------
 // entity
 //---------------------------------------------------------------------------------------------------
 i32 EntityHero;
@@ -416,6 +447,7 @@ i32 entityData_add(EntityData *entity_data) {
     shaderCreate(&gfx_state->shaderPrograms.data[EntityID], "resources/"ShaderName".vert", "resources/"ShaderName".frag"); \
     textureCreate(&gfx_state->textures.data[EntityID], "resources/"TextureName);
 
+//---------------------------------------------------------------------------------------------------
 // game
 //---------------------------------------------------------------------------------------------------
 // GameState *game_state = NULL;
@@ -465,7 +497,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype = dynamicArchetypeAlloc(MaxEntityAllocCount);
 
         // hero
-        EntityHero = dynamicArchetypeEntityAdd(dynamic_archetype);
+        EntityHero = entityDataAdd(&dynamic_archetype->entity_data);
         dynamic_archetype->game_state.vaos.data[EntityHero] = MeshDataArray[circle_mesh].vao;
         dynamic_archetype->game_state.idxcounts.data[EntityHero] = MeshDataArray[circle_mesh].indices_count;
         dynamic_archetype->game_state.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
@@ -482,7 +514,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->attrib_state.damage.data[EntityHero] = 10.f;
         dynamic_archetype->attrib_state.alive.data[EntityHero] = true;
 
-        EntityEnemy = dynamicArchetypeEntityAdd(dynamic_archetype);
+        EntityEnemy = entityDataAdd(&dynamic_archetype->entity_data);
         dynamic_archetype->game_state.vaos.data[EntityEnemy] = MeshDataArray[circle_mesh].vao;
         dynamic_archetype->game_state.idxcounts.data[EntityEnemy] = MeshDataArray[circle_mesh].indices_count;
         dynamic_archetype->game_state.positions.data[EntityEnemy] = (vec3s){-0.f, -4.f, 0.f};
@@ -499,7 +531,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->attrib_state.damage.data[EntityEnemy] = 10.f;
         dynamic_archetype->attrib_state.alive.data[EntityEnemy] = true;
 
-        EntityBox0 = staticArchetypeEntityAdd(static_archetype);
+        EntityBox0 = entityDataAdd(&static_archetype->entity_data);
         static_archetype->game_state.vaos.data[EntityBox0] = MeshDataArray[box_mesh].vao;
         static_archetype->game_state.idxcounts.data[EntityBox0] = MeshDataArray[box_mesh].indices_count;
         static_archetype->game_state.positions.data[EntityBox0] = (vec3s){0.f, 4.f, 0.f};
@@ -513,7 +545,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.shaderPrograms.data[EntityBox0] = ShaderDataArray[simple_shader];
         static_archetype->gfx_state.textures.data[EntityBox0] = TexDataArray[stone_tex];
 
-        EntityBox1 = staticArchetypeEntityAdd(static_archetype);
+        EntityBox1 = entityDataAdd(&static_archetype->entity_data);
         static_archetype->game_state.vaos.data[EntityBox1] = MeshDataArray[box_mesh].vao;
         static_archetype->game_state.idxcounts.data[EntityBox1] = MeshDataArray[box_mesh].indices_count;
         static_archetype->game_state.positions.data[EntityBox1] = (vec3s){4.f, 4.f, 0.f};
@@ -527,7 +559,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.shaderPrograms.data[EntityBox1] = ShaderDataArray[simple_shader];
         static_archetype->gfx_state.textures.data[EntityBox1] = TexDataArray[stone_tex];
 
-        EntityBox2 = staticArchetypeEntityAdd(static_archetype);
+        EntityBox2 = entityDataAdd(&static_archetype->entity_data);
         static_archetype->game_state.vaos.data[EntityBox2] = MeshDataArray[box_mesh].vao;
         static_archetype->game_state.idxcounts.data[EntityBox2] = MeshDataArray[box_mesh].indices_count;
         static_archetype->game_state.positions.data[EntityBox2] = (vec3s){2.f, 4.f, 0.f};
@@ -541,7 +573,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.shaderPrograms.data[EntityBox2] = ShaderDataArray[simple_shader];
         static_archetype->gfx_state.textures.data[EntityBox2] = TexDataArray[stone_tex];
 
-        EntityBox3 = staticArchetypeEntityAdd(static_archetype);
+        EntityBox3 = entityDataAdd(&static_archetype->entity_data);
         static_archetype->game_state.vaos.data[EntityBox3] = MeshDataArray[box_mesh].vao;
         static_archetype->game_state.idxcounts.data[EntityBox3] = MeshDataArray[box_mesh].indices_count;
         static_archetype->game_state.positions.data[EntityBox3] = (vec3s){-2.f, 4.f, 0.f};
@@ -555,7 +587,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.shaderPrograms.data[EntityBox3] = ShaderDataArray[simple_shader];
         static_archetype->gfx_state.textures.data[EntityBox3] = TexDataArray[stone_tex];
 
-        EntityBox4 = staticArchetypeEntityAdd(static_archetype);
+        EntityBox4 = entityDataAdd(&static_archetype->entity_data);
         static_archetype->game_state.vaos.data[EntityBox4] = MeshDataArray[box_mesh].vao;
         static_archetype->game_state.idxcounts.data[EntityBox4] = MeshDataArray[box_mesh].indices_count;
         static_archetype->game_state.positions.data[EntityBox4] = (vec3s){-4.f, 4.f, 0.f};
@@ -569,8 +601,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.shaderPrograms.data[EntityBox4] = ShaderDataArray[simple_shader];
         static_archetype->gfx_state.textures.data[EntityBox4] = TexDataArray[stone_tex];
 
-        // circle
-        EntityBox5 = staticArchetypeEntityAdd(static_archetype);
+        EntityBox5 = entityDataAdd(&static_archetype->entity_data);
         static_archetype->game_state.vaos.data[EntityBox5] = MeshDataArray[circle_mesh].vao;
         static_archetype->game_state.idxcounts.data[EntityBox5] = MeshDataArray[circle_mesh].indices_count;
         static_archetype->game_state.positions.data[EntityBox5] = (vec3s){-4.f, 0.f, 0.f};
@@ -584,8 +615,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.shaderPrograms.data[EntityBox5] = ShaderDataArray[simple_shader];
         static_archetype->gfx_state.textures.data[EntityBox5] = TexDataArray[stone_tex];
 
-        // circle
-        EntityBox6 = staticArchetypeEntityAdd(static_archetype);
+        EntityBox6 = entityDataAdd(&static_archetype->entity_data);
         static_archetype->game_state.vaos.data[EntityBox6] = MeshDataArray[circle_mesh].vao;
         static_archetype->game_state.idxcounts.data[EntityBox6] = MeshDataArray[circle_mesh].indices_count;
         static_archetype->game_state.positions.data[EntityBox6] = (vec3s){4.f, 0.f, 0.f};
@@ -623,6 +653,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         printf("st.MaxEntityCount = %d\n", static_archetype->entity_data.MaxEntityCount);
     }
 
+    //--------------------------------------------------------------------------------------------------- 
     //input
     //--------------------------------------------------------------------------------------------------- 
     // GameControllerInput *input0 = &input->Controllers[0];
@@ -672,40 +703,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // printf("timeel= %llu\n", game_clocks.TimeElapsed);
     // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->game_state.velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
     // rot += 0.1f;
-    // vec3s a = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
-    // vec3s b = (vec3s){0.f, input->Controllers[0].StickAverage.y, 0.f};
-    // vec3s a = (vec3s){ input->Controllers[1].StickAverage.x, input->Controllers[1].StickAverage.y, 0.f };
-    vec3s a = (vec3s){ dynamic_archetype->game_state.velocities.data[EntityHero].x, dynamic_archetype->game_state.velocities.data[EntityHero].y, 0.f };
-    a = glms_vec3_normalize(a);
-    // printf("a = {%f, %f, %f}\n", a.x, a.y, a.z);
-    // vec2s a = input->Controllers[1].StickAverage;
-    // printf("%f, %f\n", a.x, a.y);
-    vec3s b = (vec3s){ 0.f, 1.f, 0.f };
-    if (glms_vec3_norm(a) != 0) {
-        dynamic_archetype->game_state.angles.data[EntityHero] = glms_vec3_angle(a, b);
-        if (a.x < 0) {
-            b = glms_vec3_scale(b, -1.f);
-            dynamic_archetype->game_state.angles.data[EntityHero] = glms_vec3_angle(a, b);
-            dynamic_archetype->game_state.angles.data[EntityHero] += Pi;
-        }
-    }
-    // printf("radians = %f\n", dynamic_archetype->game_state.angles.data[EntityHero]);
-    // printf("angle = %f\n", glm_deg(dynamic_archetype->game_state.angles.data[EntityHero]));
-    // printf("norm = %f\n", glms_vec3_norm(a));
-    // printf("dot = %f\n", glms_vec3_dot(a, b));
-
-    vec3s c = (vec3s){ dynamic_archetype->game_state.velocities.data[EntityEnemy].x, dynamic_archetype->game_state.velocities.data[EntityEnemy].y, 0.f };
-    c = glms_vec3_normalize(c);
-    vec3s d = (vec3s){ 0.f, 1.f, 0.f };
-    if (glms_vec3_norm(c) != 0) {
-        dynamic_archetype->game_state.angles.data[EntityEnemy] = glms_vec3_angle(c, d);
-        if (c.x < 0) {
-            d = glms_vec3_scale(d, -1.f);
-            dynamic_archetype->game_state.angles.data[EntityEnemy] = glms_vec3_angle(c, d);
-            dynamic_archetype->game_state.angles.data[EntityEnemy] += Pi;
-        }
+    for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
+        gameStateSetAngleToVelocity(&dynamic_archetype->game_state, i);
     }
 
+    // attack
     vec3s pos_hero = dynamic_archetype->game_state.positions.data[EntityHero];
     // printf("pos_hero = {%f, %f, %f}\n", pos_hero.x, pos_hero.y, pos_hero.z);
     vec3s pos_enemy = dynamic_archetype->game_state.positions.data[EntityEnemy];
@@ -722,6 +724,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // printf("can_attack = %d\n", can_attack);
     // printf("enemy health = %f\n", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
 
+    //--------------------------------------------------------------------------------------------------- 
     // update
     //--------------------------------------------------------------------------------------------------- 
     // collisions
@@ -786,6 +789,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->game_state.positions.data[i] = glms_vec3_add(static_archetype->game_state.positions.data[i], static_archetype->game_state.velocities.data[i]);
     }
 
+    // death
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         if (dynamic_archetype->attrib_state.health.data[i] == 0.f) {
             // dynamic_archetype->game_state.positions.data[i] = (vec3s){0.f, 0.f, 0.f};
@@ -804,7 +808,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), input->MousePos.x, 0.f, 0.f);
     // // glUniform3f(glGetUniformLocation(game_state->shaderPrograms.data[EntityHero], "inputPos"), 0.f, 0.f, 0.f);
 
-    //render
+    //--------------------------------------------------------------------------------------------------- 
+    // render
     //--------------------------------------------------------------------------------------------------- 
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
     glEnable(GL_DEPTH_TEST);
