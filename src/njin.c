@@ -537,7 +537,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfx_state.idxcounts.data[EntityEnemy] = MeshDataArray[crag_mesh].indices_count;
         dynamic_archetype->gfx_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[simple_shader];
         dynamic_archetype->gfx_state.textures.data[EntityEnemy] = TexDataArray[CragColor2_tex];
-        dynamic_archetype->attrib_state.health.data[EntityEnemy] = 100000.f;
+        dynamic_archetype->attrib_state.health.data[EntityEnemy] = 100.f;
         dynamic_archetype->attrib_state.damage.data[EntityEnemy] = 10.f;
         dynamic_archetype->attrib_state.alive.data[EntityEnemy] = true;
 
@@ -729,7 +729,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].x = glm_rad(val);
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].y = glm_rad(val);
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].z = glm_rad(val);
-
     // attributes
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
@@ -755,22 +754,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->game_state.positions.data[i] = (vec3s){1000.f, 1000.f, 1000.f};
         }
     }
-
-    // collisions
-    for (i32 pass = 0; pass < 1; pass += 1) {
-        for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-            for (i32 j = 0; j < static_archetype->entity_data.MaxEntityCount; ++j) {
-                collide(&dynamic_archetype->game_state, i, &static_archetype->game_state, j);
-            }
-        }
-    }
-    for (i32 pass = 0; pass < 1; pass += 1) {
-        for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-            for (i32 j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
-                collide(&dynamic_archetype->game_state, i, &dynamic_archetype->game_state, j);
-            }
-        }
-    }
     // integration
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         dynamic_archetype->game_state.velocities.data[i] = glms_vec3_normalize(dynamic_archetype->game_state.velocities.data[i]);
@@ -781,10 +764,27 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->game_state.positions.data[i] = glms_vec3_add(dynamic_archetype->game_state.positions.data[i], dynamic_archetype->game_state.velocities.data[i]);
         gameStateSetAngleToVelocity(&dynamic_archetype->game_state, i);
     }
-    for (int i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
-        static_archetype->game_state.velocities.data[i] = glms_vec3_normalize(static_archetype->game_state.velocities.data[i]);
-        static_archetype->game_state.velocities.data[i] = glms_vec3_scale(static_archetype->game_state.velocities.data[i], static_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
-        static_archetype->game_state.positions.data[i] = glms_vec3_add(static_archetype->game_state.positions.data[i], static_archetype->game_state.velocities.data[i]);
+    // for (int i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
+    //     static_archetype->game_state.velocities.data[i] = glms_vec3_normalize(static_archetype->game_state.velocities.data[i]);
+    //     static_archetype->game_state.velocities.data[i] = glms_vec3_scale(static_archetype->game_state.velocities.data[i], static_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
+    //     static_archetype->game_state.positions.data[i] = glms_vec3_add(static_archetype->game_state.positions.data[i], static_archetype->game_state.velocities.data[i]);
+    // }
+
+    // collisions
+    const i32 max_pass_count = 3;
+    for (i32 pass = 0; pass < max_pass_count; pass += 1) {
+        for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
+            for (i32 j = 0; j < static_archetype->entity_data.MaxEntityCount; ++j) {
+                collide(&dynamic_archetype->game_state, i, &static_archetype->game_state, j);
+            }
+        }
+    }
+    for (i32 pass = 0; pass < max_pass_count; pass += 1) {
+        for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
+            for (i32 j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
+                collide(&dynamic_archetype->game_state, i, &dynamic_archetype->game_state, j);
+            }
+        }
     }
 
     // camera
@@ -817,7 +817,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfx_state.models.data[i] = glms_rotate_x(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].x);
         dynamic_archetype->gfx_state.models.data[i] = glms_rotate_y(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].y);
         dynamic_archetype->gfx_state.models.data[i] = glms_rotate_z(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.rotations.data[i].z);
-
         dynamic_archetype->gfx_state.models.data[i] = glms_scale(dynamic_archetype->gfx_state.models.data[i], dynamic_archetype->game_state.scales.data[i]);
         dynamic_archetype->dbg_state.models.data[i] = dynamic_archetype->gfx_state.models.data[i];
         // dynamic_archetype->gfx_state.models.data[i] = dynamic_archetype->game_state.models.data[i];
