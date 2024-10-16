@@ -10,6 +10,33 @@
 #include "models/column.h"
 
 //---------------------------------------------------------------------------------------------------
+// console debug
+//---------------------------------------------------------------------------------------------------
+#define clearcodebuffersize 128
+#define printfnln() printf("\n"); newlinecount += 1
+#define log(...) printf(__VA_ARGS__); printfnln();
+
+i32 newlinecount = 0;
+char clearcodebuffer[clearcodebuffersize];
+const char *prologue = "\033[";
+
+void clear() {
+    printf("\r");
+    i32 prologue_len = strlen(prologue);
+    memcpy(clearcodebuffer, prologue, prologue_len);
+    i32 len = sprintf(clearcodebuffer + prologue_len, "%d", newlinecount);
+    clearcodebuffer[prologue_len + len] = 'A';
+    // printf("%d\n", newlinecount);
+    // printf("%d\n", prologue_len + len + 1);
+    printf("%s", clearcodebuffer);
+    // printf("\033[3A");  // Move up 3 lines
+    newlinecount = 0;
+    memset(clearcodebuffer, 0, clearcodebuffersize);
+    // printf("\033[u");
+    // printf("\033[0J");  // Clear from cursor to end of screen
+}
+
+//---------------------------------------------------------------------------------------------------
 // sops
 //---------------------------------------------------------------------------------------------------
 enum TexName {
@@ -465,6 +492,10 @@ DynamicArchetype *dynamic_archetype = NULL;
 
 i8 attack_buffer[MaxEntityAllocCount];
 
+f32 attack_at = 1.f;
+f32 attack_time = 0.f;
+i8 attacking = 0;
+
 mat4s view;
 mat4s proj;
 
@@ -719,7 +750,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // result = amplitude * sin(period * (x + phase)) + vertical
     f32 period = (2.f * Pi) / 3;
     f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->game_state.speeds.data[EntityEnemy] * game_clocks.DeltaTime;
-    dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
+    // dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
     // printf("result = %f\n", result);
     // printf("timeel= %llu\n", game_clocks.TimeElapsed);
     // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->game_state.velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
@@ -729,15 +760,29 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].x = glm_rad(val);
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].y = glm_rad(val);
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].z = glm_rad(val);
+
     // attributes
+    // printf("\033[s");
+    // printf("attack_time = %f", attack_time); printfnln();
+    log("attack_time = %f", attack_time);
+    // printf("\r");
+    // printf("\b");
+    // printf("\b");
+    // printf("\b");
+    // printf("\b");
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
             if (i != j) {
                 if (attack_buffer[i]) {
                     if (isFacing(&dynamic_archetype->game_state, i, j)) {
-                        dynamic_archetype->attrib_state.health.data[j] -= dynamic_archetype->attrib_state.damage.data[i];
-                        glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
-                        attack_buffer[i] = false;
+                        attack_time += game_clocks.DeltaTime;
+                        // printf("attack_time = %f\n", attack_time);
+                        if (attack_time >= attack_at) {
+                            dynamic_archetype->attrib_state.health.data[j] -= dynamic_archetype->attrib_state.damage.data[i];
+                            glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
+                            attack_buffer[i] = false;
+                            attack_time = 0.f;
+                        }
                     }
                 }
             }
@@ -747,7 +792,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         attack_buffer[i] = false;
     }
     // death
-    printf("health = %f\n", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
+    log("health = %f", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
+    log("health = %f", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         // printf("health[%d] = %f\n", i, dynamic_archetype->attrib_state.health.data[i]);
         if (dynamic_archetype->attrib_state.health.data[i] == 0.f) {
@@ -790,13 +836,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // camera
     view = glms_mat4_identity();
     // game_state->view = glms_mat4_mul(game_state->view, game_state->models.data[EntityHero]);
-    // game_state->view = glms_translate(game_state->view, (vec3s){0.f, 0.f, -15.f});
     // game_state->view = glms_rotate(game_state->view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
-    // game_state->view = glms_rotate(game_state->view, glm_rad(-45.f), (vec3s){0.f, 0.f, 1.f});
+    // view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 0.f, 1.f});
     view = glms_translate(view, (vec3s){-dynamic_archetype->game_state.positions.data[EntityHero].x, -dynamic_archetype->game_state.positions.data[EntityHero].y + 10.f, -10.f});
     view = glms_scale(view, (vec3s){1.f, 1.f, 1.f});
-
 
     // mouse deprojection
     // printf("rot = %f\n", rot);
@@ -882,5 +926,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glDrawElements(GL_TRIANGLES, static_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
     }
 
+    clear();
     return;
 }
