@@ -552,7 +552,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[simple_shader];
         dynamic_archetype->gfx_state.textures.data[EntityHero] = TexDataArray[CragColor2_tex];
         dynamic_archetype->attrib_state.health.data[EntityHero] = 100.f;
-        dynamic_archetype->attrib_state.damage.data[EntityHero] = 10.f;
+        dynamic_archetype->attrib_state.damage.data[EntityHero] = 33.333f;
         dynamic_archetype->attrib_state.alive.data[EntityHero] = true;
 
         EntityEnemy = entityDataAdd(&dynamic_archetype->entity_data);
@@ -759,7 +759,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // result = amplitude * sin(period * (x + phase)) + vertical
     f32 period = (2.f * Pi) / 3;
     f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->game_state.speeds.data[EntityEnemy] * game_clocks.DeltaTime;
-    // dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
+    dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
     // printf("result = %f\n", result);
     // printf("timeel= %llu\n", game_clocks.TimeElapsed);
     // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->game_state.velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
@@ -771,15 +771,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].z = glm_rad(val);
 
     // attributes
-    // printf("\033[s");
-    // printf("attack_time = %f", attack_time); printfnln();
     log("attack_time = %f", attack_time);
     log("attack_buffer[EntityHero] = %d", attack_buffer[EntityHero]);
-    // printf("\r");
-    // printf("\b");
-    // printf("\b");
-    // printf("\b");
-    // printf("\b");
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
             if (i != j) {
@@ -789,7 +782,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
                         attack_time = 0.f;
                         if (isFacing(&dynamic_archetype->game_state, i, j)) {
                             dynamic_archetype->attrib_state.health.data[j] -= dynamic_archetype->attrib_state.damage.data[i];
-                            glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
+                            dynamic_archetype->attrib_state.health.data[j] = glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
                         }
                     }
                 }
