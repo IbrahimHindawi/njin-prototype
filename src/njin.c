@@ -697,6 +697,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // game_state->model = glms_scale(game_state->model, (vec3s){.5f, .5f, .5f});
         printf("dy.MaxEntityCount = %d\n", dynamic_archetype->entity_data.MaxEntityCount);
         printf("st.MaxEntityCount = %d\n", static_archetype->entity_data.MaxEntityCount);
+        printf("njin::states initialization::complete\n");
+        puts("");
     }
 
     //--------------------------------------------------------------------------------------------------- 
@@ -710,7 +712,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->game_state.velocities.data[EntityHero].y = input->Controllers[controller_index].StickAverage.y * speed;
             if (input->Controllers[controller_index].RightShoulder.EndedDown) {
                 attack_buffer[EntityHero] = true;
-                // dynamic_archetype->attrib_state.health.data[EntityEnemy] -= dynamic_archetype->attrib_state.damage.data[EntityHero];
+            } else {
+                attack_buffer[EntityHero] = false;
             }
             if (input->Controllers[controller_index].RightTrigger) {
             }
@@ -723,6 +726,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
         // dynamic_archetype->game_state.velocities.data[EntityHero].y = 0.f;
 
+#define KB
+#ifdef KB
         if (input->Controllers[0].Left.EndedDown) {
             dynamic_archetype->game_state.velocities.data[EntityHero].x = -speed;
         }
@@ -737,11 +742,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         }
         if (input->Controllers[0].RightShoulder.EndedDown) {
             attack_buffer[EntityHero] = true;
-            // dynamic_archetype->attrib_state.health.data[EntityEnemy] -= dynamic_archetype->attrib_state.damage.data[EntityHero];
-            // if (dynamic_archetype->attrib_state.health.data[EntityEnemy] <= 0.f) {
-            //     dynamic_archetype->attrib_state.health.data[EntityEnemy] = 0.f;
-            // }
+        } else {
+            attack_buffer[EntityHero] = false;
         }
+#endif
     }
     //--------------------------------------------------------------------------------------------------- 
     // update
@@ -765,6 +769,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // printf("\033[s");
     // printf("attack_time = %f", attack_time); printfnln();
     log("attack_time = %f", attack_time);
+    log("attack_buffer[EntityHero] = %d", attack_buffer[EntityHero]);
     // printf("\r");
     // printf("\b");
     // printf("\b");
@@ -773,26 +778,28 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
             if (i != j) {
-                if (attack_buffer[i]) {
-                    if (isFacing(&dynamic_archetype->game_state, i, j)) {
-                        attack_time += game_clocks.DeltaTime;
-                        // printf("attack_time = %f\n", attack_time);
-                        if (attack_time >= attack_at) {
+                if (attack_buffer[i] == true) {
+                    attack_time += game_clocks.DeltaTime;
+                    if (attack_time >= attack_at) {
+                        attack_time = 0.f;
+                        if (isFacing(&dynamic_archetype->game_state, i, j)) {
                             dynamic_archetype->attrib_state.health.data[j] -= dynamic_archetype->attrib_state.damage.data[i];
                             glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
-                            attack_buffer[i] = false;
-                            attack_time = 0.f;
                         }
                     }
                 }
             }
         }
     }
-    for (i32 i = 0; i < EntityMaxCount; ++i) {
-        attack_buffer[i] = false;
+    // for (i32 i = 0; i < EntityMaxCount; ++i) {
+    //     if (attack_buffer[i] == false) {
+    //         attack_time = attack_at;
+    //     }
+    // }
+    if (attack_buffer[EntityHero] == false) {
+        attack_time = attack_at;
     }
     // death
-    log("health = %f", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
     log("health = %f", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         // printf("health[%d] = %f\n", i, dynamic_archetype->attrib_state.health.data[i]);
