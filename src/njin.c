@@ -692,7 +692,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // view = glms_scale(view, (vec3s){1.f, 1.f, 1.f});
 
         proj = glms_mat4_identity();
-        proj = glms_perspective(glm_rad(45.f), 800.f / 600.f, 0.1f, 100.f);
+        proj = glms_perspective(glm_rad(20.f), 800.f / 600.f, 0.1f, 100.f);
         // game_state->model = glms_rotate(game_state->model, glm_rad(90.f), (vec3s){0.f, 0.f, 1.f});
         // game_state->model = glms_scale(game_state->model, (vec3s){.5f, .5f, .5f});
         printf("dy.MaxEntityCount = %d\n", dynamic_archetype->entity_data.MaxEntityCount);
@@ -805,7 +805,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         attack_time = attack_at * .5f;
     }
     // death
-    log("health = %f", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
+    log("health[EntityEnemy] = %f", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         // printf("health[%d] = %f\n", i, dynamic_archetype->attrib_state.health.data[i]);
         if (dynamic_archetype->attrib_state.health.data[i] == 0.f) {
@@ -848,12 +848,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // camera
     // idk if this is proper, also, should Z be up or Y up????
     view = glms_mat4_identity();
-    const f32 xoffset = 8.f;
-    const f32 yoffset = 8.f;
+    const f32 zoffset = 20.f;
+    const f32 xoffset = zoffset * .75f;
+    const f32 yoffset = zoffset * .75f;
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(0.f), (vec3s){0.f, 1.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 0.f, 1.f});
-    view = glms_translate(view, (vec3s){-dynamic_archetype->game_state.positions.data[EntityHero].x - xoffset, -dynamic_archetype->game_state.positions.data[EntityHero].y + yoffset, -10.f});
+    view = glms_translate(view, (vec3s){-dynamic_archetype->game_state.positions.data[EntityHero].x - xoffset, -dynamic_archetype->game_state.positions.data[EntityHero].y + yoffset, -zoffset});
 
     // mouse deprojection
     // printf("rot = %f\n", rot);
