@@ -10,11 +10,15 @@
 #include <tchar.h>
 
 #include <cglm/struct.h>
+#include "anim.h"
 
 #define _CONSOLE
 
 // haikal metaprogramming monomorphization
 //---------------------------------------------------------------------------------------------------
+// haikal@hkArray:AnimClipData
+// haikal@hkArray:AnimBone
+// haikal@hkArray:versors
 // haikal@hkArray:mat4s
 // haikal@hkArray:vec3s
 // haikal@hkArray:f32

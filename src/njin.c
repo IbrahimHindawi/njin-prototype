@@ -2,13 +2,6 @@
 #include "win32_njin.h"
 #include <glad/gl.h>
 
-#include "models/circle.h"
-#include "models/box.h"
-#include "models/wall.h"
-#include "models/pig.h"
-#include "models/crag.h"
-#include "models/column.h"
-
 //---------------------------------------------------------------------------------------------------
 // console debug
 //---------------------------------------------------------------------------------------------------
@@ -39,6 +32,13 @@ void clear() {
 //---------------------------------------------------------------------------------------------------
 // sops
 //---------------------------------------------------------------------------------------------------
+#include "models/circle.h"
+#include "models/box.h"
+#include "models/wall.h"
+#include "models/pig.h"
+#include "models/crag.h"
+#include "models/column.h"
+
 enum TexName {
     resource_tex_CragColor2,
     resource_tex_stone,
