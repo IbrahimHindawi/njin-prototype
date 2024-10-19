@@ -707,7 +707,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // GameControllerInput *input0 = &input->Controllers[0];
     for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
         vec3s rotated_input = (vec3s){input->Controllers[controller_index].StickAverage.x, 0.f, input->Controllers[controller_index].StickAverage.z};
-        rotated_input = glms_vec3_rotate( rotated_input, glm_rad(45.f), (vec3s){0.f, 0.f, 1.f});
+        // log("{%f, %f, %f}", rotated_input.x, rotated_input.y, rotated_input.z);
+        rotated_input.z *= -1.f;
+        rotated_input = glms_vec3_rotate(rotated_input, glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
         const f32 speed = dynamic_archetype->game_state.speeds.data[EntityHero];
         if (input->Controllers[controller_index].IsAnalogue) {
             // dynamic_archetype->game_state.velocities.data[EntityHero].x = input->Controllers[controller_index].StickAverage.x * speed;
@@ -839,16 +841,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     }
 
     // camera
-    // idk if this is proper, also, should Z be up or Y up????
     view = glms_mat4_identity();
-    const f32 zoffset = 20.f;
-    const f32 xoffset = zoffset * .75f;
-    const f32 yoffset = zoffset * .75f;
-    // view = glms_translate(view, (vec3s){-dynamic_archetype->game_state.positions.data[EntityHero].x - xoffset, -dynamic_archetype->game_state.positions.data[EntityHero].y + yoffset, -zoffset});
+    mat4s model = glms_mat4_identity();
     view = glms_translate(view, (vec3s){0.f, 0.f, -50.f});
     view = glms_rotate(view, glm_rad(45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 1.f, 0.f});
-    // view = glms_rotate(view, glm_rad(45.f), (vec3s){0.f, 0.f, 1.f});
+    vec3s invpos = glms_vec3_scale(dynamic_archetype->game_state.positions.data[EntityHero], -1.f);
+    model = glms_translate(model, invpos);
+    view = glms_mat4_mul(view, model);
 
     // mouse deprojection
     // printf("rot = %f\n", rot);
