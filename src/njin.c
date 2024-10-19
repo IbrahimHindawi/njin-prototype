@@ -326,13 +326,13 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
 
 void collideCircleBoxesSystem(GameState *game_state_a, i32 entity_a, GameState *game_state_b, i32 entity_b) {
     f32 cx = game_state_a->positions.data[entity_a].x;
-    f32 cy = game_state_a->positions.data[entity_a].y;
+    f32 cy = game_state_a->positions.data[entity_a].z;
     f32 testx = cx;
     f32 testy = cy;
     f32 rx = game_state_b->positions.data[entity_b].x - game_state_b->scales.data[entity_b].x;
-    f32 ry = game_state_b->positions.data[entity_b].y - game_state_b->scales.data[entity_b].y;
+    f32 ry = game_state_b->positions.data[entity_b].z - game_state_b->scales.data[entity_b].z;
     f32 rw = game_state_b->scales.data[entity_b].x * 2.f;
-    f32 rh = game_state_b->scales.data[entity_b].y * 2.f;
+    f32 rh = game_state_b->scales.data[entity_b].z * 2.f;
     if (cx < rx) {
         testx = rx;
     } else if (cx > rx + rw) {
@@ -364,10 +364,10 @@ void collideCircleBoxesSystem(GameState *game_state_a, i32 entity_a, GameState *
             ortho.x = 1.f;
         } else if (np0p1.x < -threshold) {
             ortho.x = -1.f;
-        } else if (np0p1.y > threshold) {
-            ortho.y = 1.f;
-        } else if (np0p1.y < -threshold) {
-            ortho.y = -1.f;
+        } else if (np0p1.z > threshold) {
+            ortho.z = 1.f;
+        } else if (np0p1.z < -threshold) {
+            ortho.z = -1.f;
         } else {
             ortho.x = np0p1.x;
             ortho.y = np0p1.y;
@@ -406,18 +406,18 @@ void gameStateSetAngleToVelocity(GameState *game_state, i32 entity) {
     // vec3s vel = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
     // vec3s b = (vec3s){0.f, input->Controllers[0].StickAverage.y, 0.f};
     // vec3s vel = (vec3s){ input->Controllers[1].StickAverage.x, input->Controllers[1].StickAverage.y, 0.f };
-    vec3s vel = (vec3s){ game_state->velocities.data[entity].x, game_state->velocities.data[entity].y, 0.f };
+    vec3s vel = (vec3s){ game_state->velocities.data[entity].x, 0.f, game_state->velocities.data[entity].z};
     vel = glms_vec3_normalize(vel);
     // printf("vel = {%f, %f, %f}\n", vel.x, vel.y, vel.z);
     // vec2s vel = input->Controllers[1].StickAverage;
     // printf("%f, %f\n", vel.x, vel.y);
-    vec3s b = (vec3s){ 0.f, 1.f, 0.f }; // reference vector to extract angle
+    vec3s b = (vec3s){ 0.f, 0.f, 1.f }; // reference vector to extract angle
     if (glms_vec3_norm(vel)) {
-        game_state->rotations.data[entity].z = glms_vec3_angle(vel, b);
-        if (vel.x > 0.f) {
+        game_state->rotations.data[entity].y = glms_vec3_angle(vel, b);
+        if (vel.x < 0.f) {
             b = glms_vec3_scale(b, -1.f);
-            game_state->rotations.data[entity].z = glms_vec3_angle(vel, b);
-            game_state->rotations.data[entity].z += Pi;
+            game_state->rotations.data[entity].y = glms_vec3_angle(vel, b);
+            game_state->rotations.data[entity].y += Pi;
         }
     }
     // printf("rot.z = %f\n", glm_deg(game_state->rotations.data[entity].z));
@@ -556,7 +556,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->attrib_state.alive.data[EntityHero] = true;
 
         EntityEnemy = entityDataAdd(&dynamic_archetype->entity_data);
-        dynamic_archetype->game_state.positions.data[EntityEnemy] = (vec3s){-0.f, -4.f, 0.f};
+        dynamic_archetype->game_state.positions.data[EntityEnemy] = (vec3s){-0.f, 0.f, 4.f};
         dynamic_archetype->game_state.scales.data[EntityEnemy] = (vec3s){1.f, 1.f, 1.f};
         dynamic_archetype->game_state.speeds.data[EntityEnemy] = 5.f;
         dynamic_archetype->game_state.shapes.data[EntityEnemy] = circle_shape;
@@ -578,7 +578,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 //         }
 
         EntityBox0 = entityDataAdd(&static_archetype->entity_data);
-        static_archetype->game_state.positions.data[EntityBox0] = (vec3s){0.f, 4.f, 0.f};
+        static_archetype->game_state.positions.data[EntityBox0] = (vec3s){0.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox0] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox0] = .0f;
         static_archetype->game_state.shapes.data[EntityBox0] = box_shape;
@@ -592,7 +592,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.textures.data[EntityBox0] = TexDataArray[stone_tex];
 
         EntityBox1 = entityDataAdd(&static_archetype->entity_data);
-        static_archetype->game_state.positions.data[EntityBox1] = (vec3s){4.f, 4.f, 0.f};
+        static_archetype->game_state.positions.data[EntityBox1] = (vec3s){4.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox1] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox1] = .0f;
         static_archetype->game_state.shapes.data[EntityBox1] = box_shape;
@@ -606,7 +606,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.textures.data[EntityBox1] = TexDataArray[stone_tex];
 
         EntityBox2 = entityDataAdd(&static_archetype->entity_data);
-        static_archetype->game_state.positions.data[EntityBox2] = (vec3s){2.f, 4.f, 0.f};
+        static_archetype->game_state.positions.data[EntityBox2] = (vec3s){2.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox2] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox2] = .0f;
         static_archetype->game_state.shapes.data[EntityBox2] = box_shape;
@@ -620,7 +620,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.textures.data[EntityBox2] = TexDataArray[stone_tex];
 
         EntityBox3 = entityDataAdd(&static_archetype->entity_data);
-        static_archetype->game_state.positions.data[EntityBox3] = (vec3s){-2.f, 4.f, 0.f};
+        static_archetype->game_state.positions.data[EntityBox3] = (vec3s){-2.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox3] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox3] = .0f;
         static_archetype->game_state.shapes.data[EntityBox3] = box_shape;
@@ -634,7 +634,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.textures.data[EntityBox3] = TexDataArray[stone_tex];
 
         EntityBox4 = entityDataAdd(&static_archetype->entity_data);
-        static_archetype->game_state.positions.data[EntityBox4] = (vec3s){-4.f, 4.f, 0.f};
+        static_archetype->game_state.positions.data[EntityBox4] = (vec3s){-4.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox4] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox4] = .0f;
         static_archetype->game_state.shapes.data[EntityBox4] = box_shape;
@@ -706,14 +706,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // GameControllerInput *input0 = &input->Controllers[0];
     for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
-        vec3s rotated_input = (vec3s){input->Controllers[controller_index].StickAverage.x, input->Controllers[controller_index].StickAverage.y, 0.f};
+        vec3s rotated_input = (vec3s){input->Controllers[controller_index].StickAverage.x, 0.f, input->Controllers[controller_index].StickAverage.z};
         rotated_input = glms_vec3_rotate( rotated_input, glm_rad(45.f), (vec3s){0.f, 0.f, 1.f});
         const f32 speed = dynamic_archetype->game_state.speeds.data[EntityHero];
         if (input->Controllers[controller_index].IsAnalogue) {
             // dynamic_archetype->game_state.velocities.data[EntityHero].x = input->Controllers[controller_index].StickAverage.x * speed;
-            // dynamic_archetype->game_state.velocities.data[EntityHero].y = input->Controllers[controller_index].StickAverage.y * speed;
+            // dynamic_archetype->game_state.velocities.data[EntityHero].z = input->Controllers[controller_index].StickAverage.z * speed;
             dynamic_archetype->game_state.velocities.data[EntityHero].x = rotated_input.x * speed * game_clocks.DeltaTime;
-            dynamic_archetype->game_state.velocities.data[EntityHero].y = rotated_input.y * speed * game_clocks.DeltaTime;
+            dynamic_archetype->game_state.velocities.data[EntityHero].z = rotated_input.z * speed * game_clocks.DeltaTime;
             if (input->Controllers[controller_index].RightShoulder.EndedDown) {
                 attack_buffer[EntityHero] = true;
             } else {
@@ -728,7 +728,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // BUG idk why this doesnt work the same way on 
         // different machines... investigate this!
         // dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
-        // dynamic_archetype->game_state.velocities.data[EntityHero].y = 0.f;
+        // dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
 
         if (input->Controllers[0].Left.EndedDown) {
             dynamic_archetype->game_state.velocities.data[EntityHero].x = -speed;
@@ -737,10 +737,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->game_state.velocities.data[EntityHero].x = speed;
         }
         if (input->Controllers[0].Up.EndedDown) {
-            dynamic_archetype->game_state.velocities.data[EntityHero].y = speed;
+            dynamic_archetype->game_state.velocities.data[EntityHero].z = speed;
         }
         if (input->Controllers[0].Down.EndedDown) {
-            dynamic_archetype->game_state.velocities.data[EntityHero].y = -speed;
+            dynamic_archetype->game_state.velocities.data[EntityHero].z = -speed;
         }
 // #define KB
 #ifdef KB
@@ -844,10 +844,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     const f32 zoffset = 20.f;
     const f32 xoffset = zoffset * .75f;
     const f32 yoffset = zoffset * .75f;
-    view = glms_rotate(view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
-    view = glms_rotate(view, glm_rad(0.f), (vec3s){0.f, 1.f, 0.f});
-    view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 0.f, 1.f});
-    view = glms_translate(view, (vec3s){-dynamic_archetype->game_state.positions.data[EntityHero].x - xoffset, -dynamic_archetype->game_state.positions.data[EntityHero].y + yoffset, -zoffset});
+    // view = glms_translate(view, (vec3s){-dynamic_archetype->game_state.positions.data[EntityHero].x - xoffset, -dynamic_archetype->game_state.positions.data[EntityHero].y + yoffset, -zoffset});
+    view = glms_translate(view, (vec3s){0.f, 0.f, -50.f});
+    view = glms_rotate(view, glm_rad(45.f), (vec3s){1.f, 0.f, 0.f});
+    view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 1.f, 0.f});
+    // view = glms_rotate(view, glm_rad(45.f), (vec3s){0.f, 0.f, 1.f});
 
     // mouse deprojection
     // printf("rot = %f\n", rot);
