@@ -1,3 +1,4 @@
+#pragma once
 #include <core.h>
 #include <cglm/struct.h>
 
@@ -25,8 +26,29 @@ structdef(AnimClipData) {
     hkArray_vec3s *scales;
 };
 
-structdef(AnimScene) {
-    AnimBone *rootnode;
-    AnimClips animations;
+structdef(VertexWeight) {
+    u32 vertexid;
+    f32 weight;
 };
 
+structdecl(hkArray_VertexWeight);
+structdef(Bone) {
+    char *name;
+    hkArray_VertexWeight *weights;
+    mat4s offset;
+};
+
+structdecl(hkArray_Bone);
+structdef(SkeletalMesh) {
+    hkArray_Bone *bones;
+    hkArray_vec3s *vertices;
+};
+
+structdecl(hkArray_AnimClips);
+structdecl(MeshRawData);
+structdef(AnimScene) {
+    AnimBone *rootnode;
+    // AnimClips animations;
+    hkArray_AnimClips *animations;
+    SkeletalMesh meshbonedata;
+};

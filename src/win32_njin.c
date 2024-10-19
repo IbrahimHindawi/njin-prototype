@@ -9,9 +9,6 @@
 #include <xinput.h>
 #include <tchar.h>
 
-#include <cglm/struct.h>
-#include "anim.h"
-
 #define _CONSOLE
 
 // haikal metaprogramming monomorphization
@@ -25,6 +22,9 @@
 // haikal@hkArray:u32
 // haikal@hkArray:i32
 // haikal@hkArray:i8
+
+#include <cglm/struct.h>
+#include "anim.h"
 
 #define HKARRAY_IMPL
 #include <hkArray.h>

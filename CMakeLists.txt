@@ -21,9 +21,9 @@ include_directories(extern/cglm/include)
 
 add_executable(${PROJECT_NAME}
     src/win32_njin.c
-    src/Component.c
     src/gl.c
     src/wgl.c
+    # src/Component.c
     # src/haikal-tests.c
 )
 # find_package(cglm CONFIG REQUIRED)
