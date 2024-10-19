@@ -463,20 +463,20 @@ void proc(i32 entity, DynamicArchetype *dynamic_archetype, vec3s pos) {
 }
 
 // is a facing b?
-i8 isFacing(GameState *game_state, i32 entity_a, i32 entity_b) {
-    // attack
+bool isFacing(GameState *game_state, i32 entity_a, i32 entity_b) {
     vec3s pos_hero = game_state->positions.data[entity_a];
-    // printf("pos_hero = {%f, %f, %f}\n", pos_hero.x, pos_hero.y, pos_hero.z);
+    // log("hero {%f, %f, %f}", pos_hero.x, pos_hero.y, pos_hero.z);
     vec3s pos_enemy = game_state->positions.data[entity_b];
-    vec3s enemy2hero = glms_vec3_sub(pos_hero, pos_enemy);
+    // log("enemy {%f, %f, %f}", pos_enemy.x, pos_enemy.y, pos_enemy.z);
     vec3s hero2enemy = glms_vec3_sub(pos_enemy, pos_hero);
-    f32 dist = glms_vec3_norm(enemy2hero);
+    f32 dist = glms_vec3_norm(hero2enemy);
     // printf("distance hero enemy = %f\n", dist);
-    vec3s herofacing = (vec3s){0.f, 1.f, 0.f};
-    herofacing = glms_vec3_rotate(herofacing, game_state->rotations.data[entity_a].z, (vec3s){0.f, 0.f, 1.f});
-    // printf("herofacing = {%f, %f, %f}\n", herofacing.x, herofacing.y, herofacing.z);
+    vec3s herofacing = (vec3s){0.f, 0.f, 1.f};
+    herofacing = glms_vec3_rotate(herofacing, game_state->rotations.data[entity_a].y, (vec3s){0.f, 1.f, 0.f});
+    // log("herofacing = {%f, %f, %f}", herofacing.x, herofacing.y, herofacing.z);
     f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
-    // printf("dot = %f\n", dot);
+    // BUG conditional logging makes this problematic yikes!
+    // log("dot = %f", dot);
     return dist < 3.f && dot > .75f ? 1 : 0;
     // printf("can_attack = %d\n", can_attack);
     // printf("enemy health = %f\n", game_state->health.data[entity_b]);
@@ -761,7 +761,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // result = amplitude * sin(period * (x + phase)) + vertical
     f32 period = (2.f * Pi) / 3;
     f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->game_state.speeds.data[EntityEnemy] * game_clocks.DeltaTime;
-    dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
+    // dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
     // printf("result = %f\n", result);
     // printf("timeel= %llu\n", game_clocks.TimeElapsed);
     // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->game_state.velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
@@ -791,6 +791,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             }
         }
     }
+    // isFacing(&dynamic_archetype->game_state, EntityHero, EntityEnemy);
     // for (i32 i = 0; i < EntityMaxCount; ++i) {
     //     if (attack_buffer[i] == false) {
     //         attack_time = attack_at;
