@@ -13,8 +13,11 @@
 
 // haikal metaprogramming monomorphization
 //---------------------------------------------------------------------------------------------------
+// @hkArray:AnimClips
 // haikal@hkArray:AnimClipData
-// haikal@hkArray:AnimBone
+// @hkArray:AnimBone
+// haikal@hkArray:VertexWeight
+// haikal@hkArray:Bone
 // haikal@hkArray:versors
 // haikal@hkArray:mat4s
 // haikal@hkArray:vec3s
@@ -23,11 +26,9 @@
 // haikal@hkArray:i32
 // haikal@hkArray:i8
 
-#include <cglm/struct.h>
-#include "anim.h"
 
-#define HKARRAY_IMPL
-#include <hkArray.h>
+// #define HKARRAY_IMPL
+// #include <hkArray.h>
 
 #include "njin.c"
 #include "win32_njin.h"
@@ -39,9 +40,6 @@
 #include <core.h>
 
 // #include "vec3.h"
-
-// #define HKARRAY_IMPL
-// #include <hkArray.h>
 
 // #define HKNODE_IMPL
 // #include <hkNode.h>
