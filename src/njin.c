@@ -674,16 +674,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->gfx_state.shaderPrograms.data[EntityBox6] = ShaderDataArray[resource_shader_simple];
         static_archetype->gfx_state.textures.data[EntityBox6] = TexDataArray[resource_tex_stone];
 
-        AnimClipData acd = {0};
-        hkArray_vec3s pos = hkArray_vec3s_create(19);
-        acd.positions = pos.data;
-        hkArray_versors rot = hkArray_versors_create(19);
-        acd.rotations = rot.data;
-        hkArray_vec3s scl = hkArray_vec3s_create(19);
-        acd.scales = scl.data;
-        hkArray_vec3s_destroy(&pos);
-        hkArray_versors_destroy(&rot);
-        hkArray_vec3s_destroy(&scl);
+        AnimClipData acd = {
+            .positions = hkArray_vec3s_create(19),
+            .rotations = hkArray_versors_create(19),
+            .scales = hkArray_vec3s_create(19),
+        };
+        hkArray_vec3s_destroy(&acd.positions);
+        hkArray_versors_destroy(&acd.rotations);
+        hkArray_vec3s_destroy(&acd.scales);
 
         for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
             // dynamic_archetype->game_state.models.data[i] = glms_mat4_identity();

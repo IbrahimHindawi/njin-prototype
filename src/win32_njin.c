@@ -25,11 +25,9 @@
 // haikal@hkArray:u32
 // haikal@hkArray:i32
 // haikal@hkArray:i8
-
-
-// #define HKARRAY_IMPL
-// #include <hkArray.h>
-
+#include <cglm/struct.h>
+#define HKARRAY_IMPL
+#include "types.h"
 #include "njin.c"
 #include "win32_njin.h"
 
@@ -40,6 +38,9 @@
 #include <core.h>
 
 // #include "vec3.h"
+
+// #define HKARRAY_IMPL
+// #include <hkArray.h>
 
 // #define HKNODE_IMPL
 // #include <hkNode.h>
