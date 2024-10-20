@@ -57,7 +57,7 @@ structdef(AnimScene) {
 structdef(Vertex) {
     vec3s pos;
     vec3s nor;
-    vec3s tex;
+    vec2s tex;
 };
 
 structdef(Texture) {
@@ -68,6 +68,9 @@ structdef(Texture) {
 
 structdef(Mesh) {
     hkArray_vec3s verts;
-    hkArray_u32 norms;
-    hkArray_Texture cords;
+    hkArray_u32 indices;
+    hkArray_Texture coords;
+    u32 vao;
+    u32 vbo;
+    u32 ebo;
 };

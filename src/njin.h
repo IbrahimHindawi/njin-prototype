@@ -4,6 +4,7 @@
 #include "stb_image.h"
 
 #include <core.h>
+#include <stddef.h>
 
 #include <glad/gl.h>
 #include <cglm/struct.h>
@@ -144,6 +145,19 @@ i32 entityDataAdd(EntityData *entity_data) {
     entity_data->MaxEntityCount += 1;
     return old;
 }
+
+structdef(GroundArchetype) {
+    EntityData entity_data;
+    GfxState gfx_state;
+};
+
+GroundArchetype *groundArchetypeAlloc(usize AllocCount) {
+    GroundArchetype *ground_archetype = malloc(sizeof(GroundArchetype));
+    ground_archetype->entity_data.MaxEntityCount = 0;
+    ground_archetype->gfx_state = gfxStateAlloc(AllocCount);
+    return ground_archetype;
+}
+
 
 structdef(StaticArchetype) {
     EntityData entity_data;
