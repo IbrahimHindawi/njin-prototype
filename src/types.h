@@ -53,3 +53,21 @@ structdef(AnimScene) {
     AnimClips *animations;
     SkeletalMesh meshbonedata;
 };
+
+structdef(Vertex) {
+    vec3s pos;
+    vec3s nor;
+    vec3s tex;
+};
+
+structdef(Texture) {
+    u32 id;
+    char *type;
+};
+#include <hkArray_Texture.h>
+
+structdef(Mesh) {
+    hkArray_vec3s verts;
+    hkArray_u32 norms;
+    hkArray_Texture cords;
+};

@@ -13,18 +13,19 @@
 
 // haikal metaprogramming monomorphization
 //---------------------------------------------------------------------------------------------------
-// @hkArray:AnimClips
-// haikal@hkArray:AnimClipData
-// @hkArray:AnimBone
-// haikal@hkArray:VertexWeight
-// haikal@hkArray:Bone
-// haikal@hkArray:versors
-// haikal@hkArray:mat4s
-// haikal@hkArray:vec3s
-// haikal@hkArray:f32
-// haikal@hkArray:u32
-// haikal@hkArray:i32
-// haikal@hkArray:i8
+// @hkArray:AnimClips:s
+// @hkArray:AnimBone:s
+// haikal@hkArray:AnimClipData:s
+// haikal@hkArray:VertexWeight:s
+// haikal@hkArray:Bone:s
+// haikal@hkArray:Texture:s
+// haikal@hkArray:versors:u
+// haikal@hkArray:mat4s:u
+// haikal@hkArray:vec3s:u
+// haikal@hkArray:f32:p
+// haikal@hkArray:u32:p
+// haikal@hkArray:i32:p
+// haikal@hkArray:i8:p
 #include <cglm/struct.h>
 #define HKARRAY_IMPL
 #include "types.h"

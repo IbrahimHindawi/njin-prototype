@@ -9,6 +9,8 @@
 #include <cglm/struct.h>
 
 #include "types.h"
+// #define HKARRAY_IMPL
+// #include <hkArray.h>
 
 // structdef(vec2) { f32 x; f32 y; };
 // structdef(vec3) { f32 x; f32 y; f32 z; };
