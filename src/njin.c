@@ -485,7 +485,45 @@ i32 EntityGround6;
 i32 EntityGround7;
 i32 EntityGround8;
 i32 EntityGround9;
-
+i32 EntityGround10;
+i32 EntityGround11;
+i32 EntityGround12;
+i32 EntityGround13;
+i32 EntityGround14;
+i32 EntityGround15;
+i32 EntityGround16;
+i32 EntityGround17;
+i32 EntityGround18;
+i32 EntityGround19;
+i32 EntityGround20;
+i32 EntityGround21;
+i32 EntityGround22;
+i32 EntityGround23;
+i32 EntityGround24;
+i32 EntityGround25;
+i32 EntityGround26;
+i32 EntityGround27;
+i32 EntityGround28;
+i32 EntityGround29;
+i32 EntityGround30;
+i32 EntityGround31;
+i32 EntityGround32;
+i32 EntityGround33;
+i32 EntityGround34;
+i32 EntityGround35;
+i32 EntityGround36;
+i32 EntityGround37;
+i32 EntityGround38;
+i32 EntityGround39;
+i32 EntityGround40;
+i32 EntityGround41;
+i32 EntityGround42;
+i32 EntityGround43;
+i32 EntityGround44;
+i32 EntityGround45;
+i32 EntityGround46;
+i32 EntityGround47;
+i32 EntityGround48;
 
 void proc(i32 entity, DynamicArchetype *dynamic_archetype, vec3s pos) {
         // entity = entityDataAdd(&dynamic_archetype->entity_data);
@@ -544,7 +582,7 @@ i8 attacking = 0;
 mat4s view;
 mat4s proj;
 
-#define place_ground_unit(entityid, posx, posy, posz) \
+#define ground_place_at(entityid, posx, posy, posz) \
     entityid = entityDataAdd(&ground_archetype->entity_data); \
     ground_archetype->gfx_state.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; \
     ground_archetype->gfx_state.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; \
@@ -738,34 +776,60 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         ground_archetype->gfx_state.textures.data[EntityGround0] = TexDataArray[resource_tex_checker];
         ground_archetype->gfx_state.positions.data[EntityGround0] = (vec3s){0.f, 0.f, 0.f}; 
 
-        place_ground_unit(EntityGround1, 2.f, 0.f, 0.f);
-        place_ground_unit(EntityGround1, -2.f, 0.f, 0.f);
-        place_ground_unit(EntityGround1, 4.f, 0.f, 0.f);
-        place_ground_unit(EntityGround1, -4.f, 0.f, 0.f);
+        ground_place_at(EntityGround1, 6.f, 0.f, 0.f);
+        ground_place_at(EntityGround2, 4.f, 0.f, 0.f);
+        ground_place_at(EntityGround3, 2.f, 0.f, 0.f);
+        ground_place_at(EntityGround4, -2.f, 0.f, 0.f);
+        ground_place_at(EntityGround5, -4.f, 0.f, 0.f);
+        ground_place_at(EntityGround6, -6.f, 0.f, 0.f);
 
-        place_ground_unit(EntityGround1, 0.f, 0.f, 2.f);
-        place_ground_unit(EntityGround1, 2.f, 0.f, 2.f);
-        place_ground_unit(EntityGround1, -2.f, 0.f, 2.f);
-        place_ground_unit(EntityGround1, 4.f, 0.f, 2.f);
-        place_ground_unit(EntityGround1, -4.f, 0.f, 2.f);
+        ground_place_at(EntityGround7, 6.f, 0.f, 2.f);
+        ground_place_at(EntityGround8, 4.f, 0.f, 2.f);
+        ground_place_at(EntityGround9, 2.f, 0.f, 2.f);
+        ground_place_at(EntityGround10, 0.f, 0.f, 2.f);
+        ground_place_at(EntityGround11, -2.f, 0.f, 2.f);
+        ground_place_at(EntityGround12, -4.f, 0.f, 2.f);
+        ground_place_at(EntityGround13, -6.f, 0.f, 2.f);
 
-        place_ground_unit(EntityGround1, 0.f, 0.f, 4.f);
-        place_ground_unit(EntityGround1, 2.f, 0.f, 4.f);
-        place_ground_unit(EntityGround1, -2.f, 0.f, 4.f);
-        place_ground_unit(EntityGround1, 4.f, 0.f, 4.f);
-        place_ground_unit(EntityGround1, -4.f, 0.f, 4.f);
+        ground_place_at(EntityGround14, 6.f, 0.f, 4.f);
+        ground_place_at(EntityGround15, 4.f, 0.f, 4.f);
+        ground_place_at(EntityGround16, 2.f, 0.f, 4.f);
+        ground_place_at(EntityGround17, 0.f, 0.f, 4.f);
+        ground_place_at(EntityGround18, -2.f, 0.f, 4.f);
+        ground_place_at(EntityGround19, -4.f, 0.f, 4.f);
+        ground_place_at(EntityGround20, -6.f, 0.f, 4.f);
 
-        place_ground_unit(EntityGround1, 0.f, 0.f, -2.f);
-        place_ground_unit(EntityGround1, 2.f, 0.f, -2.f);
-        place_ground_unit(EntityGround1, -2.f, 0.f, -2.f);
-        place_ground_unit(EntityGround1, 4.f, 0.f, -2.f);
-        place_ground_unit(EntityGround1, -4.f, 0.f, -2.f);
+        ground_place_at(EntityGround21, 6.f, 0.f, 6.f);
+        ground_place_at(EntityGround22, 4.f, 0.f, 6.f);
+        ground_place_at(EntityGround23, 2.f, 0.f, 6.f);
+        ground_place_at(EntityGround24, 0.f, 0.f, 6.f);
+        ground_place_at(EntityGround25, -2.f, 0.f, 6.f);
+        ground_place_at(EntityGround26, -4.f, 0.f, 6.f);
+        ground_place_at(EntityGround27, -6.f, 0.f, 6.f);
 
-        place_ground_unit(EntityGround1, 0.f, 0.f, -4.f);
-        place_ground_unit(EntityGround1, 2.f, 0.f, -4.f);
-        place_ground_unit(EntityGround1, -2.f, 0.f, -4.f);
-        place_ground_unit(EntityGround1, 4.f, 0.f, -4.f);
-        place_ground_unit(EntityGround1, -4.f, 0.f, -4.f);
+        ground_place_at(EntityGround28, 6.f, 0.f, -2.f);
+        ground_place_at(EntityGround29, 4.f, 0.f, -2.f);
+        ground_place_at(EntityGround30, 2.f, 0.f, -2.f);
+        ground_place_at(EntityGround31, 0.f, 0.f, -2.f);
+        ground_place_at(EntityGround32, -2.f, 0.f, -2.f);
+        ground_place_at(EntityGround33, -4.f, 0.f, -2.f);
+        ground_place_at(EntityGround34, -6.f, 0.f, -2.f);
+
+        ground_place_at(EntityGround35, -6.f, 0.f, -4.f);
+        ground_place_at(EntityGround36, -4.f, 0.f, -4.f);
+        ground_place_at(EntityGround37, -2.f, 0.f, -4.f);
+        ground_place_at(EntityGround38, 0.f, 0.f, -4.f);
+        ground_place_at(EntityGround39, 2.f, 0.f, -4.f);
+        ground_place_at(EntityGround40, 4.f, 0.f, -4.f);
+        ground_place_at(EntityGround41, 6.f, 0.f, -4.f);
+
+        ground_place_at(EntityGround42, 6.f, 0.f, -6.f);
+        ground_place_at(EntityGround43, 4.f, 0.f, -6.f);
+        ground_place_at(EntityGround44, 2.f, 0.f, -6.f);
+        ground_place_at(EntityGround45, 0.f, 0.f, -6.f);
+        ground_place_at(EntityGround46, -2.f, 0.f, -6.f);
+        ground_place_at(EntityGround47, -4.f, 0.f, -6.f);
+        ground_place_at(EntityGround48, -6.f, 0.f, -6.f);
 
         AnimClipData acd = {
             .positions = hkArray_vec3s_create(19),
