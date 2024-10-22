@@ -158,6 +158,18 @@ GroundArchetype *groundArchetypeAlloc(usize AllocCount) {
     return ground_archetype;
 }
 
+structdef(LightArchetype) {
+    EntityData entity_data;
+    GfxState gfx_state;
+};
+
+LightArchetype *lightArchetypeAlloc(usize AllocCount) {
+    LightArchetype *light_archetype = malloc(sizeof(LightArchetype));
+    light_archetype->entity_data.MaxEntityCount = 0;
+    light_archetype->gfx_state = gfxStateAlloc(AllocCount);
+    return light_archetype;
+}
+
 
 structdef(StaticArchetype) {
     EntityData entity_data;

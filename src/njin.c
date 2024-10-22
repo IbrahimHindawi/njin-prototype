@@ -12,7 +12,7 @@ i32 newlinecount = 0;
 char clearcodebuffer[clearcodebuffersize];
 const char *prologue = "\033[";
 
-void clear() {
+void logClear() {
     printf("\r");
     i32 prologue_len = strlen(prologue);
     memcpy(clearcodebuffer, prologue, prologue_len);
@@ -38,6 +38,7 @@ void clear() {
 #include "models/crag.h"
 #include "models/column.h"
 #include "models/ground.h"
+#include "models/square.h"
 
 enum TexName {
     resource_tex_CragColor2,
@@ -51,6 +52,7 @@ u32 TexDataArray[resource_tex_count];
 enum ShaderName {
     resource_shader_simple,
     resource_shader_debug,
+    resource_shader_light,
     resource_shader_count 
 };
 u32 ShaderDataArray[resource_shader_count];
@@ -58,6 +60,7 @@ u32 ShaderDataArray[resource_shader_count];
 enum MeshName {
     resource_mesh_circle,
     resource_mesh_box,
+    resource_mesh_square,
     resource_mesh_wall,
     resource_mesh_pig,
     resource_mesh_crag,
@@ -77,6 +80,36 @@ MeshData MeshDataArray[resource_mesh_count];
 
 
 void MeshVAOGen(MeshData *mesh_data) {
+    u32 vbo = 0;
+    u32 ebo = 0;
+
+    glGenVertexArrays(1, &mesh_data->vao);
+    glGenBuffers(1, &vbo);
+    glGenBuffers(1, &ebo);
+
+    glBindVertexArray(mesh_data->vao);
+
+    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBufferData(GL_ARRAY_BUFFER, mesh_data->vertices_count * sizeof(f32), mesh_data->vertices, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh_data->indices_count * sizeof(i32), mesh_data->indices, GL_STATIC_DRAW);
+
+    // pos
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)0);
+    glEnableVertexAttribArray(0);  
+
+    // tex
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 3));
+    glEnableVertexAttribArray(1);  
+
+    // nor
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 6));
+    glEnableVertexAttribArray(2);  
+    return;
+}
+
+void MeshLightVAOGen(MeshData *mesh_data) {
     u32 vbo = 0;
     u32 ebo = 0;
 
@@ -221,9 +254,9 @@ void textureCreate(u32 *texture, char *texture_path) {
 // physics
 //---------------------------------------------------------------------------------------------------
 enum Shape {
-    circle_shape,
-    box_shape,
-    nshapes
+    shape_circle,
+    shape_box,
+    shape_count
 };
 
 void collideCircles(GameState *game_state, i32 entity_a, i32 entity_b) {
@@ -420,13 +453,13 @@ void collideCircleBoxesSystem(GameState *game_state_a, i32 entity_a, GameState *
 void collide(GameState *game_state_a, i32 entity_a, GameState *game_state_b, i32 entity_b) {
     u32 shape_a = game_state_a->shapes.data[entity_a];
     u32 shape_b = game_state_b->shapes.data[entity_b];
-    if (shape_a == circle_shape && shape_b == circle_shape) {
+    if (shape_a == shape_circle && shape_b == shape_circle) {
         collideCirclesSystem(game_state_a, entity_a, game_state_b, entity_b);
-    // } else if (shape_a == box_shape && shape_b == box_shape) {
+    // } else if (shape_a == shape_box && shape_b == shape_box) {
         // collideBoxesSystem(game_state, entity_a, entity_b);
-    } else if (shape_a == circle_shape && shape_b == box_shape) {
+    } else if (shape_a == shape_circle && shape_b == shape_box) {
         collideCircleBoxesSystem(game_state_a, entity_a, game_state_b, entity_b);
-    } else if (shape_a == box_shape && shape_b == circle_shape) {
+    } else if (shape_a == shape_box && shape_b == shape_circle) {
         // collideCircleBoxesSystem(game_state_b, entity_b, game_state_a, entity_a);
     }
 }
@@ -525,12 +558,14 @@ i32 EntityGround46;
 i32 EntityGround47;
 i32 EntityGround48;
 
+i32 EntityLight0;
+
 void proc(i32 entity, DynamicArchetype *dynamic_archetype, vec3s pos) {
         // entity = entityDataAdd(&dynamic_archetype->entity_data);
         dynamic_archetype->game_state.positions.data[entity] = pos;
         dynamic_archetype->game_state.scales.data[entity] = (vec3s){1.f, 1.f, 1.f};
         dynamic_archetype->game_state.speeds.data[entity] = 5.f;
-        dynamic_archetype->game_state.shapes.data[entity] = circle_shape;
+        dynamic_archetype->game_state.shapes.data[entity] = shape_circle;
         dynamic_archetype->dbg_state.vaos.data[entity] = MeshDataArray[resource_mesh_circle].vao;
         dynamic_archetype->dbg_state.idxcounts.data[entity] = MeshDataArray[resource_mesh_circle].indices_count;
         dynamic_archetype->dbg_state.shaderPrograms.data[entity] = ShaderDataArray[resource_shader_debug];
@@ -572,6 +607,7 @@ bool isFacing(GameState *game_state, i32 entity_a, i32 entity_b) {
 StaticArchetype *static_archetype = NULL;
 DynamicArchetype *dynamic_archetype = NULL;
 GroundArchetype *ground_archetype = NULL;
+LightArchetype *light_archetype = NULL;
 
 i8 attack_buffer[MaxEntityAllocCount];
 
@@ -582,6 +618,10 @@ i8 attacking = 0;
 mat4s view;
 mat4s proj;
 
+// lightdata
+u32 light_vao;
+vec3s light_pos;
+
 #define ground_place_at(entityid, posx, posy, posz) \
     entityid = entityDataAdd(&ground_archetype->entity_data); \
     ground_archetype->gfx_state.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; \
@@ -589,6 +629,18 @@ mat4s proj;
     ground_archetype->gfx_state.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_simple]; \
     ground_archetype->gfx_state.textures.data[entityid] = TexDataArray[resource_tex_checker]; \
     ground_archetype->gfx_state.positions.data[entityid] = (vec3s){(posx), (posy), (posz)}; 
+
+i32 gfxStateInit(EntityData *entity_data, GfxState *gfx_state, vec3s pos, vec3s rot, vec3s scale, i32 mesh, i32 shader, i32 tex) {
+    i32 entityid = entityDataAdd(entity_data);
+    gfx_state->vaos.data[entityid] = MeshDataArray[mesh].vao;
+    gfx_state->idxcounts.data[entityid] = MeshDataArray[mesh].indices_count;
+    gfx_state->shaderPrograms.data[entityid] = ShaderDataArray[shader];
+    gfx_state->textures.data[entityid] = TexDataArray[tex];
+    gfx_state->positions.data[entityid] = pos; 
+    gfx_state->rotations.data[entityid] = rot; 
+    gfx_state->scales.data[entityid] = scale; 
+    return entityid;
+}
 
 void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input) {
     // printf("DeltaTime: %f\n", game_clocks.DeltaTime);
@@ -600,6 +652,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
         MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
         MeshDataArray[resource_mesh_box] = MeshDataInitialize(box);
+        MeshDataArray[resource_mesh_square] = MeshDataInitialize(square);
         MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall);
         MeshDataArray[resource_mesh_pig] = MeshDataInitialize(pig);
         MeshDataArray[resource_mesh_crag] = MeshDataInitialize(crag);
@@ -617,6 +670,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         textureCreate(&TexDataArray[resource_tex_checker], "resources/checkerfloor.jpg");
 
         shaderCreate(&ShaderDataArray[resource_shader_simple], "resources/simple.vert", "resources/simple.frag");
+        shaderCreate(&ShaderDataArray[resource_shader_light], "resources/light.vert.glsl", "resources/light.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_debug], "resources/dbg.vert", "resources/dbg.frag");
         // Arena allocations?
         // GameState *game_state = memory->PermanentStorage;
@@ -630,13 +684,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype = staticArchetypeAlloc(MaxEntityAllocCount);
         dynamic_archetype = dynamicArchetypeAlloc(MaxEntityAllocCount);
         ground_archetype = groundArchetypeAlloc(MaxEntityAllocCount);
+        light_archetype = lightArchetypeAlloc(MaxEntityAllocCount);
 
         // hero
         EntityHero = entityDataAdd(&dynamic_archetype->entity_data);
         dynamic_archetype->game_state.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
         dynamic_archetype->game_state.scales.data[EntityHero] = (vec3s){1.f, 1.f, 1.f};
         dynamic_archetype->game_state.speeds.data[EntityHero] = 8.f;
-        dynamic_archetype->game_state.shapes.data[EntityHero] = circle_shape;
+        dynamic_archetype->game_state.shapes.data[EntityHero] = shape_circle;
         dynamic_archetype->dbg_state.vaos.data[EntityHero] = MeshDataArray[resource_mesh_circle].vao;
         dynamic_archetype->dbg_state.idxcounts.data[EntityHero] = MeshDataArray[resource_mesh_circle].indices_count;
         dynamic_archetype->dbg_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_debug];
@@ -653,7 +708,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->game_state.positions.data[EntityEnemy] = (vec3s){-0.f, 0.f, 4.f};
         dynamic_archetype->game_state.scales.data[EntityEnemy] = (vec3s){1.f, 1.f, 1.f};
         dynamic_archetype->game_state.speeds.data[EntityEnemy] = 5.f;
-        dynamic_archetype->game_state.shapes.data[EntityEnemy] = circle_shape;
+        dynamic_archetype->game_state.shapes.data[EntityEnemy] = shape_circle;
         dynamic_archetype->dbg_state.vaos.data[EntityEnemy] = MeshDataArray[resource_mesh_circle].vao;
         dynamic_archetype->dbg_state.idxcounts.data[EntityEnemy] = MeshDataArray[resource_mesh_circle].indices_count;
         dynamic_archetype->dbg_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[resource_shader_debug];
@@ -675,9 +730,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->game_state.positions.data[EntityBox0] = (vec3s){0.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox0] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox0] = .0f;
-        static_archetype->game_state.shapes.data[EntityBox0] = box_shape;
-        static_archetype->dbg_state.vaos.data[EntityBox0] = MeshDataArray[resource_mesh_box].vao;
-        static_archetype->dbg_state.idxcounts.data[EntityBox0] = MeshDataArray[resource_mesh_box].indices_count;
+        static_archetype->game_state.shapes.data[EntityBox0] = shape_box;
+        static_archetype->dbg_state.vaos.data[EntityBox0] = MeshDataArray[resource_mesh_square].vao;
+        static_archetype->dbg_state.idxcounts.data[EntityBox0] = MeshDataArray[resource_mesh_square].indices_count;
         static_archetype->dbg_state.shaderPrograms.data[EntityBox0] = ShaderDataArray[resource_shader_debug];
         static_archetype->dbg_state.textures.data[EntityBox0] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox0] = MeshDataArray[resource_mesh_wall].vao;
@@ -689,9 +744,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->game_state.positions.data[EntityBox1] = (vec3s){4.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox1] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox1] = .0f;
-        static_archetype->game_state.shapes.data[EntityBox1] = box_shape;
-        static_archetype->dbg_state.vaos.data[EntityBox1] = MeshDataArray[resource_mesh_box].vao;
-        static_archetype->dbg_state.idxcounts.data[EntityBox1] = MeshDataArray[resource_mesh_box].indices_count;
+        static_archetype->game_state.shapes.data[EntityBox1] = shape_box;
+        static_archetype->dbg_state.vaos.data[EntityBox1] = MeshDataArray[resource_mesh_square].vao;
+        static_archetype->dbg_state.idxcounts.data[EntityBox1] = MeshDataArray[resource_mesh_square].indices_count;
         static_archetype->dbg_state.shaderPrograms.data[EntityBox1] = ShaderDataArray[resource_shader_debug];
         static_archetype->dbg_state.textures.data[EntityBox1] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox1] = MeshDataArray[resource_mesh_wall].vao;
@@ -703,9 +758,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->game_state.positions.data[EntityBox2] = (vec3s){2.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox2] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox2] = .0f;
-        static_archetype->game_state.shapes.data[EntityBox2] = box_shape;
-        static_archetype->dbg_state.vaos.data[EntityBox2] = MeshDataArray[resource_mesh_box].vao;
-        static_archetype->dbg_state.idxcounts.data[EntityBox2] = MeshDataArray[resource_mesh_box].indices_count;
+        static_archetype->game_state.shapes.data[EntityBox2] = shape_box;
+        static_archetype->dbg_state.vaos.data[EntityBox2] = MeshDataArray[resource_mesh_square].vao;
+        static_archetype->dbg_state.idxcounts.data[EntityBox2] = MeshDataArray[resource_mesh_square].indices_count;
         static_archetype->dbg_state.shaderPrograms.data[EntityBox2] = ShaderDataArray[resource_shader_debug];
         static_archetype->dbg_state.textures.data[EntityBox2] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox2] = MeshDataArray[resource_mesh_wall].vao;
@@ -717,9 +772,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->game_state.positions.data[EntityBox3] = (vec3s){-2.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox3] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox3] = .0f;
-        static_archetype->game_state.shapes.data[EntityBox3] = box_shape;
-        static_archetype->dbg_state.vaos.data[EntityBox3] = MeshDataArray[resource_mesh_box].vao;
-        static_archetype->dbg_state.idxcounts.data[EntityBox3] = MeshDataArray[resource_mesh_box].indices_count;
+        static_archetype->game_state.shapes.data[EntityBox3] = shape_box;
+        static_archetype->dbg_state.vaos.data[EntityBox3] = MeshDataArray[resource_mesh_square].vao;
+        static_archetype->dbg_state.idxcounts.data[EntityBox3] = MeshDataArray[resource_mesh_square].indices_count;
         static_archetype->dbg_state.shaderPrograms.data[EntityBox3] = ShaderDataArray[resource_shader_debug];
         static_archetype->dbg_state.textures.data[EntityBox3] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox3] = MeshDataArray[resource_mesh_wall].vao;
@@ -731,9 +786,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->game_state.positions.data[EntityBox4] = (vec3s){-4.f, 0.f, -4.f};
         static_archetype->game_state.scales.data[EntityBox4] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox4] = .0f;
-        static_archetype->game_state.shapes.data[EntityBox4] = box_shape;
-        static_archetype->dbg_state.vaos.data[EntityBox4] = MeshDataArray[resource_mesh_box].vao;
-        static_archetype->dbg_state.idxcounts.data[EntityBox4] = MeshDataArray[resource_mesh_box].indices_count;
+        static_archetype->game_state.shapes.data[EntityBox4] = shape_box;
+        static_archetype->dbg_state.vaos.data[EntityBox4] = MeshDataArray[resource_mesh_square].vao;
+        static_archetype->dbg_state.idxcounts.data[EntityBox4] = MeshDataArray[resource_mesh_square].indices_count;
         static_archetype->dbg_state.shaderPrograms.data[EntityBox4] = ShaderDataArray[resource_shader_debug];
         static_archetype->dbg_state.textures.data[EntityBox4] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox4] = MeshDataArray[resource_mesh_wall].vao;
@@ -745,7 +800,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->game_state.positions.data[EntityBox5] = (vec3s){-4.f, 0.f, 0.f};
         static_archetype->game_state.scales.data[EntityBox5] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox5] = .0f;
-        static_archetype->game_state.shapes.data[EntityBox5] = circle_shape;
+        static_archetype->game_state.shapes.data[EntityBox5] = shape_circle;
         static_archetype->dbg_state.vaos.data[EntityBox5] = MeshDataArray[resource_mesh_circle].vao;
         static_archetype->dbg_state.idxcounts.data[EntityBox5] = MeshDataArray[resource_mesh_circle].indices_count;
         static_archetype->dbg_state.shaderPrograms.data[EntityBox5] = ShaderDataArray[resource_shader_debug];
@@ -759,7 +814,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->game_state.positions.data[EntityBox6] = (vec3s){4.f, 0.f, 0.f};
         static_archetype->game_state.scales.data[EntityBox6] = (vec3s){1.f, 1.f, 1.f};
         static_archetype->game_state.speeds.data[EntityBox6] = .0f;
-        static_archetype->game_state.shapes.data[EntityBox6] = circle_shape;
+        static_archetype->game_state.shapes.data[EntityBox6] = shape_circle;
         static_archetype->dbg_state.vaos.data[EntityBox6] = MeshDataArray[resource_mesh_circle].vao;
         static_archetype->dbg_state.idxcounts.data[EntityBox6] = MeshDataArray[resource_mesh_circle].indices_count;
         static_archetype->dbg_state.shaderPrograms.data[EntityBox6] = ShaderDataArray[resource_shader_debug];
@@ -830,6 +885,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         ground_place_at(EntityGround46, -2.f, 0.f, -6.f);
         ground_place_at(EntityGround47, -4.f, 0.f, -6.f);
         ground_place_at(EntityGround48, -6.f, 0.f, -6.f);
+
+        EntityLight0 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, (vec3s) {0.f, 3.f, 0.f}, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_light, resource_tex_white);
 
         AnimClipData acd = {
             .positions = hkArray_vec3s_create(19),
@@ -1052,12 +1109,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < ground_archetype->entity_data.MaxEntityCount; ++i) {
         ground_archetype->gfx_state.models.data[i] = glms_mat4_identity();
         ground_archetype->gfx_state.models.data[i] = glms_translate(ground_archetype->gfx_state.models.data[i], ground_archetype->gfx_state.positions.data[i]);
-        // ground_archetype->gfx_state.models.data[i] = glms_rotate_x(ground_archetype->gfx_state.models.data[i], ground_archetype->game_state.rotations.data[i].x);
-        // ground_archetype->gfx_state.models.data[i] = glms_rotate_y(ground_archetype->gfx_state.models.data[i], ground_archetype->game_state.rotations.data[i].y);
-        // ground_archetype->gfx_state.models.data[i] = glms_rotate_z(ground_archetype->gfx_state.models.data[i], ground_archetype->game_state.rotations.data[i].z);
-        // ground_archetype->gfx_state.models.data[i] = glms_scale(ground_archetype->gfx_state.models.data[i], ground_archetype->game_state.scales.data[i]);
+        // ground_archetype->gfx_state.models.data[i] = glms_rotate_x(ground_archetype->gfx_state.models.data[i], ground_archetype->gfx_state.rotations.data[i].x);
+        // ground_archetype->gfx_state.models.data[i] = glms_rotate_y(ground_archetype->gfx_state.models.data[i], ground_archetype->gfx_state.rotations.data[i].y);
+        // ground_archetype->gfx_state.models.data[i] = glms_rotate_z(ground_archetype->gfx_state.models.data[i], ground_archetype->gfx_state.rotations.data[i].z);
+        // ground_archetype->gfx_state.models.data[i] = glms_scale(ground_archetype->gfx_state.models.data[i], ground_archetype->gfx_state.scales.data[i]);
         // ground_archetype->dbg_state.models.data[i] = ground_archetype->gfx_state.models.data[i];
-        // ground_archetype->gfx_state.models.data[i] = ground_archetype->game_state.models.data[i];
+        // ground_archetype->gfx_state.models.data[i] = ground_archetype->gfx_state.models.data[i];
+    }
+    for (i32 i = 0; i < light_archetype->entity_data.MaxEntityCount; ++i) {
+        light_archetype->gfx_state.models.data[i] = glms_mat4_identity();
+        // log("light archetype pos = %f, %f, %f", light_archetype->gfx_state.positions.data[i].x, light_archetype->gfx_state.positions.data[i].y, light_archetype->gfx_state.positions.data[i].z);
+        light_archetype->gfx_state.models.data[i] = glms_translate(light_archetype->gfx_state.models.data[i], light_archetype->gfx_state.positions.data[i]);
+        light_archetype->gfx_state.models.data[i] = glms_rotate_x(light_archetype->gfx_state.models.data[i], light_archetype->gfx_state.rotations.data[i].x);
+        light_archetype->gfx_state.models.data[i] = glms_rotate_x(light_archetype->gfx_state.models.data[i], light_archetype->gfx_state.rotations.data[i].y);
+        light_archetype->gfx_state.models.data[i] = glms_rotate_x(light_archetype->gfx_state.models.data[i], light_archetype->gfx_state.rotations.data[i].z);
+        light_archetype->gfx_state.models.data[i] = glms_scale(light_archetype->gfx_state.models.data[i], light_archetype->gfx_state.scales.data[i]);
     }
 
     //--------------------------------------------------------------------------------------------------- 
@@ -1119,7 +1185,17 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glBindVertexArray(ground_archetype->gfx_state.vaos.data[i]);
         glDrawElements(GL_TRIANGLES, ground_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
     }
+    for (i32 i = 0; i < light_archetype->entity_data.MaxEntityCount; ++i) {
+        glBindTexture(GL_TEXTURE_2D, light_archetype->gfx_state.textures.data[i]);
+        glUseProgram(light_archetype->gfx_state.shaderPrograms.data[i]);
+        glUniform4f(glGetUniformLocation(light_archetype->gfx_state.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+        glUniformMatrix4fv(glGetUniformLocation(light_archetype->gfx_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &light_archetype->gfx_state.models.data[i].m00);
+        glUniformMatrix4fv(glGetUniformLocation(light_archetype->gfx_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(glGetUniformLocation(light_archetype->gfx_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
+        glBindVertexArray(light_archetype->gfx_state.vaos.data[i]);
+        glDrawElements(GL_TRIANGLES, light_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
+    }
 
-    clear();
+    logClear();
     return;
 }
