@@ -1147,7 +1147,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         glBindTexture(GL_TEXTURE_2D, dynamic_archetype->gfx_state.textures.data[i]);
         glUseProgram(dynamic_archetype->gfx_state.shaderPrograms.data[i]);
-        glUniform4f(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
+        glUniform4f(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &dynamic_archetype->gfx_state.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
@@ -1168,7 +1168,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
         glBindTexture(GL_TEXTURE_2D, static_archetype->gfx_state.textures.data[i]);
         glUseProgram(static_archetype->gfx_state.shaderPrograms.data[i]);
-        glUniform4f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
+        glUniform4f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &static_archetype->gfx_state.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
@@ -1178,7 +1178,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < ground_archetype->entity_data.MaxEntityCount; ++i) {
         glBindTexture(GL_TEXTURE_2D, ground_archetype->gfx_state.textures.data[i]);
         glUseProgram(ground_archetype->gfx_state.shaderPrograms.data[i]);
-        glUniform4f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
+        glUniform4f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
         glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &ground_archetype->gfx_state.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
