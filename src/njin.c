@@ -951,8 +951,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // run only on index zero (which is keyboard)
         // BUG idk why this doesnt work the same way on 
         // different machines... investigate this!
-        // dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
-        // dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
+        dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
+        dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
 
         if (input->Controllers[0].Left.EndedDown) {
             dynamic_archetype->game_state.velocities.data[EntityHero].x = -speed;
@@ -961,10 +961,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->game_state.velocities.data[EntityHero].x = speed;
         }
         if (input->Controllers[0].Up.EndedDown) {
-            dynamic_archetype->game_state.velocities.data[EntityHero].z = speed;
+            dynamic_archetype->game_state.velocities.data[EntityHero].z = -speed;
         }
         if (input->Controllers[0].Down.EndedDown) {
-            dynamic_archetype->game_state.velocities.data[EntityHero].z = -speed;
+            dynamic_archetype->game_state.velocities.data[EntityHero].z = speed;
+        }
+        if (glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]) > 0.f) {
+            dynamic_archetype->game_state.velocities.data[EntityHero] = glms_vec3_rotate(dynamic_archetype->game_state.velocities.data[EntityHero], glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
         }
 // #define KB
 #ifdef KB
