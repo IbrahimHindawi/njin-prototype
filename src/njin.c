@@ -592,7 +592,7 @@ bool isFacing(GameState *game_state, i32 entity_a, i32 entity_b) {
     herofacing = glms_vec3_rotate(herofacing, game_state->rotations.data[entity_a].y, (vec3s){0.f, 1.f, 0.f});
     // log("herofacing = {%f, %f, %f}", herofacing.x, herofacing.y, herofacing.z);
     f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
-    // BUG conditional logging makes this problematic yikes!
+    // BUG: conditional logging makes this problematic yikes!
     // log("dot = %f", dot);
     return dist < 3.f && dot > .75f ? 1 : 0;
     // printf("can_attack = %d\n", can_attack);
@@ -701,7 +701,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_simple];
         dynamic_archetype->gfx_state.textures.data[EntityHero] = TexDataArray[resource_tex_CragColor2];
         dynamic_archetype->attrib_state.health.data[EntityHero] = 100.f;
-        dynamic_archetype->attrib_state.damage.data[EntityHero] = 33.333f;
+        dynamic_archetype->attrib_state.damage.data[EntityHero] = 34.f;
         dynamic_archetype->attrib_state.alive.data[EntityHero] = true;
 
         EntityEnemy = entityDataAdd(&dynamic_archetype->entity_data);
@@ -949,11 +949,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             }
         }
         // run only on index zero (which is keyboard)
-        // BUG idk why this doesnt work the same way on 
+        // BUG: idk why this doesnt work the same way on 
         // different machines... investigate this!
         dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
         dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
 
+        // this would have to be remapped to WASD if different buttons are to be used on the controller
         if (input->Controllers[0].Left.EndedDown) {
             dynamic_archetype->game_state.velocities.data[EntityHero].x = -speed;
         }
@@ -969,7 +970,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         if (glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]) > 0.f) {
             dynamic_archetype->game_state.velocities.data[EntityHero] = glms_vec3_rotate(dynamic_archetype->game_state.velocities.data[EntityHero], glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
         }
-// #define KB
+
+        // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
+#define KB
 #ifdef KB
         if (input->Controllers[0].RightShoulder.EndedDown) {
             attack_buffer[EntityHero] = true;
@@ -1069,7 +1072,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // camera
     view = glms_mat4_identity();
     mat4s model = glms_mat4_identity();
-    view = glms_translate(view, (vec3s){0.f, 0.f, -40.f});
+    view = glms_translate(view, (vec3s){0.f, 0.f, -30.f});
     view = glms_rotate(view, glm_rad(45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 1.f, 0.f});
     vec3s invpos = glms_vec3_scale(dynamic_archetype->game_state.positions.data[EntityHero], -1.f);

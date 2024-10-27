@@ -440,10 +440,10 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
         }
         case WM_PAINT:
             hdc = BeginPaint(hwnd, &ps);
-            GetClientRect(hwnd, &rect);
-            // DrawText(hdc, window_title, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
-            // TextOut(hdc, 0, cyChar * 1, strr, lstrlen(strr));
-            EndPaint(hwnd, &ps);
+            // GetClientRect(hwnd, &rect);
+            // // DrawText(hdc, window_title, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
+            // // TextOut(hdc, 0, cyChar * 1, strr, lstrlen(strr));
+            // EndPaint(hwnd, &ps);
             return 0;
         case WM_DESTROY:
             PostQuitMessage(0);
@@ -486,8 +486,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 	wndclass.lpszMenuName = NULL;
 	wndclass.lpszClassName = window_title;
     RECT rect = {0};
-    rect.right = 1024;
-    rect.bottom = 576;
+    rect.right = 1280;
+    rect.bottom = 720;
     DWORD window_style = WS_OVERLAPPEDWINDOW;
     AdjustWindowRect(&rect, window_style, false);
 
