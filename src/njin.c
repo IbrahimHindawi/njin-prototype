@@ -928,12 +928,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // GameControllerInput *input0 = &input->Controllers[0];
     for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
-        vec3s rotated_input = (vec3s){input->Controllers[controller_index].StickAverage.x, 0.f, input->Controllers[controller_index].StickAverage.z};
-        // log("{%f, %f, %f}", rotated_input.x, rotated_input.y, rotated_input.z);
-        rotated_input.z *= -1.f;
-        rotated_input = glms_vec3_rotate(rotated_input, glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
         const f32 speed = dynamic_archetype->game_state.speeds.data[EntityHero];
         if (input->Controllers[controller_index].IsAnalogue) {
+            vec3s rotated_input = (vec3s){input->Controllers[controller_index].StickAverage.x, 0.f, input->Controllers[controller_index].StickAverage.z};
+            // log("{%f, %f, %f}", rotated_input.x, rotated_input.y, rotated_input.z);
+            rotated_input.z *= -1.f;
+            rotated_input = glms_vec3_rotate(rotated_input, glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
             // dynamic_archetype->game_state.velocities.data[EntityHero].x = input->Controllers[controller_index].StickAverage.x * speed;
             // dynamic_archetype->game_state.velocities.data[EntityHero].z = input->Controllers[controller_index].StickAverage.z * speed;
             dynamic_archetype->game_state.velocities.data[EntityHero].x = rotated_input.x * speed * game_clocks.DeltaTime;
@@ -947,32 +947,29 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             }
             if (input->Controllers[controller_index].LeftTrigger) {
             }
-        }
-        // run only on index zero (which is keyboard)
-        // BUG: idk why this doesnt work the same way on 
-        // different machines... investigate this!
-        dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
-        dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
+        } else {
+            // run only on index zero (which is keyboard)
+            // BUG: idk why this doesnt work the same way on different machines... investigate this!
+            // dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
+            // dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
 
-        // this would have to be remapped to WASD if different buttons are to be used on the controller
-        if (input->Controllers[0].Left.EndedDown) {
-            dynamic_archetype->game_state.velocities.data[EntityHero].x = -speed;
-        }
-        if (input->Controllers[0].Right.EndedDown) {
-            dynamic_archetype->game_state.velocities.data[EntityHero].x = speed;
-        }
-        if (input->Controllers[0].Up.EndedDown) {
-            dynamic_archetype->game_state.velocities.data[EntityHero].z = -speed;
-        }
-        if (input->Controllers[0].Down.EndedDown) {
-            dynamic_archetype->game_state.velocities.data[EntityHero].z = speed;
-        }
-        if (glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]) > 0.f) {
-            dynamic_archetype->game_state.velocities.data[EntityHero] = glms_vec3_rotate(dynamic_archetype->game_state.velocities.data[EntityHero], glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
+            // this would have to be remapped to WASD if different buttons are to be used on the controller
+            if (input->Controllers[0].Left.EndedDown) {
+                dynamic_archetype->game_state.velocities.data[EntityHero].x = -speed * game_clocks.DeltaTime;
+            }
+            if (input->Controllers[0].Right.EndedDown) {
+                dynamic_archetype->game_state.velocities.data[EntityHero].x = speed * game_clocks.DeltaTime;
+            }
+            if (input->Controllers[0].Up.EndedDown) {
+                dynamic_archetype->game_state.velocities.data[EntityHero].z = -speed * game_clocks.DeltaTime;
+            }
+            if (input->Controllers[0].Down.EndedDown) {
+                dynamic_archetype->game_state.velocities.data[EntityHero].z = speed * game_clocks.DeltaTime;
+            }
         }
 
         // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
-#define KB
+// #define KB
 #ifdef KB
         if (input->Controllers[0].RightShoulder.EndedDown) {
             attack_buffer[EntityHero] = true;
@@ -981,6 +978,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         }
 #endif
     }
+    if (glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]) > 0.f && (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {
+        dynamic_archetype->game_state.velocities.data[EntityHero] = glms_vec3_rotate(dynamic_archetype->game_state.velocities.data[EntityHero], glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
+    }
+    // log("%f, %f, %f", dynamic_archetype->game_state.velocities.data[0].x, dynamic_archetype->game_state.velocities.data[0].y, dynamic_archetype->game_state.velocities.data[0].z);
 
     //--------------------------------------------------------------------------------------------------- 
     // update
