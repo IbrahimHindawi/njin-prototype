@@ -626,7 +626,7 @@ vec3s light_pos;
     entityid = entityDataAdd(&ground_archetype->entity_data); \
     ground_archetype->gfx_state.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; \
     ground_archetype->gfx_state.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; \
-    ground_archetype->gfx_state.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_simple]; \
+    ground_archetype->gfx_state.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; \
     ground_archetype->gfx_state.textures.data[entityid] = TexDataArray[resource_tex_checker]; \
     ground_archetype->gfx_state.positions.data[entityid] = (vec3s){(posx), (posy), (posz)}; 
 
@@ -698,7 +698,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->dbg_state.textures.data[EntityHero] = TexDataArray[resource_tex_white];
         dynamic_archetype->gfx_state.vaos.data[EntityHero] = MeshDataArray[resource_mesh_crag].vao;
         dynamic_archetype->gfx_state.idxcounts.data[EntityHero] = MeshDataArray[resource_mesh_crag].indices_count;
-        dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_simple];
+        // dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_simple];
+        dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_light];
         dynamic_archetype->gfx_state.textures.data[EntityHero] = TexDataArray[resource_tex_CragColor2];
         dynamic_archetype->attrib_state.health.data[EntityHero] = 100.f;
         dynamic_archetype->attrib_state.damage.data[EntityHero] = 34.f;
@@ -715,7 +716,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->dbg_state.textures.data[EntityEnemy] = TexDataArray[resource_tex_white];
         dynamic_archetype->gfx_state.vaos.data[EntityEnemy] = MeshDataArray[resource_mesh_crag].vao;
         dynamic_archetype->gfx_state.idxcounts.data[EntityEnemy] = MeshDataArray[resource_mesh_crag].indices_count;
-        dynamic_archetype->gfx_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[resource_shader_simple];
+        // dynamic_archetype->gfx_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[resource_shader_simple];
+        dynamic_archetype->gfx_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[resource_shader_light];
         dynamic_archetype->gfx_state.textures.data[EntityEnemy] = TexDataArray[resource_tex_CragColor2];
         dynamic_archetype->attrib_state.health.data[EntityEnemy] = 100.f;
         dynamic_archetype->attrib_state.damage.data[EntityEnemy] = 10.f;
@@ -737,7 +739,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.textures.data[EntityBox0] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox0] = MeshDataArray[resource_mesh_wall].vao;
         static_archetype->gfx_state.idxcounts.data[EntityBox0] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfx_state.shaderPrograms.data[EntityBox0] = ShaderDataArray[resource_shader_simple];
+        static_archetype->gfx_state.shaderPrograms.data[EntityBox0] = ShaderDataArray[resource_shader_light];
         static_archetype->gfx_state.textures.data[EntityBox0] = TexDataArray[resource_tex_stone];
 
         EntityBox1 = entityDataAdd(&static_archetype->entity_data);
@@ -751,7 +753,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.textures.data[EntityBox1] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox1] = MeshDataArray[resource_mesh_wall].vao;
         static_archetype->gfx_state.idxcounts.data[EntityBox1] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfx_state.shaderPrograms.data[EntityBox1] = ShaderDataArray[resource_shader_simple];
+        static_archetype->gfx_state.shaderPrograms.data[EntityBox1] = ShaderDataArray[resource_shader_light];
         static_archetype->gfx_state.textures.data[EntityBox1] = TexDataArray[resource_tex_stone];
 
         EntityBox2 = entityDataAdd(&static_archetype->entity_data);
@@ -765,7 +767,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.textures.data[EntityBox2] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox2] = MeshDataArray[resource_mesh_wall].vao;
         static_archetype->gfx_state.idxcounts.data[EntityBox2] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfx_state.shaderPrograms.data[EntityBox2] = ShaderDataArray[resource_shader_simple];
+        static_archetype->gfx_state.shaderPrograms.data[EntityBox2] = ShaderDataArray[resource_shader_light];
         static_archetype->gfx_state.textures.data[EntityBox2] = TexDataArray[resource_tex_stone];
 
         EntityBox3 = entityDataAdd(&static_archetype->entity_data);
@@ -779,7 +781,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.textures.data[EntityBox3] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox3] = MeshDataArray[resource_mesh_wall].vao;
         static_archetype->gfx_state.idxcounts.data[EntityBox3] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfx_state.shaderPrograms.data[EntityBox3] = ShaderDataArray[resource_shader_simple];
+        static_archetype->gfx_state.shaderPrograms.data[EntityBox3] = ShaderDataArray[resource_shader_light];
         static_archetype->gfx_state.textures.data[EntityBox3] = TexDataArray[resource_tex_stone];
 
         EntityBox4 = entityDataAdd(&static_archetype->entity_data);
@@ -793,7 +795,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.textures.data[EntityBox4] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox4] = MeshDataArray[resource_mesh_wall].vao;
         static_archetype->gfx_state.idxcounts.data[EntityBox4] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfx_state.shaderPrograms.data[EntityBox4] = ShaderDataArray[resource_shader_simple];
+        static_archetype->gfx_state.shaderPrograms.data[EntityBox4] = ShaderDataArray[resource_shader_light];
         static_archetype->gfx_state.textures.data[EntityBox4] = TexDataArray[resource_tex_stone];
 
         EntityBox5 = entityDataAdd(&static_archetype->entity_data);
@@ -807,7 +809,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.textures.data[EntityBox5] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox5] = MeshDataArray[resource_mesh_column].vao;
         static_archetype->gfx_state.idxcounts.data[EntityBox5] = MeshDataArray[resource_mesh_column].indices_count;
-        static_archetype->gfx_state.shaderPrograms.data[EntityBox5] = ShaderDataArray[resource_shader_simple];
+        static_archetype->gfx_state.shaderPrograms.data[EntityBox5] = ShaderDataArray[resource_shader_light];
         static_archetype->gfx_state.textures.data[EntityBox5] = TexDataArray[resource_tex_stone];
 
         EntityBox6 = entityDataAdd(&static_archetype->entity_data);
@@ -821,13 +823,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.textures.data[EntityBox6] = TexDataArray[resource_tex_white];
         static_archetype->gfx_state.vaos.data[EntityBox6] = MeshDataArray[resource_mesh_column].vao;
         static_archetype->gfx_state.idxcounts.data[EntityBox6] = MeshDataArray[resource_mesh_column].indices_count;
-        static_archetype->gfx_state.shaderPrograms.data[EntityBox6] = ShaderDataArray[resource_shader_simple];
+        static_archetype->gfx_state.shaderPrograms.data[EntityBox6] = ShaderDataArray[resource_shader_light];
         static_archetype->gfx_state.textures.data[EntityBox6] = TexDataArray[resource_tex_stone];
 
         EntityGround0 = entityDataAdd(&ground_archetype->entity_data);
         ground_archetype->gfx_state.vaos.data[EntityGround0] = MeshDataArray[resource_mesh_ground].vao;
         ground_archetype->gfx_state.idxcounts.data[EntityGround0] = MeshDataArray[resource_mesh_ground].indices_count;
-        ground_archetype->gfx_state.shaderPrograms.data[EntityGround0] = ShaderDataArray[resource_shader_simple];
+        ground_archetype->gfx_state.shaderPrograms.data[EntityGround0] = ShaderDataArray[resource_shader_light];
         ground_archetype->gfx_state.textures.data[EntityGround0] = TexDataArray[resource_tex_checker];
         ground_archetype->gfx_state.positions.data[EntityGround0] = (vec3s){0.f, 0.f, 0.f}; 
 
@@ -886,7 +888,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         ground_place_at(EntityGround47, -4.f, 0.f, -6.f);
         ground_place_at(EntityGround48, -6.f, 0.f, -6.f);
 
-        EntityLight0 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, (vec3s) {0.f, 3.f, 0.f}, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_light, resource_tex_white);
+        light_pos = (vec3s) {0.f, 3.f, 0.f};
+        EntityLight0 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pos, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_simple, resource_tex_white);
 
         AnimClipData acd = {
             .positions = hkArray_vec3s_create(19),
@@ -978,6 +981,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         }
 #endif
     }
+    // in case of keyboard input for movement
     if (glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]) > 0.f && (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {
         dynamic_archetype->game_state.velocities.data[EntityHero] = glms_vec3_rotate(dynamic_archetype->game_state.velocities.data[EntityHero], glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
     }
@@ -1154,14 +1158,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         glBindTexture(GL_TEXTURE_2D, dynamic_archetype->gfx_state.textures.data[i]);
         glUseProgram(dynamic_archetype->gfx_state.shaderPrograms.data[i]);
-        glUniform4f(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+        glUniform3f(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "ObjectColor"), 1.0f, 1.0f, 1.0f);
+        glUniform3f(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "LightColor"), 1.0f, 0.9f, 0.7f);
+        glUniform3f(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "LightPos"), light_pos.x, light_pos.y, light_pos.z);
+        glUniform3f(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "ViewPos"), view.m03, view.m13, view.m23);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &dynamic_archetype->gfx_state.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->gfx_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
         glBindVertexArray(dynamic_archetype->gfx_state.vaos.data[i]);
         glDrawElements(GL_TRIANGLES, dynamic_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
     }
-
     for (i32 i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
         glBindTexture(GL_TEXTURE_2D, static_archetype->dbg_state.textures.data[i]);
         glUseProgram(static_archetype->dbg_state.shaderPrograms.data[i]);
@@ -1175,7 +1181,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
         glBindTexture(GL_TEXTURE_2D, static_archetype->gfx_state.textures.data[i]);
         glUseProgram(static_archetype->gfx_state.shaderPrograms.data[i]);
-        glUniform4f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+        // glUniform4f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+        glUniform3f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "ObjectColor"), 1.0f, 1.0f, 1.0f);
+        glUniform3f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "LightColor"), 1.0f, 0.9f, 0.7f);
+        glUniform3f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "LightPos"), light_pos.x, light_pos.y, light_pos.z);
+        glUniform3f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "ViewPos"), view.m03, view.m13, view.m23);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &static_archetype->gfx_state.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
@@ -1185,7 +1195,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < ground_archetype->entity_data.MaxEntityCount; ++i) {
         glBindTexture(GL_TEXTURE_2D, ground_archetype->gfx_state.textures.data[i]);
         glUseProgram(ground_archetype->gfx_state.shaderPrograms.data[i]);
-        glUniform4f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+        // glUniform4f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+        glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "ObjectColor"), 1.0f, 1.0f, 1.0f);
+        glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "LightColor"), 1.0f, 0.9f, 0.7f);
+        glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "LightPos"), light_pos.x, light_pos.y, light_pos.z);
+        glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "ViewPos"), view.m03, view.m13, view.m23);
         glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &ground_archetype->gfx_state.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
