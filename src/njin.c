@@ -42,6 +42,7 @@ void logClear() {
 #include "models/angel.h"
 
 enum TexName {
+    resource_tex_CragColor,
     resource_tex_CragColor2,
     resource_tex_CragSpec,
     resource_tex_stone,
@@ -248,6 +249,7 @@ void textureCreate(u32 *texture, char *texture_path) {
     i32 nchannels;
     glGenTextures(1, texture);
     glBindTexture(GL_TEXTURE_2D, *texture);
+    stbi_set_flip_vertically_on_load(true);
     u8 *data = stbi_load(texture_path, &width, &height, &nchannels, 0);
     if (data) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
@@ -672,6 +674,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         //     MeshVAOGen(&MeshVAOArray[resource_mesh_wall], &MeshDataArray[resource_mesh_wall]);
         // }
 
+        textureCreate(&TexDataArray[resource_tex_CragColor], "resources/CragColor.jpg");
         textureCreate(&TexDataArray[resource_tex_CragColor2], "resources/CragColor2.jpg");
         textureCreate(&TexDataArray[resource_tex_CragSpec], "resources/CragSpec.jpg");
         textureCreate(&TexDataArray[resource_tex_stone], "resources/stone.jpg");
@@ -722,7 +725,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfx_state.idxcounts.data[EntityHero] = MeshDataArray[resource_mesh_crag].indices_count;
         // dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_simple];
         dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_light];
-        dynamic_archetype->gfx_state.textures.data[EntityHero] = TexDataArray[resource_tex_CragColor2];
+        dynamic_archetype->gfx_state.textures.data[EntityHero] = TexDataArray[resource_tex_CragColor];
         dynamic_archetype->attrib_state.health.data[EntityHero] = 100.f;
         dynamic_archetype->attrib_state.damage.data[EntityHero] = 34.f;
         dynamic_archetype->attrib_state.alive.data[EntityHero] = true;

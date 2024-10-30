@@ -25,9 +25,6 @@ uniform Light light;
 uniform vec3 ViewPos;
 
 void main() {
-    // FragColor = vec4(0.5f, 0.0f, 0.5f, 1.f);
-    vec3 newCoord = Coord;
-    newCoord.y *= -1.f; // flip texture!
     // ambient
     vec3 AmbientStrength = vec3(0.8f);
     vec3 AmbientColor = light.ambient * material.ambient * AmbientStrength * vec3(texture(material.diffusemap, vec2(Coord)));
@@ -47,5 +44,5 @@ void main() {
     // result
     vec3 Result = AmbientColor + DiffuseColor + SpecularColor;
     FragColor = vec4(Result, 1.f);
-    // FragColor = texture(material.diffusemap, vec2(newCoord)) * vec4(Result, 1.f);
+    // FragColor = texture(material.diffusemap, vec2(Coord)) * vec4(Result, 1.f);
 }
