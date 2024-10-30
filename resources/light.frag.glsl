@@ -35,6 +35,7 @@ void main() {
     vec3 DiffuseStrength = vec3(1.0f);
     vec3 Norm = normalize(Normal);
     vec3 LightDir = normalize(light.position - FragPos);
+    // vec3 LightDir = normalize(-light.position);
     float Diff = max(dot(Norm, LightDir), 0.0);
     vec3 DiffuseColor = light.diffuse * (Diff * material.diffuse * vec3(texture(material.diffusemap, vec2(Coord)))) * DiffuseStrength;
     // specular

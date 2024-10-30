@@ -39,6 +39,7 @@ void logClear() {
 #include "models/column.h"
 #include "models/ground.h"
 #include "models/square.h"
+#include "models/angel.h"
 
 enum TexName {
     resource_tex_CragColor2,
@@ -48,6 +49,8 @@ enum TexName {
     resource_tex_black,
     resource_tex_checker,
     resource_tex_checkerSpec,
+    resource_tex_angel,
+    resource_tex_angelSpec,
     resource_tex_count
 };
 u32 TexDataArray[resource_tex_count];
@@ -69,6 +72,7 @@ enum MeshName {
     resource_mesh_crag,
     resource_mesh_column,
     resource_mesh_ground,
+    resource_mesh_angel,
     resource_mesh_count
 };
 
@@ -661,6 +665,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         MeshDataArray[resource_mesh_crag] = MeshDataInitialize(crag);
         MeshDataArray[resource_mesh_column] = MeshDataInitialize(column);
         MeshDataArray[resource_mesh_ground] = MeshDataInitialize(ground);
+        MeshDataArray[resource_mesh_angel] = MeshDataInitialize(angel);
         // MeshVAOGen(&MeshDataArray->MeshVAOArray[resource_mesh_crag], &MeshDataArray[resource_mesh_crag]);
         // for (i32 meshiter = 0; meshiter < resource_mesh_count; ++meshiter) {
         //     MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall_vertices, sizeofarray(wall_vertices), wall_indices, sizeofarray(wall_indices));
@@ -674,6 +679,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         textureCreate(&TexDataArray[resource_tex_black], "resources/black.jpg");
         textureCreate(&TexDataArray[resource_tex_checker], "resources/checkerfloor.jpg");
         textureCreate(&TexDataArray[resource_tex_checkerSpec], "resources/checkerfloorSpec.jpg");
+        textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
+        textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
 
         shaderCreate(&ShaderDataArray[resource_shader_simple], "resources/simple.vert", "resources/simple.frag");
         shaderCreate(&ShaderDataArray[resource_shader_light], "resources/light.vert.glsl", "resources/light.frag.glsl");
@@ -822,10 +829,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.idxcounts.data[EntityBox5] = MeshDataArray[resource_mesh_circle].indices_count;
         static_archetype->dbg_state.shaderPrograms.data[EntityBox5] = ShaderDataArray[resource_shader_debug];
         static_archetype->dbg_state.textures.data[EntityBox5] = TexDataArray[resource_tex_white];
-        static_archetype->gfx_state.vaos.data[EntityBox5] = MeshDataArray[resource_mesh_column].vao;
-        static_archetype->gfx_state.idxcounts.data[EntityBox5] = MeshDataArray[resource_mesh_column].indices_count;
+        static_archetype->gfx_state.vaos.data[EntityBox5] = MeshDataArray[resource_mesh_angel].vao;
+        static_archetype->gfx_state.idxcounts.data[EntityBox5] = MeshDataArray[resource_mesh_angel].indices_count;
         static_archetype->gfx_state.shaderPrograms.data[EntityBox5] = ShaderDataArray[resource_shader_light];
-        static_archetype->gfx_state.textures.data[EntityBox5] = TexDataArray[resource_tex_stone];
+        static_archetype->gfx_state.textures.data[EntityBox5] = TexDataArray[resource_tex_angel];
 
         EntityBox6 = entityDataAdd(&static_archetype->entity_data);
         static_archetype->game_state.positions.data[EntityBox6] = (vec3s){4.f, 0.f, 0.f};
@@ -836,10 +843,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         static_archetype->dbg_state.idxcounts.data[EntityBox6] = MeshDataArray[resource_mesh_circle].indices_count;
         static_archetype->dbg_state.shaderPrograms.data[EntityBox6] = ShaderDataArray[resource_shader_debug];
         static_archetype->dbg_state.textures.data[EntityBox6] = TexDataArray[resource_tex_white];
-        static_archetype->gfx_state.vaos.data[EntityBox6] = MeshDataArray[resource_mesh_column].vao;
-        static_archetype->gfx_state.idxcounts.data[EntityBox6] = MeshDataArray[resource_mesh_column].indices_count;
+        static_archetype->gfx_state.vaos.data[EntityBox6] = MeshDataArray[resource_mesh_angel].vao;
+        static_archetype->gfx_state.idxcounts.data[EntityBox6] = MeshDataArray[resource_mesh_angel].indices_count;
         static_archetype->gfx_state.shaderPrograms.data[EntityBox6] = ShaderDataArray[resource_shader_light];
-        static_archetype->gfx_state.textures.data[EntityBox6] = TexDataArray[resource_tex_stone];
+        static_archetype->gfx_state.textures.data[EntityBox6] = TexDataArray[resource_tex_angel];
 
         EntityGround0 = entityDataAdd(&ground_archetype->entity_data);
         ground_archetype->gfx_state.vaos.data[EntityGround0] = MeshDataArray[resource_mesh_ground].vao;
@@ -904,6 +911,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         ground_place_at(EntityGround48, -6.f, 0.f, -6.f);
 
         light_pos = (vec3s) {0.f, 3.f, 0.f};
+        // light_pos = (vec3s) {0.2f, -1.0f, -0.3f};
         EntityLight0 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pos, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_simple, resource_tex_white);
 
         AnimClipData acd = {
@@ -1207,7 +1215,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, static_archetype->gfx_state.textures.data[i]);
         glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_black]);
         glUseProgram(static_archetype->gfx_state.shaderPrograms.data[i]);
         glUniform3f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "light.position"), light_pos.x, light_pos.y, light_pos.z);
         glUniform3f(glGetUniformLocation(static_archetype->gfx_state.shaderPrograms.data[i], "light.ambient"), 0.7f, 0.9f, 1.0f);
