@@ -685,6 +685,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         //     MeshVAOGen(&MeshVAOArray[resource_mesh_wall], &MeshDataArray[resource_mesh_wall]);
         // }
 
+        // u64 now, after;
+        // now = GetTickCount64();
         textureCreate(&TexDataArray[resource_tex_CragColor], "resources/CragColor.jpg");
         textureCreate(&TexDataArray[resource_tex_CragColor2], "resources/CragColor2.jpg");
         textureCreate(&TexDataArray[resource_tex_CragSpec], "resources/CragSpec.jpg");
@@ -695,6 +697,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         textureCreate(&TexDataArray[resource_tex_checkerSpec], "resources/checkerfloorSpec.jpg");
         textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
         textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
+        // after = GetTickCount64();
+        // printf("njin::Created textures in :%f seconds.\n ", (f32)(after - now) / 1000.f);
 
         shaderCreate(&ShaderDataArray[resource_shader_unlit], "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_light], "resources/light.vert.glsl", "resources/light.frag.glsl");
