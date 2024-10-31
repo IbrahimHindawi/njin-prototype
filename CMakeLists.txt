@@ -18,11 +18,16 @@ include_directories(extern/haikal/src)
 include_directories(extern/haikal/src/meta/gen)
 #include cglm
 include_directories(extern/cglm/include)
+#include assimp
+include_directories(extern/assimp/include)
+#include bstring
+include_directories(src/bstring/bstring)
 
 add_executable(${PROJECT_NAME}
     src/win32_njin.c
     src/gl.c
     src/wgl.c
+    src/bstring/bstring/bstrlib.c
     # src/Component.c
     # src/haikal-tests.c
 )
@@ -32,6 +37,9 @@ add_executable(${PROJECT_NAME}
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     target_link_libraries(${PROJECT_NAME} opengl32.lib)
     target_link_libraries(${PROJECT_NAME} winmm.lib)
+    target_link_libraries(${PROJECT_NAME} ${CMAKE_SOURCE_DIR}/extern/assimp/lib/Debug/assimp-vc143-mtd.lib)
+    # target_link_libraries(${PROJECT_NAME} extern/assimp/bin/Debug/assimp-vc143-mtd.dll)
+    # set_property(TARGET Lib PROPERTY IMPORTED_LOCATION extern/assimp/bin/Debug/assimp-vc143-mtd.dll)
 endif()
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")

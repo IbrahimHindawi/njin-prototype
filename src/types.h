@@ -59,6 +59,7 @@ structdef(Vertex) {
     vec3s nor;
     vec2s tex;
 };
+#include <hkArray_Vertex.h>
 
 structdef(Texture) {
     u32 id;
@@ -67,10 +68,16 @@ structdef(Texture) {
 #include <hkArray_Texture.h>
 
 structdef(Mesh) {
-    hkArray_vec3s verts;
+    hkArray_Vertex verts;
     hkArray_u32 indices;
     hkArray_Texture coords;
     u32 vao;
     u32 vbo;
     u32 ebo;
+};
+#include <hkArray_Mesh.h>
+
+structdef(Model) {
+    hkArray_Mesh meshes;
+    char *directory;
 };

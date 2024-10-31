@@ -52,6 +52,7 @@ enum TexName {
     resource_tex_checkerSpec,
     resource_tex_angel,
     resource_tex_angelSpec,
+    resource_tex_squabDiff,
     resource_tex_count
 };
 u32 TexDataArray[resource_tex_count];
@@ -74,6 +75,7 @@ enum MeshName {
     resource_mesh_column,
     resource_mesh_ground,
     resource_mesh_angel,
+    resource_mesh_squab,
     resource_mesh_count
 };
 
@@ -86,38 +88,7 @@ structdef(MeshData) {
 };
 MeshData MeshDataArray[resource_mesh_count];
 
-
 void MeshVAOGen(MeshData *mesh_data) {
-    u32 vbo = 0;
-    u32 ebo = 0;
-
-    glGenVertexArrays(1, &mesh_data->vao);
-    glGenBuffers(1, &vbo);
-    glGenBuffers(1, &ebo);
-
-    glBindVertexArray(mesh_data->vao);
-
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, mesh_data->vertices_count * sizeof(f32), mesh_data->vertices, GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh_data->indices_count * sizeof(i32), mesh_data->indices, GL_STATIC_DRAW);
-
-    // pos
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)0);
-    glEnableVertexAttribArray(0);  
-
-    // tex
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 3));
-    glEnableVertexAttribArray(1);  
-
-    // nor
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 6));
-    glEnableVertexAttribArray(2);  
-    return;
-}
-
-void MeshLightVAOGen(MeshData *mesh_data) {
     u32 vbo = 0;
     u32 ebo = 0;
 
@@ -158,7 +129,10 @@ MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u3
     return result;
 }
 
-// assetmesh
+// assimpmodel
+void meshCreate(Mesh *mesh) {
+}
+
 void meshSetup(Mesh *mesh) {
     glGenVertexArrays(1, &mesh->vao);
     glGenBuffers(1, &mesh->vbo);
@@ -186,6 +160,58 @@ void meshSetup(Mesh *mesh) {
 
     glBindVertexArray(0);
     return;
+}
+
+void meshDraw(Mesh *mesh) { 
+    glActiveTexture(GL_TEXTURE0);
+}
+
+void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+    // Mesh *mesh = malloc(sizeof(Mesh));
+    mesh->verts = hkArray_Vertex_create(0);
+    mesh->indices = hkArray_u32_create(0);
+    mesh->coords = hkArray_Texture_create(0);
+    // hkArray_Texture textures = hkArray_Texture_create(0);
+    for (i32 i = 0; i < aimesh->mNumVertices; i++) {
+        Vertex vertex = {
+            .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].y, aimesh->mVertices[i].z },
+            .nor = { aimesh->mNormals[i].x, aimesh->mNormals[i].y, aimesh->mNormals[i].z },
+            .tex = { aimesh->mTextureCoords[0][i].x, aimesh->mTextureCoords[0][i].y },
+        };
+        hkArray_Vertex_append(&mesh->verts, vertex);
+    }
+    for (i32 i = 0; i < aimesh->mNumFaces; i++) {
+        struct aiFace aiface = aimesh->mFaces[i];
+        for (i32 j = 0; j < aiface.mNumIndices; j++) {
+            hkArray_u32_append(&mesh->indices, aiface.mIndices[j]);
+        }
+    }
+}
+
+void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *scene) {
+    model->meshes = hkArray_Mesh_create(node->mNumMeshes);
+    for (i32 i = 0; i < node->mNumMeshes; i++) {
+        struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
+        processMesh(&model->meshes.data[i], aimesh, scene);
+        // hkArray_Mesh_append(&model->meshes, *mesh);
+    }
+    for (i32 i = 0; i < node->mNumChildren; i++) {
+        modelProcessNode(model, node->mChildren[i], scene);
+    }
+}
+
+void modelLoad(Model *model, char *path) {
+    // aiImporter importer;
+    const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate | aiProcess_FlipUVs);
+    if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
+        printf("njin::assimp::error::%s\n", aiGetErrorString());
+        return;
+    }
+    int lastslashpos = binstrr(cstr2bstr(path), 0, cstr2bstr("/"));
+    bstring result = bmidstr(cstr2bstr(path), 0, lastslashpos);
+    model->directory = bstr2cstr(result, '\0');
+    bdestroy(result);
+    modelProcessNode(model, scene->mRootNode, scene);
 }
 
 //---------------------------------------------------------------------------------------------------
@@ -641,6 +667,8 @@ vec3s light_pt_pos0;
 vec3s light_pt_pos1;
 vec3s light_pt_pos2;
 vec3s light_pt_pos3;
+Model *importedmesh;
+mat4s ident;
 
 #define ground_place_at(entityid, posx, posy, posz) \
     entityid = entityDataAdd(&ground_archetype->entity_data); \
@@ -669,6 +697,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     if (!memory->Initialized) {
         memory->Initialized = true;
 
+        ident = glms_mat4_identity();
+        importedmesh = malloc(sizeof(Model));
+        importedmesh->meshes = hkArray_Mesh_create(0);
+        modelLoad(importedmesh, "resources/squab.fbx");
+        for (i32 i = 0; i < importedmesh->meshes.length; ++i) {
+            meshSetup(&importedmesh->meshes.data[i]);
+        }
         // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
         MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
         MeshDataArray[resource_mesh_box] = MeshDataInitialize(box);
@@ -679,6 +714,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         MeshDataArray[resource_mesh_column] = MeshDataInitialize(column);
         MeshDataArray[resource_mesh_ground] = MeshDataInitialize(ground);
         MeshDataArray[resource_mesh_angel] = MeshDataInitialize(angel);
+        // MeshDataArray[resource_mesh_squab].vao = x->meshes.data[0].vao;
+        // MeshDataArray[resource_mesh_squab].indices = x->meshes.data[0].indices.data;
+        // MeshDataArray[resource_mesh_squab].indices_count = x->meshes.data[0].indices.length;
+        // MeshDataArray[resource_mesh_squab].vertices = (f32 *)x->meshes.data[0].verts.data->pos;
+        // MeshDataArray[resource_mesh_squab].vertices_count = x->meshes.data[0].verts.length;
         // MeshVAOGen(&MeshDataArray->MeshVAOArray[resource_mesh_crag], &MeshDataArray[resource_mesh_crag]);
         // for (i32 meshiter = 0; meshiter < resource_mesh_count; ++meshiter) {
         //     MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall_vertices, sizeofarray(wall_vertices), wall_indices, sizeofarray(wall_indices));
@@ -696,6 +736,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         textureCreate(&TexDataArray[resource_tex_checker], "resources/checkerfloor.jpg");
         textureCreate(&TexDataArray[resource_tex_checkerSpec], "resources/checkerfloorSpec.jpg");
         textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
+        textureCreate(&TexDataArray[resource_tex_squabDiff], "resources/squab_diffuse.jpg");
         textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
         // after = GetTickCount64();
         // printf("njin::Created textures in :%f seconds.\n ", (f32)(after - now) / 1000.f);
@@ -1293,6 +1334,24 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glBindVertexArray(static_archetype->gfx_state.vaos.data[i]);
         glDrawElements(GL_TRIANGLES, static_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
     }
+    for (i32 i = 0; i < importedmesh->meshes.length; ++i) {
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_squabDiff]);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
+        glUseProgram(ShaderDataArray[resource_shader_light]);
+        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_light], "material.ambient"), 0.7f, 0.9f, 1.0f);
+        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_light], "material.diffuse"), 1.0f, 1.0f, 1.0f);
+        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_light], "material.specular"), 1.0f, 1.0f, 1.0f);
+        glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_light], "material.shininess"), 32.0f);
+        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_light], "ViewPos"), view.m03, view.m13, view.m23);
+        glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_light], "model"), 1, GL_FALSE, &ident.m00);
+        glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_light], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_light], "proj"), 1, GL_FALSE, &proj.m00);
+        glBindVertexArray(importedmesh->meshes.data[i].vao);
+        glDrawElements(GL_TRIANGLES, importedmesh->meshes.data[i].indices.length, GL_UNSIGNED_INT, 0);
+    }
+
     for (i32 i = 0; i < ground_archetype->entity_data.MaxEntityCount; ++i) {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, ground_archetype->gfx_state.textures.data[i]);

@@ -9,6 +9,12 @@
 #include <glad/gl.h>
 #include <cglm/struct.h>
 
+#include <assimp/cimport.h>
+#include <assimp/scene.h>
+#include <assimp/postprocess.h>
+
+#include <bstrlib.h>
+
 #include "types.h"
 // #define HKARRAY_IMPL
 // #include <hkArray.h>

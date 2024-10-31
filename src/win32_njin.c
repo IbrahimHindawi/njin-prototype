@@ -19,6 +19,8 @@
 // haikal@hkArray:VertexWeight:s
 // haikal@hkArray:Bone:s
 // haikal@hkArray:Texture:s
+// haikal@hkArray:Vertex:s
+// haikal@hkArray:Mesh:s
 // haikal@hkArray:versors:u
 // haikal@hkArray:mat4s:u
 // haikal@hkArray:vec3s:u
