@@ -715,7 +715,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         EntityHero = entityDataAdd(&dynamic_archetype->entity_data);
         dynamic_archetype->game_state.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
         dynamic_archetype->game_state.scales.data[EntityHero] = (vec3s){1.f, 1.f, 1.f};
-        dynamic_archetype->game_state.speeds.data[EntityHero] = 8.f;
+        dynamic_archetype->game_state.speeds.data[EntityHero] = 6.f;
         dynamic_archetype->game_state.shapes.data[EntityHero] = shape_circle;
         dynamic_archetype->dbg_state.vaos.data[EntityHero] = MeshDataArray[resource_mesh_circle].vao;
         dynamic_archetype->dbg_state.idxcounts.data[EntityHero] = MeshDataArray[resource_mesh_circle].indices_count;
@@ -733,7 +733,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         EntityEnemy = entityDataAdd(&dynamic_archetype->entity_data);
         dynamic_archetype->game_state.positions.data[EntityEnemy] = (vec3s){-0.f, 0.f, 4.f};
         dynamic_archetype->game_state.scales.data[EntityEnemy] = (vec3s){1.f, 1.f, 1.f};
-        dynamic_archetype->game_state.speeds.data[EntityEnemy] = 5.f;
+        dynamic_archetype->game_state.speeds.data[EntityEnemy] = 1.f;
         dynamic_archetype->game_state.shapes.data[EntityEnemy] = shape_circle;
         dynamic_archetype->dbg_state.vaos.data[EntityEnemy] = MeshDataArray[resource_mesh_circle].vao;
         dynamic_archetype->dbg_state.idxcounts.data[EntityEnemy] = MeshDataArray[resource_mesh_circle].indices_count;
@@ -1018,9 +1018,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // ai
     // result = amplitude * sin(period * (x + phase)) + vertical
-    f32 period = (2.f * Pi) / 3;
+    f32 period = (2.f * Pi) / 8;
     f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->game_state.speeds.data[EntityEnemy] * game_clocks.DeltaTime;
-    // dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
+    dynamic_archetype->game_state.velocities.data[EntityEnemy].x = result;
     // printf("result = %f\n", result);
     // printf("timeel= %llu\n", game_clocks.TimeElapsed);
     // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->game_state.velocities.data[EntityHero].x, game_state->velocities.data[EntityHero].y, game_state->velocities.data[EntityHero].z);
