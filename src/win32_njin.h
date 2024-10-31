@@ -5,4 +5,3 @@
 char fops_buffer[fops_buffer_size];
 
 void platformReadFile(const char *file_path);
-

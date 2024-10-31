@@ -57,7 +57,7 @@ enum TexName {
 u32 TexDataArray[resource_tex_count];
 
 enum ShaderName {
-    resource_shader_simple,
+    resource_shader_unlit,
     resource_shader_debug,
     resource_shader_light,
     resource_shader_count 
@@ -584,7 +584,7 @@ void proc(i32 entity, DynamicArchetype *dynamic_archetype, vec3s pos) {
         dynamic_archetype->dbg_state.textures.data[entity] = TexDataArray[resource_tex_white];
         dynamic_archetype->gfx_state.vaos.data[entity] = MeshDataArray[resource_mesh_crag].vao;
         dynamic_archetype->gfx_state.idxcounts.data[entity] = MeshDataArray[resource_mesh_crag].indices_count;
-        dynamic_archetype->gfx_state.shaderPrograms.data[entity] = ShaderDataArray[resource_shader_simple];
+        dynamic_archetype->gfx_state.shaderPrograms.data[entity] = ShaderDataArray[resource_shader_unlit];
         dynamic_archetype->gfx_state.textures.data[entity] = TexDataArray[resource_tex_CragColor2];
         dynamic_archetype->attrib_state.health.data[entity] = 100.f;
         dynamic_archetype->attrib_state.damage.data[entity] = 10.f;
@@ -696,7 +696,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
         textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
 
-        shaderCreate(&ShaderDataArray[resource_shader_simple], "resources/simple.vert", "resources/simple.frag");
+        shaderCreate(&ShaderDataArray[resource_shader_unlit], "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_light], "resources/light.vert.glsl", "resources/light.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_debug], "resources/dbg.vert", "resources/dbg.frag");
 
@@ -734,7 +734,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->dbg_state.textures.data[EntityHero] = TexDataArray[resource_tex_white];
         dynamic_archetype->gfx_state.vaos.data[EntityHero] = MeshDataArray[resource_mesh_crag].vao;
         dynamic_archetype->gfx_state.idxcounts.data[EntityHero] = MeshDataArray[resource_mesh_crag].indices_count;
-        // dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_simple];
+        // dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_unlit];
         dynamic_archetype->gfx_state.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_light];
         dynamic_archetype->gfx_state.textures.data[EntityHero] = TexDataArray[resource_tex_CragColor];
         dynamic_archetype->attrib_state.health.data[EntityHero] = 100.f;
@@ -752,7 +752,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->dbg_state.textures.data[EntityEnemy] = TexDataArray[resource_tex_white];
         dynamic_archetype->gfx_state.vaos.data[EntityEnemy] = MeshDataArray[resource_mesh_crag].vao;
         dynamic_archetype->gfx_state.idxcounts.data[EntityEnemy] = MeshDataArray[resource_mesh_crag].indices_count;
-        // dynamic_archetype->gfx_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[resource_shader_simple];
+        // dynamic_archetype->gfx_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[resource_shader_unlit];
         dynamic_archetype->gfx_state.shaderPrograms.data[EntityEnemy] = ShaderDataArray[resource_shader_light];
         dynamic_archetype->gfx_state.textures.data[EntityEnemy] = TexDataArray[resource_tex_CragColor2];
         dynamic_archetype->attrib_state.health.data[EntityEnemy] = 100.f;
@@ -933,13 +933,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         light_dir_spc = glms_vec3_scale(light_dir_spc, 0.75f);
 
         light_pt_pos0 = (vec3s) {4.f, 3.f, 4.f};
-        EntityLight0 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pt_pos0, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_simple, resource_tex_white);
+        EntityLight0 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pt_pos0, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
         light_pt_pos1 = (vec3s) {-4.f, 3.f, 4.f};
-        EntityLight1 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pt_pos1, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_simple, resource_tex_white);
+        EntityLight1 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pt_pos1, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
         light_pt_pos2 = (vec3s) {1.f, 3.f, -1.f};
-        EntityLight2 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pt_pos2, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_simple, resource_tex_white);
+        EntityLight2 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pt_pos2, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
         light_pt_pos3 = (vec3s) {-1.f, 3.f, -1.f};
-        EntityLight3 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pt_pos3, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_simple, resource_tex_white);
+        EntityLight3 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pt_pos3, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
 
         AnimClipData acd = {
             .positions = hkArray_vec3s_create(19),

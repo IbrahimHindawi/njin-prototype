@@ -78,6 +78,7 @@ void platformReadFile(const char *file_path) {
     FILE *file_input;
     // file_input = fopen(file_path, "r");
     file_input = fopen(file_path, "r");
+    assert(file_input);
     fseek(file_input, 0L, SEEK_END);
     u64 filesize = ftell(file_input);
     fseek(file_input, 0L, SEEK_SET);
