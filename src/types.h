@@ -57,7 +57,7 @@ structdef(AnimScene) {
 structdef(Vertex) {
     vec3s pos;
     vec3s nor;
-    vec2s tex;
+    vec3s tex;
 };
 #include <hkArray_Vertex.h>
 

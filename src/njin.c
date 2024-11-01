@@ -152,11 +152,11 @@ void meshSetup(Mesh *mesh) {
 
     // tex
     glEnableVertexAttribArray(1);  
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(offsetof(Vertex, nor)));
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(offsetof(Vertex, tex)));
 
     // nor
     glEnableVertexAttribArray(2);  
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(offsetof(Vertex, tex)));
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(offsetof(Vertex, nor)));
 
     glBindVertexArray(0);
     return;
@@ -167,7 +167,6 @@ void meshDraw(Mesh *mesh) {
 }
 
 void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
-    // Mesh *mesh = malloc(sizeof(Mesh));
     mesh->verts = hkArray_Vertex_create(0);
     mesh->indices = hkArray_u32_create(0);
     mesh->coords = hkArray_Texture_create(0);
@@ -176,7 +175,7 @@ void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene)
         Vertex vertex = {
             .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].y, aimesh->mVertices[i].z },
             .nor = { aimesh->mNormals[i].x, aimesh->mNormals[i].y, aimesh->mNormals[i].z },
-            .tex = { aimesh->mTextureCoords[0][i].x, aimesh->mTextureCoords[0][i].y },
+            .tex = { aimesh->mTextureCoords[0][i].x, aimesh->mTextureCoords[0][i].y, 0.f },
         };
         hkArray_Vertex_append(&mesh->verts, vertex);
     }
@@ -202,7 +201,7 @@ void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *s
 
 void modelLoad(Model *model, char *path) {
     // aiImporter importer;
-    const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate | aiProcess_FlipUVs);
+    const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
         printf("njin::assimp::error::%s\n", aiGetErrorString());
         return;
