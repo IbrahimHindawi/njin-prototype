@@ -1,5 +1,6 @@
 [core]
 metapath = "extern/haikal/src/meta/"
+mainpath = "src/win32_njin.c"
 [meta]
 hkArray = ["vec3"]
 hkNode = ["vec3"]
