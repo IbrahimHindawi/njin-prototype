@@ -167,9 +167,9 @@ void meshDraw(Mesh *mesh) {
 }
 
 void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
-    mesh->verts = hkArray_Vertex_create(0);
-    mesh->indices = hkArray_u32_create(0);
-    mesh->coords = hkArray_Texture_create(0);
+    // mesh->verts = hkArray_Vertex_create(0);
+    // mesh->indices = hkArray_u32_create(0);
+    // mesh->coords = hkArray_Texture_create(0);
     // hkArray_Texture textures = hkArray_Texture_create(0);
     for (i32 i = 0; i < aimesh->mNumVertices; i++) {
         Vertex vertex = {
