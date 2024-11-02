@@ -8,7 +8,6 @@
 #include <glad/gl.h>
 #include <xinput.h>
 #include <tchar.h>
-
 #define _CONSOLE
 
 // haikal metaprogramming monomorphization
@@ -29,8 +28,6 @@
 // haikal@hkArray:i32:p
 // haikal@hkArray:i8:p
 #include <cglm/struct.h>
-#define HKARRAY_IMPL
-#include "types.h"
 #include "njin.c"
 #include "win32_njin.h"
 
@@ -39,6 +36,12 @@
 
 #define CORE_IMPL
 #include <core.h>
+
+#define HKARRAY_IMPL
+#include "types.h"
+
+#define STB_IMAGE_IMPLEMENTATION
+#include "stb_image.h"
 
 // #include "vec3.h"
 

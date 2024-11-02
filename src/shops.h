@@ -1,0 +1,34 @@
+#pragma once
+#include <core.h>
+#include <glad/gl.h>
+
+enum TexName {
+    resource_tex_CragColor,
+    resource_tex_CragColor2,
+    resource_tex_CragSpec,
+    resource_tex_stone,
+    resource_tex_white,
+    resource_tex_black,
+    resource_tex_checker,
+    resource_tex_checkerSpec,
+    resource_tex_angel,
+    resource_tex_angelSpec,
+    resource_tex_squabDiff,
+    resource_tex_count
+};
+u32 TexDataArray[resource_tex_count];
+
+enum ShaderName {
+    resource_shader_unlit,
+    resource_shader_debug,
+    resource_shader_light,
+    resource_shader_count 
+};
+u32 ShaderDataArray[resource_shader_count];
+
+void shaderCompileCheck(u32 shader);
+void shaderLinkCheck(u32 shader);
+u32 shaderCompile(const char* shader_source, GLenum shader_type);
+u32 shaderLink(u32 vertex_shader, u32 fragment_shader);
+void shaderCreate(u32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
+void textureCreate(u32 *texture, char *texture_path);

@@ -1,6 +1,5 @@
 #pragma once
 
-#define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
 #include <core.h>
@@ -16,8 +15,6 @@
 #include <bstrlib.h>
 
 #include "types.h"
-// #define HKARRAY_IMPL
-// #include <hkArray.h>
 
 // structdef(vec2) { f32 x; f32 y; };
 // structdef(vec3) { f32 x; f32 y; f32 z; };
