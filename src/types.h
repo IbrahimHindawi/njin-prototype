@@ -68,9 +68,9 @@ structdef(Texture) {
 #include <hkArray_Texture.h>
 
 structdef(Mesh) {
-    hkArray_Vertex verts;
+    hkArray_Vertex vertices;
     hkArray_u32 indices;
-    hkArray_Texture coords;
+    hkArray_Texture textures;
     u32 vao;
     u32 vbo;
     u32 ebo;

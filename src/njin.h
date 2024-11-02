@@ -82,6 +82,7 @@ structdef(GfxState) {
     hkArray_vec3s positions;
     hkArray_vec3s rotations;
     hkArray_vec3s scales;
+    // hkArray_vec3s colors;
     hkArray_u32 vaos;
     hkArray_u32 idxcounts;
     hkArray_u32 shaderPrograms;

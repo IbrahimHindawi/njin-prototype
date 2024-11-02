@@ -133,7 +133,7 @@ MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u3
 void meshCreate(Mesh *mesh) {
 }
 
-void meshSetup(Mesh *mesh) {
+void meshSetupRender(Mesh *mesh) {
     glGenVertexArrays(1, &mesh->vao);
     glGenBuffers(1, &mesh->vbo);
     glGenBuffers(1, &mesh->ebo);
@@ -141,7 +141,7 @@ void meshSetup(Mesh *mesh) {
     glBindVertexArray(mesh->vao);
 
     glBindBuffer(GL_ARRAY_BUFFER, mesh->vbo);
-    glBufferData(GL_ARRAY_BUFFER, mesh->verts.length * sizeof(Vertex), mesh->verts.data, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, mesh->vertices.length * sizeof(Vertex), mesh->vertices.data, GL_STATIC_DRAW);
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh->ebo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh->indices.length * sizeof(u32), mesh->indices.data, GL_STATIC_DRAW);
@@ -167,48 +167,45 @@ void meshDraw(Mesh *mesh) {
 }
 
 void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
-    // mesh->verts = hkArray_Vertex_create(0);
-    // mesh->indices = hkArray_u32_create(0);
-    // mesh->coords = hkArray_Texture_create(0);
-    // hkArray_Texture textures = hkArray_Texture_create(0);
-    for (i32 i = 0; i < aimesh->mNumVertices; i++) {
+    for (u32 i = 0; i < aimesh->mNumVertices; i++) {
         Vertex vertex = {
             .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].y, aimesh->mVertices[i].z },
             .nor = { aimesh->mNormals[i].x, aimesh->mNormals[i].y, aimesh->mNormals[i].z },
             .tex = { aimesh->mTextureCoords[0][i].x, aimesh->mTextureCoords[0][i].y, 0.f },
         };
-        hkArray_Vertex_append(&mesh->verts, vertex);
+        hkArray_Vertex_append(&mesh->vertices, vertex);
     }
-    for (i32 i = 0; i < aimesh->mNumFaces; i++) {
+    for (u32 i = 0; i < aimesh->mNumFaces; i++) {
         struct aiFace aiface = aimesh->mFaces[i];
-        for (i32 j = 0; j < aiface.mNumIndices; j++) {
+        for (u32 j = 0; j < aiface.mNumIndices; j++) {
             hkArray_u32_append(&mesh->indices, aiface.mIndices[j]);
         }
     }
 }
 
 void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *scene) {
-    model->meshes = hkArray_Mesh_create(node->mNumMeshes);
-    for (i32 i = 0; i < node->mNumMeshes; i++) {
+    for (u32 i = 0; i < node->mNumMeshes; i++) {
         struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
-        processMesh(&model->meshes.data[i], aimesh, scene);
-        // hkArray_Mesh_append(&model->meshes, *mesh);
+        Mesh mesh = {0};
+        processMesh(&mesh, aimesh, scene);
+        hkArray_Mesh_append(&model->meshes, mesh);
     }
-    for (i32 i = 0; i < node->mNumChildren; i++) {
+    for (u32 i = 0; i < node->mNumChildren; i++) {
         modelProcessNode(model, node->mChildren[i], scene);
     }
 }
 
 void modelLoad(Model *model, char *path) {
-    // aiImporter importer;
     const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
         printf("njin::assimp::error::%s\n", aiGetErrorString());
         return;
     }
-    int lastslashpos = binstrr(cstr2bstr(path), 0, cstr2bstr("/"));
-    bstring result = bmidstr(cstr2bstr(path), 0, lastslashpos);
+    bstring result = cstr2bstr("C:/devel/njin/");
+    int pathlastslashpos = binstrr(cstr2bstr(path), cstr2bstr(path)->slen, cstr2bstr("/"));
+    bconcat(result, bmidstr(cstr2bstr(path), 0, pathlastslashpos));
     model->directory = bstr2cstr(result, '\0');
+    printf("njin::assimp::model->directory::'%s'\n", model->directory);
     bdestroy(result);
     modelProcessNode(model, scene->mRootNode, scene);
 }
@@ -666,7 +663,7 @@ vec3s light_pt_pos0;
 vec3s light_pt_pos1;
 vec3s light_pt_pos2;
 vec3s light_pt_pos3;
-Model *importedmesh;
+Model *importedmodel;
 mat4s ident;
 
 #define ground_place_at(entityid, posx, posy, posz) \
@@ -692,16 +689,17 @@ i32 gfxStateInit(EntityData *entity_data, GfxState *gfx_state, vec3s pos, vec3s 
 void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input) {
     // printf("DeltaTime: %f\n", game_clocks.DeltaTime);
     // memory is zero
-    // init
+    // $:init
     if (!memory->Initialized) {
         memory->Initialized = true;
 
         ident = glms_mat4_identity();
-        importedmesh = malloc(sizeof(Model));
-        importedmesh->meshes = hkArray_Mesh_create(0);
-        modelLoad(importedmesh, "resources/squab.fbx");
-        for (i32 i = 0; i < importedmesh->meshes.length; ++i) {
-            meshSetup(&importedmesh->meshes.data[i]);
+        importedmodel = malloc(sizeof(Model));
+        // memset(importedmodel, 0, sizeof(Model));
+        *importedmodel = (Model) {0};
+        modelLoad(importedmodel, "resources/squab.fbx");
+        for (i32 i = 0; i < importedmodel->meshes.length; ++i) {
+            meshSetupRender(&importedmodel->meshes.data[i]);
         }
         // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
         MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
@@ -716,8 +714,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // MeshDataArray[resource_mesh_squab].vao = x->meshes.data[0].vao;
         // MeshDataArray[resource_mesh_squab].indices = x->meshes.data[0].indices.data;
         // MeshDataArray[resource_mesh_squab].indices_count = x->meshes.data[0].indices.length;
-        // MeshDataArray[resource_mesh_squab].vertices = (f32 *)x->meshes.data[0].verts.data->pos;
-        // MeshDataArray[resource_mesh_squab].vertices_count = x->meshes.data[0].verts.length;
+        // MeshDataArray[resource_mesh_squab].vertices = (f32 *)x->meshes.data[0].vertices.data->pos;
+        // MeshDataArray[resource_mesh_squab].vertices_count = x->meshes.data[0].vertices.length;
         // MeshVAOGen(&MeshDataArray->MeshVAOArray[resource_mesh_crag], &MeshDataArray[resource_mesh_crag]);
         // for (i32 meshiter = 0; meshiter < resource_mesh_count; ++meshiter) {
         //     MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall_vertices, sizeofarray(wall_vertices), wall_indices, sizeofarray(wall_indices));
@@ -1020,6 +1018,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         puts("");
     }
 
+    // $:loop
     //--------------------------------------------------------------------------------------------------- 
     //input
     //--------------------------------------------------------------------------------------------------- 
@@ -1170,13 +1169,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
     // camera
     view = glms_mat4_identity();
-    mat4s model = glms_mat4_identity();
+    mat4s cameramodel = glms_mat4_identity();
     view = glms_translate(view, (vec3s){0.f, 0.f, -30.f});
     view = glms_rotate(view, glm_rad(45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 1.f, 0.f});
     vec3s invpos = glms_vec3_scale(dynamic_archetype->game_state.positions.data[EntityHero], -1.f);
-    model = glms_translate(model, invpos);
-    view = glms_mat4_mul(view, model);
+    cameramodel = glms_translate(cameramodel, invpos);
+    view = glms_mat4_mul(view, cameramodel);
 
     // mouse deprojection
     // printf("rot = %f\n", rot);
@@ -1333,7 +1332,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glBindVertexArray(static_archetype->gfx_state.vaos.data[i]);
         glDrawElements(GL_TRIANGLES, static_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
     }
-    for (i32 i = 0; i < importedmesh->meshes.length; ++i) {
+
+    for (i32 i = 0; i < importedmodel->meshes.length; ++i) {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_squabDiff]);
         glActiveTexture(GL_TEXTURE1);
@@ -1347,8 +1347,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_light], "model"), 1, GL_FALSE, &ident.m00);
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_light], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_light], "proj"), 1, GL_FALSE, &proj.m00);
-        glBindVertexArray(importedmesh->meshes.data[i].vao);
-        glDrawElements(GL_TRIANGLES, importedmesh->meshes.data[i].indices.length, GL_UNSIGNED_INT, 0);
+        glBindVertexArray(importedmodel->meshes.data[i].vao);
+        glDrawElements(GL_TRIANGLES, importedmodel->meshes.data[i].indices.length, GL_UNSIGNED_INT, 0);
     }
 
     for (i32 i = 0; i < ground_archetype->entity_data.MaxEntityCount; ++i) {
