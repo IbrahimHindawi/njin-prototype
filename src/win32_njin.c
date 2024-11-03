@@ -10,6 +10,7 @@
 #include <tchar.h>
 #define _CONSOLE
 
+//---------------------------------------------------------------------------------------------------
 // haikal metaprogramming monomorphization
 //---------------------------------------------------------------------------------------------------
 // @hkArray:AnimClips:s
@@ -27,6 +28,7 @@
 // haikal@hkArray:u32:p
 // haikal@hkArray:i32:p
 // haikal@hkArray:i8:p
+
 #include <cglm/struct.h>
 #include "njin.c"
 #include "win32_njin.h"
