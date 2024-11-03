@@ -64,34 +64,3 @@ structdef(AnimScene) {
     AnimClips *animations;
     SkeletalMesh meshbonedata;
 };
-
-//---------------------------------------------------------------------------------------------------
-// mesh
-//---------------------------------------------------------------------------------------------------
-structdef(Vertex) {
-    vec3s pos;
-    vec3s nor;
-    vec3s tex;
-};
-#include <hkArray_Vertex.h>
-
-structdef(Texture) {
-    u32 id;
-    char *type;
-};
-#include <hkArray_Texture.h>
-
-structdef(Mesh) {
-    hkArray_Vertex vertices;
-    hkArray_u32 indices;
-    hkArray_Texture textures;
-    u32 vao;
-    u32 vbo;
-    u32 ebo;
-};
-#include <hkArray_Mesh.h>
-
-structdef(Model) {
-    hkArray_Mesh meshes;
-    char *directory;
-};

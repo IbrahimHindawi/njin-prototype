@@ -36,6 +36,34 @@ void MeshVAOGen(MeshData *mesh_data);
 MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u32 indices_count);
 
 // assimp model
+structdef(Vertex) {
+    vec3s pos;
+    vec3s nor;
+    vec3s tex;
+};
+#include <hkArray_Vertex.h>
+
+structdef(Texture) {
+    u32 id;
+    char *type;
+};
+#include <hkArray_Texture.h>
+
+structdef(Mesh) {
+    hkArray_Vertex vertices;
+    hkArray_u32 indices;
+    hkArray_Texture textures;
+    u32 vao;
+    u32 vbo;
+    u32 ebo;
+};
+#include <hkArray_Mesh.h>
+
+structdef(Model) {
+    hkArray_Mesh meshes;
+    char *directory;
+};
+
 void meshSetupRender(Mesh *mesh);
 void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *scene);
