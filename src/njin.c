@@ -29,166 +29,6 @@ void logClear() {
 }
 
 //---------------------------------------------------------------------------------------------------
-// sops
-//---------------------------------------------------------------------------------------------------
-#include "models/circle.h"
-#include "models/box.h"
-#include "models/wall.h"
-#include "models/pig.h"
-#include "models/crag.h"
-#include "models/column.h"
-#include "models/ground.h"
-#include "models/square.h"
-#include "models/angel.h"
-
-enum MeshName {
-    resource_mesh_circle,
-    resource_mesh_box,
-    resource_mesh_square,
-    resource_mesh_wall,
-    resource_mesh_pig,
-    resource_mesh_crag,
-    resource_mesh_column,
-    resource_mesh_ground,
-    resource_mesh_angel,
-    resource_mesh_squab,
-    resource_mesh_count
-};
-
-structdef(MeshData) {
-    f32 *vertices;
-    u32 vertices_count;
-    u32 *indices;
-    u32 indices_count;
-    u32 vao;
-};
-MeshData MeshDataArray[resource_mesh_count];
-
-void MeshVAOGen(MeshData *mesh_data) {
-    u32 vbo = 0;
-    u32 ebo = 0;
-
-    glGenVertexArrays(1, &mesh_data->vao);
-    glGenBuffers(1, &vbo);
-    glGenBuffers(1, &ebo);
-
-    glBindVertexArray(mesh_data->vao);
-
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
-    glBufferData(GL_ARRAY_BUFFER, mesh_data->vertices_count * sizeof(f32), mesh_data->vertices, GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh_data->indices_count * sizeof(i32), mesh_data->indices, GL_STATIC_DRAW);
-
-    // pos
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)0);
-    glEnableVertexAttribArray(0);  
-
-    // tex
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 3));
-    glEnableVertexAttribArray(1);  
-
-    // nor
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 6));
-    glEnableVertexAttribArray(2);  
-    return;
-}
-
-#define MeshDataInitialize(meshname) MeshDataInitialize_(meshname##_vertices, sizeofarray(meshname##_vertices), meshname##_indices, sizeofarray(meshname##_indices))
-MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u32 indices_count) {
-    MeshData result = {0};
-    result.vertices = vertices;
-    result.vertices_count = vertices_count;
-    result.indices = indices;
-    result.indices_count = indices_count;
-    MeshVAOGen(&result);
-    return result;
-}
-
-// assimpmodel
-void meshCreate(Mesh *mesh) {
-}
-
-void meshSetupRender(Mesh *mesh) {
-    glGenVertexArrays(1, &mesh->vao);
-    glGenBuffers(1, &mesh->vbo);
-    glGenBuffers(1, &mesh->ebo);
-
-    glBindVertexArray(mesh->vao);
-
-    glBindBuffer(GL_ARRAY_BUFFER, mesh->vbo);
-    glBufferData(GL_ARRAY_BUFFER, mesh->vertices.length * sizeof(Vertex), mesh->vertices.data, GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh->ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh->indices.length * sizeof(u32), mesh->indices.data, GL_STATIC_DRAW);
-
-    // pos
-    glEnableVertexAttribArray(0);  
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
-
-    // tex
-    glEnableVertexAttribArray(1);  
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(offsetof(Vertex, tex)));
-
-    // nor
-    glEnableVertexAttribArray(2);  
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(offsetof(Vertex, nor)));
-
-    glBindVertexArray(0);
-    return;
-}
-
-void meshDraw(Mesh *mesh) { 
-    glActiveTexture(GL_TEXTURE0);
-}
-
-void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
-    for (u32 i = 0; i < aimesh->mNumVertices; i++) {
-        Vertex vertex = {
-            .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].y, aimesh->mVertices[i].z },
-            .nor = { aimesh->mNormals[i].x, aimesh->mNormals[i].y, aimesh->mNormals[i].z },
-            .tex = { aimesh->mTextureCoords[0][i].x, aimesh->mTextureCoords[0][i].y, 0.f },
-        };
-        hkArray_Vertex_append(&mesh->vertices, vertex);
-    }
-    for (u32 i = 0; i < aimesh->mNumFaces; i++) {
-        struct aiFace aiface = aimesh->mFaces[i];
-        for (u32 j = 0; j < aiface.mNumIndices; j++) {
-            hkArray_u32_append(&mesh->indices, aiface.mIndices[j]);
-        }
-    }
-}
-
-void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *scene) {
-    for (u32 i = 0; i < node->mNumMeshes; i++) {
-        struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
-        Mesh mesh = {0};
-        processMesh(&mesh, aimesh, scene);
-        hkArray_Mesh_append(&model->meshes, mesh);
-    }
-    for (u32 i = 0; i < node->mNumChildren; i++) {
-        modelProcessNode(model, node->mChildren[i], scene);
-    }
-}
-
-void modelLoad(Model *model, char *path) {
-    const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
-    if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
-        printf("njin::assimp::error::%s\n", aiGetErrorString());
-        return;
-    }
-    bstring result = cstr2bstr("C:/devel/njin/");
-    int pathlastslashpos = binstrr(cstr2bstr(path), cstr2bstr(path)->slen, cstr2bstr("/"));
-    bconcat(result, bmidstr(cstr2bstr(path), 0, pathlastslashpos));
-    model->directory = bstr2cstr(result, '\0');
-    printf("njin::assimp::model->directory::'%s'\n", model->directory);
-    bdestroy(result);
-    modelProcessNode(model, scene->mRootNode, scene);
-}
-
-#include "shops.c"
-
-//---------------------------------------------------------------------------------------------------
 // physics
 //---------------------------------------------------------------------------------------------------
 enum Shape {
@@ -324,6 +164,42 @@ void collide_circles_boxes_single(GameState *game_state, i32 entity_a, i32 entit
     } else {
         bccoll = false;
         // printf("bccoll = %d\n", bccoll);
+    }
+}
+
+void collideCirclesSystem(GameState *game_state_a, i32 entity_a, GameState *game_state_b, i32 entity_b) {
+    // collisions
+    // component0
+    f32 r0 = game_state_a->scales.data[entity_a].x;
+    vec3s p0 = game_state_a->positions.data[entity_a];
+
+    // component1
+    f32 r1 = game_state_b->scales.data[entity_b].x;
+    vec3s p1 = game_state_b->positions.data[entity_b];
+
+    vec3s p0p1 = glms_vec3_sub(p0, p1);
+    f32 dist = glms_vec3_norm(p0p1);
+    f32 r0r1 = r0 + r1;
+
+    localpersist bool coll = false;
+    // if (dist < r0r1 && dist != 0.f && entity_a != entity_b) {
+    if (dist < r0r1 && dist != 0.f) {
+        coll = true;
+        f32 impulse = r0r1 - dist;
+        vec3s np0p1 = glms_vec3_normalize(p0p1);
+        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
+        // update pos vs vel
+        // game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
+        game_state_a->positions.data[entity_a] = glms_vec3_add(game_state_a->positions.data[entity_a], impulse_vec);
+
+        // push vector
+        // impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
+        // impulse_vec = glms_vec3_scale(impulse_vec, game_state_b->speeds.data[entity_b]);
+        // game_state_b->positions.data[entity_b] = glms_vec3_add(game_state_b->positions.data[entity_b], impulse_vec);
+        // printf("%d, %f\n", coll, dist);
+    } else {
+        coll = false;
+        // printf("%d, %f\n", coll, dist);
     }
 }
 
@@ -581,22 +457,10 @@ mat4s ident;
     ground_archetype->gfx_state.textures.data[entityid] = TexDataArray[resource_tex_checker]; \
     ground_archetype->gfx_state.positions.data[entityid] = (vec3s){(posx), (posy), (posz)}; 
 
-i32 gfxStateInit(EntityData *entity_data, GfxState *gfx_state, vec3s pos, vec3s rot, vec3s scale, i32 mesh, i32 shader, i32 tex) {
-    i32 entityid = entityDataAdd(entity_data);
-    gfx_state->vaos.data[entityid] = MeshDataArray[mesh].vao;
-    gfx_state->idxcounts.data[entityid] = MeshDataArray[mesh].indices_count;
-    gfx_state->shaderPrograms.data[entityid] = ShaderDataArray[shader];
-    gfx_state->textures.data[entityid] = TexDataArray[tex];
-    gfx_state->positions.data[entityid] = pos; 
-    gfx_state->rotations.data[entityid] = rot; 
-    gfx_state->scales.data[entityid] = scale; 
-    return entityid;
-}
-
 void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input) {
     // printf("DeltaTime: %f\n", game_clocks.DeltaTime);
     // memory is zero
-    // $:init
+    // $init
     if (!memory->Initialized) {
         memory->Initialized = true;
 
@@ -925,7 +789,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         puts("");
     }
 
-    // $:loop
+    // $loop
     //--------------------------------------------------------------------------------------------------- 
     //input
     //--------------------------------------------------------------------------------------------------- 

@@ -14,6 +14,8 @@
 
 #include <bstrlib.h>
 
+#include "sops.c"
+#include "shops.c"
 #include "types.h"
 
 // structdef(vec2) { f32 x; f32 y; };
@@ -48,18 +50,24 @@ structdef(GameMemory) {
     bool Initialized;
 };
 
-/*
-structdef(GameStateArchetype) {
-
-};
-*/
+// -------------------------------------------------------------------------
+// entities
+// -------------------------------------------------------------------------
 #define MaxEntityAllocCount 1024
 #define EntityMaxCount 1000
+structdef(EntityData) {
+    i32 MaxEntityCount;
+};
+
+i32 entityDataAdd(EntityData *entity_data) {
+    i32 old = entity_data->MaxEntityCount;
+    entity_data->MaxEntityCount += 1;
+    return old;
+}
 
 // -------------------------------------------------------------------------
 // components
 // -------------------------------------------------------------------------
-
 structdef(AttribState) {
     hkArray_f32 health;
     hkArray_f32 damage;
@@ -97,6 +105,18 @@ GfxState gfxStateAlloc(usize AllocCount) {
         .shaderPrograms = hkArray_u32_create(AllocCount),
         .textures = hkArray_u32_create(AllocCount),
     };
+}
+
+i32 gfxStateInit(EntityData *entity_data, GfxState *gfx_state, vec3s pos, vec3s rot, vec3s scale, i32 mesh, i32 shader, i32 tex) {
+    i32 entityid = entityDataAdd(entity_data);
+    gfx_state->vaos.data[entityid] = MeshDataArray[mesh].vao;
+    gfx_state->idxcounts.data[entityid] = MeshDataArray[mesh].indices_count;
+    gfx_state->shaderPrograms.data[entityid] = ShaderDataArray[shader];
+    gfx_state->textures.data[entityid] = TexDataArray[tex];
+    gfx_state->positions.data[entityid] = pos; 
+    gfx_state->rotations.data[entityid] = rot; 
+    gfx_state->scales.data[entityid] = scale; 
+    return entityid;
 }
 
 structdef(GameState) {
@@ -140,16 +160,6 @@ DebugState debugStateAlloc(usize AllocCount) {
 // -------------------------------------------------------------------------
 // archetypes
 // -------------------------------------------------------------------------
-structdef(EntityData) {
-    i32 MaxEntityCount;
-};
-
-i32 entityDataAdd(EntityData *entity_data) {
-    i32 old = entity_data->MaxEntityCount;
-    entity_data->MaxEntityCount += 1;
-    return old;
-}
-
 structdef(GroundArchetype) {
     EntityData entity_data;
     GfxState gfx_state;
@@ -209,46 +219,6 @@ DynamicArchetype *dynamicArchetypeAlloc(usize AllocCount) {
     dynamic_archetype->dbg_state = debugStateAlloc(AllocCount);
     return dynamic_archetype;
 }
-
-// -------------------------------------------------------------------------
-// systems
-// -------------------------------------------------------------------------
-void collideCirclesSystem(GameState *game_state_a, i32 entity_a, GameState *game_state_b, i32 entity_b) {
-    // collisions
-    // component0
-    f32 r0 = game_state_a->scales.data[entity_a].x;
-    vec3s p0 = game_state_a->positions.data[entity_a];
-
-    // component1
-    f32 r1 = game_state_b->scales.data[entity_b].x;
-    vec3s p1 = game_state_b->positions.data[entity_b];
-
-    vec3s p0p1 = glms_vec3_sub(p0, p1);
-    f32 dist = glms_vec3_norm(p0p1);
-    f32 r0r1 = r0 + r1;
-
-    localpersist bool coll = false;
-    // if (dist < r0r1 && dist != 0.f && entity_a != entity_b) {
-    if (dist < r0r1 && dist != 0.f) {
-        coll = true;
-        f32 impulse = r0r1 - dist;
-        vec3s np0p1 = glms_vec3_normalize(p0p1);
-        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
-        // update pos vs vel
-        // game_state->velocities.data[entity_a] = glms_vec3_add(game_state->velocities.data[entity_a], impulse_vec);
-        game_state_a->positions.data[entity_a] = glms_vec3_add(game_state_a->positions.data[entity_a], impulse_vec);
-
-        // push vector
-        // impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
-        // impulse_vec = glms_vec3_scale(impulse_vec, game_state_b->speeds.data[entity_b]);
-        // game_state_b->positions.data[entity_b] = glms_vec3_add(game_state_b->positions.data[entity_b], impulse_vec);
-        // printf("%d, %f\n", coll, dist);
-    } else {
-        coll = false;
-        // printf("%d, %f\n", coll, dist);
-    }
-}
-
 
 structdef(GameClocks) {
     u64 TimeElapsed;
