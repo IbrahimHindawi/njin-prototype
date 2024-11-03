@@ -1,3 +1,4 @@
+#pragma once
 #include <core.h>
 
 #include "types.h"
@@ -29,10 +30,12 @@ structdef(MeshData) {
 };
 MeshData MeshDataArray[resource_mesh_count];
 
+// h2o
 void MeshVAOGen(MeshData *mesh_data);
 #define MeshDataInitialize(meshname) MeshDataInitialize_(meshname##_vertices, sizeofarray(meshname##_vertices), meshname##_indices, sizeofarray(meshname##_indices))
 MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u32 indices_count);
-// assimpmodel
+
+// assimp model
 void meshSetupRender(Mesh *mesh);
 void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *scene);

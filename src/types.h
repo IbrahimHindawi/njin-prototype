@@ -1,3 +1,14 @@
+//--------------------------------------------------------------------------------------------------- 
+// this needs to be automated somehow for the sake of free gen'd data composition:
+//
+// struct T { ... };
+// struct hkArray_T { T *data; ... }; OR #include <hkArray_T.h>
+//
+// struct S { hkArray_T t; ... };
+//
+// seems like it will be order dependent, check out nikki's code gen and
+// maybe compile into separate .c files...
+//--------------------------------------------------------------------------------------------------- 
 #pragma once
 #include <cglm/struct.h>
 #include <hkArray_vec3s.h>
@@ -54,6 +65,9 @@ structdef(AnimScene) {
     SkeletalMesh meshbonedata;
 };
 
+//---------------------------------------------------------------------------------------------------
+// mesh
+//---------------------------------------------------------------------------------------------------
 structdef(Vertex) {
     vec3s pos;
     vec3s nor;
