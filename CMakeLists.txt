@@ -9,8 +9,8 @@ set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED True)
 
-include_directories(include/)
-include_directories(src/)
+include_directories(extern/gl/include)
+include_directories(src)
 add_subdirectory(extern)
 #include core.h
 include_directories(extern/haikal/src)
