@@ -447,6 +447,7 @@ vec3s light_pt_pos1;
 vec3s light_pt_pos2;
 vec3s light_pt_pos3;
 Model *importedmodel;
+ModelSkin *importedmodelskin;
 mat4s ident;
 
 #define ground_place_at(entityid, posx, posy, posz) \
@@ -471,6 +472,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         modelLoad(importedmodel, "resources/squab.fbx");
         for (i32 i = 0; i < importedmodel->meshes.length; ++i) {
             meshSetupRender(&importedmodel->meshes.data[i]);
+        }
+        importedmodelskin = malloc(sizeof(ModelSkin));
+        // memset(importedmodel, 0, sizeof(Model));
+        *importedmodelskin = (ModelSkin) {0};
+        modelSkinLoad(importedmodelskin, "resources/dancing_vampire.dae");
+        for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
+            meshSkinSetupRender(&importedmodelskin->meshes.data[i]);
         }
         // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
         MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
@@ -817,8 +825,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         } else {
             // run only on index zero (which is keyboard)
             // BUG: idk why this doesnt work the same way on different machines... investigate this!
-            // dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
-            // dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
+            dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
+            dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
 
             // this would have to be remapped to WASD if different buttons are to be used on the controller
             if (input->Controllers[0].Left.EndedDown) {
@@ -835,9 +843,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             }
         }
 
-        // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
-// #define KB
+#define KB
 #ifdef KB
+        // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
         if (input->Controllers[0].RightShoulder.EndedDown) {
             attack_buffer[EntityHero] = true;
         } else {

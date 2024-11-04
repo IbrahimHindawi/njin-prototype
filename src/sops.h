@@ -60,16 +60,16 @@ structdef(Mesh) {
     u32 ebo;
 };
 #include <hkArray_Mesh.h>
+void meshSetupRender(Mesh *mesh);
+void meshProcess(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
 structdef(Model) {
     hkArray_Mesh meshes;
     char *directory;
 };
 
-void meshSetupRender(Mesh *mesh);
-void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
-void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *scene);
 void modelLoad(Model *model, char *path);
+void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *scene);
 
 //---------------------------------------------------------------------------------------------------
 // assimp skin model
@@ -85,28 +85,33 @@ structdef(VertexSkin) {
     f32 weights[max_bone_influence];
 };
 #include <hkArray_VertexSkin.h>
+void vertexSkinSetBoneDataToDefault(VertexSkin vertex);
+void vertexSkinSetBoneData(VertexSkin *vertex, i32 boneid, f32 weight);
+
+structdef(BoneInfo) {
+    mat4s offset;
+    i32 id;
+};
+#include <hkHashMap_BoneInfo.h>
 
 structdef(MeshSkin) {
     hkArray_VertexSkin vertices;
     hkArray_u32 indices;
     hkArray_Texture textures;
+    hkHashMap_BoneInfo boneinfomap;
+    i32 bonecounter;
     u32 vao;
     u32 vbo;
     u32 ebo;
 };
 #include <hkArray_MeshSkin.h>
-
-structdef(BoneInfo) {
-    i32 id;
-    mat4s offset;
-};
-#include <hkHashMap_BoneInfo.h>
+void meshSkinSetupRender(MeshSkin *mesh);
+void extractBoneWeights(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
+void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
 structdef(ModelSkin) {
-    hkHashMap_BoneInfo boneinfomap;
-    i32 bonecounter;
     hkArray_MeshSkin meshes;
     char *directory;
 };
-
-void meshSkinSetupRender(MeshSkin *mesh);
+void modelSkinLoad(ModelSkin *model, char *path);
+void modelSkinProcessNode(ModelSkin *model, struct aiNode *node, const struct aiScene *scene);

@@ -6,6 +6,7 @@
 //---------------------------------------------------------------------------------------------------
 // sops
 //---------------------------------------------------------------------------------------------------
+#include "core.h"
 #include "models/circle.h"
 #include "models/box.h"
 #include "models/wall.h"
@@ -88,7 +89,7 @@ void meshSetupRender(Mesh *mesh) {
     return;
 }
 
-void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+void meshProcess(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
     for (u32 i = 0; i < aimesh->mNumVertices; i++) {
         Vertex vertex = {
             .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].y, aimesh->mVertices[i].z },
@@ -109,7 +110,7 @@ void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *s
     for (u32 i = 0; i < node->mNumMeshes; i++) {
         struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
         Mesh mesh = {0};
-        processMesh(&mesh, aimesh, scene);
+        meshProcess(&mesh, aimesh, scene);
         hkArray_Mesh_append(&model->meshes, mesh);
     }
     for (u32 i = 0; i < node->mNumChildren; i++) {
@@ -135,6 +136,13 @@ void modelLoad(Model *model, char *path) {
 //---------------------------------------------------------------------------------------------------
 // assimp skin model
 //---------------------------------------------------------------------------------------------------
+void vertexSkinSetBoneDataToDefault(VertexSkin vertex) {
+    for (i32 i = 0; i < max_bone_influence; i++) {
+        vertex.boneids[i] = -1;
+        vertex.weights[i] = 0.f;
+    }
+}
+
 void meshSkinSetupRender(MeshSkin *mesh) {
     glGenVertexArrays(1, &mesh->vao);
     glGenBuffers(1, &mesh->vbo);
@@ -170,4 +178,96 @@ void meshSkinSetupRender(MeshSkin *mesh) {
 
     glBindVertexArray(0);
     return;
+}
+
+void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+    for (u32 i = 0; i < aimesh->mNumVertices; i++) {
+        VertexSkin vertex = {
+            // might have to use AssimpGLMHelpers here...
+            .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].y, aimesh->mVertices[i].z },
+            .nor = { aimesh->mNormals[i].x, aimesh->mNormals[i].y, aimesh->mNormals[i].z },
+            .tex = { aimesh->mTextureCoords[0][i].x, aimesh->mTextureCoords[0][i].y, 0.f },
+        };
+        vertexSkinSetBoneDataToDefault(vertex);
+        hkArray_VertexSkin_append(&mesh->vertices, vertex);
+    }
+    for (u32 i = 0; i < aimesh->mNumFaces; i++) {
+        struct aiFace aiface = aimesh->mFaces[i];
+        for (u32 j = 0; j < aiface.mNumIndices; j++) {
+            hkArray_u32_append(&mesh->indices, aiface.mIndices[j]);
+        }
+    }
+    extractBoneWeights(mesh, aimesh, scene);
+}
+
+void extractBoneWeights(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+    for (i32 bonecount = 0; bonecount < aimesh->mNumBones; bonecount++) {
+        i32 boneid = -1;
+        const char *bonename = aimesh->mBones[bonecount]->mName.data;
+        if (!hkHashMap_BoneInfo_get(&mesh->boneinfomap, bonename)) {
+            BoneInfo boneinfo;
+            boneinfo.id = mesh->bonecounter;
+            // might have to use AssimpGLMHelpers here...
+            struct aiMatrix4x4 aimatrix = aimesh->mBones[bonecount]->mOffsetMatrix;
+            boneinfo.offset = (mat4s) {
+                .m00 = aimatrix.a1, .m01 = aimatrix.a2, .m02 = aimatrix.a3, .m03 = aimatrix.a4,
+                .m10 = aimatrix.b1, .m11 = aimatrix.b2, .m12 = aimatrix.b3, .m13 = aimatrix.b4,
+                .m20 = aimatrix.c1, .m21 = aimatrix.c2, .m22 = aimatrix.c3, .m23 = aimatrix.c4,
+                .m30 = aimatrix.d1, .m31 = aimatrix.d2, .m32 = aimatrix.d3, .m33 = aimatrix.d4,
+            };
+            hkHashMap_BoneInfo_set(&mesh->boneinfomap, bonename, boneinfo);
+            boneid = mesh->bonecounter;
+            mesh->bonecounter += 1;
+        } else {
+            BoneInfo *boneinfo = hkHashMap_BoneInfo_get(&mesh->boneinfomap, bonename);
+            boneid = boneinfo->id;
+        }
+        assert(boneid != -1);
+        // weights...
+        struct aiVertexWeight *weights = aimesh->mBones[bonecount]->mWeights;
+        int numweights = aimesh->mBones[bonecount]->mNumWeights;
+        for (i32 weightcount = 0; weightcount < numweights; weightcount++) {
+            i32 vertexid = weights[weightcount].mVertexId;
+            f32 weight = weights[weightcount].mWeight;
+            assert(vertexid <= mesh->vertices.length);
+            vertexSkinSetBoneData(&mesh->vertices.data[vertexid], boneid, weight);
+        }
+    }
+}
+
+void vertexSkinSetBoneData(VertexSkin *vertex, i32 boneid, f32 weight) {
+    for (i32 i = 0; i < max_bone_influence; i++) {
+        if (vertex->boneids[i] < 0) {
+            vertex->boneids[i] = boneid;
+            vertex->weights[i] = weight;
+            break;
+        }
+    }
+}
+
+void modelSkinLoad(ModelSkin *model, char *path) {
+    const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
+    if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
+        printf("njin::assimp::error::%s\n", aiGetErrorString());
+        return;
+    }
+    bstring result = cstr2bstr("C:/devel/njin/");
+    int pathlastslashpos = binstrr(cstr2bstr(path), cstr2bstr(path)->slen, cstr2bstr("/"));
+    bconcat(result, bmidstr(cstr2bstr(path), 0, pathlastslashpos));
+    model->directory = bstr2cstr(result, '\0');
+    printf("njin::assimp::model->directory::'%s'\n", model->directory);
+    bdestroy(result);
+    modelSkinProcessNode(model, scene->mRootNode, scene);
+}
+
+void modelSkinProcessNode(ModelSkin *model, struct aiNode *node, const struct aiScene *scene) {
+    for (u32 i = 0; i < node->mNumMeshes; i++) {
+        struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
+        MeshSkin mesh = {0};
+        meshSkinProcess(&mesh, aimesh, scene);
+        hkArray_MeshSkin_append(&model->meshes, mesh);
+    }
+    for (u32 i = 0; i < node->mNumChildren; i++) {
+        modelSkinProcessNode(model, node->mChildren[i], scene);
+    }
 }
