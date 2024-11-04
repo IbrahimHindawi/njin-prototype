@@ -56,10 +56,9 @@ MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u3
     return result;
 }
 
+//---------------------------------------------------------------------------------------------------
 // assimpmodel
-void meshCreate(Mesh *mesh) {
-}
-
+//---------------------------------------------------------------------------------------------------
 void meshSetupRender(Mesh *mesh) {
     glGenVertexArrays(1, &mesh->vao);
     glGenBuffers(1, &mesh->vbo);
@@ -87,10 +86,6 @@ void meshSetupRender(Mesh *mesh) {
 
     glBindVertexArray(0);
     return;
-}
-
-void meshDraw(Mesh *mesh) { 
-    glActiveTexture(GL_TEXTURE0);
 }
 
 void processMesh(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
@@ -137,3 +132,42 @@ void modelLoad(Model *model, char *path) {
     modelProcessNode(model, scene->mRootNode, scene);
 }
 
+//---------------------------------------------------------------------------------------------------
+// assimp skin model
+//---------------------------------------------------------------------------------------------------
+void meshSkinSetupRender(MeshSkin *mesh) {
+    glGenVertexArrays(1, &mesh->vao);
+    glGenBuffers(1, &mesh->vbo);
+    glGenBuffers(1, &mesh->ebo);
+
+    glBindVertexArray(mesh->vao);
+
+    glBindBuffer(GL_ARRAY_BUFFER, mesh->vbo);
+    glBufferData(GL_ARRAY_BUFFER, mesh->vertices.length * sizeof(VertexSkin), mesh->vertices.data, GL_STATIC_DRAW);
+
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh->ebo);
+    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh->indices.length * sizeof(u32), mesh->indices.data, GL_STATIC_DRAW);
+
+    // pos
+    glEnableVertexAttribArray(0);  
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(VertexSkin), (void*)0);
+
+    // tex
+    glEnableVertexAttribArray(1);  
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(VertexSkin), (void*)(offsetof(VertexSkin, tex)));
+
+    // nor
+    glEnableVertexAttribArray(2);  
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(VertexSkin), (void*)(offsetof(VertexSkin, nor)));
+
+    // boneids
+    glEnableVertexAttribArray(3);  
+    glVertexAttribIPointer(3, 4, GL_INT, sizeof(VertexSkin), (void*)(offsetof(VertexSkin, boneids)));
+
+    // nor
+    glEnableVertexAttribArray(4);
+    glVertexAttribPointer(4, 4, GL_FLOAT, GL_FALSE, sizeof(VertexSkin), (void*)(offsetof(VertexSkin, weights)));
+
+    glBindVertexArray(0);
+    return;
+}

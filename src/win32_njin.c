@@ -20,7 +20,9 @@
 // haikal@hkArray:Bone:s
 // haikal@hkArray:Texture:s
 // haikal@hkArray:Vertex:s
+// haikal@hkArray:VertexSkin:s
 // haikal@hkArray:Mesh:s
+// haikal@hkArray:MeshSkin:s
 // haikal@hkArray:versors:u
 // haikal@hkArray:mat4s:u
 // haikal@hkArray:vec3s:u
@@ -28,6 +30,7 @@
 // haikal@hkArray:u32:p
 // haikal@hkArray:i32:p
 // haikal@hkArray:i8:p
+// haikal@hkHashMap:BoneInfo:s
 
 #include <cglm/struct.h>
 #include "njin.c"
