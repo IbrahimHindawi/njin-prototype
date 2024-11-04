@@ -21,13 +21,13 @@ include_directories(extern/cglm/include)
 #include assimp
 include_directories(extern/assimp/include)
 #include bstring
-include_directories(src/bstring/bstring)
+include_directories(extern/bstring/bstring)
 
 add_executable(${PROJECT_NAME}
     src/win32_njin.c
-    src/gl.c
-    src/wgl.c
-    src/bstring/bstring/bstrlib.c
+    extern/gl/gl.c
+    extern/gl/wgl.c
+    extern/bstring/bstring/bstrlib.c
     # src/Component.c
     # src/haikal-tests.c
 )
