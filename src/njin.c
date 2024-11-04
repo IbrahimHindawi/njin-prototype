@@ -762,14 +762,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         light_pt_pos3 = (vec3s) {-1.f, 3.f, -1.f};
         EntityLight3 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfx_state, light_pt_pos3, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
 
-        AnimClipData acd = {
-            .positions = hkArray_vec3s_create(19),
-            .rotations = hkArray_versors_create(19),
-            .scales = hkArray_vec3s_create(19),
-        };
-        hkArray_vec3s_destroy(&acd.positions);
-        hkArray_versors_destroy(&acd.rotations);
-        hkArray_vec3s_destroy(&acd.scales);
 
         for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
             // dynamic_archetype->game_state.models.data[i] = glms_mat4_identity();

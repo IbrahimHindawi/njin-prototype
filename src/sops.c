@@ -202,6 +202,7 @@ void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene
 
 void extractBoneWeights(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
     for (i32 bonecount = 0; bonecount < aimesh->mNumBones; bonecount++) {
+        // printf("bonecount = %d\n", bonecount);
         i32 boneid = -1;
         const char *bonename = aimesh->mBones[bonecount]->mName.data;
         if (!hkHashMap_BoneInfo_get(&mesh->boneinfomap, bonename)) {
@@ -227,6 +228,7 @@ void extractBoneWeights(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiSc
         struct aiVertexWeight *weights = aimesh->mBones[bonecount]->mWeights;
         int numweights = aimesh->mBones[bonecount]->mNumWeights;
         for (i32 weightcount = 0; weightcount < numweights; weightcount++) {
+            // printf("weightcount = %d\n", weightcount);
             i32 vertexid = weights[weightcount].mVertexId;
             f32 weight = weights[weightcount].mWeight;
             assert(vertexid <= mesh->vertices.length);
@@ -264,10 +266,130 @@ void modelSkinProcessNode(ModelSkin *model, struct aiNode *node, const struct ai
     for (u32 i = 0; i < node->mNumMeshes; i++) {
         struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
         MeshSkin mesh = {0};
+        mesh.boneinfomap = *hkHashMap_BoneInfo_create();
         meshSkinProcess(&mesh, aimesh, scene);
         hkArray_MeshSkin_append(&model->meshes, mesh);
     }
     for (u32 i = 0; i < node->mNumChildren; i++) {
         modelSkinProcessNode(model, node->mChildren[i], scene);
     }
+}
+
+//---------------------------------------------------------------------------------------------------
+// bone
+//---------------------------------------------------------------------------------------------------
+Bone boneInitialize(const char *name, i32 id, const struct aiNodeAnim *channel) {
+    Bone result = (Bone) { .name = name, .id = id, .localtransform = glms_mat4_identity() };
+    result.npositions = channel->mNumPositionKeys;
+    for (i32 i = 0; i < result.npositions; i++) {
+        struct aiVector3D aiposition = channel->mPositionKeys[i].mValue;
+        f32 timestamp = channel->mPositionKeys[i].mTime;
+        KeyPosition data = {
+            .position = { .x = aiposition.x, .y = aiposition.y, .z = aiposition.z },
+            .timestamp = timestamp,
+        };
+        hkArray_KeyPosition_append(&result.positions, data);
+    }
+    result.nrotations = channel->mNumRotationKeys;
+    for (i32 i = 0; i < result.nrotations; i++) {
+        struct aiQuaternion aiorient = channel->mRotationKeys[i].mValue;
+        f32 timestamp = channel->mRotationKeys[i].mTime;
+        KeyRotation data = {
+            .orient = { .x = aiorient.x, .y = aiorient.y, .z = aiorient.z, .w = aiorient.w },
+            .timestamp = timestamp,
+        };
+        hkArray_KeyRotation_append(&result.rotations, data);
+    }
+    result.nscales = channel->mNumScalingKeys;
+    for (i32 i = 0; i < result.nscales; i++) {
+        struct aiVector3D aiscale = channel->mScalingKeys[i].mValue;
+        f32 timestamp = channel->mScalingKeys[i].mTime;
+        KeyScale data = {
+            .scale = { .x = aiscale.x, .y = aiscale.y, .z = aiscale.z },
+            .timestamp = timestamp,
+        };
+        hkArray_KeyScale_append(&result.scales, data);
+    }
+    return result;
+}
+
+void boneUpdate(Bone *bone, f32 animationtime) {
+    mat4s translation = boneInterpolatePosition(bone, animationtime);
+    mat4s rotation = boneInterpolateRotation(bone, animationtime);
+    mat4s scale = boneInterpolateScale(bone, animationtime);
+    mat4s result = glms_mat4_identity();
+    result = glms_mat4_mul(result, translation);
+    result = glms_mat4_mul(result, rotation);
+    result = glms_mat4_mul(result, scale);
+    bone->localtransform = result;
+}
+
+i32 boneGetPositionIndex(Bone *bone, f32 animationtime) {
+    for (i32 i = 0; i < bone->npositions - 1; i++) {
+        if (animationtime < bone->positions.data[i + 1].timestamp) {
+            return i;
+        }
+        assert(0);
+    }
+}
+
+i32 boneGetRotationIndex(Bone *bone, f32 animationtime) {
+    for (i32 i = 0; i < bone->nrotations - 1; i++) {
+        if (animationtime < bone->rotations.data[i + 1].timestamp) {
+            return i;
+        }
+        assert(0);
+    }
+}
+
+i32 boneGetScaleIndex(Bone *bone, f32 animationtime) {
+    for (i32 i = 0; i < bone->nscales - 1; i++) {
+        if (animationtime < bone->scales.data[i + 1].timestamp) {
+            return i;
+        }
+        assert(0);
+    }
+}
+
+i32 boneGetScaleFactor(Bone *bone, f32 lasttimestep, f32 nexttimestep, f32 animationtime) {
+    f32 scalefactor = 0.f;
+    f32 midwaylength = animationtime - lasttimestep;
+    f32 framesdiff = nexttimestep - lasttimestep;
+    scalefactor = midwaylength / framesdiff;
+    return scalefactor;
+}
+
+mat4s boneInterpolatePosition(Bone *bone, f32 animationtime) {
+    if (1 == bone->npositions) {
+        return glms_translate(glms_mat4_identity(), bone->positions.data[0].position);
+    }
+    i32 p0i = boneGetPositionIndex(bone, animationtime);
+    i32 p1i = p0i + 1;
+    f32 scalefactor = boneGetScaleFactor(bone, bone->positions.data[p0i].timestamp, bone->positions.data[p1i].timestamp, animationtime);
+    vec3s finalposition = glms_vec3_mix(bone->positions.data[p0i].position,  bone->positions.data[p1i].position, scalefactor);
+    return glms_translate(glms_mat4_identity(), finalposition);
+}
+
+mat4s boneInterpolateRotation(Bone *bone, f32 animationtime) {
+    if (1 == bone->nrotations) {
+        versors rotation = glms_quat_normalize(bone->rotations.data[0].orient);
+        return glms_quat_mat4(rotation);
+    }
+    i32 p0i = boneGetRotationIndex(bone, animationtime);
+    i32 p1i = p0i + 1;
+    f32 scalefactor = boneGetScaleFactor(bone, bone->rotations.data[p0i].timestamp, bone->rotations.data[p1i].timestamp, animationtime);
+    versors finalrotation = glms_quat_slerp(bone->rotations.data[p0i].orient, bone->rotations.data[p1i].orient, scalefactor);
+    finalrotation = glms_quat_normalize(finalrotation);
+    return glms_quat_mat4(finalrotation);
+}
+
+mat4s boneInterpolateScale(Bone *bone, f32 animationtime) {
+    if (1 == bone->nscales) {
+        return glms_scale(glms_mat4_identity(), bone->scales.data[0].scale);
+    }
+    i32 p0i = boneGetScaleIndex(bone, animationtime);
+    i32 p1i = p0i + 1;
+    f32 scalefactor = boneGetScaleFactor(bone, bone->scales.data[p0i].timestamp, bone->scales.data[p1i].timestamp, animationtime);
+    vec3s finalscale = glms_vec3_mix(bone->scales.data[p0i].scale, bone->scales.data[p1i].scale, scalefactor);
+    return glms_scale(glms_mat4_identity(), finalscale);
 }

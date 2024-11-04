@@ -19,6 +19,7 @@
 #include <hkArray_i32.h>
 #include <hkArray_mat4s.h>
 
+/*
 structdef(VertexWeight) {
     u32 vertexid;
     f32 weight;
@@ -64,3 +65,4 @@ structdef(AnimScene) {
     AnimClips *animations;
     SkeletalMesh meshbonedata;
 };
+*/

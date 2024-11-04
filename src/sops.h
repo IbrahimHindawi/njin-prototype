@@ -115,3 +115,46 @@ structdef(ModelSkin) {
 };
 void modelSkinLoad(ModelSkin *model, char *path);
 void modelSkinProcessNode(ModelSkin *model, struct aiNode *node, const struct aiScene *scene);
+
+//---------------------------------------------------------------------------------------------------
+// bone
+//---------------------------------------------------------------------------------------------------
+structdef(KeyPosition) {
+    vec3s position;
+    f32 timestamp;
+};
+#include <hkArray_KeyPosition.h>
+
+structdef(KeyRotation) {
+    versors orient;
+    f32 timestamp;
+};
+#include <hkArray_KeyRotation.h>
+
+structdef(KeyScale) {
+    vec3s scale;
+    f32 timestamp;
+};
+#include <hkArray_KeyScale.h>
+
+structdef(Bone) {
+    hkArray_KeyPosition positions;
+    i32 npositions;
+    hkArray_KeyRotation rotations;
+    i32 nrotations;
+    hkArray_KeyScale scales;
+    i32 nscales;
+    mat4s localtransform;
+    const char *name;
+    i32 id;
+};
+#include <hkArray_Bone.h>
+Bone boneInitialize(const char *name, i32 id, const struct aiNodeAnim *channel);
+void boneUpdate(Bone *bone, f32 animationtime);
+i32 boneGetPositionIndex(Bone *bone, f32 animationtime);
+i32 boneGetRotationIndex(Bone *bone, f32 animationtime);
+i32 boneGetScaleIndex(Bone *bone, f32 animationtime);
+i32 boneGetScaleFactor(Bone *bone, f32 lasttimestep, f32 nexttimestep, f32 animationtime);
+mat4s boneInterpolatePosition(Bone *bone, f32 animationtime);
+mat4s boneInterpolateRotation(Bone *bone, f32 animationtime);
+mat4s boneInterpolateScale(Bone *bone, f32 animationtime);

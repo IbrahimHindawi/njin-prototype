@@ -13,8 +13,9 @@
 //---------------------------------------------------------------------------------------------------
 // haikal metaprogramming monomorphization
 //---------------------------------------------------------------------------------------------------
-// @hkArray:AnimClips:s
-// @hkArray:AnimBone:s
+// haikal@hkArray:KeyPosition:s
+// haikal@hkArray:KeyRotation:s
+// haikal@hkArray:KeyScale:s
 // haikal@hkArray:AnimClipData:s
 // haikal@hkArray:VertexWeight:s
 // haikal@hkArray:Bone:s
