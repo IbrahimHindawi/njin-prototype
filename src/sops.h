@@ -145,7 +145,7 @@ structdef(Bone) {
     hkArray_KeyScale scales;
     i32 nscales;
     mat4s localtransform;
-    const char *name;
+    char *name;
     i32 id;
 };
 #include <hkArray_Bone.h>
@@ -158,3 +158,129 @@ i32 boneGetScaleFactor(Bone *bone, f32 lasttimestep, f32 nexttimestep, f32 anima
 mat4s boneInterpolatePosition(Bone *bone, f32 animationtime);
 mat4s boneInterpolateRotation(Bone *bone, f32 animationtime);
 mat4s boneInterpolateScale(Bone *bone, f32 animationtime);
+
+//---------------------------------------------------------------------------------------------------
+// animation
+//---------------------------------------------------------------------------------------------------
+// #include <hkArray_AssimpNodeData.h>
+// codegen issue: seperate h & c
+structdecl(AssimpNodeData);
+
+structdef(hkArray_AssimpNodeData) {
+    AssimpNodeData *data;
+    size_t length;
+    size_t border;
+};
+
+hkArray_AssimpNodeData hkArray_AssimpNodeData_create(size_t length);
+void hkArray_AssimpNodeData_destroy(hkArray_AssimpNodeData *array);
+AssimpNodeData *hkArray_AssimpNodeData_resize(hkArray_AssimpNodeData *array, size_t new_border);
+AssimpNodeData *hkArray_AssimpNodeData_append(hkArray_AssimpNodeData *array, AssimpNodeData elem);
+int hkArray_AssimpNodeData_is_empty(hkArray_AssimpNodeData *array);
+
+structdef(AssimpNodeData) {
+    mat4s transformation;
+    char *name;
+    i32 childrencount;
+    hkArray_AssimpNodeData children;
+};
+// #include <hkArray_AssimpNodeData.h>
+hkArray_AssimpNodeData hkArray_AssimpNodeData_create(size_t length) {
+    hkArray_AssimpNodeData array = {0};
+    if (length == 0) {
+        array.length = 0;
+        array.border = 0;
+        array.data = NULL;
+        return array;
+    }
+    array.length = length;
+    array.data = malloc(sizeof(AssimpNodeData) * length);
+    if (array.data == NULL) {
+        printf("Memory Allocation Failure!");
+        exit(-1);
+    }
+    // #ifdef DEBUG
+    memset(array.data, 0, sizeof(AssimpNodeData) * length);
+    // #endif
+    array.border = length;
+    return array;
+}
+
+void hkArray_AssimpNodeData_destroy(hkArray_AssimpNodeData *array) {
+    array->border = 0;
+    array->length = 0;
+    free(array->data);
+}
+
+AssimpNodeData *hkArray_AssimpNodeData_resize(hkArray_AssimpNodeData *array, size_t new_border) {
+    size_t old_border = array->border;
+    array->border *= 2;
+    // array->border = new_border;
+    new_border = array->border;
+    array->data = realloc(array->data, sizeof(AssimpNodeData) * array->border);
+    if (array->data == NULL) {
+        printf("Memory Reallocation Failure!");
+        exit(-1);
+    }
+    // #ifdef DEBUG
+    if (new_border > old_border) {
+        size_t border_difference = new_border - old_border;
+        char *cursor = (char *)array->data;
+        memset(cursor + (sizeof(AssimpNodeData) * old_border), 0, sizeof(AssimpNodeData) * border_difference);
+    }
+    // #endif
+    array->border = new_border;
+    return array->data;
+}
+
+AssimpNodeData *hkArray_AssimpNodeData_append(hkArray_AssimpNodeData *array, AssimpNodeData elem) {
+    if (array->length == 0 && array->border == 0) { 
+        array->length += 1;
+        array->border += 1;
+        // hkArray_AssimpNodeData_resize(array, array->border);
+        array->data = realloc(NULL, sizeof(AssimpNodeData) * array->border);
+        array->data[array->length - 1] = elem;
+        // char *cursor = (char *)array->data;
+        // memcpy(cursor, elem, array->unit_size);
+        return array->data;
+    }
+    if (array->length == array->border ) {
+        array->border *= 2;
+        // TODO: check if it zeroes out properly
+        hkArray_AssimpNodeData_resize(array, array->border);
+    }
+    array->length += 1;
+    array->data[array->length - 1] = elem;
+    // char *cursor = (char *)array->data;
+    // memcpy(cursor + ((array->length - 1) * array->unit_size), elem, array->unit_size);
+    return array->data;
+}
+
+int hkArray_AssimpNodeData_is_empty(hkArray_AssimpNodeData *array) {
+    return array->length == 0 ? 1 : 0;
+}
+
+structdef(Animation) {
+    f32 duration;
+    i32 tickspersecond;
+    hkArray_Bone bones;
+    AssimpNodeData rootnode;
+    hkHashMap_BoneInfo boneinfomap;
+};
+
+Animation animationInitialize(char *animationpath, ModelSkin *model);
+Bone *animationFindBone(Animation *animation, const char *name);
+void animationReadMissingBones(Animation *animation, struct aiAnimation aianim, ModelSkin *model);
+void animationReadHierarchyData(Animation *animation, AssimpNodeData *dest, const struct aiNode *src);
+
+structdef(Animator) {
+    hkArray_mat4s finalbonematrices;
+    Animation *currentanimation;
+    f32 currenttime;
+    f32 deltatime;
+};
+
+Animator animatorInitialize(Animation *animation);
+void animatorUpdateAnimation(Animator *animator, f32 deltatime);
+void animatorPlayAnimation(Animator *animator, Animation *animation);
+void animatorCalculateBoneTransform(Animator *animator, const AssimpNodeData *node, mat4s parenttransform);

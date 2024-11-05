@@ -13,6 +13,7 @@
 //---------------------------------------------------------------------------------------------------
 // haikal metaprogramming monomorphization
 //---------------------------------------------------------------------------------------------------
+// haikal@hkArray:AssimpNodeData:s
 // haikal@hkArray:KeyPosition:s
 // haikal@hkArray:KeyRotation:s
 // haikal@hkArray:KeyScale:s

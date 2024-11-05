@@ -393,3 +393,114 @@ mat4s boneInterpolateScale(Bone *bone, f32 animationtime) {
     vec3s finalscale = glms_vec3_mix(bone->scales.data[p0i].scale, bone->scales.data[p1i].scale, scalefactor);
     return glms_scale(glms_mat4_identity(), finalscale);
 }
+
+//---------------------------------------------------------------------------------------------------
+// animation
+//---------------------------------------------------------------------------------------------------
+Animation animationInitialize(char *animationpath, ModelSkin *model) {
+    const struct aiScene *scene = aiImportFile(animationpath, aiProcess_Triangulate);
+    assert(scene && scene->mRootNode);
+    struct aiAnimation *aianim = scene->mAnimations[0];
+    Animation result = {
+        .duration = aianim->mDuration,
+        .tickspersecond = aianim->mTicksPerSecond,
+    };
+    animationReadHierarchyData(&result, &result.rootnode, scene->mRootNode);
+    animationReadMissingBones(&result, *aianim, model);
+    return result;
+}
+
+Bone *animationFindBone(Animation *animation, const char *name) {
+    for (i32 i = 0; i < animation->bones.length; i++) {
+        if (animation->bones.data[i].name == name) {
+            return &animation->bones.data[i];
+        }
+    }
+    return NULL;
+}
+
+void animationReadMissingBones(Animation *animation, struct aiAnimation aianim, ModelSkin *model) {
+    i32 size = aianim.mNumChannels;
+
+    hkHashMap_BoneInfo boneinfomap = model->meshes.data[0].boneinfomap;
+    i32 bonecount = model->meshes.data[0].bonecounter;
+
+    for (i32 i = 0; i < size; i++) {
+        struct aiNodeAnim *channel = aianim.mChannels[i];
+        char *bonename = channel->mNodeName.data;
+        if (hkHashMap_BoneInfo_get(&boneinfomap, bonename)) {
+            BoneInfo *boneinfo = hkHashMap_BoneInfo_get(&boneinfomap, bonename);
+            boneinfo->id = bonecount;
+            bonecount += 1;
+        }
+        hkArray_Bone_append(&animation->bones, boneInitialize(channel->mNodeName.data, hkHashMap_BoneInfo_get(&boneinfomap, channel->mNodeName.data)->id, channel));
+    }
+    animation->boneinfomap = boneinfomap;
+    // hkHashMap_BoneInfo_destroy(
+}
+
+void animationReadHierarchyData(Animation *animation, AssimpNodeData *dest, const struct aiNode *src) {
+    assert(src);
+    dest->name = src->mName.data;
+    dest->transformation = (mat4s) {
+        .m00 = src->mTransformation.a1, .m01 = src->mTransformation.a2, .m02 = src->mTransformation.a3, .m03 = src->mTransformation.a4,
+        .m10 = src->mTransformation.b1, .m11 = src->mTransformation.b2, .m12 = src->mTransformation.b3, .m13 = src->mTransformation.b4,
+        .m20 = src->mTransformation.c1, .m21 = src->mTransformation.c2, .m22 = src->mTransformation.c3, .m23 = src->mTransformation.c4,
+        .m30 = src->mTransformation.d1, .m31 = src->mTransformation.d2, .m32 = src->mTransformation.d3, .m33 = src->mTransformation.d4,
+    };
+    dest->childrencount = src->mNumChildren;
+    for (i32 i = 0; i < src->mNumChildren; i++) {
+        AssimpNodeData newdata = {0};
+        animationReadHierarchyData(animation, &newdata, src->mChildren[i]);
+        hkArray_AssimpNodeData_append(&dest->children, newdata);
+    }
+}
+
+Animator animatorInitialize(Animation *animation) {
+    Animator animator = {
+        .currenttime = 0.f,
+        .currentanimation = animation,
+        .finalbonematrices = hkArray_mat4s_create(128),
+    };
+    for (i32 i = 0; i < 128; i++) {
+        animator.finalbonematrices.data[i] = glms_mat4_identity();
+    }
+    return animator;
+}
+
+void animatorUpdateAnimation(Animator *animator, f32 deltatime) {
+    animator->deltatime = deltatime;
+    if (animator->currentanimation) {
+        animator->currenttime += animator->currentanimation->tickspersecond * deltatime;
+        animator->currenttime = fmod(animator->currenttime, animator->currentanimation->duration);
+        animatorCalculateBoneTransform(animator, &animator->currentanimation->rootnode, glms_mat4_identity());
+    }
+}
+
+void animatorPlayAnimation(Animator *animator, Animation *animation) {
+    animator->currentanimation = animation;
+    animator->currenttime = 0.f;
+}
+
+void animatorCalculateBoneTransform(Animator *animator, const AssimpNodeData *node, mat4s parenttransform) {
+    char *nodename = node->name;
+    mat4s nodetransform = node->transformation;
+
+    Bone *bone = animationFindBone(animator->currentanimation, nodename);
+    if (bone) {
+        boneUpdate(bone, animator->currenttime);
+        nodetransform = bone->localtransform;
+    }
+
+    mat4s globaltransformation = glms_mat4_mul(parenttransform, nodetransform);
+    hkHashMap_BoneInfo boneinfomap = animator->currentanimation->boneinfomap;
+    BoneInfo *boneinfo = hkHashMap_BoneInfo_get(&boneinfomap, nodename);
+    if (boneinfo) {
+        i32 index = boneinfo->id;
+        mat4s offset = boneinfo->offset;
+        animator->finalbonematrices.data[index] = glms_mat4_mul(globaltransformation, offset);
+    }
+    for (i32 i = 0; i < node->childrencount; i++) {
+        animatorCalculateBoneTransform(animator, &node->children.data[i], globaltransformation);
+    }
+}
