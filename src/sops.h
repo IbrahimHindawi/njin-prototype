@@ -79,8 +79,8 @@ structdef(VertexSkin) {
     vec3s pos;
     vec3s nor;
     vec3s tex;
-    vec3s tan;
-    vec3s bitan;
+    // vec3s tan;
+    // vec3s bitan;
     i32 boneids[max_bone_influence];
     f32 weights[max_bone_influence];
 };

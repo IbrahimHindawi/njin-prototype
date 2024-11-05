@@ -256,6 +256,7 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
     int attributes[] = {
         WGL_CONTEXT_MAJOR_VERSION_ARB, 3,   // Set the MAJOR version of OpenGL to 3
         WGL_CONTEXT_MINOR_VERSION_ARB, 3,   // Set the MINOR version of OpenGL to 3
+        // WGL_CONTEXT_DEBUG_BIT_ARB,
         // WGL_CONTEXT_FLAGS_ARB,
         // WGL_CONTEXT_FORWARD_COMPATIBLE_BIT_ARB, // Set our OpenGL context to be forward compatible
         0
@@ -283,6 +284,15 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
         MessageBox(NULL, TEXT("Glad Loader failed!"), window_title, MB_ICONERROR);
         return -1;
     }
+    // int flags;
+    // glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
+    // if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
+    //     printf("GL Debug Mode Enabled!\n");
+    //     glEnable(GL_DEBUG_OUTPUT);
+    //     glDebugMessageCallback(glDebugOutput, NULL);
+    //     glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+    //     glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
+    // }
     return 0;
 }
 
@@ -504,11 +514,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
     DWORD window_style = WS_OVERLAPPEDWINDOW;
     AdjustWindowRect(&rect, window_style, false);
 
-    DEBUGReadFileResult result = DEBUGWin32ReadEntireFile(TEXT("src/win32_njin.c"));
-    if (result.ContentMemory) {
-        DEBUGWin32WriteFile(TEXT("C:/temp/test.txt"), result.ContentSize, result.ContentMemory);
-        DEBUGWin32FreeFileMemory(result.ContentMemory);
-    }
+    // DEBUGReadFileResult result = DEBUGWin32ReadEntireFile(TEXT("src/win32_njin.c"));
+    // if (result.ContentMemory) {
+    //     DEBUGWin32WriteFile(TEXT("C:/temp/test.txt"), result.ContentSize, result.ContentMemory);
+    //     DEBUGWin32FreeFileMemory(result.ContentMemory);
+    // }
 
     // NOTE(casey): Set the Windows scheduler granularity to 1ms
     // so that our Sleep() can be more granular.
@@ -623,8 +633,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         Sleep(time_to_wait);
                     }
                     game_clocks.DeltaTime = (GetTickCount() - time_previous_frame) / 1000.f;
-                    if (game_clocks.DeltaTime > 0.016f) {
-                        game_clocks.DeltaTime = 0.016f;
+                    if (game_clocks.DeltaTime > (f32)(1.0f / TargetFPS)) {
+                        game_clocks.DeltaTime = (f32)(1.0f / TargetFPS);
                     }
                     time_previous_frame = GetTickCount();
                     gameUpdateAndRender(&game_memory, game_clocks, game_input);
