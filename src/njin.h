@@ -5,7 +5,8 @@
 #include <core.h>
 #include <stddef.h>
 
-#include <glad/gl.h>
+// #include <glad/gl.h>
+#include <glad/glad.h>
 #include <cglm/struct.h>
 
 #include <assimp/cimport.h>

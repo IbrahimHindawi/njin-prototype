@@ -1,6 +1,7 @@
 #pragma once
 #include <core.h>
-#include <glad/gl.h>
+// #include <glad/gl.h>
+#include <glad/glad.h>
 
 enum TexName {
     resource_tex_CragColor,

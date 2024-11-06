@@ -1,4 +1,4 @@
-#version 330 core
+#version 430 core
 struct Material {
     sampler2D diffusemap;
     sampler2D specularmap;

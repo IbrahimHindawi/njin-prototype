@@ -25,12 +25,18 @@ include_directories(extern/bstring/bstring)
 
 add_executable(${PROJECT_NAME}
     src/win32_njin.c
-    extern/gl/gl.c
-    extern/gl/wgl.c
+    # src/sdl2_njin.c
+    extern/gl/glad.c
+    # extern/gl/gl.c
+    # extern/gl/wgl.c
     extern/bstring/bstring/bstrlib.c
     # src/Component.c
     # src/haikal-tests.c
 )
+
+# list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
+find_package(SDL2 REQUIRED)
+target_link_libraries(${PROJECT_NAME} SDL2::SDL2 SDL2::SDL2main)
 # find_package(cglm CONFIG REQUIRED)
 # target_link_libraries(${PROJECT_NAME} PRIVATE cglm::cglm)
 

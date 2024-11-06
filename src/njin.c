@@ -485,14 +485,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         modelSkinLoad(importedmodelskin, "resources/arm.fbx");
 #endif
 
-        hkHashMapIterator_BoneInfo itboneinfomap = hkHashMapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
-        while (hkHashMapIterator_BoneInfo_next(&itboneinfomap)) {
-            printf("key = %s, id = %d,  val = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f}\n", itboneinfomap.key, itboneinfomap.val.id,
-                itboneinfomap.val.offset.m00, itboneinfomap.val.offset.m01, itboneinfomap.val.offset.m02, itboneinfomap.val.offset.m03, 
-                itboneinfomap.val.offset.m10, itboneinfomap.val.offset.m11, itboneinfomap.val.offset.m12, itboneinfomap.val.offset.m13, 
-                itboneinfomap.val.offset.m20, itboneinfomap.val.offset.m21, itboneinfomap.val.offset.m22, itboneinfomap.val.offset.m23, 
-                itboneinfomap.val.offset.m30, itboneinfomap.val.offset.m31, itboneinfomap.val.offset.m32, itboneinfomap.val.offset.m33);
-        }
+        // hkHashMapIterator_BoneInfo itboneinfomap = hkHashMapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
+        // while (hkHashMapIterator_BoneInfo_next(&itboneinfomap)) {
+        //     printf("key = %s, id = %d,  val = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f}\n", itboneinfomap.key, itboneinfomap.val.id,
+        //         itboneinfomap.val.offset.m00, itboneinfomap.val.offset.m01, itboneinfomap.val.offset.m02, itboneinfomap.val.offset.m03, 
+        //         itboneinfomap.val.offset.m10, itboneinfomap.val.offset.m11, itboneinfomap.val.offset.m12, itboneinfomap.val.offset.m13, 
+        //         itboneinfomap.val.offset.m20, itboneinfomap.val.offset.m21, itboneinfomap.val.offset.m22, itboneinfomap.val.offset.m23, 
+        //         itboneinfomap.val.offset.m30, itboneinfomap.val.offset.m31, itboneinfomap.val.offset.m32, itboneinfomap.val.offset.m33);
+        // }
 
         for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
             meshSkinSetupRender(&importedmodelskin->meshes.data[i]);
@@ -824,11 +824,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     }
 
     // $loop
-    log("deltatime = %f", game_clocks.DeltaTime);
+    // log("deltatime = %f", game_clocks.DeltaTime);
     //--------------------------------------------------------------------------------------------------- 
     //input
     //--------------------------------------------------------------------------------------------------- 
-    // GameControllerInput *input0 = &input->Controllers[0];
     for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
         const f32 speed = dynamic_archetype->game_state.speeds.data[EntityHero];
         if (input->Controllers[controller_index].IsAnalogue) {
@@ -1035,7 +1034,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         light_archetype->gfx_state.models.data[i] = glms_rotate_x(light_archetype->gfx_state.models.data[i], light_archetype->gfx_state.rotations.data[i].z);
         light_archetype->gfx_state.models.data[i] = glms_scale(light_archetype->gfx_state.models.data[i], light_archetype->gfx_state.scales.data[i]);
     }
-    animatorUpdateAnimation(animator, game_clocks.DeltaTime);
+    ////animatorUpdateAnimation(animator, game_clocks.DeltaTime);
 
     //--------------------------------------------------------------------------------------------------- 
     // render
@@ -1044,6 +1043,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glEnable(GL_DEPTH_TEST);
+    // ropsCheckError_();
     // light config
     glUseProgram(ShaderDataArray[resource_shader_light]);
     glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_light], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
@@ -1120,6 +1120,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glBindTexture(GL_TEXTURE_2D, dynamic_archetype->dbg_state.textures.data[i]);
         glUseProgram(dynamic_archetype->dbg_state.shaderPrograms.data[i]);
         glUniform4f(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
+        glUniform4f(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "ColorNonExistent"), 0.0f, 1.0f, 0.0f, 1.0f);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &dynamic_archetype->dbg_state.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
@@ -1192,67 +1193,67 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //     glDrawElements(GL_TRIANGLES, importedmodel->meshes.data[i].indices.length, GL_UNSIGNED_INT, 0);
     // }
 
-    for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
-        glUseProgram(ShaderDataArray[resource_shader_skin]);
-        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.ambient"), 0.7f, 0.9f, 1.0f);
-        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.diffuse"), 1.0f, 1.0f, 1.0f);
-        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.specular"), 1.0f, 1.0f, 1.0f);
-        glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.shininess"), 32.0f);
-        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "ViewPos"), view.m03, view.m13, view.m23);
-        hkArray_mat4s transforms = animator->finalbonematrices;
-        // for (i32 j = 0; j < transforms.length; j++) {
-        //     mat4s transform = animator->finalbonematrices.data[j];
-        //     // log("transforms.length = %llu", transforms.length);
-        //     printf("val[%d] = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f}\n", 
-        //         j,
-        //         transform.m00, transform.m01, transform.m02, transform.m03, 
-        //         transform.m10, transform.m11, transform.m12, transform.m13, 
-        //         transform.m20, transform.m21, transform.m22, transform.m23, 
-        //         transform.m30, transform.m31, transform.m32, transform.m33);
-        // }
-        // printf("==END==\n");
-        for (i32 i = 0; i < transforms.length; i++) {
-            bstring result = cstr2bstr("finalBonesMatrices[");
-            static char istr[128] = {0};
-            sprintf(istr, "%d", i);
-            bconcat(result, cstr2bstr(istr));
-            bconcat(result, cstr2bstr("]"));
-            // printf("%s", bdata(result));
-            glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], bdata(result)), 1, GL_FALSE, &transforms.data[i].m00);
-            bdestroy(result);
-        }
-        // printf("end\n");
-        mat4s modelskinmodel = glms_mat4_identity();
-        // modelskinmodel = glms_scale_uni(modelskinmodel, .01f);
-        modelskinmodel = glms_scale_uni(modelskinmodel, 1.f);
-        glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "model"), 1, GL_FALSE, &modelskinmodel.m00);
-        glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "view"), 1, GL_FALSE, &view.m00);
-        glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "proj"), 1, GL_FALSE, &proj.m00);
-        glBindVertexArray(importedmodelskin->meshes.data[i].vao);
-        glDrawElements(GL_TRIANGLES, importedmodelskin->meshes.data[i].indices.length, GL_UNSIGNED_INT, 0);
-    }
-
-    // for (i32 i = 0; i < ground_archetype->entity_data.MaxEntityCount; ++i) {
+    // for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
     //     glActiveTexture(GL_TEXTURE0);
-    //     glBindTexture(GL_TEXTURE_2D, ground_archetype->gfx_state.textures.data[i]);
+    //     glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
     //     glActiveTexture(GL_TEXTURE1);
-    //     glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerSpec]);
-    //     glUseProgram(ground_archetype->gfx_state.shaderPrograms.data[i]);
-    //     glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "material.ambient"), 0.7f, 0.9f, 1.0f);
-    //     glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "material.diffuse"), 1.0f, 1.0f, 1.0f);
-    //     glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "material.specular"), 1.0f, 1.0f, 1.0f);
-    //     glUniform1f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "material.shininess"), 32.0f);
-    //     glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "ViewPos"), view.m03, view.m13, view.m23);
-    //     glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &ground_archetype->gfx_state.models.data[i].m00);
-    //     glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
-    //     glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
-    //     glBindVertexArray(ground_archetype->gfx_state.vaos.data[i]);
-    //     glDrawElements(GL_TRIANGLES, ground_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
+    //     glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
+    //     glUseProgram(ShaderDataArray[resource_shader_skin]);
+    //     glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.ambient"), 0.7f, 0.9f, 1.0f);
+    //     glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.diffuse"), 1.0f, 1.0f, 1.0f);
+    //     glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.specular"), 1.0f, 1.0f, 1.0f);
+    //     glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.shininess"), 32.0f);
+    //     glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "ViewPos"), view.m03, view.m13, view.m23);
+    //     hkArray_mat4s transforms = animator->finalbonematrices;
+    //     // for (i32 j = 0; j < transforms.length; j++) {
+    //     //     mat4s transform = animator->finalbonematrices.data[j];
+    //     //     // log("transforms.length = %llu", transforms.length);
+    //     //     printf("val[%d] = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f}\n", 
+    //     //         j,
+    //     //         transform.m00, transform.m01, transform.m02, transform.m03, 
+    //     //         transform.m10, transform.m11, transform.m12, transform.m13, 
+    //     //         transform.m20, transform.m21, transform.m22, transform.m23, 
+    //     //         transform.m30, transform.m31, transform.m32, transform.m33);
+    //     // }
+    //     // printf("==END==\n");
+    //     for (i32 i = 0; i < transforms.length; i++) {
+    //         bstring result = cstr2bstr("finalBonesMatrices[");
+    //         static char istr[128] = {0};
+    //         sprintf(istr, "%d", i);
+    //         bconcat(result, cstr2bstr(istr));
+    //         bconcat(result, cstr2bstr("]"));
+    //         // printf("%s", bdata(result));
+    //         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], bdata(result)), 1, GL_FALSE, &transforms.data[i].m00);
+    //         bdestroy(result);
+    //     }
+    //     // printf("end\n");
+    //     mat4s modelskinmodel = glms_mat4_identity();
+    //     // modelskinmodel = glms_scale_uni(modelskinmodel, .01f);
+    //     modelskinmodel = glms_scale_uni(modelskinmodel, 1.f);
+    //     glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "model"), 1, GL_FALSE, &modelskinmodel.m00);
+    //     glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "view"), 1, GL_FALSE, &view.m00);
+    //     glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "proj"), 1, GL_FALSE, &proj.m00);
+    //     glBindVertexArray(importedmodelskin->meshes.data[i].vao);
+    //     glDrawElements(GL_TRIANGLES, importedmodelskin->meshes.data[i].indices.length, GL_UNSIGNED_INT, 0);
     // }
+
+    for (i32 i = 0; i < ground_archetype->entity_data.MaxEntityCount; ++i) {
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, ground_archetype->gfx_state.textures.data[i]);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerSpec]);
+        glUseProgram(ground_archetype->gfx_state.shaderPrograms.data[i]);
+        glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "material.ambient"), 0.7f, 0.9f, 1.0f);
+        glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "material.diffuse"), 1.0f, 1.0f, 1.0f);
+        glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "material.specular"), 1.0f, 1.0f, 1.0f);
+        glUniform1f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "material.shininess"), 32.0f);
+        glUniform3f(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "ViewPos"), view.m03, view.m13, view.m23);
+        glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &ground_archetype->gfx_state.models.data[i].m00);
+        glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfx_state.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
+        glBindVertexArray(ground_archetype->gfx_state.vaos.data[i]);
+        glDrawElements(GL_TRIANGLES, ground_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
+    }
 
     for (i32 i = 0; i < light_archetype->entity_data.MaxEntityCount; ++i) {
         glActiveTexture(GL_TEXTURE0);
@@ -1266,6 +1267,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glDrawElements(GL_TRIANGLES, light_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
     }
 
-    logClear();
+    // logClear();
     return;
 }

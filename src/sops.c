@@ -1,6 +1,7 @@
 #include "sops.h"
 
-#include <glad/gl.h>
+// #include <glad/gl.h>
+#include <glad/glad.h>
 #include <bstrlib.h>
 
 //---------------------------------------------------------------------------------------------------
@@ -92,7 +93,7 @@ void meshSetupRender(Mesh *mesh) {
 void meshProcess(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
     for (u32 i = 0; i < aimesh->mNumVertices; i++) {
         Vertex vertex = {
-            .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].y, aimesh->mVertices[i].z },
+            .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].z, aimesh->mVertices[i].y },
             .nor = { aimesh->mNormals[i].x, aimesh->mNormals[i].y, aimesh->mNormals[i].z },
             .tex = { aimesh->mTextureCoords[0][i].x, aimesh->mTextureCoords[0][i].y, 0.f },
         };
@@ -184,7 +185,7 @@ void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene
     for (u32 i = 0; i < aimesh->mNumVertices; i++) {
         VertexSkin vertex = {
             // might have to use AssimpGLMHelpers here...
-            .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].y, aimesh->mVertices[i].z },
+            .pos = { aimesh->mVertices[i].x, aimesh->mVertices[i].z, aimesh->mVertices[i].y },
             .nor = { aimesh->mNormals[i].x, aimesh->mNormals[i].y, aimesh->mNormals[i].z },
             .tex = { aimesh->mTextureCoords[0][i].x, aimesh->mTextureCoords[0][i].y, 0.f },
         };
@@ -292,7 +293,7 @@ Bone boneInitialize(const char *name, i32 id, const struct aiNodeAnim *channel) 
         f32 timestamp = channel->mPositionKeys[i].mTime;
         // printf("timestamp[%d] = %f\n", i, timestamp);
         KeyPosition data = {
-            .position = { .x = aiposition.x, .y = aiposition.y, .z = aiposition.z },
+            .position = { .x = aiposition.x, .y = aiposition.z, .z = aiposition.y },
             .timestamp = timestamp,
         };
         hkArray_KeyPosition_append(&result.positions, data);
