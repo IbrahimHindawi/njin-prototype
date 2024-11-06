@@ -74,6 +74,7 @@ void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *s
 //---------------------------------------------------------------------------------------------------
 // assimp skin model
 //---------------------------------------------------------------------------------------------------
+#define max_bones 100
 #define max_bone_influence 4
 structdef(VertexSkin) {
     vec3s pos;
@@ -106,7 +107,7 @@ structdef(MeshSkin) {
 };
 #include <hkArray_MeshSkin.h>
 void meshSkinSetupRender(MeshSkin *mesh);
-void extractBoneWeights(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
+void meshSkinExtractIdAndWeight(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
 structdef(ModelSkin) {

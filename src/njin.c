@@ -478,7 +478,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         importedmodelskin = malloc(sizeof(ModelSkin));
         *importedmodelskin = (ModelSkin) {0};
-// #define VAMP
+#define VAMP
 #ifdef VAMP
         modelSkinLoad(importedmodelskin, "resources/dancing_vampire.dae");
 #else
@@ -1035,6 +1035,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         light_archetype->gfx_state.models.data[i] = glms_scale(light_archetype->gfx_state.models.data[i], light_archetype->gfx_state.scales.data[i]);
     }
     animatorUpdateAnimation(animator, game_clocks.DeltaTime);
+    // animatorUpdateAnimation(animator, 0.f);
 
     //--------------------------------------------------------------------------------------------------- 
     // render
@@ -1205,11 +1206,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.specular"), 1.0f, 1.0f, 1.0f);
         glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.shininess"), 32.0f);
         glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "ViewPos"), view.m03, view.m13, view.m23);
-        hkArray_mat4s transforms = animator->finalbonematrices;
-
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "proj"), 1, GL_FALSE, &proj.m00);
 
+        hkArray_mat4s transforms = animator->finalbonematrices;
         for (i32 k = 0; k < transforms.length; k++) {
             // printf("val[%d] = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f\n}\n", 
             //     k,
@@ -1225,12 +1225,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             bconcat(result, cstr2bstr("]"));
             // printf("%s", bdata(result));
 
-            if (k == 2) {
-                transforms.data[0] = transforms.data[2];
-            }
-            if (k == 3) {
-                transforms.data[1] = transforms.data[3];
-            }
+            // if (k == 2) {
+            //     transforms.data[0] = transforms.data[2];
+            // }
+            // if (k == 3) {
+            //     transforms.data[1] = transforms.data[3];
+            // }
             glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], bdata(result)), 1, GL_FALSE, &transforms.data[k].m00);
             bdestroy(result);
         }
@@ -1238,7 +1238,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         mat4s modelskinmodel = glms_mat4_identity();
         // modelskinmodel = glms_scale_uni(modelskinmodel, 0.01f);
-        modelskinmodel = glms_scale_uni(modelskinmodel, 10.f);
+        modelskinmodel = glms_scale_uni(modelskinmodel, 2.f);
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "model"), 1, GL_FALSE, &modelskinmodel.m00);
         glBindVertexArray(importedmodelskin->meshes.data[0].vao);
         glDrawElements(GL_TRIANGLES, importedmodelskin->meshes.data[0].indices.length, GL_UNSIGNED_INT, 0);
