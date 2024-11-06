@@ -85,7 +85,7 @@ structdef(VertexSkin) {
     f32 weights[max_bone_influence];
 };
 #include <hkArray_VertexSkin.h>
-void vertexSkinSetBoneDataToDefault(VertexSkin vertex);
+void vertexSkinSetBoneDataToDefault(VertexSkin *vertex);
 void vertexSkinSetBoneData(VertexSkin *vertex, i32 boneid, f32 weight);
 
 structdef(BoneInfo) {

@@ -19,15 +19,12 @@ out vec3 Normal;
 out vec3 FragPos;
 
 void main() {
-    Coord = tex;
-    FragPos = vec3(model * vec4(pos, 1.0f));
-    Normal = mat3(transpose(inverse(model))) * nor;
     vec4 totalPosition = vec4(0.0f);
     for(int i = 0 ; i < MAX_BONE_INFLUENCE ; i++)
     {
         if(boneIds[i] == -1) 
             continue;
-        if(boneIds[i] >=MAX_BONES) 
+        if(boneIds[i] >= MAX_BONES) 
         {
             totalPosition = vec4(pos,1.0f);
             break;
@@ -36,6 +33,10 @@ void main() {
         totalPosition += localPosition * weights[i];
         vec3 localNormal = mat3(finalBonesMatrices[boneIds[i]]) * nor;
     }
+
+    Coord = tex;
+    FragPos = vec3(model * vec4(pos, 1.0f));
+    Normal = mat3(transpose(inverse(model))) * nor;
 
     mat4 viewModel = view * model;
     gl_Position =  proj * viewModel * totalPosition;

@@ -137,10 +137,10 @@ void modelLoad(Model *model, char *path) {
 //---------------------------------------------------------------------------------------------------
 // assimp skin model
 //---------------------------------------------------------------------------------------------------
-void vertexSkinSetBoneDataToDefault(VertexSkin vertex) {
+void vertexSkinSetBoneDataToDefault(VertexSkin *vertex) {
     for (i32 i = 0; i < max_bone_influence; i++) {
-        vertex.boneids[i] = -1;
-        vertex.weights[i] = 0.f;
+        vertex->boneids[i] = -1;
+        vertex->weights[i] = 0.f;
     }
 }
 
@@ -189,7 +189,7 @@ void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene
             .nor = { aimesh->mNormals[i].x, aimesh->mNormals[i].y, aimesh->mNormals[i].z },
             .tex = { aimesh->mTextureCoords[0][i].x, aimesh->mTextureCoords[0][i].y, 0.f },
         };
-        vertexSkinSetBoneDataToDefault(vertex);
+        vertexSkinSetBoneDataToDefault(&vertex);
         hkArray_VertexSkin_append(&mesh->vertices, vertex);
     }
     for (u32 i = 0; i < aimesh->mNumFaces; i++) {
@@ -211,18 +211,18 @@ void extractBoneWeights(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiSc
             boneinfo.id = mesh->bonecounter;
             // might have to use AssimpGLMHelpers here...
             struct aiMatrix4x4 aimatrix = aimesh->mBones[bonecount]->mOffsetMatrix;
-            // boneinfo.offset = (mat4s) {
-            //     .m00 = aimatrix.a1, .m01 = aimatrix.a2, .m02 = aimatrix.a3, .m03 = aimatrix.a4,
-            //     .m10 = aimatrix.b1, .m11 = aimatrix.b2, .m12 = aimatrix.b3, .m13 = aimatrix.b4,
-            //     .m20 = aimatrix.c1, .m21 = aimatrix.c2, .m22 = aimatrix.c3, .m23 = aimatrix.c4,
-            //     .m30 = aimatrix.d1, .m31 = aimatrix.d2, .m32 = aimatrix.d3, .m33 = aimatrix.d4,
-            // };
             boneinfo.offset = (mat4s) {
-                .m00 = aimatrix.a1, .m10 = aimatrix.a2, .m20 = aimatrix.a3, .m30 = aimatrix.a4,
-                .m01 = aimatrix.b1, .m11 = aimatrix.b2, .m21 = aimatrix.b3, .m31 = aimatrix.b4,
-                .m02 = aimatrix.c1, .m12 = aimatrix.c2, .m22 = aimatrix.c3, .m32 = aimatrix.c4,
-                .m03 = aimatrix.d1, .m13 = aimatrix.d2, .m23 = aimatrix.d3, .m33 = aimatrix.d4,
+                .m00 = aimatrix.a1, .m01 = aimatrix.a2, .m02 = aimatrix.a3, .m03 = aimatrix.a4,
+                .m10 = aimatrix.b1, .m11 = aimatrix.b2, .m12 = aimatrix.b3, .m13 = aimatrix.b4,
+                .m20 = aimatrix.c1, .m21 = aimatrix.c2, .m22 = aimatrix.c3, .m23 = aimatrix.c4,
+                .m30 = aimatrix.d1, .m31 = aimatrix.d2, .m32 = aimatrix.d3, .m33 = aimatrix.d4,
             };
+            // boneinfo.offset = (mat4s) {
+            //     .m00 = aimatrix.a1, .m10 = aimatrix.a2, .m20 = aimatrix.a3, .m30 = aimatrix.a4,
+            //     .m01 = aimatrix.b1, .m11 = aimatrix.b2, .m21 = aimatrix.b3, .m31 = aimatrix.b4,
+            //     .m02 = aimatrix.c1, .m12 = aimatrix.c2, .m22 = aimatrix.c3, .m32 = aimatrix.c4,
+            //     .m03 = aimatrix.d1, .m13 = aimatrix.d2, .m23 = aimatrix.d3, .m33 = aimatrix.d4,
+            // };
             hkHashMap_BoneInfo_set(&mesh->boneinfomap, bonename, boneinfo);
             boneid = mesh->bonecounter;
             mesh->bonecounter += 1;
@@ -303,8 +303,8 @@ Bone boneInitialize(const char *name, i32 id, const struct aiNodeAnim *channel) 
         struct aiQuaternion aiorient = channel->mRotationKeys[i].mValue;
         f32 timestamp = channel->mRotationKeys[i].mTime;
         KeyRotation data = {
-            // .orient = { .x = aiorient.x, .y = aiorient.y, .z = aiorient.z, .w = aiorient.w },
-            .orient = { .x = aiorient.w, .y = aiorient.x, .z = aiorient.y, .w = aiorient.z },
+            .orient = { .x = aiorient.x, .y = aiorient.y, .z = aiorient.z, .w = aiorient.w },
+            // .orient = { .x = aiorient.w, .y = aiorient.x, .z = aiorient.y, .w = aiorient.z },
             .timestamp = timestamp,
         };
         hkArray_KeyRotation_append(&result.rotations, data);
@@ -457,18 +457,18 @@ void animationReadMissingBones(Animation *animation, struct aiAnimation aianim, 
 void animationReadHierarchyData(Animation *animation, AssimpNodeData *dest, const struct aiNode *src) {
     assert(src);
     dest->name = src->mName.data;
+     dest->transformation = (mat4s) {
+         .m00 = src->mTransformation.a1, .m01 = src->mTransformation.a2, .m02 = src->mTransformation.a3, .m03 = src->mTransformation.a4,
+         .m10 = src->mTransformation.b1, .m11 = src->mTransformation.b2, .m12 = src->mTransformation.b3, .m13 = src->mTransformation.b4,
+         .m20 = src->mTransformation.c1, .m21 = src->mTransformation.c2, .m22 = src->mTransformation.c3, .m23 = src->mTransformation.c4,
+         .m30 = src->mTransformation.d1, .m31 = src->mTransformation.d2, .m32 = src->mTransformation.d3, .m33 = src->mTransformation.d4,
+     };
     // dest->transformation = (mat4s) {
-    //     .m00 = src->mTransformation.a1, .m01 = src->mTransformation.a2, .m02 = src->mTransformation.a3, .m03 = src->mTransformation.a4,
-    //     .m10 = src->mTransformation.b1, .m11 = src->mTransformation.b2, .m12 = src->mTransformation.b3, .m13 = src->mTransformation.b4,
-    //     .m20 = src->mTransformation.c1, .m21 = src->mTransformation.c2, .m22 = src->mTransformation.c3, .m23 = src->mTransformation.c4,
-    //     .m30 = src->mTransformation.d1, .m31 = src->mTransformation.d2, .m32 = src->mTransformation.d3, .m33 = src->mTransformation.d4,
+    //     .m00 = src->mTransformation.a1, .m10 = src->mTransformation.a2, .m20 = src->mTransformation.a3, .m30 = src->mTransformation.a4,
+    //     .m01 = src->mTransformation.b1, .m11 = src->mTransformation.b2, .m21 = src->mTransformation.b3, .m31 = src->mTransformation.b4,
+    //     .m02 = src->mTransformation.c1, .m12 = src->mTransformation.c2, .m22 = src->mTransformation.c3, .m32 = src->mTransformation.c4,
+    //     .m03 = src->mTransformation.d1, .m13 = src->mTransformation.d2, .m23 = src->mTransformation.d3, .m33 = src->mTransformation.d4,
     // };
-    dest->transformation = (mat4s) {
-        .m00 = src->mTransformation.a1, .m10 = src->mTransformation.a2, .m20 = src->mTransformation.a3, .m30 = src->mTransformation.a4,
-        .m01 = src->mTransformation.b1, .m11 = src->mTransformation.b2, .m21 = src->mTransformation.b3, .m31 = src->mTransformation.b4,
-        .m02 = src->mTransformation.c1, .m12 = src->mTransformation.c2, .m22 = src->mTransformation.c3, .m32 = src->mTransformation.c4,
-        .m03 = src->mTransformation.d1, .m13 = src->mTransformation.d2, .m23 = src->mTransformation.d3, .m33 = src->mTransformation.d4,
-    };
     dest->childrencount = src->mNumChildren;
     for (i32 i = 0; i < src->mNumChildren; i++) {
         AssimpNodeData newdata = {0};
