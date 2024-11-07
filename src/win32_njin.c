@@ -38,24 +38,24 @@
 
 #include <cglm/struct.h>
 
-// #include <hkArray.h>
-#include "hkArray_AssimpNodeData.h"
-#include "hkArray_KeyPosition.h"
-#include "hkArray_KeyRotation.h"
-#include "hkArray_KeyScale.h"
-#include "hkArray_Bone.h"
-#include "hkArray_Texture.h"
-#include "hkArray_Vertex.h"
-#include "hkArray_VertexSkin.h"
-#include "hkArray_Mesh.h"
-#include "hkArray_MeshSkin.h"
-#include "hkArray_versors.h"
-#include "hkArray_mat4s.h"
-#include "hkArray_vec3s.h"
-#include "hkArray_f32.h"
-#include "hkArray_u32.h"
-#include "hkArray_i32.h"
-#include "hkArray_i8.h"
+#include <hkArray.h>
+// #include "hkArray_AssimpNodeData.h"
+// #include "hkArray_KeyPosition.h"
+// #include "hkArray_KeyRotation.h"
+// #include "hkArray_KeyScale.h"
+// #include "hkArray_Bone.h"
+// #include "hkArray_Texture.h"
+// #include "hkArray_Vertex.h"
+// #include "hkArray_VertexSkin.h"
+// #include "hkArray_Mesh.h"
+// #include "hkArray_MeshSkin.h"
+// #include "hkArray_versors.h"
+// #include "hkArray_mat4s.h"
+// #include "hkArray_vec3s.h"
+// #include "hkArray_f32.h"
+// #include "hkArray_u32.h"
+// #include "hkArray_i32.h"
+// #include "hkArray_i8.h"
 
 #include "BoneInfo.h"
 #include <hkHashMap.h>
@@ -64,25 +64,25 @@
 #include "win32_njin.h"
 
 #include <sops.h>
-// #include <hkArray.c>
-#include "hkArray_AssimpNodeData.c"
-#include "hkArray_KeyPosition.c"
-#include "hkArray_KeyRotation.c"
-#include "hkArray_KeyScale.c"
-#include "hkArray_Bone.c"
-#include "hkArray_Texture.c"
-#include "hkArray_Vertex.c"
-#include "hkArray_VertexSkin.c"
-#include "hkArray_Mesh.c"
-#include "hkArray_MeshSkin.c"
-#include "hkArray_versors.c"
-#include "hkArray_mat4s.c"
-#include "hkArray_vec3s.c"
-#include "hkArray_f32.c"
-#include "hkArray_u32.c"
-#include "hkArray_i32.c"
-#include "hkArray_i8.c"
+#include <hkArray.c>
 #include <hkHashMap.c>
+// #include "hkArray_AssimpNodeData.c"
+// #include "hkArray_KeyPosition.c"
+// #include "hkArray_KeyRotation.c"
+// #include "hkArray_KeyScale.c"
+// #include "hkArray_Bone.c"
+// #include "hkArray_Texture.c"
+// #include "hkArray_Vertex.c"
+// #include "hkArray_VertexSkin.c"
+// #include "hkArray_Mesh.c"
+// #include "hkArray_MeshSkin.c"
+// #include "hkArray_versors.c"
+// #include "hkArray_mat4s.c"
+// #include "hkArray_vec3s.c"
+// #include "hkArray_f32.c"
+// #include "hkArray_u32.c"
+// #include "hkArray_i32.c"
+// #include "hkArray_i8.c"
 
 #define CORE_IMPL
 #include <core.h>
