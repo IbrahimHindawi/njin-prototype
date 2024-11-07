@@ -195,14 +195,11 @@ typedef int (WINAPI* PFNWGLGETSWAPINTERVALEXTPROC) (void);
 //---------------------------------------------------------------------------------------------------
 // GL DBG
 //---------------------------------------------------------------------------------------------------
-GLenum ropsCheckError(const char *file, int line)
-{
+GLenum ropsCheckError(const char *file, int line) {
     GLenum errorCode;
-    while ((errorCode = glGetError()) != GL_NO_ERROR)
-    {
+    while ((errorCode = glGetError()) != GL_NO_ERROR) {
         char error_buffer[128] = {0};
-        switch (errorCode)
-        {
+        switch (errorCode) {
             case GL_INVALID_ENUM: error_string_create(ROPS_GL_INVALID_ENUM, error_buffer); break;
             case GL_INVALID_VALUE: error_string_create(ROPS_GL_INVALID_VALUE, error_buffer); break;
             case GL_INVALID_OPERATION: error_string_create(ROPS_GL_INVALID_OPERATION, error_buffer); break;

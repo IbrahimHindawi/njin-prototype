@@ -250,11 +250,11 @@ void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene
         i32 id = boneinfoiterator.val.id;
         mat4s xform = boneinfoiterator.val.offset;
         count += 1;
-        printf("[%d] id = %d, name = %s, offset = {%f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f}\n", 
-            count, id, name, xform.m00, xform.m01, xform.m02, xform.m03, xform.m10, xform.m11, xform.m12, xform.m13, xform.m20, xform.m21, xform.m22, xform.m23, xform.m30, xform.m31, xform.m32, xform.m33
-        );
+        // printf("[%d] id = %d, name = %s, offset = {%f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f, %f}\n", 
+        //     count, id, name, xform.m00, xform.m01, xform.m02, xform.m03, xform.m10, xform.m11, xform.m12, xform.m13, xform.m20, xform.m21, xform.m22, xform.m23, xform.m30, xform.m31, xform.m32, xform.m33
+        // );
     }
-    printf("count = %d\n", count);
+    // printf("count = %d\n", count);
 }
 
 void meshSkinExtractIdAndWeight(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
