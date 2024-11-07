@@ -7,6 +7,7 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 #include <hkArray.h>
+#include <hkHashMap.h>
 
 enum MeshName {
     resource_mesh_circle,
