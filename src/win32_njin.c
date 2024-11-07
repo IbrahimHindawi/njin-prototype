@@ -36,8 +36,8 @@
 #include "BoneInfo.h"
 
 #include <hkArray.h>
-
 #include <hkHashMap.h>
+// types that include containers of themselves go here
 
 #include "win32_njin.h"
 #include "njin.c"

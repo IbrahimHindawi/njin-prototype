@@ -5,7 +5,6 @@
 #include <core.h>
 #include <stddef.h>
 
-// #include <glad/gl.h>
 #include <glad/glad.h>
 #include <cglm/struct.h>
 
@@ -17,7 +16,6 @@
 
 #include "sops.c"
 #include "shops.c"
-#include "types.h"
 
 // structdef(vec2) { f32 x; f32 y; };
 // structdef(vec3) { f32 x; f32 y; f32 z; };

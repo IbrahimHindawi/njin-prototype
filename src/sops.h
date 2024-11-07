@@ -2,7 +2,6 @@
 #include <core.h>
 
 #include <cglm/struct.h>
-// #include "types.h"
 
 #include <assimp/cimport.h>
 #include <assimp/scene.h>
