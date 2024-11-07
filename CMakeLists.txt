@@ -1,37 +1,31 @@
+include(ExternalProject)
 cmake_minimum_required(VERSION 3.10)
 
 set(ProjectNameParam "DefaultProject" CACHE STRING "Command line argument containing the project name.")
 project(${ProjectNameParam} VERSION 1.0 LANGUAGES C)
 # project(njin VERSION 1.0 LANGUAGES C)
+# set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
-# set(CMAKE_GENERATOR_TOOLSET "ClangCL")
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED True)
 
-include_directories(extern/gl/include)
-include_directories(src)
 add_subdirectory(extern)
-#include core.h
-include_directories(extern/haikal/src)
-#include generated meta
+
+include_directories(src)
+
+include_directories(extern/haikal/src) #include core.h
 include_directories(extern/haikal/src/meta/gen)
-#include cglm
 include_directories(extern/cglm/include)
-#include assimp
 include_directories(extern/assimp/include)
-#include bstring
 include_directories(extern/bstring/bstring)
+include_directories(extern/gl/include)
 
 add_executable(${PROJECT_NAME}
     src/win32_njin.c
     # src/sdl2_njin.c
     extern/gl/glad.c
-    # extern/gl/gl.c
-    # extern/gl/wgl.c
     extern/bstring/bstring/bstrlib.c
-    # src/Component.c
-    # src/haikal-tests.c
 )
 
 # list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
@@ -43,9 +37,11 @@ add_executable(${PROJECT_NAME}
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     target_link_libraries(${PROJECT_NAME} opengl32.lib)
     target_link_libraries(${PROJECT_NAME} winmm.lib)
-    target_link_libraries(${PROJECT_NAME} ${CMAKE_SOURCE_DIR}/extern/assimp/build/lib/assimp-vc142-mtd.lib)
-    # target_link_libraries(${PROJECT_NAME} extern/assimp/bin/Debug/assimp-vc143-mtd.dll)
-    # set_property(TARGET Lib PROPERTY IMPORTED_LOCATION extern/assimp/bin/Debug/assimp-vc143-mtd.dll)
+    # set(BUILD_SHARED_LIBS OFF CACHE BOOL "" FORCE)
+    # set(ASSIMP_BUILD_TESTS OFF CACHE BOOL "" FORCE)
+    # set(ASSIMP_INJECT_DEBUG_POSTFIX OFF CACHE BOOL "" FORCE)
+    # set(ASSIMP_INSTALL OFF CACHE BOOL "" FORCE)
+    target_link_libraries(${PROJECT_NAME} assimp::assimp)
 endif()
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Darwin")
