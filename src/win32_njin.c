@@ -1,5 +1,3 @@
-// #include "stb_image.h"
-
 #define UNICODE
 #define WIN32_LEAN_AND_MEAN
 
@@ -7,8 +5,6 @@
 #include <immintrin.h>
 #include <timeapi.h>
 #include <glad/glad.h>
-// #include <glad/wgl.h>
-// #include <glad/gl.h>
 #include <xinput.h>
 #include <tchar.h>
 #define _CONSOLE
@@ -37,81 +33,25 @@
 
 
 #include <cglm/struct.h>
+#include "BoneInfo.h"
 
 #include <hkArray.h>
-// #include "hkArray_AssimpNodeData.h"
-// #include "hkArray_KeyPosition.h"
-// #include "hkArray_KeyRotation.h"
-// #include "hkArray_KeyScale.h"
-// #include "hkArray_Bone.h"
-// #include "hkArray_Texture.h"
-// #include "hkArray_Vertex.h"
-// #include "hkArray_VertexSkin.h"
-// #include "hkArray_Mesh.h"
-// #include "hkArray_MeshSkin.h"
-// #include "hkArray_versors.h"
-// #include "hkArray_mat4s.h"
-// #include "hkArray_vec3s.h"
-// #include "hkArray_f32.h"
-// #include "hkArray_u32.h"
-// #include "hkArray_i32.h"
-// #include "hkArray_i8.h"
 
-#include "BoneInfo.h"
 #include <hkHashMap.h>
 
-#include "njin.c"
 #include "win32_njin.h"
+#include "njin.c"
 
 #include <sops.h>
+
 #include <hkArray.c>
 #include <hkHashMap.c>
-// #include "hkArray_AssimpNodeData.c"
-// #include "hkArray_KeyPosition.c"
-// #include "hkArray_KeyRotation.c"
-// #include "hkArray_KeyScale.c"
-// #include "hkArray_Bone.c"
-// #include "hkArray_Texture.c"
-// #include "hkArray_Vertex.c"
-// #include "hkArray_VertexSkin.c"
-// #include "hkArray_Mesh.c"
-// #include "hkArray_MeshSkin.c"
-// #include "hkArray_versors.c"
-// #include "hkArray_mat4s.c"
-// #include "hkArray_vec3s.c"
-// #include "hkArray_f32.c"
-// #include "hkArray_u32.c"
-// #include "hkArray_i32.c"
-// #include "hkArray_i8.c"
 
 #define CORE_IMPL
 #include <core.h>
 
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
-
-// #include "vec3.h"
-
-// #define HKARRAY_IMPL
-// #include <hkArray.h>
-
-// #define HKNODE_IMPL
-// #include <hkNode.h>
-
-// #define HKLIST_IMPL
-// #include <hkList.h>
-
-// #define HKBINODE_IMPL
-// #include <hkBiNode.h>
- 
-// #define HKDLIST_IMPL
-// #include <hkDList.h>
-
-// #define HKQUEUE_IMPL
-// #include <hkQueue.h>
- 
-// #define HKSTACK_IMPL
-// #include <hkStack.h>
 
 //GLOBAL
 //---------------------------------------------------------------------------------------------------
