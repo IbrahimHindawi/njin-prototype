@@ -35,15 +35,15 @@ add_executable(${PROJECT_NAME}
 )
 
 # list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
-find_package(SDL2 REQUIRED)
-target_link_libraries(${PROJECT_NAME} SDL2::SDL2 SDL2::SDL2main)
+# find_package(SDL2 REQUIRED)
+# target_link_libraries(${PROJECT_NAME} SDL2::SDL2 SDL2::SDL2main)
 # find_package(cglm CONFIG REQUIRED)
 # target_link_libraries(${PROJECT_NAME} PRIVATE cglm::cglm)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     target_link_libraries(${PROJECT_NAME} opengl32.lib)
     target_link_libraries(${PROJECT_NAME} winmm.lib)
-    target_link_libraries(${PROJECT_NAME} ${CMAKE_SOURCE_DIR}/extern/assimp/lib/Debug/assimp-vc143-mtd.lib)
+    target_link_libraries(${PROJECT_NAME} ${CMAKE_SOURCE_DIR}/extern/assimp/build/lib/assimp-vc142-mtd.lib)
     # target_link_libraries(${PROJECT_NAME} extern/assimp/bin/Debug/assimp-vc143-mtd.dll)
     # set_property(TARGET Lib PROPERTY IMPORTED_LOCATION extern/assimp/bin/Debug/assimp-vc143-mtd.dll)
 endif()

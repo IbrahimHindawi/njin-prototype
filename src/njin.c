@@ -478,7 +478,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         importedmodelskin = malloc(sizeof(ModelSkin));
         *importedmodelskin = (ModelSkin) {0};
-#define VAMP
+// #define VAMP
 #ifdef VAMP
         modelSkinLoad(importedmodelskin, "resources/dancing_vampire.dae");
 #else
