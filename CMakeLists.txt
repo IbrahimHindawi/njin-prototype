@@ -1,9 +1,8 @@
 include(ExternalProject)
 cmake_minimum_required(VERSION 3.10)
 
-set(ProjectNameParam "DefaultProject" CACHE STRING "Command line argument containing the project name.")
-project(${ProjectNameParam} VERSION 1.0 LANGUAGES C)
-# project(njin VERSION 1.0 LANGUAGES C)
+project(njin VERSION 1.0 LANGUAGES C)
+# configure_file(njin.h.in njin.h)
 # set(CMAKE_RUNTIME_OUTPUT_DIRECTORY ${CMAKE_CURRENT_BINARY_DIR})
 
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
@@ -28,6 +27,11 @@ set(SOURCE
     extern/gl/glad.c
     extern/bstring/bstring/bstrlib.c
 )
+
+if(DEBUGRENDER)
+    add_compile_definitions(DEBUGRENDER)
+endif()
+
 add_executable(${PROJECT_NAME}
     ${SOURCE}
 )
