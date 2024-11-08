@@ -31,21 +31,23 @@
 // haikal@hkArray:i8:p
 // haikal@hkHashMap:BoneInfo:s
 
-
 #include <cglm/struct.h>
 #include "BoneInfo.h"
 
 #include <hkArray.h>
 #include <hkHashMap.h>
-// types that include containers of themselves go here
+
+#include "AssimpNodeData.h"
 
 #include "win32_njin.h"
-#include "njin.c"
+#include "njin.h"
 
 #include <sops.h>
 
 #include <hkArray.c>
 #include <hkHashMap.c>
+
+#include "njin.c"
 
 #define CORE_IMPL
 #include <core.h>
@@ -257,108 +259,79 @@ void GLAPIENTRY glDebugOutput(GLenum source, GLenum type, unsigned int id, GLenu
 
 #define ropsCheckError_() ropsCheckError(__FILE__, __LINE__)
 
-// typedef HGLRC WINAPI wglCreateContextAttribsARB_type(HDC hdc, HGLRC hShareContext, const int *attribList);
-// wglCreateContextAttribsARB_type *wglCreateContextAttribsARB;
-// // See https://www.khronos.org/registry/OpenGL/extensions/ARB/WGL_ARB_create_context.txt for all values
-// #define WGL_CONTEXT_MAJOR_VERSION_ARB             0x2091
-// #define WGL_CONTEXT_MINOR_VERSION_ARB             0x2092
-// #define WGL_CONTEXT_PROFILE_MASK_ARB              0x9126
-// #define WGL_CONTEXT_CORE_PROFILE_BIT_ARB          0x00000001
-// typedef BOOL WINAPI wglChoosePixelFormatARB_type(HDC hdc, const int *piAttribIList, const FLOAT *pfAttribFList, UINT nMaxFormats, int *piFormats, UINT *nNumFormats);
-// wglChoosePixelFormatARB_type *wglChoosePixelFormatARB;
-// // See https://www.khronos.org/registry/OpenGL/extensions/ARB/WGL_ARB_pixel_format.txt for all values
-// #define WGL_DRAW_TO_WINDOW_ARB                    0x2001
-// #define WGL_ACCELERATION_ARB                      0x2003
-// #define WGL_SUPPORT_OPENGL_ARB                    0x2010
-// #define WGL_DOUBLE_BUFFER_ARB                     0x2011
-// #define WGL_PIXEL_TYPE_ARB                        0x2013
-// #define WGL_COLOR_BITS_ARB                        0x2014
-// #define WGL_DEPTH_BITS_ARB                        0x2022
-// #define WGL_STENCIL_BITS_ARB                      0x2023
-// 
-// #define WGL_FULL_ACCELERATION_ARB                 0x2027
-// #define WGL_TYPE_RGBA_ARB                         0x202B
-// 
-// internal int initOpenGL(HWND window_handle, HDC hdc) {
-//     // Get a device context so I can set the pixel format later:
-//     if (hdc == NULL) {
-//         DestroyWindow(window_handle);
-//         MessageBox(NULL, TEXT("Failed to get Window's device context!"), window_title, MB_ICONERROR);
-//         return -1;
-//     }
-//     // Set the pixel format for the device context:
-//     PIXELFORMATDESCRIPTOR pfd = {0};
-//     pfd.nSize = sizeof(pfd);
-//     pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);  // Set the size of the PFD to the size of the class
-//     pfd.dwFlags = PFD_DOUBLEBUFFER | PFD_SUPPORT_OPENGL | PFD_DRAW_TO_WINDOW;   // Enable double buffering, opengl support and drawing to a window
-//     pfd.iPixelType = PFD_TYPE_RGBA; // Set our application to use RGBA pixels
-//     pfd.cColorBits = 32;        // Give us 32 bits of color information (the higher, the more colors)
-//     pfd.cDepthBits = 32;        // Give us 32 bits of depth information (the higher, the more depth levels)
-//     pfd.iLayerType = PFD_MAIN_PLANE;    // Set the layer of the PFD
-//     int format = ChoosePixelFormat(hdc, &pfd);
-//     if (format == 0 || SetPixelFormat(hdc, format, &pfd) == FALSE) {
-//         ReleaseDC(window_handle, hdc);
-//         DestroyWindow(window_handle);
-//         MessageBox(NULL, TEXT("Failed to set a compatible pixel format!"), window_title, MB_ICONERROR);
-//         return -1;
-//     }
-//     // Create and enable a temporary (helper) opengl context:
-//     HGLRC temp_context = NULL;
-//     if (NULL == (temp_context = wglCreateContext(hdc))) {
-//         ReleaseDC(window_handle, hdc);
-//         DestroyWindow(window_handle);
-//         MessageBox(NULL, TEXT("Failed to create the initial rendering context!"), window_title, MB_ICONERROR);
-//         return -1;
-//     }
-//     wglMakeCurrent(hdc, temp_context);
-// 
-//     // Load WGL Extensions:
-//     gladLoaderLoadWGL(hdc);
-//     wglCreateContextAttribsARB = (wglCreateContextAttribsARB_type*)wglGetProcAddress("wglCreateContextAttribsARB");
-// 
-//     // Set the desired OpenGL version:
-//     int attributes[] = {
-//         WGL_CONTEXT_MAJOR_VERSION_ARB, 3,   // Set the MAJOR version of OpenGL to 3
-//         WGL_CONTEXT_MINOR_VERSION_ARB, 3,   // Set the MINOR version of OpenGL to 3
-//         // WGL_CONTEXT_DEBUG_BIT_ARB,
-//         // WGL_CONTEXT_FLAGS_ARB,
-//         // WGL_CONTEXT_FORWARD_COMPATIBLE_BIT_ARB, // Set our OpenGL context to be forward compatible
-//         0
-//     };
-// 
-//     // Create the final opengl context and get rid of the temporary one:
-//     HGLRC opengl_context = NULL;
-//     if (NULL == (opengl_context = wglCreateContextAttribsARB(hdc, NULL, attributes))) {
-//         wglDeleteContext(temp_context);
-//         ReleaseDC(window_handle, hdc);
-//         DestroyWindow(window_handle);
-//         MessageBox(NULL, TEXT("Failed to create the final rendering context!"), window_title, MB_ICONERROR);
-//         return -1;
-//     }
-//     wglMakeCurrent(NULL, NULL); // Remove the temporary context from being active
-//     wglDeleteContext(temp_context); // Delete the temporary OpenGL context
-//     wglMakeCurrent(hdc, opengl_context);    // Make our OpenGL 3.2 context current
-// 
-//     // Glad Loader!
-//     if (!gladLoaderLoadGL()) {
-//         wglMakeCurrent(NULL, NULL);
-//         wglDeleteContext(opengl_context);
-//         ReleaseDC(window_handle, hdc);
-//         DestroyWindow(window_handle);
-//         MessageBox(NULL, TEXT("Glad Loader failed!"), window_title, MB_ICONERROR);
-//         return -1;
-//     }
-//     int flags;
-//     glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
-//     if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
-//         printf("GL Debug Mode Enabled!\n");
-//         glEnable(GL_DEBUG_OUTPUT);
-//         glDebugMessageCallback(glDebugOutput, NULL);
-//         glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-//         glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
-//     }
-//     return 0;
-// }
+internal int initOpenGL(HWND window_handle, HDC hdc) {
+    PIXELFORMATDESCRIPTOR pfd;
+    memset(&pfd, 0, sizeof(PIXELFORMATDESCRIPTOR));
+    pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
+    pfd.nVersion = 1;
+    pfd.dwFlags = PFD_SUPPORT_OPENGL | PFD_DRAW_TO_WINDOW | PFD_DOUBLEBUFFER;
+    pfd.iPixelType = PFD_TYPE_RGBA;
+    pfd.cColorBits = 24;
+
+    pfd.cDepthBits = 32;
+    pfd.cStencilBits = 8;
+
+    int pixelFormat = ChoosePixelFormat(hdc, &pfd);
+    SetPixelFormat(hdc, pixelFormat, &pfd );
+
+    HGLRC tempRC = wglCreateContext(hdc);
+    wglMakeCurrent(hdc, tempRC);
+    PFNWGLCREATECONTEXTATTRIBSARBPROC wglCreateContextAttribsARB = NULL;
+    wglCreateContextAttribsARB = (PFNWGLCREATECONTEXTATTRIBSARBPROC)wglGetProcAddress("wglCreateContextAttribsARB");
+
+    const int attribList[] = {
+        WGL_CONTEXT_MAJOR_VERSION_ARB, 4,
+        WGL_CONTEXT_MINOR_VERSION_ARB, 3,
+        WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
+        WGL_CONTEXT_PROFILE_MASK_ARB,
+        WGL_CONTEXT_COREPROFILE_BIT_ARB, 0, 
+    };
+    
+    HGLRC hglrc = wglCreateContextAttribsARB(hdc, 0, attribList);
+    wglMakeCurrent(NULL, NULL);
+    wglDeleteContext(tempRC);
+    wglMakeCurrent(hdc, hglrc);
+
+    if (!gladLoadGL()) {
+        printf("Could not initialize GLAD \n");
+    }
+    else {
+        printf("Version: %d.%d\n", GLVersion.major, GLVersion.minor);
+    }
+    printf("Vendor: %s\n", (const char*)glGetString(GL_VENDOR));
+    printf("Renderer: %s\n", (const char*)glGetString(GL_RENDERER));
+    // printf("Version: %s\n", (const char*)glGetString(GL_VERSION));
+    printf("Shading Language: %s\n", (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION));
+
+
+    PFNWGLGETEXTENSIONSSTRINGEXTPROC _wglGetExtensionsStringEXT = (PFNWGLGETEXTENSIONSSTRINGEXTPROC)wglGetProcAddress("wglGetExtensionsStringEXT");
+    bool swapControlSupported = strstr(_wglGetExtensionsStringEXT(), "WGL_EXT_swap_control") != 0;
+    int vsync = 0;
+    if (swapControlSupported) {
+        PFNWGLSWAPINTERVALEXTPROC wglSwapInternalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
+        PFNWGLGETSWAPINTERVALEXTPROC wglGetSwapIntervalEXT = (PFNWGLGETSWAPINTERVALEXTPROC)wglGetProcAddress("wglGetSwapIntervalEXT");
+        if (wglSwapInternalEXT(1)) {
+            printf("VSync enabled \n");
+        }
+        else {
+            printf("Could not enable VSync");
+        }
+    }
+    else {
+        printf("WGL_EXT_swap_control not supported \n");
+    }
+
+    int flags;
+    glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
+    if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
+        printf("GL Debug Mode Enabled!\n");
+        glEnable(GL_DEBUG_OUTPUT);
+        glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
+        glDebugMessageCallback(glDebugOutput, NULL);
+        glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
+    }
+    return 0;
+}
 
 //WIN32
 //---------------------------------------------------------------------------------------------------
@@ -595,77 +568,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         // window_handle = CreateWindow(window_title, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
         window_handle = CreateWindow(window_title, window_title, window_style, 400, 200, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
         HDC hdc = GetDC(window_handle);
-        // initOpenGL(window_handle, hdc);
-        PIXELFORMATDESCRIPTOR pfd;
-        memset(&pfd, 0, sizeof(PIXELFORMATDESCRIPTOR));
-        pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
-        pfd.nVersion = 1;
-        pfd.dwFlags = PFD_SUPPORT_OPENGL | PFD_DRAW_TO_WINDOW | PFD_DOUBLEBUFFER;
-        pfd.iPixelType = PFD_TYPE_RGBA;
-        pfd.cColorBits = 24;
-
-        pfd.cDepthBits = 32;
-        pfd.cStencilBits = 8;
-
-        int pixelFormat = ChoosePixelFormat(hdc, &pfd);
-        SetPixelFormat(hdc, pixelFormat, &pfd );
-
-        HGLRC tempRC = wglCreateContext(hdc);
-        wglMakeCurrent(hdc, tempRC);
-        PFNWGLCREATECONTEXTATTRIBSARBPROC wglCreateContextAttribsARB = NULL;
-        wglCreateContextAttribsARB = (PFNWGLCREATECONTEXTATTRIBSARBPROC)wglGetProcAddress("wglCreateContextAttribsARB");
-
-        const int attribList[] = {
-            WGL_CONTEXT_MAJOR_VERSION_ARB, 4,
-            WGL_CONTEXT_MINOR_VERSION_ARB, 3,
-            WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
-            WGL_CONTEXT_PROFILE_MASK_ARB,
-            WGL_CONTEXT_COREPROFILE_BIT_ARB, 0, 
-        };
-        
-        HGLRC hglrc = wglCreateContextAttribsARB(hdc, 0, attribList);
-        wglMakeCurrent(NULL, NULL);
-        wglDeleteContext(tempRC);
-        wglMakeCurrent(hdc, hglrc);
-
-        if (!gladLoadGL()) {
-            printf("Could not initialize GLAD \n");
-        }
-        else {
-            printf("Version: %d.%d\n", GLVersion.major, GLVersion.minor);
-        }
-        printf("Vendor: %s\n", (const char*)glGetString(GL_VENDOR));
-        printf("Renderer: %s\n", (const char*)glGetString(GL_RENDERER));
-        // printf("Version: %s\n", (const char*)glGetString(GL_VERSION));
-        printf("Shading Language: %s\n", (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION));
-
-
-        PFNWGLGETEXTENSIONSSTRINGEXTPROC _wglGetExtensionsStringEXT = (PFNWGLGETEXTENSIONSSTRINGEXTPROC)wglGetProcAddress("wglGetExtensionsStringEXT");
-        bool swapControlSupported = strstr(_wglGetExtensionsStringEXT(), "WGL_EXT_swap_control") != 0;
-        int vsync = 0;
-        if (swapControlSupported) {
-            PFNWGLSWAPINTERVALEXTPROC wglSwapInternalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
-            PFNWGLGETSWAPINTERVALEXTPROC wglGetSwapIntervalEXT = (PFNWGLGETSWAPINTERVALEXTPROC)wglGetProcAddress("wglGetSwapIntervalEXT");
-            if (wglSwapInternalEXT(1)) {
-                printf("VSync enabled \n");
-            }
-            else {
-                printf("Could not enable VSync");
-            }
-        }
-        else {
-            printf("WGL_EXT_swap_control not supported \n");
-        }
-
-        int flags;
-        glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
-        if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
-            printf("GL Debug Mode Enabled!\n");
-            glEnable(GL_DEBUG_OUTPUT);
-            glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
-            glDebugMessageCallback(glDebugOutput, NULL);
-            glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
-        }
+        initOpenGL(window_handle, hdc);
 
         ShowWindow(window_handle, nShowCmd);
         UpdateWindow(window_handle);

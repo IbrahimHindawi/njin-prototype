@@ -1,6 +1,5 @@
 #include "sops.h"
 
-// #include <glad/gl.h>
 #include <glad/glad.h>
 #include <bstrlib.h>
 
@@ -46,8 +45,6 @@ mat4s ai2glm_mat4s(struct aiMatrix4x4 in) {
         .m03 = in.d1, .m13 = in.d2, .m23 = in.d3, .m33 = in.d4,
     };
 }
-
-// #define CGLMSTYLE
 
 void MeshVAOGen(MeshData *mesh_data) {
     u32 vbo = 0;
@@ -267,21 +264,6 @@ void meshSkinExtractIdAndWeight(MeshSkin *mesh, struct aiMesh *aimesh, const str
             // might have to use AssimpGLMHelpers here...
             struct aiMatrix4x4 aimatrix = aimesh->mBones[bonecount]->mOffsetMatrix;
             boneinfo.offset = ai2glm_mat4s(aimatrix);
-/// #ifdef CGLMSTYLE
-///             boneinfo.offset = (mat4s) {
-///                 .m00 = aimatrix.a1, .m01 = aimatrix.a2, .m02 = aimatrix.a3, .m03 = aimatrix.a4,
-///                 .m10 = aimatrix.b1, .m11 = aimatrix.b2, .m12 = aimatrix.b3, .m13 = aimatrix.b4,
-///                 .m20 = aimatrix.c1, .m21 = aimatrix.c2, .m22 = aimatrix.c3, .m23 = aimatrix.c4,
-///                 .m30 = aimatrix.d1, .m31 = aimatrix.d2, .m32 = aimatrix.d3, .m33 = aimatrix.d4,
-///             };
-/// #else  // ASSIMPSTYLE
-///             boneinfo.offset = (mat4s) {
-///                 .m00 = aimatrix.a1, .m10 = aimatrix.a2, .m20 = aimatrix.a3, .m30 = aimatrix.a4,
-///                 .m01 = aimatrix.b1, .m11 = aimatrix.b2, .m21 = aimatrix.b3, .m31 = aimatrix.b4,
-///                 .m02 = aimatrix.c1, .m12 = aimatrix.c2, .m22 = aimatrix.c3, .m32 = aimatrix.c4,
-///                 .m03 = aimatrix.d1, .m13 = aimatrix.d2, .m23 = aimatrix.d3, .m33 = aimatrix.d4,
-///             };
-/// #endif
             hkHashMap_BoneInfo_set(&mesh->boneinfomap, bonename, boneinfo);
             boneid = mesh->bonecounter;
             mesh->bonecounter += 1;
@@ -361,11 +343,6 @@ Bone boneInitialize(const char *name, i32 id, const struct aiNodeAnim *channel) 
         struct aiQuaternion aiorient = channel->mRotationKeys[i].mValue;
         f32 timestamp = channel->mRotationKeys[i].mTime;
         KeyRotation data = {
-/// #ifdef CGLMSTYLE
-///             .orient = { .x = aiorient.x, .y = aiorient.y, .z = aiorient.z, .w = aiorient.w },
-/// #else  // ASSIMPSTYLE
-///             .orient = { .x = aiorient.w, .y = aiorient.x, .z = aiorient.y, .w = aiorient.z },
-/// #endif
             .orient = ai2glm_versors(aiorient),
             .timestamp = timestamp,
         };
@@ -534,21 +511,6 @@ void animationReadMissingBones(Animation *animation, struct aiAnimation aianim, 
 void animationReadHierarchyData(Animation *animation, AssimpNodeData *dest, const struct aiNode *src) {
     assert(src);
     dest->name = src->mName.data;
-/// #ifdef CGLMSTYLE
-///      dest->transformation = (mat4s) {
-///          .m00 = src->mTransformation.a1, .m01 = src->mTransformation.a2, .m02 = src->mTransformation.a3, .m03 = src->mTransformation.a4,
-///          .m10 = src->mTransformation.b1, .m11 = src->mTransformation.b2, .m12 = src->mTransformation.b3, .m13 = src->mTransformation.b4,
-///          .m20 = src->mTransformation.c1, .m21 = src->mTransformation.c2, .m22 = src->mTransformation.c3, .m23 = src->mTransformation.c4,
-///          .m30 = src->mTransformation.d1, .m31 = src->mTransformation.d2, .m32 = src->mTransformation.d3, .m33 = src->mTransformation.d4,
-///      };
-/// #else  // ASSIMPSTYLE
-///     dest->transformation = (mat4s) {
-///         .m00 = src->mTransformation.a1, .m10 = src->mTransformation.a2, .m20 = src->mTransformation.a3, .m30 = src->mTransformation.a4,
-///         .m01 = src->mTransformation.b1, .m11 = src->mTransformation.b2, .m21 = src->mTransformation.b3, .m31 = src->mTransformation.b4,
-///         .m02 = src->mTransformation.c1, .m12 = src->mTransformation.c2, .m22 = src->mTransformation.c3, .m32 = src->mTransformation.c4,
-///         .m03 = src->mTransformation.d1, .m13 = src->mTransformation.d2, .m23 = src->mTransformation.d3, .m33 = src->mTransformation.d4,
-///     };
-/// #endif
     dest->transformation = ai2glm_mat4s(src->mTransformation);
     dest->childrencount = src->mNumChildren;
     for (i32 i = 0; i < src->mNumChildren; i++) {

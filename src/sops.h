@@ -6,6 +6,7 @@
 #include <assimp/cimport.h>
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
+#include "AssimpNodeData.h"
 #include <hkArray.h>
 #include <hkHashMap.h>
 
@@ -66,7 +67,6 @@ structdef(Model) {
     hkArray_Mesh meshes;
     char *directory;
 };
-
 void modelLoad(Model *model, char *path);
 void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *scene);
 
@@ -153,16 +153,6 @@ mat4s boneInterpolateScale(Bone *bone, f32 animationtime);
 // animation
 //---------------------------------------------------------------------------------------------------
 // codegen issue: seperate h & c
-// #include <hkArray_AssimpNodeData.h>
-
-structdef(AssimpNodeData) {
-    mat4s transformation;
-    char *name;
-    i32 childrencount;
-    hkArray_AssimpNodeData children;
-};
-
-// #include <hkArray_AssimpNodeData.c>
 
 structdef(Animation) {
     f32 duration;
@@ -171,7 +161,6 @@ structdef(Animation) {
     AssimpNodeData rootnode;
     hkHashMap_BoneInfo boneinfomap;
 };
-
 Animation animationInitialize(char *animationpath, ModelSkin *model);
 Bone *animationFindBone(Animation *animation, const char *name);
 void animationReadMissingBones(Animation *animation, struct aiAnimation aianim, ModelSkin *model);
@@ -183,7 +172,6 @@ structdef(Animator) {
     f32 currenttime;
     f32 deltatime;
 };
-
 Animator animatorInitialize(Animation *animation);
 void animatorUpdateAnimation(Animator *animator, f32 deltatime);
 void animatorPlayAnimation(Animator *animator, Animation *animation);

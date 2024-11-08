@@ -9,6 +9,7 @@ project(${ProjectNameParam} VERSION 1.0 LANGUAGES C)
 set(CMAKE_EXPORT_COMPILE_COMMANDS ON)
 set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED True)
+# set(UNITY_BUILD True)
 
 add_subdirectory(extern)
 
@@ -21,11 +22,14 @@ include_directories(extern/assimp/include)
 include_directories(extern/bstring/bstring)
 include_directories(extern/gl/include)
 
-add_executable(${PROJECT_NAME}
+set(SOURCE 
     src/win32_njin.c
     # src/sdl2_njin.c
     extern/gl/glad.c
     extern/bstring/bstring/bstrlib.c
+)
+add_executable(${PROJECT_NAME}
+    ${SOURCE}
 )
 
 # list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
@@ -33,6 +37,7 @@ add_executable(${PROJECT_NAME}
 # target_link_libraries(${PROJECT_NAME} SDL2::SDL2 SDL2::SDL2main)
 # find_package(cglm CONFIG REQUIRED)
 # target_link_libraries(${PROJECT_NAME} PRIVATE cglm::cglm)
+# set_target_properties(${PROJECT_NAME} PROPERTIES UNITY_BUILD_ON)
 
 if (CMAKE_SYSTEM_NAME STREQUAL "Windows")
     target_link_libraries(${PROJECT_NAME} opengl32.lib)
