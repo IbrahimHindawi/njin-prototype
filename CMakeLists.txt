@@ -10,15 +10,22 @@ set(CMAKE_C_STANDARD 99)
 set(CMAKE_C_STANDARD_REQUIRED True)
 # set(UNITY_BUILD True)
 
+# assimp config
+set(BUILD_SHARED_LIBS OFF)
+set(ASSIMP_BUILD_TESTS OFF)
+set(ASSIMP_BUILD_ASSIMP_VIEW OFF)
+set(ASSIMP_INSTALL OFF)
+set(ASSIMP_BUILD_ALL_EXPORTERS_BY_DEFAULT OFF)
 add_subdirectory(extern)
 
 include_directories(src)
-
 include_directories(extern/haikal/src) #include core.h
 include_directories(extern/haikal/src/meta/gen)
-include_directories(extern/cglm/include)
-include_directories(extern/assimp/include)
 include_directories(extern/bstring/bstring)
+
+# target_include_directories(${PROJECT_NAME} PRIVATE extern/cglm/include)
+include_directories(extern/cglm/include)
+# include_directories(extern/assimp/include)
 include_directories(extern/gl/include)
 
 set(SOURCE 

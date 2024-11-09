@@ -543,6 +543,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
         textureCreate(&TexDataArray[resource_tex_squabDiff], "resources/squab_diffuse.jpg");
         textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
+
+        textureCreate(&TexDataArray[resource_tex_VampireDiff], "resources/Vampire_diffuse.jpg");
+        textureCreate(&TexDataArray[resource_tex_VampireSpec], "resources/Vampire_specular.jpg");
         // after = GetTickCount64();
         // printf("njin::Created textures in :%f seconds.\n ", (f32)(after - now) / 1000.f);
 
@@ -1198,9 +1201,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
     // for (i32 i = 0; i < 1; ++i) {
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_VampireDiff]);
         glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_VampireSpec]);
         glUseProgram(ShaderDataArray[resource_shader_skin]);
         glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.ambient"), 0.7f, 0.9f, 1.0f);
         glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.diffuse"), 1.0f, 1.0f, 1.0f);
