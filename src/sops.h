@@ -73,7 +73,7 @@ void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *s
 //---------------------------------------------------------------------------------------------------
 // assimp skin model
 //---------------------------------------------------------------------------------------------------
-#define max_bones 100
+#define max_bones 200
 #define max_bone_influence 4
 structdef(VertexSkin) {
     vec3s pos;

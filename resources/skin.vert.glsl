@@ -10,9 +10,9 @@ uniform mat4 proj;
 uniform mat4 view;
 uniform mat4 model;
 
-const int MAX_BONES = 100;
+const int max_bones = 200;
 const int MAX_BONE_INFLUENCE = 4;
-uniform mat4 finalBonesMatrices[MAX_BONES];
+uniform mat4 finalBonesMatrices[max_bones];
 
 out vec3 Coord;
 out vec3 Normal;
@@ -24,7 +24,7 @@ void main() {
     {
         if(boneIds[i] == -1) 
             continue;
-        if(boneIds[i] >= MAX_BONES) 
+        if(boneIds[i] >= max_bones) 
         {
             totalPosition = vec4(pos,1.0f);
             break;

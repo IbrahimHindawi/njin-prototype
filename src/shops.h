@@ -16,6 +16,8 @@ enum TexName {
     resource_tex_angelSpec,
     resource_tex_VampireDiff,
     resource_tex_VampireSpec,
+    resource_tex_GanfaulDiff,
+    resource_tex_GanfaulSpec,
     resource_tex_squabDiff,
     resource_tex_count
 };

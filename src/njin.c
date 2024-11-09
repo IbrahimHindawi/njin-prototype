@@ -446,9 +446,12 @@ vec3s light_pt_pos0;
 vec3s light_pt_pos1;
 vec3s light_pt_pos2;
 vec3s light_pt_pos3;
+
+// models
 Model *importedmodel;
 ModelSkin *importedmodelskin;
-Animation *importedanimation;
+Animation *importedanimation00;
+Animation *importedanimation01;
 Animator *animator;
 mat4s ident;
 
@@ -478,11 +481,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         importedmodelskin = malloc(sizeof(ModelSkin));
         *importedmodelskin = (ModelSkin) {0};
-#define VAMP
+// #define VAMP
 #ifdef VAMP
         modelSkinLoad(importedmodelskin, "resources/dancing_vampire.dae");
 #else
-        modelSkinLoad(importedmodelskin, "resources/arm.fbx");
+        // modelSkinLoad(importedmodelskin, "resources/arm.fbx");
+        modelSkinLoad(importedmodelskin, "resources/G.fbx");
+        // modelSkinLoad(importedmodelskin, "resources/G_idle.fbx");
+        // modelSkinLoad(importedmodelskin, "resources/G_combined.fbx");
 #endif
 
         // hkHashMapIterator_BoneInfo itboneinfomap = hkHashMapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
@@ -497,17 +503,20 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
             meshSkinSetupRender(&importedmodelskin->meshes.data[i]);
         }
-        importedanimation = malloc(sizeof(Animation));
-        *importedanimation = (Animation) {0};
+        importedanimation00 = malloc(sizeof(Animation)); *importedanimation00 = (Animation) {0};
+        importedanimation01 = malloc(sizeof(Animation)); *importedanimation01 = (Animation) {0};
 #ifdef VAMP
-        *importedanimation = animationInitialize("resources/dancing_vampire.dae", importedmodelskin);
+        *importedanimation00 = animationInitialize("resources/dancing_vampire.dae", importedmodelskin);
 #else
-        *importedanimation = animationInitialize("resources/arm.fbx", importedmodelskin);
+        // *importedanimation00 = animationInitialize("resources/arm.fbx", importedmodelskin);
+        *importedanimation00 = animationInitialize("resources/G_idle.fbx", importedmodelskin);
+        *importedanimation01 = animationInitialize("resources/G_punch.fbx", importedmodelskin);
+        // *importedanimation00 = animationInitialize("resources/G_combined.fbx", importedmodelskin);
 #endif
 
         animator = malloc(sizeof(Animation));
         *animator = (Animator) {0};
-        *animator = animatorInitialize(importedanimation);
+        *animator = animatorInitialize(importedanimation00);
 
         // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
         MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
@@ -546,6 +555,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         textureCreate(&TexDataArray[resource_tex_VampireDiff], "resources/Vampire_diffuse.jpg");
         textureCreate(&TexDataArray[resource_tex_VampireSpec], "resources/Vampire_specular.jpg");
+
+        textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
+        textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
         // after = GetTickCount64();
         // printf("njin::Created textures in :%f seconds.\n ", (f32)(after - now) / 1000.f);
 
@@ -829,7 +841,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // $loop
     // log("deltatime = %f", game_clocks.DeltaTime);
     //--------------------------------------------------------------------------------------------------- 
-    //input
+    //$input
     //--------------------------------------------------------------------------------------------------- 
     for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
         const f32 speed = dynamic_archetype->game_state.speeds.data[EntityHero];
@@ -877,8 +889,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
         if (input->Controllers[0].RightShoulder.EndedDown) {
             attack_buffer[EntityHero] = true;
+            animator->currentanimation = importedanimation01;
+            animator->currenttime = importedanimation01->duration;
         } else {
             attack_buffer[EntityHero] = false;
+            // animator->currentanimation = importedanimation00;
+            // animator->currenttime = importedanimation00->duration;
         }
 #endif
     }
@@ -1124,7 +1140,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glBindTexture(GL_TEXTURE_2D, dynamic_archetype->dbg_state.textures.data[i]);
         glUseProgram(dynamic_archetype->dbg_state.shaderPrograms.data[i]);
         glUniform4f(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
-        glUniform4f(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "ColorNonExistent"), 0.0f, 1.0f, 0.0f, 1.0f);
+        // glUniform4f(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "ColorNonExistent"), 0.0f, 1.0f, 0.0f, 1.0f);
         // ropsCheckError_();
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "model"), 1, GL_FALSE, &dynamic_archetype->dbg_state.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(dynamic_archetype->dbg_state.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
@@ -1201,9 +1217,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
     // for (i32 i = 0; i < 1; ++i) {
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_VampireDiff]);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_GanfaulDiff]);
         glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_VampireSpec]);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_GanfaulSpec]);
         glUseProgram(ShaderDataArray[resource_shader_skin]);
         glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.ambient"), 0.7f, 0.9f, 1.0f);
         glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.diffuse"), 1.0f, 1.0f, 1.0f);
@@ -1241,8 +1257,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // printf("==end==\n");
 
         mat4s modelskinmodel = glms_mat4_identity();
-        // modelskinmodel = glms_scale_uni(modelskinmodel, 0.01f);
-        modelskinmodel = glms_scale_uni(modelskinmodel, 2.f);
+        modelskinmodel = glms_scale_uni(modelskinmodel, 0.01f);
+        // modelskinmodel = glms_scale_uni(modelskinmodel, 2.f);
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "model"), 1, GL_FALSE, &modelskinmodel.m00);
         glBindVertexArray(importedmodelskin->meshes.data[0].vao);
         glDrawElements(GL_TRIANGLES, importedmodelskin->meshes.data[0].indices.length, GL_UNSIGNED_INT, 0);
