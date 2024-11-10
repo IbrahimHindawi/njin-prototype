@@ -421,7 +421,6 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                     if (vkcode == VK_ESCAPE) {
                         Win32ProcessKeyboardMessage(&KeyboardController->Start, is_down);
                         running = false;
-                        printf("njin::shut down\n");
                     } else if (vkcode == 'W') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
                         // printf("w: ");
@@ -480,7 +479,6 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
 	HDC hdc;
 	PAINTSTRUCT ps;
 	RECT rect;
-	LPCWSTR strr = TEXT("njin::initalized");
 	TEXTMETRIC tm;
 	switch (message) {
         case WM_CREATE:
@@ -504,7 +502,6 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
             hdc = BeginPaint(hwnd, &ps);
             // GetClientRect(hwnd, &rect);
             // // DrawText(hdc, window_title, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
-            // // TextOut(hdc, 0, cyChar * 1, strr, lstrlen(strr));
             // EndPaint(hwnd, &ps);
             return 0;
         case WM_DESTROY:
@@ -522,6 +519,7 @@ int main(int argc, char* argv[]) {
 #else
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine, int nShowCmd) {
 #endif
+    system("cls");
     LARGE_INTEGER PerfCountFrequencyResult;
     QueryPerformanceFrequency(&PerfCountFrequencyResult);
     i64 PerfCountFrequency = PerfCountFrequencyResult.QuadPart;
@@ -741,6 +739,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     new_input = old_input;
                     old_input = temp;
                 }
+            printf("njin::shut down\n");
             } else {
                 MessageBox(NULL, TEXT("Memory Allocation Failure!"), window_title, MB_ICONERROR);
                 return 0;

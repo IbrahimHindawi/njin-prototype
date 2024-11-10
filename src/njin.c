@@ -450,8 +450,9 @@ vec3s light_pt_pos3;
 // models
 Model *importedmodel;
 ModelSkin *importedmodelskin;
-Animation *importedanimation00;
-Animation *importedanimation01;
+Animation *animationIdle;
+Animation *animationPunch;
+Animation *animationRun;
 Animator *animator;
 mat4s ident;
 
@@ -503,20 +504,22 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
             meshSkinSetupRender(&importedmodelskin->meshes.data[i]);
         }
-        importedanimation00 = malloc(sizeof(Animation)); *importedanimation00 = (Animation) {0};
-        importedanimation01 = malloc(sizeof(Animation)); *importedanimation01 = (Animation) {0};
+        animationIdle = malloc(sizeof(Animation)); *animationIdle = (Animation) {0};
+        animationPunch = malloc(sizeof(Animation)); *animationPunch = (Animation) {0};
+        animationRun = malloc(sizeof(Animation)); *animationRun = (Animation) {0};
 #ifdef VAMP
-        *importedanimation00 = animationInitialize("resources/dancing_vampire.dae", importedmodelskin);
+        *animationIdle = animationInitialize("resources/dancing_vampire.dae", importedmodelskin);
 #else
-        // *importedanimation00 = animationInitialize("resources/arm.fbx", importedmodelskin);
-        *importedanimation00 = animationInitialize("resources/G_idle.fbx", importedmodelskin);
-        *importedanimation01 = animationInitialize("resources/G_punch.fbx", importedmodelskin);
-        // *importedanimation00 = animationInitialize("resources/G_combined.fbx", importedmodelskin);
+        // *animationIdle = animationInitialize("resources/arm.fbx", importedmodelskin);
+        *animationIdle = animationInitialize("resources/G_idle.fbx", importedmodelskin);
+        *animationPunch = animationInitialize("resources/G_punch.fbx", importedmodelskin);
+        *animationRun = animationInitialize("resources/G_run.fbx", importedmodelskin);
+        // *animationIdle = animationInitialize("resources/G_combined.fbx", importedmodelskin);
 #endif
 
         animator = malloc(sizeof(Animation));
         *animator = (Animator) {0};
-        *animator = animatorInitialize(importedanimation00);
+        *animator = animatorInitialize(animationIdle);
 
         // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
         MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
@@ -839,35 +842,28 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     }
 
     // $loop
-    // log("deltatime = %f", game_clocks.DeltaTime);
+    log("deltatime = %f", game_clocks.DeltaTime);
     //--------------------------------------------------------------------------------------------------- 
     //$input
     //--------------------------------------------------------------------------------------------------- 
-    for (i32 controller_index = 0; controller_index < sizeofarray(input->Controllers); ++controller_index) {
+    // controllerindex[0] is keyboard, 1..4 is controllers
+    for (i32 controllerindex = 1; controllerindex < sizeofarray(input->Controllers); ++controllerindex) {
         const f32 speed = dynamic_archetype->game_state.speeds.data[EntityHero];
-        if (input->Controllers[controller_index].IsAnalogue) {
-            vec3s rotated_input = (vec3s){input->Controllers[controller_index].StickAverage.x, 0.f, input->Controllers[controller_index].StickAverage.z};
+        if (input->Controllers[controllerindex].IsAnalogue && input->Controllers[controllerindex].IsConnected) {
+            // attack_buffer[EntityHero] = input->Controllers[controllerindex].RightShoulder.EndedDown;
+            vec3s rotated_input = (vec3s){input->Controllers[controllerindex].StickAverage.x, 0.f, input->Controllers[controllerindex].StickAverage.z};
             // log("{%f, %f, %f}", rotated_input.x, rotated_input.y, rotated_input.z);
             rotated_input.z *= -1.f;
             rotated_input = glms_vec3_rotate(rotated_input, glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
-            // dynamic_archetype->game_state.velocities.data[EntityHero].x = input->Controllers[controller_index].StickAverage.x * speed;
-            // dynamic_archetype->game_state.velocities.data[EntityHero].z = input->Controllers[controller_index].StickAverage.z * speed;
+            // dynamic_archetype->game_state.velocities.data[EntityHero].x = input->Controllers[controllerindex].StickAverage.x * speed;
+            // dynamic_archetype->game_state.velocities.data[EntityHero].z = input->Controllers[controllerindex].StickAverage.z * speed;
             dynamic_archetype->game_state.velocities.data[EntityHero].x = rotated_input.x * speed * game_clocks.DeltaTime;
             dynamic_archetype->game_state.velocities.data[EntityHero].z = rotated_input.z * speed * game_clocks.DeltaTime;
-            if (input->Controllers[controller_index].RightShoulder.EndedDown) {
-                attack_buffer[EntityHero] = true;
-            } else {
-                attack_buffer[EntityHero] = false;
-            }
-            if (input->Controllers[controller_index].RightTrigger) {
-            }
-            if (input->Controllers[controller_index].LeftTrigger) {
-            }
         } else {
-            // run only on index zero (which is keyboard)
-            // BUG: idk why this doesnt work the same way on different machines... investigate this!
-            dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
-            dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
+            // // run only on index zero (which is keyboard)
+            // // BUG: idk why this doesnt work the same way on different machines... investigate this!
+            // dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
+            // dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
 
             // this would have to be remapped to WASD if different buttons are to be used on the controller
             if (input->Controllers[0].Left.EndedDown) {
@@ -882,21 +878,25 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             if (input->Controllers[0].Down.EndedDown) {
                 dynamic_archetype->game_state.velocities.data[EntityHero].z = speed * game_clocks.DeltaTime;
             }
+            // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
+            // attack_buffer[EntityHero] = input->Controllers[0].RightShoulder.EndedDown;
         }
-
-#define KB
-#ifdef KB
-        // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
-        if (input->Controllers[0].RightShoulder.EndedDown) {
+        if (input->Controllers[0].RightShoulder.EndedDown ||
+            input->Controllers[1].RightShoulder.EndedDown ||
+            input->Controllers[2].RightShoulder.EndedDown ||
+            input->Controllers[3].RightShoulder.EndedDown ||
+            input->Controllers[4].RightShoulder.EndedDown) {
             attack_buffer[EntityHero] = true;
-            animator->currentanimation = importedanimation01;
-            animator->currenttime = importedanimation01->duration;
         } else {
             attack_buffer[EntityHero] = false;
-            // animator->currentanimation = importedanimation00;
-            // animator->currenttime = importedanimation00->duration;
         }
-#endif
+        // } else if (!attack_buffer[EntityHero]) {
+        //     animator->currentanimation = animationIdle;
+        //     animator->currenttime = animationIdle->duration;
+        // } else {
+        // }
+
+    log("attack_buffer[EntityHero] = %d", attack_buffer[EntityHero]);
     }
     // in case of keyboard input for movement
     if (glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]) > 0.f && (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {
@@ -907,6 +907,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // update
     //--------------------------------------------------------------------------------------------------- 
+    // animation
+    if (glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]) > 0.f) {
+        animator->currentanimation = animationRun;
+        animator->currenttime = animationRun->duration;
+    }
+    if (attack_buffer[EntityHero]) {
+        animator->currentanimation = animationPunch;
+        animator->currenttime = animationPunch->duration;
+    }
     // ai
     // result = amplitude * sin(period * (x + phase)) + vertical
     f32 period = (2.f * Pi) / 8;
@@ -923,8 +932,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].z = glm_rad(val);
 
     // attributes
-    // log("attack_time = %f", attack_time);
-    // log("attack_buffer[EntityHero] = %d", attack_buffer[EntityHero]);
+    log("attack_time = %f", attack_time);
+    log("attack_buffer[EntityHero] = %d", attack_buffer[EntityHero]);
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
             if (i != j) {
@@ -1294,6 +1303,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         glDrawElements(GL_TRIANGLES, light_archetype->gfx_state.idxcounts.data[i], GL_UNSIGNED_INT, 0);
     }
 
-    // logClear();
+    logClear();
     return;
 }
