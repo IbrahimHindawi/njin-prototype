@@ -427,10 +427,9 @@ GroundArchetype *ground_archetype = NULL;
 LightArchetype *light_archetype = NULL;
 
 i8 attack_buffer[MaxEntityAllocCount];
-
-f32 attack_at = 1.f;
-f32 attack_time = 0.f;
-i8 attacking = 0;
+f32 attackat = 1.f;
+f32 attacktime = 0.f;
+bool isattacking = false;
 
 mat4s view;
 mat4s proj;
@@ -463,7 +462,7 @@ typedef enum States States; enum States {
     attack,
     statecount,
 };
-
+bool animstateinit[statecount];
 States animstates = idle;
 
 #define ground_place_at(entityid, posx, posy, posz) \
@@ -872,8 +871,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         } else {
             // // run only on index zero (which is keyboard)
             // // BUG: idk why this doesnt work the same way on different machines... investigate this!
-            // dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
-            // dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
+            dynamic_archetype->game_state.velocities.data[EntityHero].x = 0.f;
+            dynamic_archetype->game_state.velocities.data[EntityHero].z = 0.f;
 
             // this would have to be remapped to WASD if different buttons are to be used on the controller
             if (input->Controllers[0].Left.EndedDown) {
@@ -917,77 +916,60 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // update
     //--------------------------------------------------------------------------------------------------- 
+
     // animation
-////    static bool isrunning = false;
-////    if (glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]) > 0.f) {
-////        isrunning = true;
-////    } else {
-////        isrunning = false;
-////    }
-////    static bool staterunninginit = false;
-////    static bool stateidleinit = false;
-////    if (!isrunning) {
-////        if (!stateidleinit) {
-////            animator->currentanimation = animationIdle;
-////            animator->currenttime = animationIdle->duration;
-////            stateidleinit = true;
-////            staterunninginit = false;
-////        }
-////    } else {
-////        if (!staterunninginit) {
-////            animator->currentanimation = animationRun;
-////            animator->currenttime = animationRun->duration;
-////            stateidleinit = false;
-////            staterunninginit = true;
-////        }
-////    }
-////    static bool stateattackinit = false;
-////    if (attack_buffer[EntityHero]) {
-////        if (!stateattackinit) {
-////            animator->currentanimation = animationPunch;
-////            animator->currenttime = animationPunch->duration;
-////            stateattackinit = true;
-////        }
-////        glms_vec3_scale(dynamic_archetype->game_state.velocities.data[EntityHero], 0.f);
-////    } else {
-////        stateattackinit = false;
-////    }
     f32 speed = glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]);
-    // static bool attackstarted = false;
-    // if (attack_buffer[EntityHero]) {
-    //     animstates = attack;
-    // } else {
-    //     animstates = idle;
-    // }
+    log("animstate: %d", animstates);
+    // static bool idleinit = false;
+    // static bool runinit = false;
+    // static bool attackinit = false;
     switch (animstates) {
         case idle: {
-            if (speed > 0.f) {
-                animstates = run;
-                animator->currentanimation = animationRun;
-                animator->currenttime = animationRun->duration;
+            for (i32 i = 0; i < statecount; i++) { if (i != idle) { animstateinit[i] = false; } }
+            if (!animstateinit[idle]) {
+                animator->currentanimation = animationIdle;
+                animator->currenttime = animationIdle->duration;
+                animstateinit[idle] = true;
             }
+            log("state:idle          ");
         }
         break;
         case run: {
-            if (speed == 0.f) {
-                animstates = idle;
-                animator->currentanimation = animationIdle;
-                animator->currenttime = animationIdle->duration;
+            for (i32 i = 0; i < statecount; i++) { if (i != run) { animstateinit[i] = false; } }
+            if (!animstateinit[run]) {
+                animator->currentanimation = animationRun;
+                animator->currenttime = animationRun->duration;
+                animstateinit[run] = true;
             }
+            log("state:run           ");
         }
         break;
         case attack: {
-            // if (!attackstarted) {
-            //     attackstarted = true;
-            //     animator->currentanimation = animationPunch;
-            //     animator->currenttime = animationPunch->duration;
-            // }
-            // glms_vec3_scale(dynamic_archetype->game_state.velocities.data[EntityHero], 0.f);
+            for (i32 i = 0; i < statecount; i++) { if (i != attack) { animstateinit[i] = false; } }
+            if (!animstateinit[attack]) {
+                animator->currentanimation = animationPunch;
+                animator->currenttime = animationPunch->duration;
+                animstateinit[attack] = true;
+            }
+            log("state:attack        ");
         }
         break;
-        default:
+        default: {
+        }
         break;
     }
+    if (!attack_buffer[EntityHero] && speed == 0.f) {
+        animstates = idle;
+    }
+    if (speed > 0.f) {
+        animstates = run;
+    }
+    if (attack_buffer[EntityHero]) {
+        animstates = attack;
+        glms_vec3_scale(dynamic_archetype->game_state.velocities.data[EntityHero], 0.f);
+    }
+
+
     // ai
     // result = amplitude * sin(period * (x + phase)) + vertical
     f32 period = (2.f * Pi) / 8;
@@ -1003,57 +985,62 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].y = glm_rad(val);
     // dynamic_archetype->game_state.rotations.data[EntityEnemy].z = glm_rad(val);
 
-        // attributes
-        log("attack_time = %f", attack_time);
-        log("attack_buffer[EntityHero] = %d", attack_buffer[EntityHero]);
-        for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-            for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
-                if (i != j) {
-                    if (attack_buffer[i] == true) {
-                        attack_time += game_clocks.DeltaTime;
-                        if (attack_time >= attack_at) {
-                            attack_time = 0.f;
-                            if (isFacing(&dynamic_archetype->game_state, i, j)) {
-                                dynamic_archetype->attrib_state.health.data[j] -= dynamic_archetype->attrib_state.damage.data[i];
-                                dynamic_archetype->attrib_state.health.data[j] = glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
-                            }
+    // attributes
+    log("attacktime = %f", attacktime);
+    log("attack_buffer[EntityHero] = %d", attack_buffer[EntityHero]);
+    for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
+        for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
+            if (i != j) {
+                if (attack_buffer[i] == true) {
+                    isattacking = true;
+                    attacktime += game_clocks.DeltaTime;
+                    if (attacktime >= attackat) {
+                        attacktime = 0.f;
+                        if (isFacing(&dynamic_archetype->game_state, i, j)) {
+                            dynamic_archetype->attrib_state.health.data[j] -= dynamic_archetype->attrib_state.damage.data[i];
+                            dynamic_archetype->attrib_state.health.data[j] = glm_clamp(dynamic_archetype->attrib_state.health.data[j], 0.f, 100.f);
                         }
                     }
+                } else {
+                    isattacking = false;
                 }
             }
         }
-        // isFacing(&dynamic_archetype->game_state, EntityHero, EntityEnemy);
-        // for (i32 i = 0; i < EntityMaxCount; ++i) {
-        //     if (attack_buffer[i] == false) {
-        //         attack_time = attack_at;
-        //     }
-        // }
-        if (attack_buffer[EntityHero] == false) {
-            attack_time = attack_at * .5f;
+    }
+    // isFacing(&dynamic_archetype->game_state, EntityHero, EntityEnemy);
+    // for (i32 i = 0; i < EntityMaxCount; ++i) {
+    //     if (attack_buffer[i] == false) {
+    //         attacktime = attackat;
+    //     }
+    // }
+    // attackreset
+    if (attack_buffer[EntityHero] == false) {
+        attacktime = attackat * .5f;
+    }
+    // death
+    log("health[EntityHero] = %f", dynamic_archetype->attrib_state.health.data[EntityHero]);
+    log("health[EntityEnemy] = %f", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
+    for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
+        // printf("health[%d] = %f\n", i, dynamic_archetype->attrib_state.health.data[i]);
+        if (dynamic_archetype->attrib_state.health.data[i] == 0.f) {
+            dynamic_archetype->game_state.positions.data[i] = (vec3s){1000.f, 1000.f, 1000.f};
         }
-        // death
-        // log("health[EntityEnemy] = %f", dynamic_archetype->attrib_state.health.data[EntityEnemy]);
-        for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-            // printf("health[%d] = %f\n", i, dynamic_archetype->attrib_state.health.data[i]);
-            if (dynamic_archetype->attrib_state.health.data[i] == 0.f) {
-                dynamic_archetype->game_state.positions.data[i] = (vec3s){1000.f, 1000.f, 1000.f};
-            }
-        }
-        // integration
-        for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
-            dynamic_archetype->game_state.velocities.data[i] = glms_vec3_normalize(dynamic_archetype->game_state.velocities.data[i]);
-            // printf("delta = %f\n", game_clocks.DeltaTime);
-            // printf("speed = %f\n", dynamic_archetype->game_state.speeds.data[i]);
-            // printf("speed x delta = %f\n", dynamic_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
-            dynamic_archetype->game_state.velocities.data[i] = glms_vec3_scale(dynamic_archetype->game_state.velocities.data[i], dynamic_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
-            dynamic_archetype->game_state.positions.data[i] = glms_vec3_add(dynamic_archetype->game_state.positions.data[i], dynamic_archetype->game_state.velocities.data[i]);
-            gameStateSetAngleToVelocity(&dynamic_archetype->game_state, i);
-        }
-        // for (int i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
-        //     static_archetype->game_state.velocities.data[i] = glms_vec3_normalize(static_archetype->game_state.velocities.data[i]);
-        //     static_archetype->game_state.velocities.data[i] = glms_vec3_scale(static_archetype->game_state.velocities.data[i], static_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
-        //     static_archetype->game_state.positions.data[i] = glms_vec3_add(static_archetype->game_state.positions.data[i], static_archetype->game_state.velocities.data[i]);
-        // }
+    }
+    // integration
+    for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
+        dynamic_archetype->game_state.velocities.data[i] = glms_vec3_normalize(dynamic_archetype->game_state.velocities.data[i]);
+        // printf("delta = %f\n", game_clocks.DeltaTime);
+        // printf("speed = %f\n", dynamic_archetype->game_state.speeds.data[i]);
+        // printf("speed x delta = %f\n", dynamic_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
+        dynamic_archetype->game_state.velocities.data[i] = glms_vec3_scale(dynamic_archetype->game_state.velocities.data[i], dynamic_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
+        dynamic_archetype->game_state.positions.data[i] = glms_vec3_add(dynamic_archetype->game_state.positions.data[i], dynamic_archetype->game_state.velocities.data[i]);
+        gameStateSetAngleToVelocity(&dynamic_archetype->game_state, i);
+    }
+    // for (int i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
+    //     static_archetype->game_state.velocities.data[i] = glms_vec3_normalize(static_archetype->game_state.velocities.data[i]);
+    //     static_archetype->game_state.velocities.data[i] = glms_vec3_scale(static_archetype->game_state.velocities.data[i], static_archetype->game_state.speeds.data[i] * game_clocks.DeltaTime);
+    //     static_archetype->game_state.positions.data[i] = glms_vec3_add(static_archetype->game_state.positions.data[i], static_archetype->game_state.velocities.data[i]);
+    // }
 
     // collisions
     const i32 max_pass_count = 3;
