@@ -465,7 +465,8 @@ typedef enum States States; enum States {
     attack,
     statecount,
 };
-bool animstateinit[statecount];
+// bool animstateinit[statecount];
+i32 animstateinit;
 States animstates = idle;
 
 #define ground_place_at(entityid, posx, posy, posz) \
@@ -924,7 +925,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // update
     //--------------------------------------------------------------------------------------------------- 
 
-    // animation
+    // $anim
     f32 speed = glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]);
     log("animstate: %d", animstates);
     if (!attackbuffer[EntityHero] && speed == 0.f) {
@@ -943,35 +944,42 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
     switch (animstates) {
         case idle: {
-            for (i32 i = 0; i < statecount; i++) { if (i != idle) { animstateinit[i] = false; } }
-            if (!animstateinit[idle]) {
+            if (animstateinit != idle) {
                 animator->currentanimation = animationIdle;
                 animator->currenttime = animationIdle->duration;
-                animstateinit[idle] = true;
+                animstateinit = idle;
             }
             log("state:idle          ");
         }
         break;
         case run: {
-            for (i32 i = 0; i < statecount; i++) { if (i != run) { animstateinit[i] = false; } }
-            if (!animstateinit[run]) {
+            if (animstateinit != run) {
                 animator->currentanimation = animationRun;
                 animator->currenttime = animationRun->duration;
-                animstateinit[run] = true;
+                animstateinit = run;
             }
             log("state:run           ");
         }
         break;
         case attack: {
-            for (i32 i = 0; i < statecount; i++) { if (i != attack) { animstateinit[i] = false; } }
-            if (!animstateinit[attack]) {
+            if (animstateinit != attack) {
                 animator->currentanimation = animationPunch;
                 animator->currenttime = animationPunch->duration;
-                animstateinit[attack] = true;
+                animstateinit = attack;
             }
             log("state:attack        ");
         }
         break;
+        // case state: {
+        //     if (!animstateinit[state]) {
+        //         for (i32 i = 0; i < statecount; i++) { if (i != idle) { animstateinit[i] = false; } }
+        //         animator->currentanimation = animationPunch;
+        //         animator->currenttime = animationPunch->duration;
+        //         animstateinit[state] = true;
+        //     }
+        //     log("state:state         ");
+        // }
+        // break;
         default: {
         }
         break;
