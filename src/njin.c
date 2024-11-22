@@ -1140,7 +1140,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         modelskinmatrix = glms_rotate_y(modelskinmatrix, dynamic_archetype->game_state.rotations.data[i].y);
         modelskinmatrix = glms_rotate_z(modelskinmatrix, dynamic_archetype->game_state.rotations.data[i].z);
         modelskinmatrix = glms_scale(modelskinmatrix, dynamic_archetype->game_state.scales.data[i]);
-        // dynamic_archetype->gfx_state.models.data[i] = dynamic_archetype->game_state.models.data[i];
+        dynamic_archetype->dbg_state.models.data[i] = modelskinmatrix;
     }
     for (i32 i = 0; i < static_archetype->entity_data.MaxEntityCount; ++i) {
         static_archetype->gfx_state.models.data[i] = glms_mat4_identity();

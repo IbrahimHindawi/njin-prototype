@@ -97,7 +97,7 @@ structdef(GfxState) {
 };
 
 GfxState gfxStateAlloc(usize AllocCount) {
-    return (GfxState) {
+    GfxState gfxstate = {
         .models = hkArray_mat4s_create(AllocCount),
         .positions = hkArray_vec3s_create(AllocCount),
         .rotations = hkArray_vec3s_create(AllocCount),
@@ -107,6 +107,7 @@ GfxState gfxStateAlloc(usize AllocCount) {
         .shaderPrograms = hkArray_u32_create(AllocCount),
         .textures = hkArray_u32_create(AllocCount),
     };
+    return gfxstate;
 }
 
 i32 gfxStateInit(EntityData *entity_data, GfxState *gfx_state, vec3s pos, vec3s rot, vec3s scale, i32 mesh, i32 shader, i32 tex) {
@@ -131,7 +132,7 @@ structdef(GameState) {
 };
 
 GameState gameStateAlloc(usize AllocCount) {
-    return (GameState) {
+    GameState gamestate = {
         .positions = hkArray_vec3s_create(AllocCount), 
         .velocities = hkArray_vec3s_create(AllocCount), 
         .rotations = hkArray_vec3s_create(AllocCount),
@@ -139,6 +140,7 @@ GameState gameStateAlloc(usize AllocCount) {
         .speeds = hkArray_f32_create(AllocCount),
         .shapes = hkArray_u32_create(AllocCount),
     };
+    return gamestate;
 }
 
 structdef(DebugState) {
@@ -150,13 +152,14 @@ structdef(DebugState) {
 };
 
 DebugState debugStateAlloc(usize AllocCount) {
-    return (DebugState) {
+    DebugState debugstate = {
         .models = hkArray_mat4s_create(AllocCount),
         .vaos = hkArray_u32_create(AllocCount),
         .idxcounts = hkArray_u32_create(AllocCount),
         .shaderPrograms = hkArray_u32_create(AllocCount),
         .textures = hkArray_u32_create(AllocCount),
     };
+    return debugstate;
 }
 
 // -------------------------------------------------------------------------
