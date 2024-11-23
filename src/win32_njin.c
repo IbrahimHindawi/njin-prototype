@@ -12,6 +12,15 @@
 //---------------------------------------------------------------------------------------------------
 // haikal metaprogramming monomorphization
 //---------------------------------------------------------------------------------------------------
+// haikal@hkArray:f32:p
+// haikal@hkArray:u32:p
+// haikal@hkArray:i32:p
+// haikal@hkArray:i8:p
+// haikal@hkArray:bool:p
+// haikal@hkArray:State:e
+// haikal@hkArray:versors:u
+// haikal@hkArray:mat4s:u
+// haikal@hkArray:vec3s:u
 // haikal@hkArray:AssimpNodeData:s
 // haikal@hkArray:KeyPosition:s
 // haikal@hkArray:KeyRotation:s
@@ -22,14 +31,6 @@
 // haikal@hkArray:VertexSkin:s
 // haikal@hkArray:Mesh:s
 // haikal@hkArray:MeshSkin:s
-// haikal@hkArray:versors:u
-// haikal@hkArray:mat4s:u
-// haikal@hkArray:vec3s:u
-// haikal@hkArray:f32:p
-// haikal@hkArray:u32:p
-// haikal@hkArray:i32:p
-// haikal@hkArray:i8:p
-// haikal@hkArray:bool:p
 // haikal@hkHashMap:BoneInfo:s
 
 #include <cglm/struct.h>

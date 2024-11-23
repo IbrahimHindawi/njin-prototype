@@ -143,21 +143,32 @@ GameState gameStateAlloc(usize AllocCount) {
     return gamestate;
 }
 
-structdef(InputState) {
-    hkArray_bool attackcommandbuffer;
+// structdef(InputState) {
+//     hkArray_bool attack;
+//     hkArray_vec3s movement;
+// };
+
+enumdef(State) {
+    idle,
+    run,
+    attack,
+    statecount,
 };
 
-structdef(AnimState) {
-    hkArray_bool attackcommandbuffer; //[MaxEntityAllocCount] = {false};
-    hkArray_bool attackinflightbuffer; //[MaxEntityAllocCount] = {false};
+structdef(ActionState) {
+    hkArray_bool attackcommandbuffer; // {false}
+    hkArray_bool attackinflightbuffer; // {false}
 
-    hkArray_f32 attacktime; //[MaxEntityAllocCount] = {0.f};
-    hkArray_f32 attackreset; //[MaxEntityAllocCount] = {.5f};
+    hkArray_f32 attacktime; // {0.f}
+    hkArray_f32 attackreset; // {.5f}
 
-    hkArray_f32 animationtime; //[MaxEntityAllocCount] = {0.f};
-    hkArray_f32 animationreset; //[MaxEntityAllocCount] = {1.f};
+    hkArray_f32 animationtime; // {0.f}
+    hkArray_f32 animationreset; // {1.f}
 
-    hkArray_bool canmove; //[MaxEntityAllocCount] = {false};
+    hkArray_bool canmove; // {false}
+
+    hkArray_i32 animstateinitialized; // {idle}
+    hkArray_State animstates; // {idle}
 };
 
 structdef(DebugState) {

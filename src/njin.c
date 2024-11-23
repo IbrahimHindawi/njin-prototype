@@ -464,14 +464,8 @@ f32 animationreset[MaxEntityAllocCount] = {1.f};
 
 bool canmove[MaxEntityAllocCount] = {false};
 
-typedef enum {
-    idle,
-    run,
-    attack,
-    statecount,
-} State;
-i32 animstateinitialized;
-State animstates = idle;
+i32 animstateinitialized[MaxEntityAllocCount] = {idle};
+State animstates[MaxEntityAllocCount] = {idle};
 
 #define ground_place_at(entityid, posx, posy, posz) \
     entityid = entityDataAdd(&ground_archetype->entity_data); \
@@ -930,42 +924,42 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     log("animationtime[EntityHero] = %f", animationtime[EntityHero]);
     f32 speed = glms_vec3_norm(dynamic_archetype->game_state.velocities.data[EntityHero]);
     if (speed == 0 && attackinflightbuffer[EntityHero] == false) {
-        animstates = idle;
+        animstates[EntityHero] = idle;
     }
     if (speed > 0.f && attackinflightbuffer[EntityHero] == false) {
-        animstates = run;
+        animstates[EntityHero] = run;
     }
     if (attackcommandbuffer[EntityHero] == true) {
-        animstates = attack;
+        animstates[EntityHero] = attack;
     }
 
     // $animationstatmachine
-    switch (animstates) {
+    switch (animstates[EntityHero]) {
         case idle: {
-            if (animstateinitialized != idle) {
+            if (animstateinitialized[EntityHero] != idle) {
                 animator->currentanimation = animationIdle;
                 animator->currenttime = animationIdle->duration;
-                animstateinitialized = idle;
+                animstateinitialized[EntityHero] = idle;
             }
             log("state:idle          ");
             canmove[EntityHero] = true;
         }
         break;
         case run: {
-            if (animstateinitialized != run) {
+            if (animstateinitialized[EntityHero] != run) {
                 animator->currentanimation = animationRun;
                 animator->currenttime = animationRun->duration;
-                animstateinitialized = run;
+                animstateinitialized[EntityHero] = run;
             }
             log("state:run           ");
             canmove[EntityHero] = true;
         }
         break;
         case attack: {
-            if (animstateinitialized != attack) {
+            if (animstateinitialized[EntityHero] != attack) {
                 animator->currentanimation = animationPunch;
                 animator->currenttime = animationPunch->duration;
-                animstateinitialized = attack;
+                animstateinitialized[EntityHero] = attack;
             }
             log("state:attack        ");
             canmove[EntityHero] = false;
@@ -989,7 +983,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
     // lock attack buffer on till attack animation duration has elapsed
     if (attackinflightbuffer[EntityHero]) {
-        // attackcommandbuffer[EntityHero] = true;
         animationtime[EntityHero] += game_clocks.DeltaTime;
         // if (animationtime[EntityHero] >= attackreset[EntityHero]) {
         if (animationtime[EntityHero] >= animationreset[EntityHero]) {
@@ -999,11 +992,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     }
     // attributes
     // log("attacktime[EntityHero] >= attackreset[EntityHero]  = %d", attacktime[EntityHero] >= attackreset[EntityHero]);
-    // log("boolean operation  = %d", (attackcommandbuffer[EntityHero] == true) || (attackinflightbuffer[EntityHero] == true));
     for (int i = 0; i < dynamic_archetype->entity_data.MaxEntityCount; ++i) {
         for (int j = 0; j < dynamic_archetype->entity_data.MaxEntityCount; ++j) {
             if (i != j) {
-                // if ((attackcommandbuffer[i] == true) || (attackinflightbuffer[i] == true)) {
                 if (attackinflightbuffer[i] == true) {
                     attacktime[EntityHero] += game_clocks.DeltaTime;
                     if (attacktime[EntityHero] >= attackreset[EntityHero]) {
@@ -1020,17 +1011,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             }
         }
     }
-    // log("isFacing() -> %d", isFacing(&dynamic_archetype->game_state, EntityHero, EntityEnemy));
-    // for (i32 i = 0; i < EntityMaxCount; ++i) {
-    //     if (attackcommandbuffer[i] == false) {
-    //         attacktime[EntityHero] = attackreset[EntityHero];
-    //     }
-    // }
     // attackreset
-    // if ((attackcommandbuffer[EntityHero] == false) && (attackinflightbuffer[EntityHero] == false)) {
     if (attackinflightbuffer[EntityHero] == false) {
         attacktime[EntityHero] = 0.f;
-        // attacktime[EntityHero] = attackreset[EntityHero] * .5f;
     }
     // death
     log("health[EntityHero] = %f", dynamic_archetype->attrib_state.health.data[EntityHero]);
