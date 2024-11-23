@@ -943,7 +943,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     if (speed > 0.f && attackinflightbuffer[EntityHero] == false) {
         animstates = run;
     }
-    if (attackcommandbuffer[EntityHero]) {
+    if (attackcommandbuffer[EntityHero] == true) {
         animstates = attack;
     }
 
@@ -974,10 +974,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
                 animator->currentanimation = animationPunch;
                 animator->currenttime = animationPunch->duration;
                 animstateinitialized = attack;
-                attackinflightbuffer[EntityHero] = true;
             }
             log("state:attack        ");
             canmove[EntityHero] = false;
+            attackinflightbuffer[EntityHero] = true;
         }
         break;
         // case state: {
