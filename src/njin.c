@@ -499,15 +499,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         importedmodelskin = malloc(sizeof(ModelSkin));
         *importedmodelskin = (ModelSkin) {0};
-// #define VAMP
-#ifdef VAMP
-        modelSkinLoad(importedmodelskin, "resources/dancing_vampire.dae");
-#else
         // modelSkinLoad(importedmodelskin, "resources/arm.fbx");
         modelSkinLoad(importedmodelskin, "resources/G.fbx");
         // modelSkinLoad(importedmodelskin, "resources/G_idle.fbx");
         // modelSkinLoad(importedmodelskin, "resources/G_combined.fbx");
-#endif
 
         // hkHashMapIterator_BoneInfo itboneinfomap = hkHashMapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
         // while (hkHashMapIterator_BoneInfo_next(&itboneinfomap)) {
@@ -524,15 +519,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         animationIdle = malloc(sizeof(Animation)); *animationIdle = (Animation) {0};
         animationPunch = malloc(sizeof(Animation)); *animationPunch = (Animation) {0};
         animationRun = malloc(sizeof(Animation)); *animationRun = (Animation) {0};
-#ifdef VAMP
-        *animationIdle = animationInitialize("resources/dancing_vampire.dae", importedmodelskin);
-#else
+
         // *animationIdle = animationInitialize("resources/arm.fbx", importedmodelskin);
         *animationIdle = animationInitialize("resources/G_idle.fbx", importedmodelskin);
         *animationPunch = animationInitialize("resources/G_punch.fbx", importedmodelskin);
         *animationRun = animationInitialize("resources/G_run.fbx", importedmodelskin);
         // *animationIdle = animationInitialize("resources/G_combined.fbx", importedmodelskin);
-#endif
 
         animator = malloc(sizeof(Animation));
         *animator = (Animator) {0};

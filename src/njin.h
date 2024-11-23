@@ -143,6 +143,23 @@ GameState gameStateAlloc(usize AllocCount) {
     return gamestate;
 }
 
+structdef(InputState) {
+    hkArray_bool attackcommandbuffer;
+};
+
+structdef(AnimState) {
+    hkArray_bool attackcommandbuffer; //[MaxEntityAllocCount] = {false};
+    hkArray_bool attackinflightbuffer; //[MaxEntityAllocCount] = {false};
+
+    hkArray_f32 attacktime; //[MaxEntityAllocCount] = {0.f};
+    hkArray_f32 attackreset; //[MaxEntityAllocCount] = {.5f};
+
+    hkArray_f32 animationtime; //[MaxEntityAllocCount] = {0.f};
+    hkArray_f32 animationreset; //[MaxEntityAllocCount] = {1.f};
+
+    hkArray_bool canmove; //[MaxEntityAllocCount] = {false};
+};
+
 structdef(DebugState) {
     hkArray_mat4s models;
     hkArray_u32 vaos;

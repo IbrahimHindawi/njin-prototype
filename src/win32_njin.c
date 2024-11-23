@@ -29,6 +29,7 @@
 // haikal@hkArray:u32:p
 // haikal@hkArray:i32:p
 // haikal@hkArray:i8:p
+// haikal@hkArray:bool:p
 // haikal@hkHashMap:BoneInfo:s
 
 #include <cglm/struct.h>
