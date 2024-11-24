@@ -156,18 +156,18 @@ enumdef(State) {
 };
 
 structdef(ActionState) {
-    hkArray_bool attackcommandbuffer; // {false}
-    hkArray_bool attackinflightbuffer; // {false}
+    hkArray_bool actionstimulus; // {false}
+    hkArray_bool actioninflight; // {false}
 
-    hkArray_f32 attacktime; // {0.f}
-    hkArray_f32 attackreset; // {.5f}
+    hkArray_f32 actiontime; // {0.f}
+    hkArray_f32 actionreset; // {.5f}
 
     hkArray_f32 animationtime; // {0.f}
     hkArray_f32 animationreset; // {1.f}
 
     hkArray_bool canmove; // {false}
 
-    hkArray_i32 animstateinitialized; // {idle}
+    hkArray_State animstateinitialized; // {idle}
     hkArray_State animstates; // {idle}
 };
 
