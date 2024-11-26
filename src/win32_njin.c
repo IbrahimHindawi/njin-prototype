@@ -31,6 +31,7 @@
 // haikal@hkArray:VertexSkin:s
 // haikal@hkArray:Mesh:s
 // haikal@hkArray:MeshSkin:s
+// haikal@hkArray:Animator:s
 // haikal@hkHashMap:BoneInfo:s
 
 #include <cglm/struct.h>

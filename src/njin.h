@@ -156,20 +156,43 @@ enumdef(State) {
 };
 
 structdef(ActionState) {
-    hkArray_bool actionstimulus; // {false}
-    hkArray_bool actioninflight; // {false}
+    hkArray_bool actionactuated;
+    hkArray_bool actionstimulus;
+    hkArray_bool actioninflight;
 
-    hkArray_f32 actiontime; // {0.f}
-    hkArray_f32 actionreset; // {.5f}
+    hkArray_f32 actiontime;
+    hkArray_f32 actionreset;
 
-    hkArray_f32 animationtime; // {0.f}
-    hkArray_f32 animationreset; // {1.f}
+    hkArray_f32 animationtime;
+    hkArray_f32 animationreset;
 
-    hkArray_bool canmove; // {false}
+    hkArray_bool canmove;
 
-    hkArray_State animstateinitialized; // {idle}
-    hkArray_State animstates; // {idle}
+    hkArray_State animstateinitialized;
+    hkArray_State animstates;
+    hkArray_Animator animators;
 };
+
+ActionState actionStateAlloc(usize alloccount) {
+    ActionState actionstate = {
+        .actionactuated = hkArray_bool_create(alloccount),
+        .actionstimulus = hkArray_bool_create(alloccount),
+        .actioninflight = hkArray_bool_create(alloccount),
+
+        .actiontime = hkArray_f32_create(alloccount),
+        .actionreset = hkArray_f32_create(alloccount),
+
+        .animationtime = hkArray_f32_create(alloccount),
+        .animationreset = hkArray_f32_create(alloccount),
+
+        .canmove = hkArray_bool_create(alloccount),
+
+        .animstateinitialized = hkArray_State_create(alloccount),
+        .animstates = hkArray_State_create(alloccount),
+        .animators = hkArray_Animator_create(alloccount),
+    };
+    return actionstate;
+}
 
 structdef(DebugState) {
     hkArray_mat4s models;
@@ -240,6 +263,7 @@ structdef(DynamicArchetype) {
     GfxState gfx_state;
     AttribState attrib_state;
     DebugState dbg_state;
+    ActionState actionstate;
     // AiState *ai_state;
 };
 
@@ -250,6 +274,7 @@ DynamicArchetype *dynamicArchetypeAlloc(usize AllocCount) {
     dynamic_archetype->gfx_state = gfxStateAlloc(AllocCount);
     dynamic_archetype->attrib_state = attribStateAlloc(AllocCount);
     dynamic_archetype->dbg_state = debugStateAlloc(AllocCount);
+    dynamic_archetype->actionstate = actionStateAlloc(AllocCount);
     return dynamic_archetype;
 }
 
