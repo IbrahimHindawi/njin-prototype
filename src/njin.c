@@ -29,8 +29,10 @@ void logClear() {
     // printf("\033[0J");  // Clear from cursor to end of screen
 }
 
+// timing
+u64 now, after;
 #define timingStart() now = GetTickCount64();
-#define timingEnd(message) after = GetTickCount64(); printf("njin::Loaded " #message " in: %f seconds.\n", (f32)(after - now) / 1000.f);
+#define timingEnd(message) after = GetTickCount64(); printf("njin::Loaded " #message " in: %f seconds.\n", cast(f32, (after - now) / 1000.f));
 
 
 //---------------------------------------------------------------------------------------------------
@@ -471,9 +473,6 @@ Animation *animationRun;
 // 
 // State animstateinitialized[MaxEntityAllocCount] = {idle};
 // State animstates[MaxEntityAllocCount] = {idle};
-
-// timing
-u64 now, after;
 
 #define ground_place_at(entityid, posx, posy, posz) \
     entityid = entityDataAdd(&ground_archetype->entitydata); \
