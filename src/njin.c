@@ -1011,6 +1011,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     log("attacktime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
     log("attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
     log("animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
+    dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy02] = true;
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         // $statmachineinputs
         f32 speed = glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[i]);
@@ -1079,7 +1080,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
                     }
 
                     dynamic_archetype->actionstate.actiontime.data[i] += game_clocks.DeltaTime / dynamic_archetype->entitydata.MaxEntityCount;
-                    if (dynamic_archetype->actionstate.actiontime.data[i] >= dynamic_archetype->actionstate.actionreset.data[i] && dynamic_archetype->actionstate.actionactuated.data[i] == false) {
+                    if ((dynamic_archetype->actionstate.actiontime.data[i] >= dynamic_archetype->actionstate.actionreset.data[i]) && dynamic_archetype->actionstate.actionactuated.data[i] == false) {
                         if (isFacing(&dynamic_archetype->gamestate, i, j)) {
                             dynamic_archetype->attribstate.health.data[j] -= dynamic_archetype->attribstate.damage.data[i];
                             dynamic_archetype->attribstate.health.data[j] = glm_clamp(dynamic_archetype->attribstate.health.data[j], 0.f, 100.f);
