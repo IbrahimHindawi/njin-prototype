@@ -76,11 +76,11 @@ structdef(AttribState) {
     hkArray_i8 alive;
 };
 
-AttribState attribStateAlloc(usize AllocCount) {
+AttribState attribStateAlloc(usize alloccount) {
     return (AttribState) {
-        .health = hkArray_f32_create(AllocCount),
-        .damage = hkArray_f32_create(AllocCount),
-        .alive = hkArray_i8_create(AllocCount),
+        .health = hkArray_f32_create(alloccount),
+        .damage = hkArray_f32_create(alloccount),
+        .alive = hkArray_i8_create(alloccount),
     };
 }
 
@@ -96,16 +96,16 @@ structdef(GfxState) {
     hkArray_u32 textures;
 };
 
-GfxState gfxStateAlloc(usize AllocCount) {
+GfxState gfxStateAlloc(usize alloccount) {
     GfxState gfxstate = {
-        .models = hkArray_mat4s_create(AllocCount),
-        .positions = hkArray_vec3s_create(AllocCount),
-        .rotations = hkArray_vec3s_create(AllocCount),
-        .scales = hkArray_vec3s_create(AllocCount),
-        .vaos = hkArray_u32_create(AllocCount),
-        .idxcounts = hkArray_u32_create(AllocCount),
-        .shaderPrograms = hkArray_u32_create(AllocCount),
-        .textures = hkArray_u32_create(AllocCount),
+        .models = hkArray_mat4s_create(alloccount),
+        .positions = hkArray_vec3s_create(alloccount),
+        .rotations = hkArray_vec3s_create(alloccount),
+        .scales = hkArray_vec3s_create(alloccount),
+        .vaos = hkArray_u32_create(alloccount),
+        .idxcounts = hkArray_u32_create(alloccount),
+        .shaderPrograms = hkArray_u32_create(alloccount),
+        .textures = hkArray_u32_create(alloccount),
     };
     return gfxstate;
 }
@@ -122,6 +122,29 @@ i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s ro
     return entityid;
 }
 
+structdef(GfxSkinState) {
+    hkArray_ModelSkin modelskins;
+    hkArray_mat4s models;
+    hkArray_vec3s positions;
+    hkArray_vec3s rotations;
+    hkArray_vec3s scales;
+    hkArray_u32 shaderPrograms;
+    hkArray_u32 textures;
+};
+
+GfxSkinState gfxSkinStateAlloc(usize alloccount) {
+    GfxSkinState gfxskinstate = {
+        .modelskins = hkArray_ModelSkin_create(alloccount),
+        .models = hkArray_mat4s_create(alloccount),
+        .positions = hkArray_vec3s_create(alloccount),
+        .rotations = hkArray_vec3s_create(alloccount),
+        .scales = hkArray_vec3s_create(alloccount),
+        .shaderPrograms = hkArray_u32_create(alloccount),
+        .textures = hkArray_u32_create(alloccount),
+    };
+    return gfxskinstate;
+}
+
 structdef(GameState) {
     hkArray_vec3s positions;
     hkArray_vec3s velocities;
@@ -131,14 +154,14 @@ structdef(GameState) {
     hkArray_u32 shapes;
 };
 
-GameState gameStateAlloc(usize AllocCount) {
+GameState gameStateAlloc(usize alloccount) {
     GameState gamestate = {
-        .positions = hkArray_vec3s_create(AllocCount), 
-        .velocities = hkArray_vec3s_create(AllocCount), 
-        .rotations = hkArray_vec3s_create(AllocCount),
-        .scales = hkArray_vec3s_create(AllocCount),
-        .speeds = hkArray_f32_create(AllocCount),
-        .shapes = hkArray_u32_create(AllocCount),
+        .positions = hkArray_vec3s_create(alloccount), 
+        .velocities = hkArray_vec3s_create(alloccount), 
+        .rotations = hkArray_vec3s_create(alloccount),
+        .scales = hkArray_vec3s_create(alloccount),
+        .speeds = hkArray_f32_create(alloccount),
+        .shapes = hkArray_u32_create(alloccount),
     };
     return gamestate;
 }
@@ -202,13 +225,13 @@ structdef(DebugState) {
     hkArray_u32 textures;
 };
 
-DebugState debugStateAlloc(usize AllocCount) {
+DebugState debugStateAlloc(usize alloccount) {
     DebugState debugstate = {
-        .models = hkArray_mat4s_create(AllocCount),
-        .vaos = hkArray_u32_create(AllocCount),
-        .idxcounts = hkArray_u32_create(AllocCount),
-        .shaderPrograms = hkArray_u32_create(AllocCount),
-        .textures = hkArray_u32_create(AllocCount),
+        .models = hkArray_mat4s_create(alloccount),
+        .vaos = hkArray_u32_create(alloccount),
+        .idxcounts = hkArray_u32_create(alloccount),
+        .shaderPrograms = hkArray_u32_create(alloccount),
+        .textures = hkArray_u32_create(alloccount),
     };
     return debugstate;
 }
@@ -221,10 +244,10 @@ structdef(GroundArchetype) {
     GfxState gfxstate;
 };
 
-GroundArchetype *groundArchetypeAlloc(usize AllocCount) {
+GroundArchetype *groundArchetypeAlloc(usize alloccount) {
     GroundArchetype *ground_archetype = malloc(sizeof(GroundArchetype));
     ground_archetype->entitydata.MaxEntityCount = 0;
-    ground_archetype->gfxstate = gfxStateAlloc(AllocCount);
+    ground_archetype->gfxstate = gfxStateAlloc(alloccount);
     return ground_archetype;
 }
 
@@ -233,10 +256,10 @@ structdef(LightArchetype) {
     GfxState gfxstate;
 };
 
-LightArchetype *lightArchetypeAlloc(usize AllocCount) {
+LightArchetype *lightArchetypeAlloc(usize alloccount) {
     LightArchetype *light_archetype = malloc(sizeof(LightArchetype));
     light_archetype->entitydata.MaxEntityCount = 0;
-    light_archetype->gfxstate = gfxStateAlloc(AllocCount);
+    light_archetype->gfxstate = gfxStateAlloc(alloccount);
     return light_archetype;
 }
 
@@ -248,33 +271,34 @@ structdef(StaticArchetype) {
     DebugState dbgstate;
 };
 
-StaticArchetype *staticArchetypeAlloc(usize AllocCount) {
+StaticArchetype *staticArchetypeAlloc(usize alloccount) {
     StaticArchetype *static_archetype = malloc(sizeof(StaticArchetype));
     static_archetype->entitydata.MaxEntityCount = 0;
-    static_archetype->gamestate = gameStateAlloc(AllocCount);
-    static_archetype->gfxstate = gfxStateAlloc(AllocCount);
-    static_archetype->dbgstate = debugStateAlloc(AllocCount);
+    static_archetype->gamestate = gameStateAlloc(alloccount);
+    static_archetype->gfxstate = gfxStateAlloc(alloccount);
+    static_archetype->dbgstate = debugStateAlloc(alloccount);
     return static_archetype;
 }
 
 structdef(DynamicArchetype) {
     EntityData entitydata;
     GameState gamestate;
-    GfxState gfxstate;
+    // GfxState gfxstate;
+    GfxSkinState gfxskinstate;
     AttribState attribstate;
     DebugState dbgstate;
     ActionState actionstate;
     // AiState *ai_state;
 };
 
-DynamicArchetype *dynamicArchetypeAlloc(usize AllocCount) {
+DynamicArchetype *dynamicArchetypeAlloc(usize alloccount) {
     DynamicArchetype *dynamic_archetype = malloc(sizeof(DynamicArchetype));
     dynamic_archetype->entitydata.MaxEntityCount = 0;
-    dynamic_archetype->gamestate = gameStateAlloc(AllocCount);
-    dynamic_archetype->gfxstate = gfxStateAlloc(AllocCount);
-    dynamic_archetype->attribstate = attribStateAlloc(AllocCount);
-    dynamic_archetype->dbgstate = debugStateAlloc(AllocCount);
-    dynamic_archetype->actionstate = actionStateAlloc(AllocCount);
+    dynamic_archetype->gamestate = gameStateAlloc(alloccount);
+    dynamic_archetype->gfxskinstate = gfxSkinStateAlloc(alloccount);
+    dynamic_archetype->attribstate = attribStateAlloc(alloccount);
+    dynamic_archetype->dbgstate = debugStateAlloc(alloccount);
+    dynamic_archetype->actionstate = actionStateAlloc(alloccount);
     return dynamic_archetype;
 }
 

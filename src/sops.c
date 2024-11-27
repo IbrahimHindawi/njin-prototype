@@ -300,7 +300,7 @@ void modelSkinLoad(ModelSkin *model, char *path) {
     int pathlastslashpos = binstrr(cstr2bstr(path), cstr2bstr(path)->slen, cstr2bstr("/"));
     bconcat(result, bmidstr(cstr2bstr(path), 0, pathlastslashpos));
     model->directory = bstr2cstr(result, '\0');
-    printf("njin::assimp::model->directory::'%s'\n", model->directory);
+    printf("njin::assimp::model->directory = '%s'\n", model->directory);
     bdestroy(result);
     modelSkinProcessNode(model, scene->mRootNode, scene);
 }
