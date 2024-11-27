@@ -61,9 +61,9 @@ structdef(EntityData) {
     i32 MaxEntityCount;
 };
 
-i32 entityDataAdd(EntityData *entity_data) {
-    i32 old = entity_data->MaxEntityCount;
-    entity_data->MaxEntityCount += 1;
+i32 entityDataAdd(EntityData *entitydata) {
+    i32 old = entitydata->MaxEntityCount;
+    entitydata->MaxEntityCount += 1;
     return old;
 }
 
@@ -110,15 +110,15 @@ GfxState gfxStateAlloc(usize AllocCount) {
     return gfxstate;
 }
 
-i32 gfxStateInit(EntityData *entity_data, GfxState *gfx_state, vec3s pos, vec3s rot, vec3s scale, i32 mesh, i32 shader, i32 tex) {
-    i32 entityid = entityDataAdd(entity_data);
-    gfx_state->vaos.data[entityid] = MeshDataArray[mesh].vao;
-    gfx_state->idxcounts.data[entityid] = MeshDataArray[mesh].indices_count;
-    gfx_state->shaderPrograms.data[entityid] = ShaderDataArray[shader];
-    gfx_state->textures.data[entityid] = TexDataArray[tex];
-    gfx_state->positions.data[entityid] = pos; 
-    gfx_state->rotations.data[entityid] = rot; 
-    gfx_state->scales.data[entityid] = scale; 
+i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, i32 mesh, i32 shader, i32 tex) {
+    i32 entityid = entityDataAdd(entitydata);
+    gfxstate->vaos.data[entityid] = MeshDataArray[mesh].vao;
+    gfxstate->idxcounts.data[entityid] = MeshDataArray[mesh].indices_count;
+    gfxstate->shaderPrograms.data[entityid] = ShaderDataArray[shader];
+    gfxstate->textures.data[entityid] = TexDataArray[tex];
+    gfxstate->positions.data[entityid] = pos; 
+    gfxstate->rotations.data[entityid] = rot; 
+    gfxstate->scales.data[entityid] = scale; 
     return entityid;
 }
 
@@ -217,63 +217,63 @@ DebugState debugStateAlloc(usize AllocCount) {
 // archetypes
 // -------------------------------------------------------------------------
 structdef(GroundArchetype) {
-    EntityData entity_data;
-    GfxState gfx_state;
+    EntityData entitydata;
+    GfxState gfxstate;
 };
 
 GroundArchetype *groundArchetypeAlloc(usize AllocCount) {
     GroundArchetype *ground_archetype = malloc(sizeof(GroundArchetype));
-    ground_archetype->entity_data.MaxEntityCount = 0;
-    ground_archetype->gfx_state = gfxStateAlloc(AllocCount);
+    ground_archetype->entitydata.MaxEntityCount = 0;
+    ground_archetype->gfxstate = gfxStateAlloc(AllocCount);
     return ground_archetype;
 }
 
 structdef(LightArchetype) {
-    EntityData entity_data;
-    GfxState gfx_state;
+    EntityData entitydata;
+    GfxState gfxstate;
 };
 
 LightArchetype *lightArchetypeAlloc(usize AllocCount) {
     LightArchetype *light_archetype = malloc(sizeof(LightArchetype));
-    light_archetype->entity_data.MaxEntityCount = 0;
-    light_archetype->gfx_state = gfxStateAlloc(AllocCount);
+    light_archetype->entitydata.MaxEntityCount = 0;
+    light_archetype->gfxstate = gfxStateAlloc(AllocCount);
     return light_archetype;
 }
 
 
 structdef(StaticArchetype) {
-    EntityData entity_data;
-    GameState game_state;
-    GfxState gfx_state;
-    DebugState dbg_state;
+    EntityData entitydata;
+    GameState gamestate;
+    GfxState gfxstate;
+    DebugState dbgstate;
 };
 
 StaticArchetype *staticArchetypeAlloc(usize AllocCount) {
     StaticArchetype *static_archetype = malloc(sizeof(StaticArchetype));
-    static_archetype->entity_data.MaxEntityCount = 0;
-    static_archetype->game_state = gameStateAlloc(AllocCount);
-    static_archetype->gfx_state = gfxStateAlloc(AllocCount);
-    static_archetype->dbg_state = debugStateAlloc(AllocCount);
+    static_archetype->entitydata.MaxEntityCount = 0;
+    static_archetype->gamestate = gameStateAlloc(AllocCount);
+    static_archetype->gfxstate = gfxStateAlloc(AllocCount);
+    static_archetype->dbgstate = debugStateAlloc(AllocCount);
     return static_archetype;
 }
 
 structdef(DynamicArchetype) {
-    EntityData entity_data;
-    GameState game_state;
-    GfxState gfx_state;
-    AttribState attrib_state;
-    DebugState dbg_state;
+    EntityData entitydata;
+    GameState gamestate;
+    GfxState gfxstate;
+    AttribState attribstate;
+    DebugState dbgstate;
     ActionState actionstate;
     // AiState *ai_state;
 };
 
 DynamicArchetype *dynamicArchetypeAlloc(usize AllocCount) {
     DynamicArchetype *dynamic_archetype = malloc(sizeof(DynamicArchetype));
-    dynamic_archetype->entity_data.MaxEntityCount = 0;
-    dynamic_archetype->game_state = gameStateAlloc(AllocCount);
-    dynamic_archetype->gfx_state = gfxStateAlloc(AllocCount);
-    dynamic_archetype->attrib_state = attribStateAlloc(AllocCount);
-    dynamic_archetype->dbg_state = debugStateAlloc(AllocCount);
+    dynamic_archetype->entitydata.MaxEntityCount = 0;
+    dynamic_archetype->gamestate = gameStateAlloc(AllocCount);
+    dynamic_archetype->gfxstate = gfxStateAlloc(AllocCount);
+    dynamic_archetype->attribstate = attribStateAlloc(AllocCount);
+    dynamic_archetype->dbgstate = debugStateAlloc(AllocCount);
     dynamic_archetype->actionstate = actionStateAlloc(AllocCount);
     return dynamic_archetype;
 }
