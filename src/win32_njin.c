@@ -298,15 +298,15 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
     wglMakeCurrent(hdc, hglrc);
 
     if (!gladLoadGL()) {
-        printf("Could not initialize GLAD \n");
+        printf("njin::OpenGL::Could not initialize GLAD \n");
     }
     else {
-        printf("Version: %d.%d\n", GLVersion.major, GLVersion.minor);
+        printf("njin::OpenGL::Version: %d.%d\n", GLVersion.major, GLVersion.minor);
     }
-    printf("Vendor: %s\n", (const char*)glGetString(GL_VENDOR));
-    printf("Renderer: %s\n", (const char*)glGetString(GL_RENDERER));
+    printf("njin::OpenGL::Vendor: %s\n", (const char*)glGetString(GL_VENDOR));
+    printf("njin::OpenGL::Renderer: %s\n", (const char*)glGetString(GL_RENDERER));
     // printf("Version: %s\n", (const char*)glGetString(GL_VERSION));
-    printf("Shading Language: %s\n", (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION));
+    printf("njin::OpenGL::Shading Language: %s\n", (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION));
 
 
     PFNWGLGETEXTENSIONSSTRINGEXTPROC _wglGetExtensionsStringEXT = (PFNWGLGETEXTENSIONSSTRINGEXTPROC)wglGetProcAddress("wglGetExtensionsStringEXT");
@@ -316,10 +316,10 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
         PFNWGLSWAPINTERVALEXTPROC wglSwapInternalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
         PFNWGLGETSWAPINTERVALEXTPROC wglGetSwapIntervalEXT = (PFNWGLGETSWAPINTERVALEXTPROC)wglGetProcAddress("wglGetSwapIntervalEXT");
         if (wglSwapInternalEXT(1)) {
-            printf("VSync enabled \n");
+            printf("njin::OpenGL::VSync enabled \n");
         }
         else {
-            printf("Could not enable VSync");
+            printf("njin::OpenGL::Could not enable VSync");
         }
     }
     else {
@@ -329,7 +329,7 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
     int flags;
     glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
     if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
-        printf("GL Debug Mode Enabled!\n");
+        printf("njin::OpenGL::Debug Mode Enabled!\n");
         glEnable(GL_DEBUG_OUTPUT);
         glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
         glDebugMessageCallback(glDebugOutput, NULL);

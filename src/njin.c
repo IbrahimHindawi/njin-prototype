@@ -29,6 +29,10 @@ void logClear() {
     // printf("\033[0J");  // Clear from cursor to end of screen
 }
 
+#define timingStart() now = GetTickCount64();
+#define timingEnd(message) after = GetTickCount64(); printf("njin::Loaded " #message " in: %f seconds.\n", (f32)(after - now) / 1000.f);
+
+
 //---------------------------------------------------------------------------------------------------
 // physics
 //---------------------------------------------------------------------------------------------------
@@ -468,6 +472,9 @@ Animation *animationRun;
 // State animstateinitialized[MaxEntityAllocCount] = {idle};
 // State animstates[MaxEntityAllocCount] = {idle};
 
+// timing
+u64 now, after;
+
 #define ground_place_at(entityid, posx, posy, posz) \
     entityid = entityDataAdd(&ground_archetype->entitydata); \
     ground_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; \
@@ -487,15 +494,19 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         importedmodel = malloc(sizeof(Model));
         // memset(importedmodel, 0, sizeof(Model));
         *importedmodel = (Model) {0};
+        timingStart();
         modelLoad(importedmodel, "resources/squab.fbx");
         for (i32 i = 0; i < importedmodel->meshes.length; ++i) {
             meshSetupRender(&importedmodel->meshes.data[i]);
         }
+        timingEnd("squab.fbx");
 
+        timingStart();
         importedmodelskin = malloc(sizeof(ModelSkin));
         *importedmodelskin = (ModelSkin) {0};
         // modelSkinLoad(importedmodelskin, "resources/arm.fbx");
         modelSkinLoad(importedmodelskin, "resources/G.fbx");
+        timingEnd("G.fbx");
         // modelSkinLoad(importedmodelskin, "resources/G_idle.fbx");
         // modelSkinLoad(importedmodelskin, "resources/G_combined.fbx");
 
@@ -546,8 +557,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         //     MeshVAOGen(&MeshVAOArray[resource_mesh_wall], &MeshDataArray[resource_mesh_wall]);
         // }
 
-        // u64 now, after;
-        // now = GetTickCount64();
+        timingStart();
         textureCreate(&TexDataArray[resource_tex_CragColor], "resources/CragColor.jpg");
         textureCreate(&TexDataArray[resource_tex_CragColor2], "resources/CragColor2.jpg");
         textureCreate(&TexDataArray[resource_tex_CragSpec], "resources/CragSpec.jpg");
@@ -565,8 +575,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
         textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
-        // after = GetTickCount64();
-        // printf("njin::Created textures in :%f seconds.\n ", (f32)(after - now) / 1000.f);
+        timingEnd("textures");
 
         shaderCreate(&ShaderDataArray[resource_shader_unlit], "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_light], "resources/light.vert.glsl", "resources/light.frag.glsl");
