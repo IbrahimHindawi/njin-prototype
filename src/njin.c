@@ -611,6 +611,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->actionstate.canmove.data[i] = true;
         }
 
+        f32 punchDuration = animationPunch->duration / 60.f;
         // hero
         EntityHero = entityDataAdd(&dynamic_archetype->entitydata);
             dynamic_archetype->gamestate.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
@@ -634,9 +635,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = false;
             dynamic_archetype->actionstate.actioninflight.data[EntityHero] = false;
             dynamic_archetype->actionstate.actiontime.data[EntityHero] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityHero] = 0.5;
+            dynamic_archetype->actionstate.actionreset.data[EntityHero] = punchDuration * .5f;
             dynamic_archetype->actionstate.animationtime.data[EntityHero] = 0.f;
-            dynamic_archetype->actionstate.animationreset.data[EntityHero] = 1.f;
+            dynamic_archetype->actionstate.animationreset.data[EntityHero] = punchDuration;
             dynamic_archetype->actionstate.canmove.data[EntityHero] = false;
             dynamic_archetype->actionstate.animstateinitialized.data[EntityHero] = idle;
             dynamic_archetype->actionstate.animstates.data[EntityHero] = idle;
@@ -665,13 +666,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy00] = false;
             dynamic_archetype->actionstate.actioninflight.data[EntityEnemy00] = false;
             dynamic_archetype->actionstate.actiontime.data[EntityEnemy00] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityEnemy00] = 0.5;
+            dynamic_archetype->actionstate.actionreset.data[EntityEnemy00] = punchDuration * .5f;
             dynamic_archetype->actionstate.animationtime.data[EntityEnemy00] = 0.f;
-            dynamic_archetype->actionstate.animationreset.data[EntityEnemy00] = 1.f;
+            dynamic_archetype->actionstate.animationreset.data[EntityEnemy00] = punchDuration;
             dynamic_archetype->actionstate.canmove.data[EntityEnemy00] = false;
             dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy00] = idle;
             dynamic_archetype->actionstate.animstates.data[EntityEnemy00] = idle;
             dynamic_archetype->actionstate.animators.data[EntityEnemy00] = animatorInitialize(animationIdle);
+            // printf("Animation Duration = %f\n", animationPunch->duration);
 
         EntityEnemy01 = entityDataAdd(&dynamic_archetype->entitydata);
             dynamic_archetype->gamestate.positions.data[EntityEnemy01] = (vec3s){4.f, 0.f, 4.f};
@@ -696,9 +698,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy01] = false;
             dynamic_archetype->actionstate.actioninflight.data[EntityEnemy01] = false;
             dynamic_archetype->actionstate.actiontime.data[EntityEnemy01] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityEnemy01] = 0.5;
+            dynamic_archetype->actionstate.actionreset.data[EntityEnemy01] = punchDuration * .5f;
             dynamic_archetype->actionstate.animationtime.data[EntityEnemy01] = 0.f;
-            dynamic_archetype->actionstate.animationreset.data[EntityEnemy01] = 1.f;
+            dynamic_archetype->actionstate.animationreset.data[EntityEnemy01] = punchDuration;
             dynamic_archetype->actionstate.canmove.data[EntityEnemy01] = false;
             dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy01] = idle;
             dynamic_archetype->actionstate.animstates.data[EntityEnemy01] = idle;
@@ -727,9 +729,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy02] = false;
             dynamic_archetype->actionstate.actioninflight.data[EntityEnemy02] = false;
             dynamic_archetype->actionstate.actiontime.data[EntityEnemy02] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityEnemy02] = 0.666f;
+            dynamic_archetype->actionstate.actionreset.data[EntityEnemy02] = punchDuration * .5f;
             dynamic_archetype->actionstate.animationtime.data[EntityEnemy02] = 0.f;
-            dynamic_archetype->actionstate.animationreset.data[EntityEnemy02] = 1.f;
+            dynamic_archetype->actionstate.animationreset.data[EntityEnemy02] = punchDuration;
             dynamic_archetype->actionstate.canmove.data[EntityEnemy02] = false;
             dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy02] = idle;
             dynamic_archetype->actionstate.animstates.data[EntityEnemy02] = idle;
