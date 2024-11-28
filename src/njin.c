@@ -406,7 +406,7 @@ i32 EntityLight3;
 //// }
 
 // is a facing b?
-bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b) {
+bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range) {
     vec3s pos_hero = gamestate->positions.data[entity_a];
     // log("hero {%f, %f, %f}", pos_hero.x, pos_hero.y, pos_hero.z);
     vec3s pos_enemy = gamestate->positions.data[entity_b];
@@ -420,7 +420,7 @@ bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b) {
     f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
     // BUG: conditional logging makes this problematic yikes!
     // log("dot = %f", dot);
-    return dist < 3.f && dot > .75f ? 1 : 0;
+    return dist < range && dot > .75f ? true : false;
     // printf("can_attack = %d\n", can_attack);
     // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
 }
@@ -626,7 +626,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_light];
             dynamic_archetype->gfxskinstate.textures.data[EntityHero] = TexDataArray[resource_tex_GanfaulDiff];
 
-            dynamic_archetype->attribstate.health.data[EntityHero] = 100.f;
+            dynamic_archetype->attribstate.health.data[EntityHero] = 100000.f;
             dynamic_archetype->attribstate.damage.data[EntityHero] = 34.f;
             dynamic_archetype->attribstate.alive.data[EntityHero] = true;
 
@@ -634,7 +634,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = false;
             dynamic_archetype->actionstate.actioninflight.data[EntityHero] = false;
             dynamic_archetype->actionstate.actiontime.data[EntityHero] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityHero] = 0.666f;
+            dynamic_archetype->actionstate.actionreset.data[EntityHero] = 0.5;
             dynamic_archetype->actionstate.animationtime.data[EntityHero] = 0.f;
             dynamic_archetype->actionstate.animationreset.data[EntityHero] = 1.f;
             dynamic_archetype->actionstate.canmove.data[EntityHero] = false;
@@ -665,7 +665,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy00] = false;
             dynamic_archetype->actionstate.actioninflight.data[EntityEnemy00] = false;
             dynamic_archetype->actionstate.actiontime.data[EntityEnemy00] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityEnemy00] = 0.666f;
+            dynamic_archetype->actionstate.actionreset.data[EntityEnemy00] = 0.5;
             dynamic_archetype->actionstate.animationtime.data[EntityEnemy00] = 0.f;
             dynamic_archetype->actionstate.animationreset.data[EntityEnemy00] = 1.f;
             dynamic_archetype->actionstate.canmove.data[EntityEnemy00] = false;
@@ -688,7 +688,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy01] = ShaderDataArray[resource_shader_light];
             dynamic_archetype->gfxskinstate.textures.data[EntityEnemy01] = TexDataArray[resource_tex_CragColor2];
 
-            dynamic_archetype->attribstate.health.data[EntityEnemy01] = 100.f;
+            dynamic_archetype->attribstate.health.data[EntityEnemy01] = 100000.f;
             dynamic_archetype->attribstate.damage.data[EntityEnemy01] = 10.f;
             dynamic_archetype->attribstate.alive.data[EntityEnemy01] = true;
 
@@ -696,7 +696,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy01] = false;
             dynamic_archetype->actionstate.actioninflight.data[EntityEnemy01] = false;
             dynamic_archetype->actionstate.actiontime.data[EntityEnemy01] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityEnemy01] = 0.666f;
+            dynamic_archetype->actionstate.actionreset.data[EntityEnemy01] = 0.5;
             dynamic_archetype->actionstate.animationtime.data[EntityEnemy01] = 0.f;
             dynamic_archetype->actionstate.animationreset.data[EntityEnemy01] = 1.f;
             dynamic_archetype->actionstate.canmove.data[EntityEnemy01] = false;
@@ -1010,6 +1010,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     log("attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
     log("attacktime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
     log("attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
+    log("attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
     log("animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
     dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy02] = true;
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
@@ -1063,36 +1064,46 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         }
 
     }
-    // attributes
-    // log("attacktime[EntityHero] >= attackreset[EntityHero]  = %d", attacktime[EntityHero] >= attackreset[EntityHero]);
+
+    // advance timers
+    for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
+        if (dynamic_archetype->actionstate.actioninflight.data[i] == true) {
+            dynamic_archetype->actionstate.animationtime.data[i] += game_clocks.DeltaTime;
+            dynamic_archetype->actionstate.actiontime.data[i] += game_clocks.DeltaTime;
+        }
+    }
+
+    // damage
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         for (int j = 0; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
             if (i != j) {
-                if (dynamic_archetype->actionstate.actioninflight.data[i] == true) {
-                    // lock attack buffer on till attack animation duration has elapsed
-                    dynamic_archetype->actionstate.animationtime.data[i] += game_clocks.DeltaTime / dynamic_archetype->entitydata.MaxEntityCount;
-                    if (dynamic_archetype->actionstate.animationtime.data[i] >= dynamic_archetype->actionstate.animationreset.data[i]) {
-                        dynamic_archetype->actionstate.actioninflight.data[i] = false;
-                        dynamic_archetype->actionstate.animationtime.data[i] = 0.f;
+                // log("{%d, %d}, isfacing: %d", i, j, isFacing(&dynamic_archetype->gamestate, i, j, 3.f));
+                //  && dynamic_archetype->actionstate.animationtime.data[i] < dynamic_archetype->actionstate.actionreset.data[i] + 0.1f
+                // if (dynamic_archetype->actionstate.actionactuated.data[i] == false) { }
+                if (isFacing(&dynamic_archetype->gamestate, i, j, 3.f) && 
+                    dynamic_archetype->actionstate.actiontime.data[i] >= dynamic_archetype->actionstate.actionreset.data[i] && 
+                    dynamic_archetype->actionstate.actionactuated.data[i] == false) {
 
-                        dynamic_archetype->actionstate.actionactuated.data[i] = false;
-                        dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
-                    }
-
-                    dynamic_archetype->actionstate.actiontime.data[i] += game_clocks.DeltaTime / dynamic_archetype->entitydata.MaxEntityCount;
-                    if ((dynamic_archetype->actionstate.actiontime.data[i] >= dynamic_archetype->actionstate.actionreset.data[i]) && dynamic_archetype->actionstate.actionactuated.data[i] == false) {
-                        if (isFacing(&dynamic_archetype->gamestate, i, j)) {
-                            dynamic_archetype->attribstate.health.data[j] -= dynamic_archetype->attribstate.damage.data[i];
-                            dynamic_archetype->attribstate.health.data[j] = glm_clamp(dynamic_archetype->attribstate.health.data[j], 0.f, 100.f);
-                        }
-                        dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
-                        dynamic_archetype->actionstate.actionactuated.data[i] = true;
-                    }
-                } else {
-                    dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
-                    dynamic_archetype->actionstate.actionactuated.data[i] = false;
+                    dynamic_archetype->actionstate.actionactuated.data[i] = true;
+                    // do damage
+                    dynamic_archetype->attribstate.health.data[j] -= dynamic_archetype->attribstate.damage.data[i];
+                    dynamic_archetype->attribstate.health.data[j] = glm_clamp(dynamic_archetype->attribstate.health.data[j], 0.f, 100000.f);
                 }
             }
+        }
+    }
+
+    // reset
+    for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
+        if (dynamic_archetype->actionstate.animationtime.data[i] >= dynamic_archetype->actionstate.animationreset.data[i]) {
+            dynamic_archetype->actionstate.animationtime.data[i] = 0.f;
+            dynamic_archetype->actionstate.actioninflight.data[i] = false;
+            dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
+            dynamic_archetype->actionstate.actionactuated.data[i] = false;
+        }
+        if ((dynamic_archetype->actionstate.actiontime.data[i] >= dynamic_archetype->actionstate.actionreset.data[i])) {
+            dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
+            // dynamic_archetype->actionstate.actionactuated.data[i] = false;
         }
     }
 
