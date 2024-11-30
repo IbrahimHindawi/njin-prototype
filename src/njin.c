@@ -1012,13 +1012,44 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     //--------------------------------------------------------------------------------------------------- 
     // update
     //--------------------------------------------------------------------------------------------------- 
+    // ai
+    //// // result = amplitude * sin(period * (x + phase)) + vertical
+    //// f32 period = (2.f * Pi) / 8;
+    //// f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->gamestate.speeds.data[EntityEnemy00] * game_clocks.DeltaTime;
+    //// dynamic_archetype->gamestate.velocities.data[EntityEnemy00].x = result;
+    //// // printf("result = %f\n", result);
+    //// // printf("timeel= %llu\n", game_clocks.TimeElapsed);
+    //// // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->gamestate.velocities.data[EntityHero].x, gamestate->velocities.data[EntityHero].y, gamestate->velocities.data[EntityHero].z);
+    //// // rot += 0.1f;
+    //// static f32 val;
+    //// val += 1.0f;
+    //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy00].x = glm_rad(val);
+    //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy00].y = glm_rad(val);
+    //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy00].z = glm_rad(val);
+
+    vec3s heropos = dynamic_archetype->gamestate.positions.data[EntityHero];
+    for (i32 i = 1; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
+        vec3s enemypos = dynamic_archetype->gamestate.positions.data[i];
+        vec3s tohero = glms_vec3_sub(heropos, enemypos);
+        f32 dist = glms_vec3_norm(tohero);
+        vec3s dir = glms_vec3_normalize(tohero);
+        dynamic_archetype->gamestate.velocities.data[i] = dir;
+        if (dist < 2.f) {
+            // dynamic_archetype->actionstate.animstates.data[i] = attack;
+            dynamic_archetype->actionstate.actionstimulus.data[i] = true;
+        } else {
+            dynamic_archetype->actionstate.actionstimulus.data[i] = false;
+            // dynamic_archetype->actionstate.animstates.data[i] = run;
+        }
+    }
+
+    // dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy02] = true;
 
     log("attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
     log("attacktime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
     log("attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
     log("attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
     log("animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
-    dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy02] = true;
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         // $statmachineinputs
         f32 speed = glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[i]);
@@ -1124,21 +1155,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->gamestate.positions.data[i] = (vec3s){1000.f, 1000.f, 1000.f};
         }
     }
-
-    // ai
-    // result = amplitude * sin(period * (x + phase)) + vertical
-    f32 period = (2.f * Pi) / 8;
-    f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->gamestate.speeds.data[EntityEnemy00] * game_clocks.DeltaTime;
-    dynamic_archetype->gamestate.velocities.data[EntityEnemy00].x = result;
-    // printf("result = %f\n", result);
-    // printf("timeel= %llu\n", game_clocks.TimeElapsed);
-    // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->gamestate.velocities.data[EntityHero].x, gamestate->velocities.data[EntityHero].y, gamestate->velocities.data[EntityHero].z);
-    // rot += 0.1f;
-    static f32 val;
-    val += 1.0f;
-    // dynamic_archetype->gamestate.rotations.data[EntityEnemy00].x = glm_rad(val);
-    // dynamic_archetype->gamestate.rotations.data[EntityEnemy00].y = glm_rad(val);
-    // dynamic_archetype->gamestate.rotations.data[EntityEnemy00].z = glm_rad(val);
 
     // integration
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
