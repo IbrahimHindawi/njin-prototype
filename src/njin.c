@@ -619,6 +619,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         EntityHero = entityDataAdd(&dynamic_archetype->entitydata);
             dynamic_archetype->gamestate.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
             dynamic_archetype->gamestate.scales.data[EntityHero] = (vec3s){.5f, .5f, .5f};
+            // dynamic_archetype->gamestate.scales.data[EntityHero] = (vec3s){1.f, 1.f, 1.f};
             dynamic_archetype->gamestate.speeds.data[EntityHero] = 6.f;
             dynamic_archetype->gamestate.shapes.data[EntityHero] = shape_circle;
             dynamic_archetype->dbgstate.vaos.data[EntityHero] = MeshDataArray[resource_mesh_circle].vao;
@@ -1203,12 +1204,20 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfxskinstate.models.data[i] = glms_rotate_x(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.rotations.data[i].x);
         dynamic_archetype->gfxskinstate.models.data[i] = glms_rotate_y(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.rotations.data[i].y);
         dynamic_archetype->gfxskinstate.models.data[i] = glms_rotate_z(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.rotations.data[i].z);
-        dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.scales.data[i]);
-        dynamic_archetype->dbgstate.models.data[i] = dynamic_archetype->gfxskinstate.models.data[i];
-        dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], (vec3s){.015f, .015f, .015f});
+        // dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.scales.data[i]);
+        dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], (vec3s){.01f, .01f, .01f});
         animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], game_clocks.DeltaTime);
-        // dynamic_archetype->gfxskinstate.models.data[i] = dynamic_archetype->gamestate.models.data[i];
     }
+#if DEBUGRENDER
+    for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
+        dynamic_archetype->dbgstate.models.data[i] = glms_mat4_identity();
+        dynamic_archetype->dbgstate.models.data[i] = glms_translate(dynamic_archetype->dbgstate.models.data[i], dynamic_archetype->gamestate.positions.data[i]);
+        dynamic_archetype->dbgstate.models.data[i] = glms_rotate_x(dynamic_archetype->dbgstate.models.data[i], dynamic_archetype->gamestate.rotations.data[i].x);
+        dynamic_archetype->dbgstate.models.data[i] = glms_rotate_y(dynamic_archetype->dbgstate.models.data[i], dynamic_archetype->gamestate.rotations.data[i].y);
+        dynamic_archetype->dbgstate.models.data[i] = glms_rotate_z(dynamic_archetype->dbgstate.models.data[i], dynamic_archetype->gamestate.rotations.data[i].z);
+        dynamic_archetype->dbgstate.models.data[i] = glms_scale(dynamic_archetype->dbgstate.models.data[i], dynamic_archetype->gamestate.scales.data[i]);
+    }
+#endif
     // for (i32 i = 0; i < 1; ++i) {
     //     dynamic_archetype->gfxskinstate.models.data[i] = glms_mat4_identity();
     //     dynamic_archetype->gfxskinstate.models.data[i] = glms_translate(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.positions.data[i]);
