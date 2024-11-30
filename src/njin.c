@@ -239,7 +239,9 @@ void collideCircleBoxesSystem(GameState *gamestate_a, i32 entity_a, GameState *g
     if (dist <= gamestate_a->scales.data[entity_a].x) {
         bccoll = true;
         // f32 impulse = r0r1 - dist + gamestate->speeds.data[entity_a] * .5f;
-        f32 impulse = r0r1 - dist;
+        // fixed bug, investigate why
+        // f32 impulse = r0r1 - dist;
+        f32 impulse = gamestate_a->scales.data[entity_a].x - dist;
         vec3s p0p1 = glms_vec3_sub(gamestate_a->positions.data[entity_a], gamestate_b->positions.data[entity_b]);
         vec3s np0p1 = glms_vec3_normalize(p0p1);
         // vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
@@ -260,6 +262,7 @@ void collideCircleBoxesSystem(GameState *gamestate_a, i32 entity_a, GameState *g
             ortho.z = np0p1.z;
         }
         // printf("ortho = {%f, %f, %f}\n", ortho.x, ortho.y, ortho.z);
+        ortho = glms_vec3_normalize(ortho);
         vec3s impulse_vec = glms_vec3_scale(ortho, impulse);
         // update pos vs vel
         // gamestate->velocities.data[entity_a] = glms_vec3_add(gamestate->velocities.data[entity_a], impulse_vec);
@@ -569,8 +572,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         textureCreate(&TexDataArray[resource_tex_squabDiff], "resources/squab_diffuse.jpg");
         textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
 
-        textureCreate(&TexDataArray[resource_tex_VampireDiff], "resources/Vampire_diffuse.jpg");
-        textureCreate(&TexDataArray[resource_tex_VampireSpec], "resources/Vampire_specular.jpg");
+        // textureCreate(&TexDataArray[resource_tex_VampireDiff], "resources/Vampire_diffuse.jpg");
+        // textureCreate(&TexDataArray[resource_tex_VampireSpec], "resources/Vampire_specular.jpg");
 
         textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
         textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
@@ -615,7 +618,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // hero
         EntityHero = entityDataAdd(&dynamic_archetype->entitydata);
             dynamic_archetype->gamestate.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
-            dynamic_archetype->gamestate.scales.data[EntityHero] = (vec3s){1.f, 1.f, 1.f};
+            dynamic_archetype->gamestate.scales.data[EntityHero] = (vec3s){.5f, .5f, .5f};
             dynamic_archetype->gamestate.speeds.data[EntityHero] = 6.f;
             dynamic_archetype->gamestate.shapes.data[EntityHero] = shape_circle;
             dynamic_archetype->dbgstate.vaos.data[EntityHero] = MeshDataArray[resource_mesh_circle].vao;
@@ -645,7 +648,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         EntityEnemy00 = entityDataAdd(&dynamic_archetype->entitydata);
             dynamic_archetype->gamestate.positions.data[EntityEnemy00] = (vec3s){-0.f, 0.f, 4.f};
-            dynamic_archetype->gamestate.scales.data[EntityEnemy00] = (vec3s){1.f, 1.f, 1.f};
+            dynamic_archetype->gamestate.scales.data[EntityEnemy00] = (vec3s){.5f, .5f, .5f};
             dynamic_archetype->gamestate.speeds.data[EntityEnemy00] = 1.f;
             dynamic_archetype->gamestate.shapes.data[EntityEnemy00] = shape_circle;
 
@@ -677,7 +680,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         EntityEnemy01 = entityDataAdd(&dynamic_archetype->entitydata);
             dynamic_archetype->gamestate.positions.data[EntityEnemy01] = (vec3s){4.f, 0.f, 4.f};
-            dynamic_archetype->gamestate.scales.data[EntityEnemy01] = (vec3s){1.f, 1.f, 1.f};
+            dynamic_archetype->gamestate.scales.data[EntityEnemy01] = (vec3s){.5f, .5f, .5f};
             dynamic_archetype->gamestate.speeds.data[EntityEnemy01] = 1.f;
             dynamic_archetype->gamestate.shapes.data[EntityEnemy01] = shape_circle;
 
@@ -708,7 +711,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
         EntityEnemy02 = entityDataAdd(&dynamic_archetype->entitydata);
             dynamic_archetype->gamestate.positions.data[EntityEnemy02] = (vec3s){-4.f, 0.f, 4.f};
-            dynamic_archetype->gamestate.scales.data[EntityEnemy02] = (vec3s){1.f, 1.f, 1.f};
+            dynamic_archetype->gamestate.scales.data[EntityEnemy02] = (vec3s){.5f, .5f, .5f};
             dynamic_archetype->gamestate.speeds.data[EntityEnemy02] = 1.f;
             dynamic_archetype->gamestate.shapes.data[EntityEnemy02] = shape_circle;
 
@@ -1202,7 +1205,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfxskinstate.models.data[i] = glms_rotate_z(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.rotations.data[i].z);
         dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.scales.data[i]);
         dynamic_archetype->dbgstate.models.data[i] = dynamic_archetype->gfxskinstate.models.data[i];
-        dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], (vec3s){.01f, .01f, .01f});
+        dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], (vec3s){.015f, .015f, .015f});
         animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], game_clocks.DeltaTime);
         // dynamic_archetype->gfxskinstate.models.data[i] = dynamic_archetype->gamestate.models.data[i];
     }
