@@ -631,7 +631,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_light];
             dynamic_archetype->gfxskinstate.textures.data[EntityHero] = TexDataArray[resource_tex_GanfaulDiff];
 
-            dynamic_archetype->attribstate.health.data[EntityHero] = 100000.f;
+            dynamic_archetype->attribstate.health.data[EntityHero] = 1000.f;
             dynamic_archetype->attribstate.damage.data[EntityHero] = 34.f;
             dynamic_archetype->attribstate.alive.data[EntityHero] = true;
 
@@ -694,7 +694,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy01] = ShaderDataArray[resource_shader_light];
             dynamic_archetype->gfxskinstate.textures.data[EntityEnemy01] = TexDataArray[resource_tex_CragColor2];
 
-            dynamic_archetype->attribstate.health.data[EntityEnemy01] = 100000.f;
+            dynamic_archetype->attribstate.health.data[EntityEnemy01] = 100.f;
             dynamic_archetype->attribstate.damage.data[EntityEnemy01] = 10.f;
             dynamic_archetype->attribstate.alive.data[EntityEnemy01] = true;
 
@@ -1035,11 +1035,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         vec3s dir = glms_vec3_normalize(tohero);
         dynamic_archetype->gamestate.velocities.data[i] = dir;
         if (dist < 2.f) {
-            // dynamic_archetype->actionstate.animstates.data[i] = attack;
             dynamic_archetype->actionstate.actionstimulus.data[i] = true;
         } else {
             dynamic_archetype->actionstate.actionstimulus.data[i] = false;
-            // dynamic_archetype->actionstate.animstates.data[i] = run;
         }
     }
 
