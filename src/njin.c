@@ -486,7 +486,7 @@ Animation *animationRun;
     ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker]; \
     ground_archetype->gfxstate.positions.data[entityid] = (vec3s){(posx), (posy), (posz)}; 
 
-void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input) {
+void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input, GameViewport gameviewport) {
     // printf("DeltaTime: %f\n", game_clocks.DeltaTime);
     // memory is zero
     // $init
@@ -942,7 +942,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // view = glms_scale(view, (vec3s){1.f, 1.f, 1.f});
 
         proj = glms_mat4_identity();
-        proj = glms_perspective(glm_rad(20.f), 800.f / 600.f, 0.1f, 100.f);
+        // proj = glms_perspective(glm_rad(20.f), 800.f / 600.f, 0.1f, 100.f);
         // gamestate->model = glms_rotate(gamestate->model, glm_rad(90.f), (vec3s){0.f, 0.f, 1.f});
         // gamestate->model = glms_scale(gamestate->model, (vec3s){.5f, .5f, .5f});
         printf("njin::dynamic_archetype.MaxEntityCount = %d\n", dynamic_archetype->entitydata.MaxEntityCount);
@@ -950,6 +950,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         printf("njin::states initialization::complete\n");
         puts("");
     }
+    proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
 
     // $loop
     log("deltatime = %f", game_clocks.DeltaTime);

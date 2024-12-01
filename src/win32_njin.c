@@ -59,9 +59,21 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
+structdef(njWindow) {
+    // i32 width;
+    // i32 height;
+    RECT rect;
+};
+global njWindow renderwindow;
+// global HWND window_handle;
+global HWND window_handle;
+#define WIDTH 1280
+#define HEIGHT 720
+
 //GLOBAL
 //---------------------------------------------------------------------------------------------------
 global TCHAR window_title[] = TEXT("njin");
+global njWindow njinwindow = {0};
 global bool running = false;
 global bool paused = false;
 global u64 GlobalPerfCountFrequency;
@@ -476,15 +488,57 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
     }
 }
 
+// BOOL WindowResize(HWND hWnd, WPARAM wParam, LPARAM lParam) {
+//     int width = LOWORD(lParam);
+//     // int height = HIWORD(lParam) - toolbar.rect.bottom;
+//     int height = HIWORD(lParam);
+// 
+//     // Get the window and client dimensions
+//     GetWindowRect(hWnd, &window.wind);
+//     GetClientRect(hWnd, &window.rect);
+// 
+//     if (width < (height * WIDTH) / HEIGHT)
+//     {
+//         // Calculate desired window width and height
+//         int border = (window.wind.right - window.wind.left) - window.rect.right;
+//         int header = (window.wind.bottom - window.wind.top) - window.rect.bottom;
+//         width = ((height * WIDTH) / HEIGHT) + border;
+//         // height = height + toolbar.rect.bottom + header;
+//         height = height + header;
+// 
+//         // Set new dimensions
+//         SetWindowPos(hWnd, NULL, 0, 0, width, height, SWP_NOMOVE | SWP_NOZORDER);
+//         return true;
+//     }
+// 
+//     // EnumChildWindows(hWnd, EnumChildProc, lParam);
+//     return true;
+// }
+
 LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
 	static int cxChar;
 	static int cxCaps;
 	static int cyChar;
 	HDC hdc;
 	PAINTSTRUCT ps;
-	RECT rect;
 	TEXTMETRIC tm;
 	switch (message) {
+        case WM_SIZE:
+            // njinwindow.width = LOWORD(message.lParam);
+            // njinwindow.height = HIWORD(message.lParam);
+            printf("njin::Called Window Size\n");
+            // WindowResize(hwnd, wParam, lParam);
+            // AdjustWindowRectEx(&rect, WS_MAXIMIZE, false, WS_EX_NOACTIVATE);
+            // RECT rect;
+            // rect.right = WIDTH * .5f;
+            // rect.bottom = HEIGHT * .5f;
+            // AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, false);
+            // UpdateWindow(window_handle);
+            renderwindow.rect.right = LOWORD(lParam);
+            renderwindow.rect.bottom = HIWORD(lParam);
+            glViewport(0, 0, renderwindow.rect.right, renderwindow.rect.bottom);
+            return 0;
+        // break;
         case WM_CREATE:
             hdc = GetDC(hwnd);
             GetTextMetrics(hdc, &tm);
@@ -506,7 +560,7 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
             hdc = BeginPaint(hwnd, &ps);
             // GetClientRect(hwnd, &rect);
             // // DrawText(hdc, window_title, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
-            // EndPaint(hwnd, &ps);
+            EndPaint(hwnd, &ps);
             return 0;
         case WM_DESTROY:
             PostQuitMessage(0);
@@ -532,7 +586,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
 	int cxScreen = GetSystemMetrics(SM_CXSCREEN);
 	int cyScreen = GetSystemMetrics(SM_CYSCREEN);
-	HWND window_handle;
     MSG message = {0};
 #ifdef _CONSOLE
 	HINSTANCE hInstance = GetModuleHandle(NULL);
@@ -549,11 +602,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 	wndclass.hbrBackground = (HBRUSH)GetStockObject(DKGRAY_BRUSH);
 	wndclass.lpszMenuName = NULL;
 	wndclass.lpszClassName = window_title;
-    RECT rect = {0};
-    rect.right = 1280;
-    rect.bottom = 720;
+    // RECT rect = {0};
+    renderwindow.rect.right = WIDTH;
+    renderwindow.rect.bottom = HEIGHT;
     DWORD window_style = WS_OVERLAPPEDWINDOW;
-    AdjustWindowRect(&rect, window_style, false);
+    AdjustWindowRect(&renderwindow.rect, window_style, false);
 
     // DEBUGReadFileResult result = DEBUGWin32ReadEntireFile(TEXT("src/win32_njin.c"));
     // if (result.ContentMemory) {
@@ -570,7 +623,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 	printf("njin::initialized\n");
 	if (RegisterClass(&wndclass)) {
         // window_handle = CreateWindow(window_title, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
-        window_handle = CreateWindow(window_title, window_title, window_style, 400, 200, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
+        window_handle = CreateWindow(window_title, window_title, window_style, 400, 200, renderwindow.rect.right - renderwindow.rect.left, renderwindow.rect.bottom - renderwindow.rect.top, NULL, NULL, hInstance, NULL);
         HDC hdc = GetDC(window_handle);
         initOpenGL(window_handle, hdc);
 
@@ -578,9 +631,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         UpdateWindow(window_handle);
         if (window_handle) {
             running = true;
-            GameInput game_input[2] = {0};
-            GameInput *new_input = &game_input[0];
-            GameInput *old_input = &game_input[1];
+            GameInput gameinput[2] = {0};
+            GameInput *new_input = &gameinput[0];
+            GameInput *old_input = &gameinput[1];
             GameMemory game_memory = {0};
             game_memory.PermanentStorageSize = Megabytes(64);
             game_memory.PermanentStorage = VirtualAlloc(0, game_memory.PermanentStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
@@ -595,7 +648,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             i32 ExpectedFramesPerUpdate = 1;
             f32 TargetSecondsPerFrame = (f32)ExpectedFramesPerUpdate / (f32)GameUpdateHz;
             const i32 TargetMilliseconds = 1000.f / TargetFPS;
-            GameClocks game_clocks = {0};
+            GameClocks gameclocks = {0};
             LARGE_INTEGER LastCounter = Win32GetWallClock();
             // LARGE_INTEGER FlipWallClock = Win32GetWallClock();
             i64 LastCycleCount = __rdtsc();
@@ -668,18 +721,19 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             new_controller->IsConnected = false;
                         }
                     }
-                    game_clocks.TimeElapsed = GetTickCount();
+                    gameclocks.TimeElapsed = GetTickCount();
                     static i32 time_previous_frame;
                     i32 time_to_wait = TargetMilliseconds - (GetTickCount() - time_previous_frame);
                     if (time_to_wait > 0) {
                         Sleep(time_to_wait);
                     }
-                    game_clocks.DeltaTime = (GetTickCount() - time_previous_frame) / 1000.f;
-                    if (game_clocks.DeltaTime > (f32)(1.0f / TargetFPS)) {
-                        game_clocks.DeltaTime = (f32)(1.0f / TargetFPS);
+                    gameclocks.DeltaTime = (GetTickCount() - time_previous_frame) / 1000.f;
+                    if (gameclocks.DeltaTime > (f32)(1.0f / TargetFPS)) {
+                        gameclocks.DeltaTime = (f32)(1.0f / TargetFPS);
                     }
                     time_previous_frame = GetTickCount();
-                    gameUpdateAndRender(&game_memory, game_clocks, game_input);
+                    GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
+                    gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport);
                     SwapBuffers(hdc);
 
 //                    if(!paused) {

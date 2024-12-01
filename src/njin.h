@@ -307,6 +307,11 @@ structdef(GameClocks) {
     f32 DeltaTime;
 };
 
+structdef(GameViewport) {
+    i32 width;
+    i32 height;
+};
+
 structdef(GameButtonState) {
     int HalfTransitionCount;
     bool EndedDown;
@@ -346,4 +351,4 @@ structdef(GameInput) {
 };
 
 void gameSetup();
-void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input);
+void gameUpdateAndRender(GameMemory *gamememory, GameClocks gameclocks, GameInput *gameinput, GameViewport gameviewport);
