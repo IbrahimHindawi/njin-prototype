@@ -3,19 +3,6 @@
 #include <glad/glad.h>
 #include <bstrlib.h>
 
-//---------------------------------------------------------------------------------------------------
-// sops
-//---------------------------------------------------------------------------------------------------
-#include "core.h"
-#include "models/circle.h"
-#include "models/box.h"
-#include "models/wall.h"
-#include "models/pig.h"
-#include "models/crag.h"
-#include "models/column.h"
-#include "models/ground.h"
-#include "models/square.h"
-#include "models/angel.h"
 
 //---------------------------------------------------------------------------------------------------
 // convert

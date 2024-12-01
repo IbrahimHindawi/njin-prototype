@@ -25,6 +25,7 @@ u32 TexDataArray[resource_tex_count];
 
 enum ShaderName {
     resource_shader_unlit,
+    resource_shader_gui,
     resource_shader_debug,
     resource_shader_light,
     resource_shader_skin,

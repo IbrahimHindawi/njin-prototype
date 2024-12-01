@@ -10,6 +10,21 @@
 #include <hkArray.h>
 #include <hkHashMap.h>
 
+//---------------------------------------------------------------------------------------------------
+// sops
+//---------------------------------------------------------------------------------------------------
+#include "core.h"
+#include "models/circle.h"
+#include "models/box.h"
+#include "models/wall.h"
+#include "models/pig.h"
+#include "models/crag.h"
+#include "models/column.h"
+#include "models/ground.h"
+#include "models/square.h"
+#include "models/angel.h"
+#include "models/sprite.h"
+
 enum MeshName {
     resource_mesh_circle,
     resource_mesh_box,
@@ -21,6 +36,7 @@ enum MeshName {
     resource_mesh_ground,
     resource_mesh_angel,
     resource_mesh_squab,
+    resource_mesh_sprite,
     resource_mesh_count
 };
 
