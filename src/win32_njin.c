@@ -516,24 +516,17 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
 // }
 
 LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
-	static int cxChar;
-	static int cxCaps;
-	static int cyChar;
+	// static int cxChar;
+	// static int cxCaps;
+	// static int cyChar;
+	// TEXTMETRIC tm;
 	HDC hdc;
 	PAINTSTRUCT ps;
-	TEXTMETRIC tm;
 	switch (message) {
         case WM_SIZE:
-            // njinwindow.width = LOWORD(message.lParam);
-            // njinwindow.height = HIWORD(message.lParam);
-            printf("njin::Called Window Size\n");
-            // WindowResize(hwnd, wParam, lParam);
-            // AdjustWindowRectEx(&rect, WS_MAXIMIZE, false, WS_EX_NOACTIVATE);
-            // RECT rect;
-            // rect.right = WIDTH * .5f;
-            // rect.bottom = HEIGHT * .5f;
-            // AdjustWindowRect(&rect, WS_OVERLAPPEDWINDOW, false);
-            // UpdateWindow(window_handle);
+            // printf("njin::Called Window Size\n");
+            // printf("njin::Screen Width = %ld\n", renderwindow.rect.right);
+            // printf("njin::Screen Height = %ld\n", renderwindow.rect.bottom);
             renderwindow.rect.right = LOWORD(lParam);
             renderwindow.rect.bottom = HIWORD(lParam);
             glViewport(0, 0, renderwindow.rect.right, renderwindow.rect.bottom);
@@ -541,21 +534,21 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
         // break;
         case WM_CREATE:
             hdc = GetDC(hwnd);
-            GetTextMetrics(hdc, &tm);
-            cxChar = tm.tmAveCharWidth;
-            cxCaps = (tm.tmPitchAndFamily & 1 ? 3 : 2) * cxChar / 2;
-            cyChar = tm.tmHeight + tm.tmExternalLeading;
+            // GetTextMetrics(hdc, &tm);
+            // cxChar = tm.tmAveCharWidth;
+            // cxCaps = (tm.tmPitchAndFamily & 1 ? 3 : 2) * cxChar / 2;
+            // cyChar = tm.tmHeight + tm.tmExternalLeading;
             ReleaseDC(hwnd, hdc);
             return 0;
         // case WM_DEADCHAR:
         // case WM_SYSCHAR:
-        case WM_SYSKEYDOWN:
-        case WM_SYSKEYUP:
-        case WM_CHAR:
-        case WM_KEYDOWN:
-        case WM_KEYUP: {
-            // printf("Keyboard input came in through a non-dispatch message!\n");
-        }
+        // case WM_SYSKEYDOWN:
+        // case WM_SYSKEYUP:
+        // case WM_CHAR:
+        // case WM_KEYDOWN:
+        // case WM_KEYUP: {
+        //     // printf("Keyboard input came in through a non-dispatch message!\n");
+        // }
         case WM_PAINT:
             hdc = BeginPaint(hwnd, &ps);
             // GetClientRect(hwnd, &rect);
