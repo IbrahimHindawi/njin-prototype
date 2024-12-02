@@ -637,7 +637,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                 .framespersecond = FPS,
                 .fixedtimestep = 1.f / cast(f32, FPS),
             };
-            gameclocks.deltatime = gameclocks.fixedtimestep;
+            // gameclocks.deltatime = gameclocks.fixedtimestep;
             // printf("njin::timing::fixedfps = %f\n", gameclocks.framespersecond);
             // printf("njin::timing::fixedtimestep = %fms\n", gameclocks.fixedtimestep);
             // int Win32RefreshRate = GetDeviceCaps(hdc, VREFRESH);
@@ -718,17 +718,39 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             new_controller->IsConnected = false;
                         }
                     }
-                    gameclocks.timeelapsed = GetTickCount();
-                    static i32 time_previous_frame;
-                    i32 time_to_wait = (gameclocks.fixedtimestep * 1000.f) - (GetTickCount() - time_previous_frame);
+                    gameclocks.timeelapsed = GetTickCount64();
+                    static u64 time_previous_frame;
+                    u64 time_to_wait = cast(u64, ceil(gameclocks.fixedtimestep * 1000.f)) - (GetTickCount64() - time_previous_frame);
+                    // printf("ceil = %f\n", ceil(gameclocks.fixedtimestep * 1000.f));
+                    // printf("time_to_wait = %llu                       \n", time_to_wait);
+                    // printf("calculated deltatime = %f                         \n", cast(f32, GetTickCount64() - time_previous_frame) / 1000.f);
+                    // __debugbreak();
+                    // log("time_to_wait = %llu", time_to_wait);
+                    if (time_to_wait > 10000) {
+                        time_to_wait = 0;
+                    }
                     if (time_to_wait > 0) {
                         Sleep(time_to_wait);
                     }
-                    gameclocks.deltatime = cast(f32, GetTickCount() - time_previous_frame) / 1000.f;
+
+                    // this is not good since it gives 0.016000 and not 0.016666
+                    f32 calculateddeltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
+                    f32 diff = gameclocks.fixedtimestep - calculateddeltatime;
+                    gameclocks.deltatime = diff + calculateddeltatime;
+                    // gameclocks.deltatime = gameclocks.fixedtimestep;
+
+                    // log("deltatime.deltatime = %f", cast(f32, GetTickCount64() - time_previous_frame) / 1000.f);
+                    // log("sizeof(DWORD) = %llu", sizeof(DWORD));
+                    // log("sizeof(unsigned long) = %llu", sizeof(unsigned long));
+                    // log("sizeof(i32) = %llu", sizeof(i32));
+                    // log("GetTickCount64() = %llu", GetTickCount64());
+                    // log("time_previous_frame = %llu", time_previous_frame);
+                    // log("GetTickCount64() - time_previous_frame = %llu", GetTickCount64() - time_previous_frame);
                     if (gameclocks.deltatime > gameclocks.fixedtimestep) {
                         gameclocks.deltatime = gameclocks.fixedtimestep;
                     }
-                    time_previous_frame = GetTickCount();
+                    time_previous_frame = GetTickCount64();
+
                     GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
                     gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport);
                     SwapBuffers(hdc);

@@ -949,20 +949,18 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // proj = glms_perspective(glm_rad(20.f), 800.f / 600.f, 0.1f, 100.f);
         // gamestate->model = glms_rotate(gamestate->model, glm_rad(90.f), (vec3s){0.f, 0.f, 1.f});
         // gamestate->model = glms_scale(gamestate->model, (vec3s){.5f, .5f, .5f});
-        printf("njin::dynamic_archetype.MaxEntityCount = %d\n", dynamic_archetype->entitydata.MaxEntityCount);
-        printf("njin::static_archetype.MaxEntityCount = %d\n", static_archetype->entitydata.MaxEntityCount);
-        printf("njin::states initialization::complete\n");
-        puts("");
+        // printf("njin::dynamic_archetype.MaxEntityCount = %d\n", dynamic_archetype->entitydata.MaxEntityCount);
+        // printf("njin::static_archetype.MaxEntityCount = %d\n", static_archetype->entitydata.MaxEntityCount);
+        // printf("njin::states initialization::complete\n");
+        // puts("");
     }
     proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
 
     // $loop
     //--------------------------------------------------------------------------------------------------- 
-    log("------------------------------------");
     log("njin::timing::fps = %f", gameclocks.framespersecond);
     log("njin::timing::deltatime = %fs", gameclocks.deltatime);
     log("njin::timing::fixedtimestep = %fs", gameclocks.fixedtimestep);
-    log("------------------------------------");
     //--------------------------------------------------------------------------------------------------- 
     //$input
     //--------------------------------------------------------------------------------------------------- 
@@ -1115,8 +1113,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // advance timers
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         if (dynamic_archetype->actionstate.actioninflight.data[i] == true) {
-            dynamic_archetype->actionstate.animationtime.data[i] += gameclocks.deltatime;
-            dynamic_archetype->actionstate.actiontime.data[i] += gameclocks.deltatime;
+            dynamic_archetype->actionstate.animationtime.data[i] += gameclocks.fixedtimestep;
+            dynamic_archetype->actionstate.actiontime.data[i] += gameclocks.fixedtimestep;
         }
     }
 
