@@ -633,16 +633,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             game_memory.TransientStorageSize = Gigabytes(4);
             game_memory.TransientStorage = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
 
-            // int TargetFPS = FPS;
-            int TargetFPS = 60;
+            GameClocks gameclocks = {
+                .framespersecond = FPS,
+                .fixedtimestep = 1000.f / cast(f32, FPS),
+            };
+            printf("njin::timing::fixedfps = %f\n", gameclocks.framespersecond);
+            printf("njin::timing::fixedtimestep = %fms\n", gameclocks.fixedtimestep);
             // int Win32RefreshRate = GetDeviceCaps(hdc, VREFRESH);
             // printf("njin::RefreshRate = %d\n", Win32RefreshRate);
-            // if(Win32RefreshRate > 1) { TargetFPS = Win32RefreshRate; }
-            f32 GameUpdateHz = (f32)(TargetFPS) / 2;
+            // if(Win32RefreshRate > 1) { gameclocks.framespersecond = Win32RefreshRate; }
+            f32 GameUpdateHz = (f32)(gameclocks.framespersecond) / 2;
             i32 ExpectedFramesPerUpdate = 1;
             f32 TargetSecondsPerFrame = (f32)ExpectedFramesPerUpdate / (f32)GameUpdateHz;
-            const i32 TargetMilliseconds = 1000.f / TargetFPS;
-            GameClocks gameclocks = {0};
             LARGE_INTEGER LastCounter = Win32GetWallClock();
             // LARGE_INTEGER FlipWallClock = Win32GetWallClock();
             i64 LastCycleCount = __rdtsc();
@@ -715,16 +717,22 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             new_controller->IsConnected = false;
                         }
                     }
-                    gameclocks.TimeElapsed = GetTickCount();
+                    gameclocks.timeelapsed = GetTickCount();
                     static i32 time_previous_frame;
-                    i32 time_to_wait = TargetMilliseconds - (GetTickCount() - time_previous_frame);
+                    i32 time_to_wait = gameclocks.fixedtimestep - (GetTickCount() - time_previous_frame);
                     if (time_to_wait > 0) {
                         Sleep(time_to_wait);
                     }
-                    gameclocks.DeltaTime = (GetTickCount() - time_previous_frame) / 1000.f;
-                    if (gameclocks.DeltaTime > (f32)(1.0f / TargetFPS)) {
-                        gameclocks.DeltaTime = (f32)(1.0f / TargetFPS);
+                    gameclocks.deltatime = cast(f32, GetTickCount() - time_previous_frame) / 1000.f;
+                    log("0xDEADVEBAFA:=== %f", gameclocks.deltatime);
+                    // log("0xDEADVEBAFA:=== %f", cast(f32, 1.f / gameclocks.framespersecond));
+                    // printf("0xDEADVEBAFA:=== %f\n", cast(f32, 1.f / gameclocks.framespersecond));
+                    if (gameclocks.deltatime > cast(f32, 1.0f / gameclocks.framespersecond)) {
+                        gameclocks.deltatime = cast(f32, 1.0f / gameclocks.framespersecond);
                     }
+                    //// if (gameclocks.deltatime > gameclocks.fixedtimestep) {
+                    ////     gameclocks.deltatime = gameclocks.fixedtimestep;
+                    //// }
                     time_previous_frame = GetTickCount();
                     GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
                     gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport);
@@ -779,7 +787,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     printf("\n");
 #endif
                     f32 MeasuredSecondsPerFrame = Win32GetSecondsElapsed(LastCounter, EndCounter);
-                    f32 ExactTargetFramesPerUpdate = MeasuredSecondsPerFrame * (f32)TargetFPS;
+                    f32 ExactTargetFramesPerUpdate = MeasuredSecondsPerFrame * (f32)gameclocks.framespersecond;
                     u32 NewExpectedFramesPerUpdate = (u32)RoundReal32ToInt32(ExactTargetFramesPerUpdate);
                     ExpectedFramesPerUpdate = NewExpectedFramesPerUpdate;
                     

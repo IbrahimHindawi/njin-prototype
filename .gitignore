@@ -58,3 +58,4 @@ build/
 vimsess
 scripts/psClang
 assets/backup
+s.nvim

@@ -488,8 +488,8 @@ mat4s guixform;
     ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker]; \
     ground_archetype->gfxstate.positions.data[entityid] = (vec3s){(posx), (posy), (posz)}; 
 
-void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *input, GameViewport gameviewport) {
-    // printf("DeltaTime: %f\n", game_clocks.DeltaTime);
+void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport) {
+    // printf("deltatime: %f\n", gameclocks.deltatime);
     // memory is zero
     // $init
     if (!memory->Initialized) {
@@ -958,7 +958,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
 
     // $loop
-    log("deltatime = %f", game_clocks.DeltaTime);
+    //--------------------------------------------------------------------------------------------------- 
+    log("njin::timing::deltatime = %f", gameclocks.deltatime);
     //--------------------------------------------------------------------------------------------------- 
     //$input
     //--------------------------------------------------------------------------------------------------- 
@@ -973,8 +974,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             rotated_input = glms_vec3_rotate(rotated_input, glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
             // dynamic_archetype->gamestate.velocities.data[EntityHero].x = input->Controllers[controllerindex].StickAverage.x * speed;
             // dynamic_archetype->gamestate.velocities.data[EntityHero].z = input->Controllers[controllerindex].StickAverage.z * speed;
-            dynamic_archetype->gamestate.velocities.data[EntityHero].x = rotated_input.x * speed * game_clocks.DeltaTime;
-            dynamic_archetype->gamestate.velocities.data[EntityHero].z = rotated_input.z * speed * game_clocks.DeltaTime;
+            dynamic_archetype->gamestate.velocities.data[EntityHero].x = rotated_input.x * speed * gameclocks.deltatime;
+            dynamic_archetype->gamestate.velocities.data[EntityHero].z = rotated_input.z * speed * gameclocks.deltatime;
         } else {
             // // run only on index zero (which is keyboard)
             // // BUG: idk why this doesnt work the same way on different machines... investigate this!
@@ -983,16 +984,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
 
             // this would have to be remapped to WASD if different buttons are to be used on the controller
             if (input->Controllers[0].Left.EndedDown) {
-                dynamic_archetype->gamestate.velocities.data[EntityHero].x = -speed * game_clocks.DeltaTime;
+                dynamic_archetype->gamestate.velocities.data[EntityHero].x = -speed * gameclocks.deltatime;
             }
             if (input->Controllers[0].Right.EndedDown) {
-                dynamic_archetype->gamestate.velocities.data[EntityHero].x = speed * game_clocks.DeltaTime;
+                dynamic_archetype->gamestate.velocities.data[EntityHero].x = speed * gameclocks.deltatime;
             }
             if (input->Controllers[0].Up.EndedDown) {
-                dynamic_archetype->gamestate.velocities.data[EntityHero].z = -speed * game_clocks.DeltaTime;
+                dynamic_archetype->gamestate.velocities.data[EntityHero].z = -speed * gameclocks.deltatime;
             }
             if (input->Controllers[0].Down.EndedDown) {
-                dynamic_archetype->gamestate.velocities.data[EntityHero].z = speed * game_clocks.DeltaTime;
+                dynamic_archetype->gamestate.velocities.data[EntityHero].z = speed * gameclocks.deltatime;
             }
             // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
             // dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = input->Controllers[0].RightShoulder.EndedDown;
@@ -1021,10 +1022,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // ai
     //// // result = amplitude * sin(period * (x + phase)) + vertical
     //// f32 period = (2.f * Pi) / 8;
-    //// f32 result = sin(game_clocks.TimeElapsed * 0.001 * period) * dynamic_archetype->gamestate.speeds.data[EntityEnemy00] * game_clocks.DeltaTime;
+    //// f32 result = sin(gameclocks.timeelapsed * 0.001 * period) * dynamic_archetype->gamestate.speeds.data[EntityEnemy00] * gameclocks.deltatime;
     //// dynamic_archetype->gamestate.velocities.data[EntityEnemy00].x = result;
     //// // printf("result = %f\n", result);
-    //// // printf("timeel= %llu\n", game_clocks.TimeElapsed);
+    //// // printf("timeel= %llu\n", gameclocks.timeelapsed);
     //// // printf("EntityHero vel = {%f, %f, %f}\n", dynamic_archetype->gamestate.velocities.data[EntityHero].x, gamestate->velocities.data[EntityHero].y, gamestate->velocities.data[EntityHero].z);
     //// // rot += 0.1f;
     //// static f32 val;
@@ -1058,7 +1059,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         // $statmachineinputs
         // f32 speed = glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[i]);
         f32 speed = glms_vec3_norm(glms_vec3_normalize(dynamic_archetype->gamestate.velocities.data[i]));
-        log("speed[%d] = %f", i, speed);
+        // log("speed[%d] = %f", i, speed);
         if (speed == 0 && dynamic_archetype->actionstate.actioninflight.data[i] == false) {
             dynamic_archetype->actionstate.animstates.data[i] = idle;
         }
@@ -1111,8 +1112,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     // advance timers
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         if (dynamic_archetype->actionstate.actioninflight.data[i] == true) {
-            dynamic_archetype->actionstate.animationtime.data[i] += game_clocks.DeltaTime;
-            dynamic_archetype->actionstate.actiontime.data[i] += game_clocks.DeltaTime;
+            dynamic_archetype->actionstate.animationtime.data[i] += gameclocks.deltatime;
+            dynamic_archetype->actionstate.actiontime.data[i] += gameclocks.deltatime;
         }
     }
 
@@ -1166,17 +1167,17 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         if (dynamic_archetype->actionstate.canmove.data[i]) {
             dynamic_archetype->gamestate.velocities.data[i] = glms_vec3_normalize(dynamic_archetype->gamestate.velocities.data[i]);
-            // printf("delta = %f\n", game_clocks.DeltaTime);
+            // printf("delta = %f\n", gameclocks.deltatime);
             // printf("speed = %f\n", dynamic_archetype->gamestate.speeds.data[i]);
-            // printf("speed x delta = %f\n", dynamic_archetype->gamestate.speeds.data[i] * game_clocks.DeltaTime);
-            dynamic_archetype->gamestate.velocities.data[i] = glms_vec3_scale(dynamic_archetype->gamestate.velocities.data[i], dynamic_archetype->gamestate.speeds.data[i] * game_clocks.DeltaTime);
+            // printf("speed x delta = %f\n", dynamic_archetype->gamestate.speeds.data[i] * gameclocks.deltatime);
+            dynamic_archetype->gamestate.velocities.data[i] = glms_vec3_scale(dynamic_archetype->gamestate.velocities.data[i], dynamic_archetype->gamestate.speeds.data[i] * gameclocks.deltatime);
             dynamic_archetype->gamestate.positions.data[i] = glms_vec3_add(dynamic_archetype->gamestate.positions.data[i], dynamic_archetype->gamestate.velocities.data[i]);
         }
         gameStateSetAngleToVelocity(&dynamic_archetype->gamestate, i);
     }
     // for (int i = 0; i < static_archetype->entitydata.MaxEntityCount; ++i) {
     //     static_archetype->gamestate.velocities.data[i] = glms_vec3_normalize(static_archetype->gamestate.velocities.data[i]);
-    //     static_archetype->gamestate.velocities.data[i] = glms_vec3_scale(static_archetype->gamestate.velocities.data[i], static_archetype->gamestate.speeds.data[i] * game_clocks.DeltaTime);
+    //     static_archetype->gamestate.velocities.data[i] = glms_vec3_scale(static_archetype->gamestate.velocities.data[i], static_archetype->gamestate.speeds.data[i] * gameclocks.deltatime);
     //     static_archetype->gamestate.positions.data[i] = glms_vec3_add(static_archetype->gamestate.positions.data[i], static_archetype->gamestate.velocities.data[i]);
     // }
 
@@ -1228,7 +1229,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         dynamic_archetype->gfxskinstate.models.data[i] = glms_rotate_z(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.rotations.data[i].z);
         // dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.scales.data[i]);
         dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], (vec3s){.01f, .01f, .01f});
-        animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], game_clocks.DeltaTime);
+        animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
     }
 #if DEBUGRENDER
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
@@ -1288,10 +1289,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
         guixform = glms_scale(guixform, (vec3s){hpscale, .05f, 1.f});
     }
 
-    // animatorUpdateAnimation(animator, game_clocks.DeltaTime);
+    // animatorUpdateAnimation(animator, gameclocks.deltatime);
     // animatorUpdateAnimation(animator, 0.f);
     // for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
-    //     animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], game_clocks.DeltaTime);
+    //     animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
     // }
 
     //--------------------------------------------------------------------------------------------------- 
