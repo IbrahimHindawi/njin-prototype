@@ -77,6 +77,7 @@ global njWindow njinwindow = {0};
 global bool running = false;
 global bool paused = false;
 global u64 GlobalPerfCountFrequency;
+global u64 time_previous_frame;
 
 internal void fatal_error(char *msg) {
     MessageBoxA(NULL, msg, "Error", MB_OK | MB_ICONEXCLAMATION);
@@ -649,6 +650,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             LARGE_INTEGER LastCounter = Win32GetWallClock();
             // LARGE_INTEGER FlipWallClock = Win32GetWallClock();
             i64 LastCycleCount = __rdtsc();
+            time_previous_frame = GetTickCount64();
             if (game_memory.PermanentStorage && game_memory.TransientStorage) {
                 while (running) {
                     //game input
@@ -719,25 +721,35 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         }
                     }
                     gameclocks.timeelapsed = GetTickCount64();
-                    static u64 time_previous_frame;
-                    u64 time_to_wait = cast(u64, ceil(gameclocks.fixedtimestep * 1000.f)) - (GetTickCount64() - time_previous_frame);
-                    // printf("ceil = %f\n", ceil(gameclocks.fixedtimestep * 1000.f));
-                    // printf("time_to_wait = %llu                       \n", time_to_wait);
-                    // printf("calculated deltatime = %f                         \n", cast(f32, GetTickCount64() - time_previous_frame) / 1000.f);
-                    // __debugbreak();
-                    // log("time_to_wait = %llu", time_to_wait);
-                    if (time_to_wait > 10000) {
-                        time_to_wait = 0;
+                    u64 time_to_wait = cast(u64, (gameclocks.fixedtimestep * 1000.f) - cast(f32, GetTickCount64() - time_previous_frame));
+                    if (time_to_wait > 10000) { 
+                        // printf("time to wait is too big = %llu\n", time_previous_frame);
+                        time_to_wait = 0; 
                     }
                     if (time_to_wait > 0) {
                         Sleep(time_to_wait);
                     }
+                    // ^this is not good since it gives 
+                    // 0.016000s and not 0.016666s or,
+                    // 16.000ms and not 16.666ms
+                    // because of sleep being in ms and not ns
 
-                    // this is not good since it gives 0.016000 and not 0.016666
-                    f32 calculateddeltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
-                    f32 diff = gameclocks.fixedtimestep - calculateddeltatime;
-                    gameclocks.deltatime = diff + calculateddeltatime;
+                    // f32 calculateddeltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
+                    // printf("gettickcount64()    = %llu                             \n", GetTickCount64());
+                    // printf("time_previous_frame = %llu                             \n", time_previous_frame);
+                    // printf("tick - timeprev     = %f                               \n", cast(f32, GetTickCount64()) - cast(f32, time_previous_frame));
+                    // printf("time_to_wait        = %llu                             \n", time_to_wait);
+                    // printf("calculateddeltatime = %f                               \n", calculateddeltatime);
+                    // printf("\n");
+                    // gameclocks.deltatime = calculateddeltatime;
+
+                    // could go fixed timestep
                     // gameclocks.deltatime = gameclocks.fixedtimestep;
+                    // or variable timestep with ms precision (0.16000)
+                    gameclocks.deltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
+                    // timestep messes with animation system gameplay
+                    // might have to switch to integers for animation playback
+                    // could be better handled for 60/120/unlimited framerates
 
                     // log("deltatime.deltatime = %f", cast(f32, GetTickCount64() - time_previous_frame) / 1000.f);
                     // log("sizeof(DWORD) = %llu", sizeof(DWORD));
@@ -799,9 +811,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     f64 Fps = (f64)PerfCountFrequency / (f64)CounterElapsed;
                     f64 Mcpf = (f64)CyclesElapsed / (1000.f * 1000.f);
 #if 0
-                    printf("njin stats:\n");
-                    printf("MSPF: %f FPS: %f MCPF: %f\n", MSPerFrame, Fps, Mcpf);
-                    printf("\n");
+                    // printf("njin stats:\n");
+                    log("MSPF: %f FPS: %f MCPF: %f", MSPerFrame, Fps, Mcpf);
+                    // printf("\n");
 #endif
                     f32 MeasuredSecondsPerFrame = Win32GetSecondsElapsed(LastCounter, EndCounter);
                     f32 ExactTargetFramesPerUpdate = MeasuredSecondsPerFrame * (f32)gameclocks.framespersecond;

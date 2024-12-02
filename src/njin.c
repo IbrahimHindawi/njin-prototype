@@ -958,7 +958,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $loop
     //--------------------------------------------------------------------------------------------------- 
-    log("njin::timing::fps = %f", gameclocks.framespersecond);
+    // log("njin::timing::fps = %f", gameclocks.framespersecond);
+    log("njin::timing::fps = %f", 1 / gameclocks.deltatime);
     log("njin::timing::deltatime = %fs", gameclocks.deltatime);
     log("njin::timing::fixedtimestep = %fs", gameclocks.fixedtimestep);
     //--------------------------------------------------------------------------------------------------- 
