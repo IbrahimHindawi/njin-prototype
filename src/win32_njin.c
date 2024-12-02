@@ -633,7 +633,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             game_memory.TransientStorageSize = Gigabytes(4);
             game_memory.TransientStorage = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
 
-            int TargetFPS = 60; // MonitorRefreshHz
+            // int TargetFPS = FPS;
+            int TargetFPS = 60;
             // int Win32RefreshRate = GetDeviceCaps(hdc, VREFRESH);
             // printf("njin::RefreshRate = %d\n", Win32RefreshRate);
             // if(Win32RefreshRate > 1) { TargetFPS = Win32RefreshRate; }

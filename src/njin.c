@@ -618,7 +618,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
             dynamic_archetype->actionstate.canmove.data[i] = true;
         }
 
-        f32 punchDuration = animationPunch->duration / 60.f;
+        f32 punchDuration = animationPunch->duration / animationPunch->tickspersecond;
+        printf("animationPunch tickspersecond = %d\n", animationPunch->tickspersecond);
         // hero
         EntityHero = entityDataAdd(&dynamic_archetype->entitydata);
             dynamic_archetype->gamestate.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
@@ -1055,7 +1056,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks game_clocks, GameInput *
     log("animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         // $statmachineinputs
-        f32 speed = glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[i]);
+        // f32 speed = glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[i]);
+        f32 speed = glms_vec3_norm(glms_vec3_normalize(dynamic_archetype->gamestate.velocities.data[i]));
+        log("speed[%d] = %f", i, speed);
         if (speed == 0 && dynamic_archetype->actionstate.actioninflight.data[i] == false) {
             dynamic_archetype->actionstate.animstates.data[i] = idle;
         }
