@@ -489,7 +489,6 @@ mat4s guixform;
     ground_archetype->gfxstate.positions.data[entityid] = (vec3s){(posx), (posy), (posz)}; 
 
 void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport) {
-    // printf("deltatime: %f\n", gameclocks.deltatime);
     // memory is zero
     // $init
     if (!memory->Initialized) {
@@ -959,7 +958,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $loop
     //--------------------------------------------------------------------------------------------------- 
-    log("njin::timing::deltatime = %f", gameclocks.deltatime);
+    log("------------------------------------");
+    log("njin::timing::fps = %f", gameclocks.framespersecond);
+    log("njin::timing::deltatime = %fs", gameclocks.deltatime);
+    log("njin::timing::fixedtimestep = %fs", gameclocks.fixedtimestep);
+    log("------------------------------------");
     //--------------------------------------------------------------------------------------------------- 
     //$input
     //--------------------------------------------------------------------------------------------------- 
@@ -1051,10 +1054,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy02] = true;
 
     log("attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
-    log("attacktime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
     log("attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
-    log("attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
     log("animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
+    log("attacktime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
+    log("attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         // $statmachineinputs
         // f32 speed = glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[i]);

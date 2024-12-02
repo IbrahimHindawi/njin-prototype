@@ -635,10 +635,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
             GameClocks gameclocks = {
                 .framespersecond = FPS,
-                .fixedtimestep = 1000.f / cast(f32, FPS),
+                .fixedtimestep = 1.f / cast(f32, FPS),
             };
-            printf("njin::timing::fixedfps = %f\n", gameclocks.framespersecond);
-            printf("njin::timing::fixedtimestep = %fms\n", gameclocks.fixedtimestep);
+            gameclocks.deltatime = gameclocks.fixedtimestep;
+            // printf("njin::timing::fixedfps = %f\n", gameclocks.framespersecond);
+            // printf("njin::timing::fixedtimestep = %fms\n", gameclocks.fixedtimestep);
             // int Win32RefreshRate = GetDeviceCaps(hdc, VREFRESH);
             // printf("njin::RefreshRate = %d\n", Win32RefreshRate);
             // if(Win32RefreshRate > 1) { gameclocks.framespersecond = Win32RefreshRate; }
@@ -719,20 +720,14 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     }
                     gameclocks.timeelapsed = GetTickCount();
                     static i32 time_previous_frame;
-                    i32 time_to_wait = gameclocks.fixedtimestep - (GetTickCount() - time_previous_frame);
+                    i32 time_to_wait = (gameclocks.fixedtimestep * 1000.f) - (GetTickCount() - time_previous_frame);
                     if (time_to_wait > 0) {
                         Sleep(time_to_wait);
                     }
                     gameclocks.deltatime = cast(f32, GetTickCount() - time_previous_frame) / 1000.f;
-                    log("0xDEADVEBAFA:=== %f", gameclocks.deltatime);
-                    // log("0xDEADVEBAFA:=== %f", cast(f32, 1.f / gameclocks.framespersecond));
-                    // printf("0xDEADVEBAFA:=== %f\n", cast(f32, 1.f / gameclocks.framespersecond));
-                    if (gameclocks.deltatime > cast(f32, 1.0f / gameclocks.framespersecond)) {
-                        gameclocks.deltatime = cast(f32, 1.0f / gameclocks.framespersecond);
+                    if (gameclocks.deltatime > gameclocks.fixedtimestep) {
+                        gameclocks.deltatime = gameclocks.fixedtimestep;
                     }
-                    //// if (gameclocks.deltatime > gameclocks.fixedtimestep) {
-                    ////     gameclocks.deltatime = gameclocks.fixedtimestep;
-                    //// }
                     time_previous_frame = GetTickCount();
                     GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
                     gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport);
