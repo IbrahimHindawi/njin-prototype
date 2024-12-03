@@ -313,8 +313,7 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
 
     if (!gladLoadGL()) {
         printf("njin::OpenGL::Could not initialize GLAD \n");
-    }
-    else {
+    } else {
         printf("njin::OpenGL::Version: %d.%d\n", GLVersion.major, GLVersion.minor);
     }
     printf("njin::OpenGL::Vendor: %s\n", (const char*)glGetString(GL_VENDOR));
@@ -322,22 +321,21 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
     // printf("Version: %s\n", (const char*)glGetString(GL_VERSION));
     printf("njin::OpenGL::Shading Language: %s\n", (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION));
 
-
     PFNWGLGETEXTENSIONSSTRINGEXTPROC _wglGetExtensionsStringEXT = (PFNWGLGETEXTENSIONSSTRINGEXTPROC)wglGetProcAddress("wglGetExtensionsStringEXT");
     bool swapControlSupported = strstr(_wglGetExtensionsStringEXT(), "WGL_EXT_swap_control") != 0;
     int vsync = 0;
     if (swapControlSupported) {
-        PFNWGLSWAPINTERVALEXTPROC wglSwapInternalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
+        PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
         PFNWGLGETSWAPINTERVALEXTPROC wglGetSwapIntervalEXT = (PFNWGLGETSWAPINTERVALEXTPROC)wglGetProcAddress("wglGetSwapIntervalEXT");
-        if (wglSwapInternalEXT(1)) {
+        // int i = wglGetSwapIntervalEXT();
+        // printf("i = %d\n", i);
+        if (wglSwapIntervalEXT(1)) {
             printf("njin::OpenGL::VSync enabled \n");
-        }
-        else {
+        } else {
             printf("njin::OpenGL::Could not enable VSync");
         }
-    }
-    else {
-        printf("WGL_EXT_swap_control not supported \n");
+    } else {
+        printf("njin::OpenGL::WGL_EXT_swap_control not supported \n");
     }
 
     int flags;
@@ -620,7 +618,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         window_handle = CreateWindow(window_title, window_title, window_style, 400, 200, renderwindow.rect.right - renderwindow.rect.left, renderwindow.rect.bottom - renderwindow.rect.top, NULL, NULL, hInstance, NULL);
         HDC hdc = GetDC(window_handle);
         initOpenGL(window_handle, hdc);
-
         ShowWindow(window_handle, nShowCmd);
         UpdateWindow(window_handle);
         if (window_handle) {
@@ -727,12 +724,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         time_to_wait = 0; 
                     }
                     if (time_to_wait > 0) {
-                        Sleep(time_to_wait);
+                        // Sleep(time_to_wait);
                     }
-                    // ^this is not good since it gives 
-                    // 0.016000s and not 0.016666s or,
-                    // 16.000ms and not 16.666ms
-                    // because of sleep being in ms and not ns
+                    // ^this is not good since it gives 0.016000s and not 0.016666s or, 16.000ms and not 16.666ms
+                    // because of sleep being in ms and not ns?
 
                     // f32 calculateddeltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
                     // printf("gettickcount64()    = %llu                             \n", GetTickCount64());
@@ -743,10 +738,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     // printf("\n");
                     // gameclocks.deltatime = calculateddeltatime;
 
-                    // could go fixed timestep
-                    // gameclocks.deltatime = gameclocks.fixedtimestep;
+                    // could go fixed timestep with VSync
+                    gameclocks.deltatime = gameclocks.fixedtimestep;
                     // or variable timestep with ms precision (0.16000)
-                    gameclocks.deltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
+                    // gameclocks.deltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
                     // timestep messes with animation system gameplay
                     // might have to switch to integers for animation playback
                     // could be better handled for 60/120/unlimited framerates
