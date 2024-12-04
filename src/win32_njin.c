@@ -470,12 +470,22 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                     } else if (vkcode == VK_RIGHT) {
                         Win32ProcessKeyboardMessage(&KeyboardController->Right, is_down);
                         // printf("right\n");
+                    } else if (vkcode == 'P') {
+                        // paused = paused == true ? false : true;
+                        if (!paused) {
+                            paused = true;
+                        }
+                        // if (!paused) { paused = true; }
+                        // printf("BlaBla, BleuhBlaBla\n");
                     }
-                    bool alt_key_was_down = (message.lParam & (1 << 29));
-                    if((vkcode == VK_F4) && alt_key_was_down)
-                    {
+                    bool altwasdown = (message.lParam & (1 << 29));
+                    if((vkcode == VK_F4) && altwasdown) {
                         printf("njin::shut down\n");
                         running = false;
+                    } else if (vkcode == 'P' && altwasdown) {
+                        if (paused) {
+                            paused = false;
+                        }
                     }
                 }
             } break;
@@ -662,7 +672,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             time_previous_frame = GetTickCount64();
             if (game_memory.PermanentStorage && game_memory.TransientStorage) {
                 while (running) {
-
                     //game input
                     // keyboard
                     GameControllerInput *old_keyboard_controller = &old_input->Controllers[0];
@@ -730,124 +739,127 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             new_controller->IsConnected = false;
                         }
                     }
-                    gameclocks.timeelapsed = GetTickCount64();
-                    u64 time_to_wait = cast(u64, (gameclocks.fixedtimestep * 1000.f) - cast(f32, GetTickCount64() - time_previous_frame));
-                    if (time_to_wait > 10000) { 
-                        // printf("time to wait is too big = %llu\n", time_previous_frame);
-                        time_to_wait = 0; 
-                    }
-                    if (time_to_wait > 0) {
-                        // Sleep(time_to_wait);
-                    }
-                    // ^this is not good since it gives 0.016000s and not 0.016666s or, 16.000ms and not 16.666ms
-                    // because of sleep being in ms and not ns?
+                    // log("paused = %d", paused);
+                    if (!paused) {
+                        gameclocks.timeelapsed = GetTickCount64();
+                        u64 time_to_wait = cast(u64, (gameclocks.fixedtimestep * 1000.f) - cast(f32, GetTickCount64() - time_previous_frame));
+                        if (time_to_wait > 10000) { 
+                            // printf("time to wait is too big = %llu\n", time_previous_frame);
+                            time_to_wait = 0; 
+                        }
+                        if (time_to_wait > 0) {
+                            // Sleep(time_to_wait);
+                        }
+                        // ^this is not good since it gives 0.016000s and not 0.016666s or, 16.000ms and not 16.666ms
+                        // because of sleep being in ms and not ns?
 
-                    // f32 calculateddeltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
-                    // printf("gettickcount64()    = %llu                             \n", GetTickCount64());
-                    // printf("time_previous_frame = %llu                             \n", time_previous_frame);
-                    // printf("GetTickCount64() - time_previous_frame = %f                               \n", cast(f32, GetTickCount64()) - cast(f32, time_previous_frame));
-                    // printf("time_to_wait        = %llu                             \n", time_to_wait);
-                    // printf("calculateddeltatime = %f                               \n", calculateddeltatime);
-                    // printf("\n");
-                    // gameclocks.deltatime = calculateddeltatime;
+                        // f32 calculateddeltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
+                        // printf("gettickcount64()    = %llu                             \n", GetTickCount64());
+                        // printf("time_previous_frame = %llu                             \n", time_previous_frame);
+                        // printf("GetTickCount64() - time_previous_frame = %f                               \n", cast(f32, GetTickCount64()) - cast(f32, time_previous_frame));
+                        // printf("time_to_wait        = %llu                             \n", time_to_wait);
+                        // printf("calculateddeltatime = %f                               \n", calculateddeltatime);
+                        // printf("\n");
+                        // gameclocks.deltatime = calculateddeltatime;
 
-                    // could go fixed timestep with VSync
-                    gameclocks.deltatime = gameclocks.fixedtimestep;
-                    // or variable timestep with ms precision (0.16000)
-                    // gameclocks.deltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
-                    // timestep messes with animation system gameplay
-                    // might have to switch to integers for animation playback
-                    // could be better handled for 60/120/unlimited framerates
-
-                    // log("deltatime.deltatime = %f", cast(f32, GetTickCount64() - time_previous_frame) / 1000.f);
-                    // log("sizeof(DWORD) = %llu", sizeof(DWORD));
-                    // log("sizeof(unsigned long) = %llu", sizeof(unsigned long));
-                    // log("sizeof(i32) = %llu", sizeof(i32));
-                    // log("GetTickCount64() = %llu", GetTickCount64());
-                    // log("time_previous_frame = %llu", time_previous_frame);
-                    // log("GetTickCount64() - time_previous_frame = %llu", GetTickCount64() - time_previous_frame);
-                    if (gameclocks.deltatime > gameclocks.fixedtimestep) {
+                        // could go fixed timestep with VSync
                         gameclocks.deltatime = gameclocks.fixedtimestep;
+                        // or variable timestep with ms precision (0.16000)
+                        // gameclocks.deltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
+                        // timestep messes with animation system gameplay
+                        // might have to switch to integers for animation playback
+                        // could be better handled for 60/120/unlimited framerates
+
+                        // log("deltatime.deltatime = %f", cast(f32, GetTickCount64() - time_previous_frame) / 1000.f);
+                        // log("sizeof(DWORD) = %llu", sizeof(DWORD));
+                        // log("sizeof(unsigned long) = %llu", sizeof(unsigned long));
+                        // log("sizeof(i32) = %llu", sizeof(i32));
+                        // log("GetTickCount64() = %llu", GetTickCount64());
+                        // log("time_previous_frame = %llu", time_previous_frame);
+                        // log("GetTickCount64() - time_previous_frame = %llu", GetTickCount64() - time_previous_frame);
+                        if (gameclocks.deltatime > gameclocks.fixedtimestep) {
+                            gameclocks.deltatime = gameclocks.fixedtimestep;
+                        }
+                        // for (i32 i = 0; i < 1000000000; i++) { i32 x = i * i + 12031; }
+
+                        time_previous_frame = GetTickCount64();
+
+                        GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
+                        gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport);
+                        SwapBuffers(hdc);
+
+                        LARGE_INTEGER EndCounter;
+                        QueryPerformanceCounter(&EndCounter);
+                        i64 CounterElapsed = EndCounter.QuadPart - LastCounter.QuadPart;
+                        f64 MSPerFrame = (1000 * (f64)CounterElapsed) / (f64)PerfCountFrequency;
+                        log("njin::MSPerFrame = %f", MSPerFrame);
+
+                        GameInput *temp = new_input;
+                        new_input = old_input;
+                        old_input = temp;
+
+                        logClear();
+                        LastCounter = EndCounter;
+
+    //                    if(!paused) {
+    //                        LARGE_INTEGER WorkCounter = Win32GetWallClock();
+    //                        f32 WorkSecondsElapsed = Win32GetSecondsElapsed(LastCounter, WorkCounter);
+    //                        printf("WorkSecondsElapsed = %f\n", WorkSecondsElapsed);
+    //                        
+    //                        // TODO(casey): NOT TESTED YET!  PROBABLY BUGGY!!!!!
+    //                        f32 SecondsElapsedForFrame = WorkSecondsElapsed;
+    //                        if(SecondsElapsedForFrame < TargetSecondsPerFrame) {
+    //                            if(SleepIsGranular) {
+    //                                DWORD SleepMS = (DWORD)(1000.0f * (TargetSecondsPerFrame - SecondsElapsedForFrame));
+    //                                printf("SleepMS: %lu\n", SleepMS);
+    //                                if(SleepMS > 0) {
+    //                                    Sleep(SleepMS);
+    //                                }
+    //                            }
+    //                            
+    //                            f32 TestSecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter, Win32GetWallClock());
+    //                            if(TestSecondsElapsedForFrame < TargetSecondsPerFrame) {
+    //                                // TODO(casey): LOG MISSED SLEEP HERE
+    //                            }
+    //                            
+    //                            while(SecondsElapsedForFrame < TargetSecondsPerFrame) {
+    //                                SecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter, Win32GetWallClock());
+    //                            }
+    //                        }
+    //                        else {
+    //                            // TODO(casey): MISSED FRAME RATE!
+    //                            // TODO(casey): Logging
+    //                        }
+    //                    }
+
+    ////                    i64 EndCycleCount = __rdtsc();
+    ////                    LARGE_INTEGER EndCounter = Win32GetWallClock();
+    ////                    // FlipWallClock = Win32GetWallClock();
+    ////                    i64 CounterElapsed = EndCounter.QuadPart - LastCounter.QuadPart;
+    ////
+    ////                    f32 MSPerFrame = (((1000.0f*(f32)CounterElapsed) / (f32)PerfCountFrequency));
+    ////                    LastCounter = EndCounter;
+    ////                    
+    ////                    u64 CyclesElapsed = EndCycleCount - LastCycleCount;
+    ////                    LastCycleCount = EndCycleCount;
+    ////
+    ////                    f64 Fps = (f64)PerfCountFrequency / (f64)CounterElapsed;
+    ////                    f64 Mcpf = (f64)CyclesElapsed / (1000.f * 1000.f);
+    ////#if 0
+    ////                    // printf("njin stats:\n");
+    ////                    log("MSPF: %f FPS: %f MCPF: %f", MSPerFrame, Fps, Mcpf);
+    ////                    // printf("\n");
+    ////#endif
+    ////                    f32 MeasuredSecondsPerFrame = Win32GetSecondsElapsed(LastCounter, EndCounter);
+    ////                    f32 ExactTargetFramesPerUpdate = MeasuredSecondsPerFrame * (f32)gameclocks.framespersecond;
+    ////                    u32 NewExpectedFramesPerUpdate = (u32)RoundReal32ToInt32(ExactTargetFramesPerUpdate);
+    ////                    ExpectedFramesPerUpdate = NewExpectedFramesPerUpdate;
+    ////                    
+    ////                    TargetSecondsPerFrame = MeasuredSecondsPerFrame;
+    ////                    
+    ////                    LastCounter = EndCounter;
+
                     }
-                    // for (i32 i = 0; i < 1000000000; i++) { i32 x = i * i + 12031; }
-
-                    time_previous_frame = GetTickCount64();
-
-                    GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
-                    gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport);
-                    SwapBuffers(hdc);
-
-                    LARGE_INTEGER EndCounter;
-                    QueryPerformanceCounter(&EndCounter);
-                    i64 CounterElapsed = EndCounter.QuadPart - LastCounter.QuadPart;
-                    f64 MSPerFrame = (1000 * (f64)CounterElapsed) / (f64)PerfCountFrequency;
-                    log("njin::MSPerFrame = %f", MSPerFrame);
-
-                    GameInput *temp = new_input;
-                    new_input = old_input;
-                    old_input = temp;
-
-                    logClear();
-                    LastCounter = EndCounter;
-
-//                    if(!paused) {
-//                        LARGE_INTEGER WorkCounter = Win32GetWallClock();
-//                        f32 WorkSecondsElapsed = Win32GetSecondsElapsed(LastCounter, WorkCounter);
-//                        printf("WorkSecondsElapsed = %f\n", WorkSecondsElapsed);
-//                        
-//                        // TODO(casey): NOT TESTED YET!  PROBABLY BUGGY!!!!!
-//                        f32 SecondsElapsedForFrame = WorkSecondsElapsed;
-//                        if(SecondsElapsedForFrame < TargetSecondsPerFrame) {
-//                            if(SleepIsGranular) {
-//                                DWORD SleepMS = (DWORD)(1000.0f * (TargetSecondsPerFrame - SecondsElapsedForFrame));
-//                                printf("SleepMS: %lu\n", SleepMS);
-//                                if(SleepMS > 0) {
-//                                    Sleep(SleepMS);
-//                                }
-//                            }
-//                            
-//                            f32 TestSecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter, Win32GetWallClock());
-//                            if(TestSecondsElapsedForFrame < TargetSecondsPerFrame) {
-//                                // TODO(casey): LOG MISSED SLEEP HERE
-//                            }
-//                            
-//                            while(SecondsElapsedForFrame < TargetSecondsPerFrame) {
-//                                SecondsElapsedForFrame = Win32GetSecondsElapsed(LastCounter, Win32GetWallClock());
-//                            }
-//                        }
-//                        else {
-//                            // TODO(casey): MISSED FRAME RATE!
-//                            // TODO(casey): Logging
-//                        }
-//                    }
-
-////                    i64 EndCycleCount = __rdtsc();
-////                    LARGE_INTEGER EndCounter = Win32GetWallClock();
-////                    // FlipWallClock = Win32GetWallClock();
-////                    i64 CounterElapsed = EndCounter.QuadPart - LastCounter.QuadPart;
-////
-////                    f32 MSPerFrame = (((1000.0f*(f32)CounterElapsed) / (f32)PerfCountFrequency));
-////                    LastCounter = EndCounter;
-////                    
-////                    u64 CyclesElapsed = EndCycleCount - LastCycleCount;
-////                    LastCycleCount = EndCycleCount;
-////
-////                    f64 Fps = (f64)PerfCountFrequency / (f64)CounterElapsed;
-////                    f64 Mcpf = (f64)CyclesElapsed / (1000.f * 1000.f);
-////#if 0
-////                    // printf("njin stats:\n");
-////                    log("MSPF: %f FPS: %f MCPF: %f", MSPerFrame, Fps, Mcpf);
-////                    // printf("\n");
-////#endif
-////                    f32 MeasuredSecondsPerFrame = Win32GetSecondsElapsed(LastCounter, EndCounter);
-////                    f32 ExactTargetFramesPerUpdate = MeasuredSecondsPerFrame * (f32)gameclocks.framespersecond;
-////                    u32 NewExpectedFramesPerUpdate = (u32)RoundReal32ToInt32(ExactTargetFramesPerUpdate);
-////                    ExpectedFramesPerUpdate = NewExpectedFramesPerUpdate;
-////                    
-////                    TargetSecondsPerFrame = MeasuredSecondsPerFrame;
-////                    
-////                    LastCounter = EndCounter;
-
                 }
             printf("njin::shut down\n");
             } else {
