@@ -646,7 +646,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             // printf("njin::timing::fixedtimestep = %fms\n", gameclocks.fixedtimestep);
             int refreshrate = GetDeviceCaps(hdc, VREFRESH);
             printf("njin::RefreshRate = %d\n", refreshrate);
-#define VSYNC
+// #define VSYNC
 #ifdef VSYNC
             GameClocks gameclocks = {
                 .framespersecond = refreshrate,
@@ -768,6 +768,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 #else
                         // or variable timestep with ms precision (0.16000)
                         gameclocks.deltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
+                        // gameclocks.fixedtimestep = gameclocks.deltatime;
 #endif
                         // timestep messes with animation system gameplay
                         // might have to switch to integers for animation playback
@@ -780,7 +781,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         // log("GetTickCount64() = %llu", GetTickCount64());
                         // log("time_previous_frame = %llu", time_previous_frame);
                         // log("GetTickCount64() - time_previous_frame = %llu", GetTickCount64() - time_previous_frame);
-                        if (gameclocks.deltatime > gameclocks.fixedtimestep) {
+                        if (gameclocks.deltatime > gameclocks.fixedtimestep - 1) {
                             gameclocks.deltatime = gameclocks.fixedtimestep;
                         }
                         // for (i32 i = 0; i < 1000000000; i++) { i32 x = i * i + 12031; }

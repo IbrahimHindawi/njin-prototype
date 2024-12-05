@@ -305,8 +305,8 @@ DynamicArchetype *dynamicArchetypeAlloc(usize alloccount) {
 structdef(GameClocks) {
     u64 timeelapsed;
     f32 deltatime;
-    f32 const fixedtimestep;
-    f32 const framespersecond;
+    f32 fixedtimestep;
+    f32 framespersecond;
 };
 
 structdef(GameViewport) {
