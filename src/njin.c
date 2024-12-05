@@ -745,9 +745,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityEnemy2] = animatorInitialize(animationIdle);
             
             #define add25
-            #define add50
-            #define add500
-            #define add1000
+            // #define add50
+            // #define add500
+            // #define add1000
             #include "enemyposgen.h"
 
 //         for (i32 i = 0; i < EntityMaxCount; ++i) {
@@ -1133,11 +1133,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 if (isFacing(&dynamic_archetype->gamestate, i, j, 3.f) && 
                     dynamic_archetype->actionstate.actiontime.data[i] >= dynamic_archetype->actionstate.actionreset.data[i] && 
                     dynamic_archetype->actionstate.actionactuated.data[i] == false) {
-
-                    dynamic_archetype->actionstate.actionactuated.data[i] = true;
-                    // do damage
-                    dynamic_archetype->attribstate.health.data[j] -= dynamic_archetype->attribstate.damage.data[i];
-                    dynamic_archetype->attribstate.health.data[j] = glm_clamp(dynamic_archetype->attribstate.health.data[j], 0.f, 100000.f);
+                        dynamic_archetype->actionstate.actionactuated.data[i] = true;
+                        // do damage
+                        dynamic_archetype->attribstate.health.data[j] -= dynamic_archetype->attribstate.damage.data[i];
+                        dynamic_archetype->attribstate.health.data[j] = glm_clamp(dynamic_archetype->attribstate.health.data[j], 0.f, 100000.f);
                 }
             }
         }
@@ -1188,7 +1187,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // }
 
     // collisions
-    const i32 max_pass_count = 3;
+    const i32 max_pass_count = 2;
     for (i32 pass = 0; pass < max_pass_count; pass += 1) {
         for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
             for (i32 j = 0; j < static_archetype->entitydata.MaxEntityCount; ++j) {

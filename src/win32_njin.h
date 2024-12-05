@@ -15,13 +15,15 @@ GLenum ropsCheckError(const char *file, int line);
 // console debug
 //---------------------------------------------------------------------------------------------------
 #define clearcodebuffersize 128
-#define printfnln() printf("\n"); newlinecount += 1
+#define lognln() printf("\n"); newlinecount += 1
+
+#define LOG
 #ifdef LOG
-#define log(...) printf(__VA_ARGS__); printfnln();
+#define log(...) printf(__VA_ARGS__); lognln();
 #else
 #define log(...)
 #endif
-#define logvar(varname) printf(varname, #varname); printfnln();
+#define logvar(varname) printf(varname, #varname); lognln();
 
 i32 newlinecount = 0;
 char clearcodebuffer[clearcodebuffersize];
