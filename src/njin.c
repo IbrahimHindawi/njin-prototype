@@ -429,7 +429,7 @@ Animation *animationRun;
 mat4s guixform;
 
 bstring finalbonesmatricesaccessor;
-const bstring bstringempty;
+bstring bstringempty;
 char boneindexstringbuffer[8];
 // ^interestingly, sprintf doesn't care about const-ness^
 
