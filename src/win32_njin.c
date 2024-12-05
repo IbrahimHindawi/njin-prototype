@@ -743,16 +743,17 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     if (!paused) {
                         gameclocks.timeelapsed = GetTickCount64();
                         u64 time_to_wait = cast(u64, (gameclocks.fixedtimestep * 1000.f) - cast(f32, GetTickCount64() - time_previous_frame));
+#ifndef VSYNC
                         if (time_to_wait > 10000) { 
                             // printf("time to wait is too big = %llu\n", time_previous_frame);
                             time_to_wait = 0; 
                         }
                         if (time_to_wait > 0) {
-                            // Sleep(time_to_wait);
+                            Sleep(time_to_wait);
                         }
                         // ^this is not good since it gives 0.016000s and not 0.016666s or, 16.000ms and not 16.666ms
                         // because of sleep being in ms and not ns?
-
+#endif
                         // f32 calculateddeltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
                         // printf("gettickcount64()    = %llu                             \n", GetTickCount64());
                         // printf("time_previous_frame = %llu                             \n", time_previous_frame);
@@ -761,11 +762,13 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         // printf("calculateddeltatime = %f                               \n", calculateddeltatime);
                         // printf("\n");
                         // gameclocks.deltatime = calculateddeltatime;
-
+#ifdef VSYNC
                         // could go fixed timestep with VSync
                         gameclocks.deltatime = gameclocks.fixedtimestep;
+#else
                         // or variable timestep with ms precision (0.16000)
-                        // gameclocks.deltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
+                        gameclocks.deltatime = cast(f32, GetTickCount64() - time_previous_frame) / 1000.f;
+#endif
                         // timestep messes with animation system gameplay
                         // might have to switch to integers for animation playback
                         // could be better handled for 60/120/unlimited framerates

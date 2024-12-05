@@ -17,7 +17,7 @@ GLenum ropsCheckError(const char *file, int line);
 #define clearcodebuffersize 128
 #define lognln() printf("\n"); newlinecount += 1
 
-#define LOG
+// #define LOG
 #ifdef LOG
 #define log(...) printf(__VA_ARGS__); lognln();
 #else

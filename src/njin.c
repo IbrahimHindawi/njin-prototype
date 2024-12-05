@@ -745,7 +745,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityEnemy2] = animatorInitialize(animationIdle);
             
             #define add25
-            // #define add50
+            #define add50
             // #define add500
             // #define add1000
             #include "enemyposgen.h"
