@@ -579,6 +579,20 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
 	return DefWindowProc(hwnd, message, wParam, lParam);
 }
 
+#define COUNT 8192
+DWORD WINAPI proc(LPVOID parm) {
+    int *num = (int *)parm;
+    DWORD tid = GetCurrentThreadId();
+    printf("tid[%lu]: job started: data = %d \n", tid, *num);
+    int i = 0;
+    while (i < COUNT) {
+        i += 1;
+        *num += 1;
+    }
+    printf("tid[%lu]: job ended: data = %d \n", tid, *num);
+    return 0;
+    return 0;
+}
 
 #ifdef _CONSOLE
 int main(int argc, char* argv[]) {
@@ -627,6 +641,18 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
     UINT DesiredSchedulerMS = 1;
     bool SleepIsGranular = (timeBeginPeriod(DesiredSchedulerMS) == TIMERR_NOERROR);
     // bool SleepIsGranular = true;
+
+    i32 x = 0;
+    printf("x = %d\n", x);
+    HANDLE tid0 = CreateThread(NULL, 0, proc, &x, 0, NULL);
+    if (!tid0) {
+        printf("error creating tid0\n");
+        return 1;
+    }
+    printf("created tid0\n");
+    WaitForSingleObject(tid0, INFINITE);
+    printf("x = %d\n", x);
+    CloseHandle(tid0);
 
 	printf("njin::initialized\n");
 	if (RegisterClass(&wndclass)) {
