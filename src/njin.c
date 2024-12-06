@@ -650,104 +650,104 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animstates.data[EntityHero] = idle;
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
-        EntityEnemy0 = entityDataAdd(&dynamic_archetype->entitydata);
-            dynamic_archetype->gamestate.positions.data[EntityEnemy0] = (vec3s){-0.f, 0.f, 4.f};
-            dynamic_archetype->gamestate.scales.data[EntityEnemy0] = (vec3s){.5f, .5f, .5f};
-            dynamic_archetype->gamestate.speeds.data[EntityEnemy0] = 1.f;
-            dynamic_archetype->gamestate.shapes.data[EntityEnemy0] = shape_circle;
+        //// EntityEnemy0 = entityDataAdd(&dynamic_archetype->entitydata);
+        ////     dynamic_archetype->gamestate.positions.data[EntityEnemy0] = (vec3s){0.f, 0.f, 4.f};
+        ////     dynamic_archetype->gamestate.scales.data[EntityEnemy0] = (vec3s){.5f, .5f, .5f};
+        ////     dynamic_archetype->gamestate.speeds.data[EntityEnemy0] = 1.f;
+        ////     dynamic_archetype->gamestate.shapes.data[EntityEnemy0] = shape_circle;
 
-            dynamic_archetype->dbgstate.vaos.data[EntityEnemy0] = MeshDataArray[resource_mesh_circle].vao;
-            dynamic_archetype->dbgstate.idxcounts.data[EntityEnemy0] = MeshDataArray[resource_mesh_circle].indices_count;
-            dynamic_archetype->dbgstate.shaderPrograms.data[EntityEnemy0] = ShaderDataArray[resource_shader_debug];
-            dynamic_archetype->dbgstate.textures.data[EntityEnemy0] = TexDataArray[resource_tex_white];
+        ////     dynamic_archetype->dbgstate.vaos.data[EntityEnemy0] = MeshDataArray[resource_mesh_circle].vao;
+        ////     dynamic_archetype->dbgstate.idxcounts.data[EntityEnemy0] = MeshDataArray[resource_mesh_circle].indices_count;
+        ////     dynamic_archetype->dbgstate.shaderPrograms.data[EntityEnemy0] = ShaderDataArray[resource_shader_debug];
+        ////     dynamic_archetype->dbgstate.textures.data[EntityEnemy0] = TexDataArray[resource_tex_white];
 
-            dynamic_archetype->gfxskinstate.modelskins.data[EntityEnemy0] = *importedmodelskin;
-            dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy0] = ShaderDataArray[resource_shader_light];
-            dynamic_archetype->gfxskinstate.textures.data[EntityEnemy0] = TexDataArray[resource_tex_CragColor2];
+        ////     dynamic_archetype->gfxskinstate.modelskins.data[EntityEnemy0] = *importedmodelskin;
+        ////     dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy0] = ShaderDataArray[resource_shader_light];
+        ////     dynamic_archetype->gfxskinstate.textures.data[EntityEnemy0] = TexDataArray[resource_tex_CragColor2];
 
-            dynamic_archetype->attribstate.health.data[EntityEnemy0] = 100.f;
-            dynamic_archetype->attribstate.damage.data[EntityEnemy0] = 10.f;
-            dynamic_archetype->attribstate.alive.data[EntityEnemy0] = true;
+        ////     dynamic_archetype->attribstate.health.data[EntityEnemy0] = 100.f;
+        ////     dynamic_archetype->attribstate.damage.data[EntityEnemy0] = 10.f;
+        ////     dynamic_archetype->attribstate.alive.data[EntityEnemy0] = true;
 
-            dynamic_archetype->actionstate.actionactuated.data[EntityEnemy0] = false;
-            dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy0] = false;
-            dynamic_archetype->actionstate.actioninflight.data[EntityEnemy0] = false;
-            dynamic_archetype->actionstate.actiontime.data[EntityEnemy0] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityEnemy0] = punchDuration * .5f;
-            dynamic_archetype->actionstate.animationtime.data[EntityEnemy0] = 0.f;
-            dynamic_archetype->actionstate.animationreset.data[EntityEnemy0] = punchDuration;
-            dynamic_archetype->actionstate.canmove.data[EntityEnemy0] = false;
-            dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy0] = idle;
-            dynamic_archetype->actionstate.animstates.data[EntityEnemy0] = idle;
-            dynamic_archetype->actionstate.animators.data[EntityEnemy0] = animatorInitialize(animationIdle);
-            // printf("Animation Duration = %f\n", animationPunch->duration);
+        ////     dynamic_archetype->actionstate.actionactuated.data[EntityEnemy0] = false;
+        ////     dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy0] = false;
+        ////     dynamic_archetype->actionstate.actioninflight.data[EntityEnemy0] = false;
+        ////     dynamic_archetype->actionstate.actiontime.data[EntityEnemy0] = 0.f;
+        ////     dynamic_archetype->actionstate.actionreset.data[EntityEnemy0] = punchDuration * .5f;
+        ////     dynamic_archetype->actionstate.animationtime.data[EntityEnemy0] = 0.f;
+        ////     dynamic_archetype->actionstate.animationreset.data[EntityEnemy0] = punchDuration;
+        ////     dynamic_archetype->actionstate.canmove.data[EntityEnemy0] = false;
+        ////     dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy0] = idle;
+        ////     dynamic_archetype->actionstate.animstates.data[EntityEnemy0] = idle;
+        ////     dynamic_archetype->actionstate.animators.data[EntityEnemy0] = animatorInitialize(animationIdle);
+        ////     // printf("Animation Duration = %f\n", animationPunch->duration);
 
-        EntityEnemy1 = entityDataAdd(&dynamic_archetype->entitydata);
-            dynamic_archetype->gamestate.positions.data[EntityEnemy1] = (vec3s){4.f, 0.f, 4.f};
-            dynamic_archetype->gamestate.scales.data[EntityEnemy1] = (vec3s){.5f, .5f, .5f};
-            dynamic_archetype->gamestate.speeds.data[EntityEnemy1] = 1.f;
-            dynamic_archetype->gamestate.shapes.data[EntityEnemy1] = shape_circle;
+        //// EntityEnemy1 = entityDataAdd(&dynamic_archetype->entitydata);
+        ////     dynamic_archetype->gamestate.positions.data[EntityEnemy1] = (vec3s){2.f, 0.f, 2.f};
+        ////     dynamic_archetype->gamestate.scales.data[EntityEnemy1] = (vec3s){.5f, .5f, .5f};
+        ////     dynamic_archetype->gamestate.speeds.data[EntityEnemy1] = 1.f;
+        ////     dynamic_archetype->gamestate.shapes.data[EntityEnemy1] = shape_circle;
 
-            dynamic_archetype->dbgstate.vaos.data[EntityEnemy1] = MeshDataArray[resource_mesh_circle].vao;
-            dynamic_archetype->dbgstate.idxcounts.data[EntityEnemy1] = MeshDataArray[resource_mesh_circle].indices_count;
-            dynamic_archetype->dbgstate.shaderPrograms.data[EntityEnemy1] = ShaderDataArray[resource_shader_debug];
-            dynamic_archetype->dbgstate.textures.data[EntityEnemy1] = TexDataArray[resource_tex_white];
+        ////     dynamic_archetype->dbgstate.vaos.data[EntityEnemy1] = MeshDataArray[resource_mesh_circle].vao;
+        ////     dynamic_archetype->dbgstate.idxcounts.data[EntityEnemy1] = MeshDataArray[resource_mesh_circle].indices_count;
+        ////     dynamic_archetype->dbgstate.shaderPrograms.data[EntityEnemy1] = ShaderDataArray[resource_shader_debug];
+        ////     dynamic_archetype->dbgstate.textures.data[EntityEnemy1] = TexDataArray[resource_tex_white];
 
-            dynamic_archetype->gfxskinstate.modelskins.data[EntityEnemy1] = *importedmodelskin;
-            dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy1] = ShaderDataArray[resource_shader_light];
-            dynamic_archetype->gfxskinstate.textures.data[EntityEnemy1] = TexDataArray[resource_tex_CragColor2];
+        ////     dynamic_archetype->gfxskinstate.modelskins.data[EntityEnemy1] = *importedmodelskin;
+        ////     dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy1] = ShaderDataArray[resource_shader_light];
+        ////     dynamic_archetype->gfxskinstate.textures.data[EntityEnemy1] = TexDataArray[resource_tex_CragColor2];
 
-            dynamic_archetype->attribstate.health.data[EntityEnemy1] = 100.f;
-            dynamic_archetype->attribstate.damage.data[EntityEnemy1] = 10.f;
-            dynamic_archetype->attribstate.alive.data[EntityEnemy1] = true;
+        ////     dynamic_archetype->attribstate.health.data[EntityEnemy1] = 100.f;
+        ////     dynamic_archetype->attribstate.damage.data[EntityEnemy1] = 10.f;
+        ////     dynamic_archetype->attribstate.alive.data[EntityEnemy1] = true;
 
-            dynamic_archetype->actionstate.actionactuated.data[EntityEnemy1] = false;
-            dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy1] = false;
-            dynamic_archetype->actionstate.actioninflight.data[EntityEnemy1] = false;
-            dynamic_archetype->actionstate.actiontime.data[EntityEnemy1] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityEnemy1] = punchDuration * .5f;
-            dynamic_archetype->actionstate.animationtime.data[EntityEnemy1] = 0.f;
-            dynamic_archetype->actionstate.animationreset.data[EntityEnemy1] = punchDuration;
-            dynamic_archetype->actionstate.canmove.data[EntityEnemy1] = false;
-            dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy1] = idle;
-            dynamic_archetype->actionstate.animstates.data[EntityEnemy1] = idle;
-            dynamic_archetype->actionstate.animators.data[EntityEnemy1] = animatorInitialize(animationIdle);
+        ////     dynamic_archetype->actionstate.actionactuated.data[EntityEnemy1] = false;
+        ////     dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy1] = false;
+        ////     dynamic_archetype->actionstate.actioninflight.data[EntityEnemy1] = false;
+        ////     dynamic_archetype->actionstate.actiontime.data[EntityEnemy1] = 0.f;
+        ////     dynamic_archetype->actionstate.actionreset.data[EntityEnemy1] = punchDuration * .5f;
+        ////     dynamic_archetype->actionstate.animationtime.data[EntityEnemy1] = 0.f;
+        ////     dynamic_archetype->actionstate.animationreset.data[EntityEnemy1] = punchDuration;
+        ////     dynamic_archetype->actionstate.canmove.data[EntityEnemy1] = false;
+        ////     dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy1] = idle;
+        ////     dynamic_archetype->actionstate.animstates.data[EntityEnemy1] = idle;
+        ////     dynamic_archetype->actionstate.animators.data[EntityEnemy1] = animatorInitialize(animationIdle);
 
-        EntityEnemy2 = entityDataAdd(&dynamic_archetype->entitydata);
-            dynamic_archetype->gamestate.positions.data[EntityEnemy2] = (vec3s){-4.f, 0.f, 4.f};
-            dynamic_archetype->gamestate.scales.data[EntityEnemy2] = (vec3s){.5f, .5f, .5f};
-            dynamic_archetype->gamestate.speeds.data[EntityEnemy2] = 1.f;
-            dynamic_archetype->gamestate.shapes.data[EntityEnemy2] = shape_circle;
+        //// EntityEnemy2 = entityDataAdd(&dynamic_archetype->entitydata);
+        ////     dynamic_archetype->gamestate.positions.data[EntityEnemy2] = (vec3s){-2.f, 0.f, 2.f};
+        ////     dynamic_archetype->gamestate.scales.data[EntityEnemy2] = (vec3s){.5f, .5f, .5f};
+        ////     dynamic_archetype->gamestate.speeds.data[EntityEnemy2] = 1.f;
+        ////     dynamic_archetype->gamestate.shapes.data[EntityEnemy2] = shape_circle;
 
-            dynamic_archetype->dbgstate.vaos.data[EntityEnemy2] = MeshDataArray[resource_mesh_circle].vao;
-            dynamic_archetype->dbgstate.idxcounts.data[EntityEnemy2] = MeshDataArray[resource_mesh_circle].indices_count;
-            dynamic_archetype->dbgstate.shaderPrograms.data[EntityEnemy2] = ShaderDataArray[resource_shader_debug];
-            dynamic_archetype->dbgstate.textures.data[EntityEnemy2] = TexDataArray[resource_tex_white];
+        ////     dynamic_archetype->dbgstate.vaos.data[EntityEnemy2] = MeshDataArray[resource_mesh_circle].vao;
+        ////     dynamic_archetype->dbgstate.idxcounts.data[EntityEnemy2] = MeshDataArray[resource_mesh_circle].indices_count;
+        ////     dynamic_archetype->dbgstate.shaderPrograms.data[EntityEnemy2] = ShaderDataArray[resource_shader_debug];
+        ////     dynamic_archetype->dbgstate.textures.data[EntityEnemy2] = TexDataArray[resource_tex_white];
 
-            dynamic_archetype->gfxskinstate.modelskins.data[EntityEnemy2] = *importedmodelskin;
-            dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy2] = ShaderDataArray[resource_shader_light];
-            dynamic_archetype->gfxskinstate.textures.data[EntityEnemy2] = TexDataArray[resource_tex_CragColor2];
+        ////     dynamic_archetype->gfxskinstate.modelskins.data[EntityEnemy2] = *importedmodelskin;
+        ////     dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy2] = ShaderDataArray[resource_shader_light];
+        ////     dynamic_archetype->gfxskinstate.textures.data[EntityEnemy2] = TexDataArray[resource_tex_CragColor2];
 
-            dynamic_archetype->attribstate.health.data[EntityEnemy2] = 100.f;
-            dynamic_archetype->attribstate.damage.data[EntityEnemy2] = 10.f;
-            dynamic_archetype->attribstate.alive.data[EntityEnemy2] = true;
+        ////     dynamic_archetype->attribstate.health.data[EntityEnemy2] = 100.f;
+        ////     dynamic_archetype->attribstate.damage.data[EntityEnemy2] = 10.f;
+        ////     dynamic_archetype->attribstate.alive.data[EntityEnemy2] = true;
 
-            dynamic_archetype->actionstate.actionactuated.data[EntityEnemy2] = false;
-            dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy2] = false;
-            dynamic_archetype->actionstate.actioninflight.data[EntityEnemy2] = false;
-            dynamic_archetype->actionstate.actiontime.data[EntityEnemy2] = 0.f;
-            dynamic_archetype->actionstate.actionreset.data[EntityEnemy2] = punchDuration * .5f;
-            dynamic_archetype->actionstate.animationtime.data[EntityEnemy2] = 0.f;
-            dynamic_archetype->actionstate.animationreset.data[EntityEnemy2] = punchDuration;
-            dynamic_archetype->actionstate.canmove.data[EntityEnemy2] = false;
-            dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy2] = idle;
-            dynamic_archetype->actionstate.animstates.data[EntityEnemy2] = idle;
-            dynamic_archetype->actionstate.animators.data[EntityEnemy2] = animatorInitialize(animationIdle);
+        ////     dynamic_archetype->actionstate.actionactuated.data[EntityEnemy2] = false;
+        ////     dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy2] = false;
+        ////     dynamic_archetype->actionstate.actioninflight.data[EntityEnemy2] = false;
+        ////     dynamic_archetype->actionstate.actiontime.data[EntityEnemy2] = 0.f;
+        ////     dynamic_archetype->actionstate.actionreset.data[EntityEnemy2] = punchDuration * .5f;
+        ////     dynamic_archetype->actionstate.animationtime.data[EntityEnemy2] = 0.f;
+        ////     dynamic_archetype->actionstate.animationreset.data[EntityEnemy2] = punchDuration;
+        ////     dynamic_archetype->actionstate.canmove.data[EntityEnemy2] = false;
+        ////     dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy2] = idle;
+        ////     dynamic_archetype->actionstate.animstates.data[EntityEnemy2] = idle;
+        ////     dynamic_archetype->actionstate.animators.data[EntityEnemy2] = animatorInitialize(animationIdle);
             
             f32 xpos[3] = {-2.f, 0.f, 2.f};
             const i32 n = 64;
-            f32 z = 4.f;
-            for (i32 i = 0; i < n - 4; ++i) {
+            f32 z = 2.f;
+            for (i32 i = 1; i < n; ++i) {
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
                     dynamic_archetype->gamestate.positions.data[EntityIndex] = (vec3s){xpos[i % 3], 0.f, z};
                     dynamic_archetype->gamestate.scales.data[EntityIndex] = (vec3s){.5f, .5f, .5f};
@@ -1187,9 +1187,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // death
     log("health[EntityHero] = %f", dynamic_archetype->attribstate.health.data[EntityHero]);
-    log("health[EntityEnemy0] = %f", dynamic_archetype->attribstate.health.data[EntityEnemy0]);
-    log("health[EntityEnemy1] = %f", dynamic_archetype->attribstate.health.data[EntityEnemy1]);
-    log("health[EntityEnemy2] = %f", dynamic_archetype->attribstate.health.data[EntityEnemy2]);
+    log("health[EntityEnemy0] = %f", dynamic_archetype->attribstate.health.data[1]);
+    log("health[EntityEnemy1] = %f", dynamic_archetype->attribstate.health.data[2]);
+    log("health[EntityEnemy2] = %f", dynamic_archetype->attribstate.health.data[3]);
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         // printf("health[%d] = %f\n", i, dynamic_archetype->attribstate.health.data[i]);
         if (dynamic_archetype->attribstate.health.data[i] == 0.f) {
