@@ -411,6 +411,7 @@ vec3s light_dir;
 vec3s light_dir_amb;
 vec3s light_dir_dif;
 vec3s light_dir_spc;
+vec3s backgroundcolor;
 
 vec3s light_pt_pos0;
 vec3s light_pt_pos1;
@@ -490,6 +491,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // $init
     if (!memory->Initialized) {
         memory->Initialized = true;
+        backgroundcolor = (vec3s) {.x = 0.f, .y = 0.f, .z = 0.f};
 
 ////        importedmodel = malloc(sizeof(Model));
 ////        // memset(importedmodel, 0, sizeof(Model));
@@ -605,9 +607,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // alloc
         // gameStateAlloc(gamestate);
         // gfxStateAlloc(gfxstate);
-        static_archetype = staticArchetypeAlloc(MaxEntityAllocCount);
+        static_archetype = staticArchetypeAlloc(MaxEntityAllocCount + MaxEntityAllocCount);
         dynamic_archetype = dynamicArchetypeAlloc(MaxEntityAllocCount);
-        ground_archetype = groundArchetypeAlloc(MaxEntityAllocCount);
+        ground_archetype = groundArchetypeAlloc(MaxEntityAllocCount + MaxEntityAllocCount);
         light_archetype = lightArchetypeAlloc(MaxEntityAllocCount);
         finalbonesmatricesaccessor = bfromcstralloc(128, "");
         bstringempty = bfromcstr("");
@@ -650,90 +652,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animstates.data[EntityHero] = idle;
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
-        //// EntityEnemy0 = entityDataAdd(&dynamic_archetype->entitydata);
-        ////     dynamic_archetype->gamestate.positions.data[EntityEnemy0] = (vec3s){0.f, 0.f, 4.f};
-        ////     dynamic_archetype->gamestate.scales.data[EntityEnemy0] = (vec3s){.5f, .5f, .5f};
-        ////     dynamic_archetype->gamestate.speeds.data[EntityEnemy0] = 1.f;
-        ////     dynamic_archetype->gamestate.shapes.data[EntityEnemy0] = shape_circle;
-        ////     dynamic_archetype->dbgstate.vaos.data[EntityEnemy0] = MeshDataArray[resource_mesh_circle].vao;
-        ////     dynamic_archetype->dbgstate.idxcounts.data[EntityEnemy0] = MeshDataArray[resource_mesh_circle].indices_count;
-        ////     dynamic_archetype->dbgstate.shaderPrograms.data[EntityEnemy0] = ShaderDataArray[resource_shader_debug];
-        ////     dynamic_archetype->dbgstate.textures.data[EntityEnemy0] = TexDataArray[resource_tex_white];
-        ////     dynamic_archetype->gfxskinstate.modelskins.data[EntityEnemy0] = *importedmodelskin;
-        ////     dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy0] = ShaderDataArray[resource_shader_light];
-        ////     dynamic_archetype->gfxskinstate.textures.data[EntityEnemy0] = TexDataArray[resource_tex_CragColor2];
-        ////     dynamic_archetype->attribstate.health.data[EntityEnemy0] = 100.f;
-        ////     dynamic_archetype->attribstate.damage.data[EntityEnemy0] = 10.f;
-        ////     dynamic_archetype->attribstate.alive.data[EntityEnemy0] = true;
-        ////     dynamic_archetype->actionstate.actionactuated.data[EntityEnemy0] = false;
-        ////     dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy0] = false;
-        ////     dynamic_archetype->actionstate.actioninflight.data[EntityEnemy0] = false;
-        ////     dynamic_archetype->actionstate.actiontime.data[EntityEnemy0] = 0.f;
-        ////     dynamic_archetype->actionstate.actionreset.data[EntityEnemy0] = punchDuration * .5f;
-        ////     dynamic_archetype->actionstate.animationtime.data[EntityEnemy0] = 0.f;
-        ////     dynamic_archetype->actionstate.animationreset.data[EntityEnemy0] = punchDuration;
-        ////     dynamic_archetype->actionstate.canmove.data[EntityEnemy0] = false;
-        ////     dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy0] = idle;
-        ////     dynamic_archetype->actionstate.animstates.data[EntityEnemy0] = idle;
-        ////     dynamic_archetype->actionstate.animators.data[EntityEnemy0] = animatorInitialize(animationIdle);
-        ////     // printf("Animation Duration = %f\n", animationPunch->duration);
-
-        //// EntityEnemy1 = entityDataAdd(&dynamic_archetype->entitydata);
-        ////     dynamic_archetype->gamestate.positions.data[EntityEnemy1] = (vec3s){2.f, 0.f, 2.f};
-        ////     dynamic_archetype->gamestate.scales.data[EntityEnemy1] = (vec3s){.5f, .5f, .5f};
-        ////     dynamic_archetype->gamestate.speeds.data[EntityEnemy1] = 1.f;
-        ////     dynamic_archetype->gamestate.shapes.data[EntityEnemy1] = shape_circle;
-        ////     dynamic_archetype->dbgstate.vaos.data[EntityEnemy1] = MeshDataArray[resource_mesh_circle].vao;
-        ////     dynamic_archetype->dbgstate.idxcounts.data[EntityEnemy1] = MeshDataArray[resource_mesh_circle].indices_count;
-        ////     dynamic_archetype->dbgstate.shaderPrograms.data[EntityEnemy1] = ShaderDataArray[resource_shader_debug];
-        ////     dynamic_archetype->dbgstate.textures.data[EntityEnemy1] = TexDataArray[resource_tex_white];
-        ////     dynamic_archetype->gfxskinstate.modelskins.data[EntityEnemy1] = *importedmodelskin;
-        ////     dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy1] = ShaderDataArray[resource_shader_light];
-        ////     dynamic_archetype->gfxskinstate.textures.data[EntityEnemy1] = TexDataArray[resource_tex_CragColor2];
-        ////     dynamic_archetype->attribstate.health.data[EntityEnemy1] = 100.f;
-        ////     dynamic_archetype->attribstate.damage.data[EntityEnemy1] = 10.f;
-        ////     dynamic_archetype->attribstate.alive.data[EntityEnemy1] = true;
-        ////     dynamic_archetype->actionstate.actionactuated.data[EntityEnemy1] = false;
-        ////     dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy1] = false;
-        ////     dynamic_archetype->actionstate.actioninflight.data[EntityEnemy1] = false;
-        ////     dynamic_archetype->actionstate.actiontime.data[EntityEnemy1] = 0.f;
-        ////     dynamic_archetype->actionstate.actionreset.data[EntityEnemy1] = punchDuration * .5f;
-        ////     dynamic_archetype->actionstate.animationtime.data[EntityEnemy1] = 0.f;
-        ////     dynamic_archetype->actionstate.animationreset.data[EntityEnemy1] = punchDuration;
-        ////     dynamic_archetype->actionstate.canmove.data[EntityEnemy1] = false;
-        ////     dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy1] = idle;
-        ////     dynamic_archetype->actionstate.animstates.data[EntityEnemy1] = idle;
-        ////     dynamic_archetype->actionstate.animators.data[EntityEnemy1] = animatorInitialize(animationIdle);
-
-        //// EntityEnemy2 = entityDataAdd(&dynamic_archetype->entitydata);
-        ////     dynamic_archetype->gamestate.positions.data[EntityEnemy2] = (vec3s){-2.f, 0.f, 2.f};
-        ////     dynamic_archetype->gamestate.scales.data[EntityEnemy2] = (vec3s){.5f, .5f, .5f};
-        ////     dynamic_archetype->gamestate.speeds.data[EntityEnemy2] = 1.f;
-        ////     dynamic_archetype->gamestate.shapes.data[EntityEnemy2] = shape_circle;
-        ////     dynamic_archetype->dbgstate.vaos.data[EntityEnemy2] = MeshDataArray[resource_mesh_circle].vao;
-        ////     dynamic_archetype->dbgstate.idxcounts.data[EntityEnemy2] = MeshDataArray[resource_mesh_circle].indices_count;
-        ////     dynamic_archetype->dbgstate.shaderPrograms.data[EntityEnemy2] = ShaderDataArray[resource_shader_debug];
-        ////     dynamic_archetype->dbgstate.textures.data[EntityEnemy2] = TexDataArray[resource_tex_white];
-        ////     dynamic_archetype->gfxskinstate.modelskins.data[EntityEnemy2] = *importedmodelskin;
-        ////     dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityEnemy2] = ShaderDataArray[resource_shader_light];
-        ////     dynamic_archetype->gfxskinstate.textures.data[EntityEnemy2] = TexDataArray[resource_tex_CragColor2];
-        ////     dynamic_archetype->attribstate.health.data[EntityEnemy2] = 100.f;
-        ////     dynamic_archetype->attribstate.damage.data[EntityEnemy2] = 10.f;
-        ////     dynamic_archetype->attribstate.alive.data[EntityEnemy2] = true;
-        ////     dynamic_archetype->actionstate.actionactuated.data[EntityEnemy2] = false;
-        ////     dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy2] = false;
-        ////     dynamic_archetype->actionstate.actioninflight.data[EntityEnemy2] = false;
-        ////     dynamic_archetype->actionstate.actiontime.data[EntityEnemy2] = 0.f;
-        ////     dynamic_archetype->actionstate.actionreset.data[EntityEnemy2] = punchDuration * .5f;
-        ////     dynamic_archetype->actionstate.animationtime.data[EntityEnemy2] = 0.f;
-        ////     dynamic_archetype->actionstate.animationreset.data[EntityEnemy2] = punchDuration;
-        ////     dynamic_archetype->actionstate.canmove.data[EntityEnemy2] = false;
-        ////     dynamic_archetype->actionstate.animstateinitialized.data[EntityEnemy2] = idle;
-        ////     dynamic_archetype->actionstate.animstates.data[EntityEnemy2] = idle;
-        ////     dynamic_archetype->actionstate.animators.data[EntityEnemy2] = animatorInitialize(animationIdle);
-
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 n = 1024;
+            const i32 n = 256;
             f32 z = 2.f;
             for (i32 i = 1; i < n; ++i) {
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -772,165 +692,81 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 //             proc(EntityEnemy0[i], dynamic_archetype, (vec3s){-0.f, (f32)i * -4.f, 0.f});
 //         }
 
-        EntityBox0 = entityDataAdd(&static_archetype->entitydata);
-        static_archetype->gamestate.positions.data[EntityBox0] = (vec3s){0.f, 0.f, -4.f};
-        static_archetype->gamestate.scales.data[EntityBox0] = (vec3s){1.f, 1.f, 1.f};
-        static_archetype->gamestate.speeds.data[EntityBox0] = .0f;
-        static_archetype->gamestate.shapes.data[EntityBox0] = shape_box;
-        static_archetype->dbgstate.vaos.data[EntityBox0] = MeshDataArray[resource_mesh_square].vao;
-        static_archetype->dbgstate.idxcounts.data[EntityBox0] = MeshDataArray[resource_mesh_square].indices_count;
-        static_archetype->dbgstate.shaderPrograms.data[EntityBox0] = ShaderDataArray[resource_shader_debug];
-        static_archetype->dbgstate.textures.data[EntityBox0] = TexDataArray[resource_tex_white];
-        static_archetype->gfxstate.vaos.data[EntityBox0] = MeshDataArray[resource_mesh_wall].vao;
-        static_archetype->gfxstate.idxcounts.data[EntityBox0] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfxstate.shaderPrograms.data[EntityBox0] = ShaderDataArray[resource_shader_light];
-        static_archetype->gfxstate.textures.data[EntityBox0] = TexDataArray[resource_tex_stone];
-
-        EntityBox1 = entityDataAdd(&static_archetype->entitydata);
-        static_archetype->gamestate.positions.data[EntityBox1] = (vec3s){4.f, 0.f, -4.f};
-        static_archetype->gamestate.scales.data[EntityBox1] = (vec3s){1.f, 1.f, 1.f};
-        static_archetype->gamestate.speeds.data[EntityBox1] = .0f;
-        static_archetype->gamestate.shapes.data[EntityBox1] = shape_box;
-        static_archetype->dbgstate.vaos.data[EntityBox1] = MeshDataArray[resource_mesh_square].vao;
-        static_archetype->dbgstate.idxcounts.data[EntityBox1] = MeshDataArray[resource_mesh_square].indices_count;
-        static_archetype->dbgstate.shaderPrograms.data[EntityBox1] = ShaderDataArray[resource_shader_debug];
-        static_archetype->dbgstate.textures.data[EntityBox1] = TexDataArray[resource_tex_white];
-        static_archetype->gfxstate.vaos.data[EntityBox1] = MeshDataArray[resource_mesh_wall].vao;
-        static_archetype->gfxstate.idxcounts.data[EntityBox1] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfxstate.shaderPrograms.data[EntityBox1] = ShaderDataArray[resource_shader_light];
-        static_archetype->gfxstate.textures.data[EntityBox1] = TexDataArray[resource_tex_stone];
-
-        EntityBox2 = entityDataAdd(&static_archetype->entitydata);
-        static_archetype->gamestate.positions.data[EntityBox2] = (vec3s){2.f, 0.f, -4.f};
-        static_archetype->gamestate.scales.data[EntityBox2] = (vec3s){1.f, 1.f, 1.f};
-        static_archetype->gamestate.speeds.data[EntityBox2] = .0f;
-        static_archetype->gamestate.shapes.data[EntityBox2] = shape_box;
-        static_archetype->dbgstate.vaos.data[EntityBox2] = MeshDataArray[resource_mesh_square].vao;
-        static_archetype->dbgstate.idxcounts.data[EntityBox2] = MeshDataArray[resource_mesh_square].indices_count;
-        static_archetype->dbgstate.shaderPrograms.data[EntityBox2] = ShaderDataArray[resource_shader_debug];
-        static_archetype->dbgstate.textures.data[EntityBox2] = TexDataArray[resource_tex_white];
-        static_archetype->gfxstate.vaos.data[EntityBox2] = MeshDataArray[resource_mesh_wall].vao;
-        static_archetype->gfxstate.idxcounts.data[EntityBox2] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfxstate.shaderPrograms.data[EntityBox2] = ShaderDataArray[resource_shader_light];
-        static_archetype->gfxstate.textures.data[EntityBox2] = TexDataArray[resource_tex_stone];
-
-        EntityBox3 = entityDataAdd(&static_archetype->entitydata);
-        static_archetype->gamestate.positions.data[EntityBox3] = (vec3s){-2.f, 0.f, -4.f};
-        static_archetype->gamestate.scales.data[EntityBox3] = (vec3s){1.f, 1.f, 1.f};
-        static_archetype->gamestate.speeds.data[EntityBox3] = .0f;
-        static_archetype->gamestate.shapes.data[EntityBox3] = shape_box;
-        static_archetype->dbgstate.vaos.data[EntityBox3] = MeshDataArray[resource_mesh_square].vao;
-        static_archetype->dbgstate.idxcounts.data[EntityBox3] = MeshDataArray[resource_mesh_square].indices_count;
-        static_archetype->dbgstate.shaderPrograms.data[EntityBox3] = ShaderDataArray[resource_shader_debug];
-        static_archetype->dbgstate.textures.data[EntityBox3] = TexDataArray[resource_tex_white];
-        static_archetype->gfxstate.vaos.data[EntityBox3] = MeshDataArray[resource_mesh_wall].vao;
-        static_archetype->gfxstate.idxcounts.data[EntityBox3] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfxstate.shaderPrograms.data[EntityBox3] = ShaderDataArray[resource_shader_light];
-        static_archetype->gfxstate.textures.data[EntityBox3] = TexDataArray[resource_tex_stone];
-
-        EntityBox4 = entityDataAdd(&static_archetype->entitydata);
-        static_archetype->gamestate.positions.data[EntityBox4] = (vec3s){-4.f, 0.f, -4.f};
-        static_archetype->gamestate.scales.data[EntityBox4] = (vec3s){1.f, 1.f, 1.f};
-        static_archetype->gamestate.speeds.data[EntityBox4] = .0f;
-        static_archetype->gamestate.shapes.data[EntityBox4] = shape_box;
-        static_archetype->dbgstate.vaos.data[EntityBox4] = MeshDataArray[resource_mesh_square].vao;
-        static_archetype->dbgstate.idxcounts.data[EntityBox4] = MeshDataArray[resource_mesh_square].indices_count;
-        static_archetype->dbgstate.shaderPrograms.data[EntityBox4] = ShaderDataArray[resource_shader_debug];
-        static_archetype->dbgstate.textures.data[EntityBox4] = TexDataArray[resource_tex_white];
-        static_archetype->gfxstate.vaos.data[EntityBox4] = MeshDataArray[resource_mesh_wall].vao;
-        static_archetype->gfxstate.idxcounts.data[EntityBox4] = MeshDataArray[resource_mesh_wall].indices_count;
-        static_archetype->gfxstate.shaderPrograms.data[EntityBox4] = ShaderDataArray[resource_shader_light];
-        static_archetype->gfxstate.textures.data[EntityBox4] = TexDataArray[resource_tex_stone];
-
-        EntityBox5 = entityDataAdd(&static_archetype->entitydata);
-        static_archetype->gamestate.positions.data[EntityBox5] = (vec3s){-4.f, 0.f, 0.f};
-        static_archetype->gamestate.scales.data[EntityBox5] = (vec3s){1.f, 1.f, 1.f};
-        static_archetype->gamestate.speeds.data[EntityBox5] = .0f;
-        static_archetype->gamestate.shapes.data[EntityBox5] = shape_circle;
-        static_archetype->dbgstate.vaos.data[EntityBox5] = MeshDataArray[resource_mesh_circle].vao;
-        static_archetype->dbgstate.idxcounts.data[EntityBox5] = MeshDataArray[resource_mesh_circle].indices_count;
-        static_archetype->dbgstate.shaderPrograms.data[EntityBox5] = ShaderDataArray[resource_shader_debug];
-        static_archetype->dbgstate.textures.data[EntityBox5] = TexDataArray[resource_tex_white];
-        static_archetype->gfxstate.vaos.data[EntityBox5] = MeshDataArray[resource_mesh_angel].vao;
-        static_archetype->gfxstate.idxcounts.data[EntityBox5] = MeshDataArray[resource_mesh_angel].indices_count;
-        static_archetype->gfxstate.shaderPrograms.data[EntityBox5] = ShaderDataArray[resource_shader_light];
-        static_archetype->gfxstate.textures.data[EntityBox5] = TexDataArray[resource_tex_angel];
-
-        EntityBox6 = entityDataAdd(&static_archetype->entitydata);
-        static_archetype->gamestate.positions.data[EntityBox6] = (vec3s){4.f, 0.f, 0.f};
-        static_archetype->gamestate.scales.data[EntityBox6] = (vec3s){1.f, 1.f, 1.f};
-        static_archetype->gamestate.speeds.data[EntityBox6] = .0f;
-        static_archetype->gamestate.shapes.data[EntityBox6] = shape_circle;
-        static_archetype->dbgstate.vaos.data[EntityBox6] = MeshDataArray[resource_mesh_circle].vao;
-        static_archetype->dbgstate.idxcounts.data[EntityBox6] = MeshDataArray[resource_mesh_circle].indices_count;
-        static_archetype->dbgstate.shaderPrograms.data[EntityBox6] = ShaderDataArray[resource_shader_debug];
-        static_archetype->dbgstate.textures.data[EntityBox6] = TexDataArray[resource_tex_white];
-        static_archetype->gfxstate.vaos.data[EntityBox6] = MeshDataArray[resource_mesh_angel].vao;
-        static_archetype->gfxstate.idxcounts.data[EntityBox6] = MeshDataArray[resource_mesh_angel].indices_count;
-        static_archetype->gfxstate.shaderPrograms.data[EntityBox6] = ShaderDataArray[resource_shader_light];
-        static_archetype->gfxstate.textures.data[EntityBox6] = TexDataArray[resource_tex_angel];
-
-        EntityGround0 = entityDataAdd(&ground_archetype->entitydata);
-        ground_archetype->gfxstate.vaos.data[EntityGround0] = MeshDataArray[resource_mesh_ground].vao;
-        ground_archetype->gfxstate.idxcounts.data[EntityGround0] = MeshDataArray[resource_mesh_ground].indices_count;
-        ground_archetype->gfxstate.shaderPrograms.data[EntityGround0] = ShaderDataArray[resource_shader_light];
-        ground_archetype->gfxstate.textures.data[EntityGround0] = TexDataArray[resource_tex_checker];
-        ground_archetype->gfxstate.positions.data[EntityGround0] = (vec3s){0.f, 0.f, 0.f}; 
-
-        ground_place_at(EntityGround1, 6.f, 0.f, 0.f);
-        ground_place_at(EntityGround2, 4.f, 0.f, 0.f);
-        ground_place_at(EntityGround3, 2.f, 0.f, 0.f);
-        ground_place_at(EntityGround4, -2.f, 0.f, 0.f);
-        ground_place_at(EntityGround5, -4.f, 0.f, 0.f);
-        ground_place_at(EntityGround6, -6.f, 0.f, 0.f);
-
-        ground_place_at(EntityGround7, 6.f, 0.f, 2.f);
-        ground_place_at(EntityGround8, 4.f, 0.f, 2.f);
-        ground_place_at(EntityGround9, 2.f, 0.f, 2.f);
-        ground_place_at(EntityGround10, 0.f, 0.f, 2.f);
-        ground_place_at(EntityGround11, -2.f, 0.f, 2.f);
-        ground_place_at(EntityGround12, -4.f, 0.f, 2.f);
-        ground_place_at(EntityGround13, -6.f, 0.f, 2.f);
-
-        ground_place_at(EntityGround14, 6.f, 0.f, 4.f);
-        ground_place_at(EntityGround15, 4.f, 0.f, 4.f);
-        ground_place_at(EntityGround16, 2.f, 0.f, 4.f);
-        ground_place_at(EntityGround17, 0.f, 0.f, 4.f);
-        ground_place_at(EntityGround18, -2.f, 0.f, 4.f);
-        ground_place_at(EntityGround19, -4.f, 0.f, 4.f);
-        ground_place_at(EntityGround20, -6.f, 0.f, 4.f);
-
-        ground_place_at(EntityGround21, 6.f, 0.f, 6.f);
-        ground_place_at(EntityGround22, 4.f, 0.f, 6.f);
-        ground_place_at(EntityGround23, 2.f, 0.f, 6.f);
-        ground_place_at(EntityGround24, 0.f, 0.f, 6.f);
-        ground_place_at(EntityGround25, -2.f, 0.f, 6.f);
-        ground_place_at(EntityGround26, -4.f, 0.f, 6.f);
-        ground_place_at(EntityGround27, -6.f, 0.f, 6.f);
-
-        ground_place_at(EntityGround28, 6.f, 0.f, -2.f);
-        ground_place_at(EntityGround29, 4.f, 0.f, -2.f);
-        ground_place_at(EntityGround30, 2.f, 0.f, -2.f);
-        ground_place_at(EntityGround31, 0.f, 0.f, -2.f);
-        ground_place_at(EntityGround32, -2.f, 0.f, -2.f);
-        ground_place_at(EntityGround33, -4.f, 0.f, -2.f);
-        ground_place_at(EntityGround34, -6.f, 0.f, -2.f);
-
-        ground_place_at(EntityGround35, -6.f, 0.f, -4.f);
-        ground_place_at(EntityGround36, -4.f, 0.f, -4.f);
-        ground_place_at(EntityGround37, -2.f, 0.f, -4.f);
-        ground_place_at(EntityGround38, 0.f, 0.f, -4.f);
-        ground_place_at(EntityGround39, 2.f, 0.f, -4.f);
-        ground_place_at(EntityGround40, 4.f, 0.f, -4.f);
-        ground_place_at(EntityGround41, 6.f, 0.f, -4.f);
-
-        ground_place_at(EntityGround42, 6.f, 0.f, -6.f);
-        ground_place_at(EntityGround43, 4.f, 0.f, -6.f);
-        ground_place_at(EntityGround44, 2.f, 0.f, -6.f);
-        ground_place_at(EntityGround45, 0.f, 0.f, -6.f);
-        ground_place_at(EntityGround46, -2.f, 0.f, -6.f);
-        ground_place_at(EntityGround47, -4.f, 0.f, -6.f);
-        ground_place_at(EntityGround48, -6.f, 0.f, -6.f);
+        // read level file...
+        // FILE *input = fopen("resources/level_00.csv", "r");
+        // if (!input) {
+        //     printf("njin::failed to read level_00 file\n");
+        // }
+        // read(input);
+        // fclose(input);
+        // platformReadFile("resources/level_00.csv");
+        // // printf("%s", fops_buffer);
+        // bstring levelstring = bfromcstr(fops_buffer);
+        // // printf("%s", bdata(levelstring));
+        // struct bstrList *levellines = bsplit(fops_buffer, '\n');
+        FILE *fileinput;
+        struct bstrList *lines;
+        if (NULL != (fileinput = fopen("resources/level_00.csv", "r"))) {
+            bstring b = bread((bNread) fread, fileinput);
+            fclose(fileinput);
+            if (NULL != (lines = bsplit(b, '\n'))) {
+                for (int i = 0; i < lines->qty - 1; ++i) { // -1 coz extra line
+                    // printf("line = %s\n", bdata(lines->entry[i]));
+                    struct bstrList *linechunks = bsplit(lines->entry[i], ',');
+                    // printf("\tlinechunk[0] = %s\n", bdata(linechunks->entry[0]));
+                    // printf("\tlinechunk[1] = %s\n", bdata(linechunks->entry[1]));
+                    // printf("\tlinechunk[2] = %s\n", bdata(linechunks->entry[2]));
+                    // printf("\tlinechunk[3] = %s\n", bdata(linechunks->entry[3]));
+                    char *endptr = "";
+                    char *name = bdata(linechunks->entry[0]);
+                    float x = strtof(bdata(linechunks->entry[1]), &endptr);
+                    float y = strtof(bdata(linechunks->entry[2]), &endptr);
+                    float z = strtof(bdata(linechunks->entry[3]), &endptr);
+                    // printf("\tx = %f\n", x);
+                    // printf("\ty = %f\n", y);
+                    // printf("\tz = %f\n", z);
+                    if (strcmp(name, "ground") == 0) {
+                        i32 entityid = entityDataAdd(&ground_archetype->entitydata); 
+                        // printf("entityid = %d\n", entityid);
+                        ground_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; 
+                        ground_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; 
+                        ground_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; 
+                        ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker]; 
+                        ground_archetype->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
+                    } else if (strcmp(name, "wall") == 0) {
+                        i32 EntityBox0 = entityDataAdd(&static_archetype->entitydata);
+                        static_archetype->gamestate.positions.data[EntityBox0] = (vec3s){x, y, z};
+                        static_archetype->gamestate.scales.data[EntityBox0] = (vec3s){1.f, 1.f, 1.f};
+                        static_archetype->gamestate.speeds.data[EntityBox0] = .0f;
+                        static_archetype->gamestate.shapes.data[EntityBox0] = shape_box;
+                        static_archetype->dbgstate.vaos.data[EntityBox0] = MeshDataArray[resource_mesh_square].vao;
+                        static_archetype->dbgstate.idxcounts.data[EntityBox0] = MeshDataArray[resource_mesh_square].indices_count;
+                        static_archetype->dbgstate.shaderPrograms.data[EntityBox0] = ShaderDataArray[resource_shader_debug];
+                        static_archetype->dbgstate.textures.data[EntityBox0] = TexDataArray[resource_tex_white];
+                        static_archetype->gfxstate.vaos.data[EntityBox0] = MeshDataArray[resource_mesh_wall].vao;
+                        static_archetype->gfxstate.idxcounts.data[EntityBox0] = MeshDataArray[resource_mesh_wall].indices_count;
+                        static_archetype->gfxstate.shaderPrograms.data[EntityBox0] = ShaderDataArray[resource_shader_light];
+                        static_archetype->gfxstate.textures.data[EntityBox0] = TexDataArray[resource_tex_stone];
+                    } else if (strcmp(name, "angel") == 0) {
+                        i32 EntityBox5 = entityDataAdd(&static_archetype->entitydata);
+                        static_archetype->gamestate.positions.data[EntityBox5] = (vec3s){x, y, z};
+                        static_archetype->gamestate.scales.data[EntityBox5] = (vec3s){1.f, 1.f, 1.f};
+                        static_archetype->gamestate.speeds.data[EntityBox5] = .0f;
+                        static_archetype->gamestate.shapes.data[EntityBox5] = shape_circle;
+                        static_archetype->dbgstate.vaos.data[EntityBox5] = MeshDataArray[resource_mesh_circle].vao;
+                        static_archetype->dbgstate.idxcounts.data[EntityBox5] = MeshDataArray[resource_mesh_circle].indices_count;
+                        static_archetype->dbgstate.shaderPrograms.data[EntityBox5] = ShaderDataArray[resource_shader_debug];
+                        static_archetype->dbgstate.textures.data[EntityBox5] = TexDataArray[resource_tex_white];
+                        static_archetype->gfxstate.vaos.data[EntityBox5] = MeshDataArray[resource_mesh_angel].vao;
+                        static_archetype->gfxstate.idxcounts.data[EntityBox5] = MeshDataArray[resource_mesh_angel].indices_count;
+                        static_archetype->gfxstate.shaderPrograms.data[EntityBox5] = ShaderDataArray[resource_shader_light];
+                        static_archetype->gfxstate.textures.data[EntityBox5] = TexDataArray[resource_tex_angel];
+                    } else {
+                        printf("njin::levelparse::unknown type found\n");
+                    }
+                }
+            }
+        }
 
         light_dir = (vec3s) {0.2f, -1.0f, -0.3f};
         light_dir_amb = (vec3s) {0.7f, 0.9f, 1.0f};
@@ -1204,7 +1040,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // }
 
     // collisions
-    const i32 max_pass_count = 2;
+    const i32 max_pass_count = 3;
     for (i32 pass = 0; pass < max_pass_count; pass += 1) {
         for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
             for (i32 j = 0; j < static_archetype->entitydata.MaxEntityCount; ++j) {
@@ -1215,7 +1051,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     for (i32 pass = 0; pass < max_pass_count; pass += 1) {
         for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
             for (i32 j = 0; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
-                collide(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);
+                collideCirclesSystem(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);
             }
         }
     }
@@ -1320,7 +1156,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //--------------------------------------------------------------------------------------------------- 
     // render
     //--------------------------------------------------------------------------------------------------- 
-    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
+    glClearColor(backgroundcolor.x, backgroundcolor.y, backgroundcolor.z, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     glEnable(GL_DEPTH_TEST);
