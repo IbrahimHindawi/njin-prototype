@@ -744,11 +744,40 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animstates.data[EntityEnemy2] = idle;
             dynamic_archetype->actionstate.animators.data[EntityEnemy2] = animatorInitialize(animationIdle);
             
-            #define add25
-            #define add50
-            // #define add500
-            // #define add1000
-            #include "enemyposgen.h"
+            f32 xpos[3] = {-2.f, 0.f, 2.f};
+            const i32 n = 64;
+            f32 z = 4.f;
+            for (i32 i = 0; i < n - 4; ++i) {
+                i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
+                    dynamic_archetype->gamestate.positions.data[EntityIndex] = (vec3s){xpos[i % 3], 0.f, z};
+                    dynamic_archetype->gamestate.scales.data[EntityIndex] = (vec3s){.5f, .5f, .5f};
+                    dynamic_archetype->gamestate.speeds.data[EntityIndex] = 1.f;
+                    dynamic_archetype->gamestate.shapes.data[EntityIndex] = shape_circle;
+                    dynamic_archetype->dbgstate.vaos.data[EntityIndex] = MeshDataArray[resource_mesh_circle].vao;
+                    dynamic_archetype->dbgstate.idxcounts.data[EntityIndex] = MeshDataArray[resource_mesh_circle].indices_count;
+                    dynamic_archetype->dbgstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_debug]; 
+                    dynamic_archetype->dbgstate.textures.data[EntityIndex] = TexDataArray[resource_tex_white]; 
+                    dynamic_archetype->gfxskinstate.modelskins.data[EntityIndex] = *importedmodelskin; 
+                    dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_light]; 
+                    dynamic_archetype->gfxskinstate.textures.data[EntityIndex] = TexDataArray[resource_tex_CragColor2]; 
+                    dynamic_archetype->attribstate.health.data[EntityIndex] = 100.f; 
+                    dynamic_archetype->attribstate.damage.data[EntityIndex] = 10.f; 
+                    dynamic_archetype->attribstate.alive.data[EntityIndex] = true; 
+                    dynamic_archetype->actionstate.actionactuated.data[EntityIndex] = false; 
+                    dynamic_archetype->actionstate.actionstimulus.data[EntityIndex] = false;
+                    dynamic_archetype->actionstate.actioninflight.data[EntityIndex] = false;
+                    dynamic_archetype->actionstate.actiontime.data[EntityIndex] = 0.f; 
+                    dynamic_archetype->actionstate.actionreset.data[EntityIndex] = punchDuration * .5f; 
+                    dynamic_archetype->actionstate.animationtime.data[EntityIndex] = 0.f; 
+                    dynamic_archetype->actionstate.animationreset.data[EntityIndex] = punchDuration;
+                    dynamic_archetype->actionstate.canmove.data[EntityIndex] = false;
+                    dynamic_archetype->actionstate.animstateinitialized.data[EntityIndex] = idle;
+                    dynamic_archetype->actionstate.animstates.data[EntityIndex] = idle;
+                    dynamic_archetype->actionstate.animators.data[EntityIndex] = animatorInitialize(animationIdle);
+                if (i % 3 == 0) {
+                    z += 2.f;
+                }
+            }
 
 //         for (i32 i = 0; i < EntityMaxCount; ++i) {
 //             EntityEnemy0[i] = entityDataAdd(&dynamic_archetype->entitydata);
@@ -1083,7 +1112,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     dynamic_archetype->actionstate.animators.data[i].currenttime = animationIdle->duration;
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = idle;
                 }
-                log("state:idle          ");
+                // log("state:idle          ");
                 dynamic_archetype->actionstate.canmove.data[i] = true;
             }
             break;
@@ -1093,7 +1122,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     dynamic_archetype->actionstate.animators.data[i].currenttime = animationRun->duration;
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = run;
                 }
-                log("state:run           ");
+                // log("state:run           ");
                 dynamic_archetype->actionstate.canmove.data[i] = true;
             }
             break;
@@ -1103,7 +1132,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     dynamic_archetype->actionstate.animators.data[i].currenttime = animationPunch->duration;
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = attack;
                 }
-                log("state:attack        ");
+                // log("state:attack        ");
                 dynamic_archetype->actionstate.canmove.data[i] = false;
                 dynamic_archetype->actionstate.actioninflight.data[i] = true;
             }

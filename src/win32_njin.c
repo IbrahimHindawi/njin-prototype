@@ -323,16 +323,22 @@ internal int initOpenGL(HWND window_handle, HDC hdc) {
 
     PFNWGLGETEXTENSIONSSTRINGEXTPROC _wglGetExtensionsStringEXT = (PFNWGLGETEXTENSIONSSTRINGEXTPROC)wglGetProcAddress("wglGetExtensionsStringEXT");
     bool swapControlSupported = strstr(_wglGetExtensionsStringEXT(), "WGL_EXT_swap_control") != 0;
-    int vsync = 0;
+#ifdef VSYNC
+    bool vsyncenable = true;
+#else
+    bool vsyncenable = false;
+#endif
     if (swapControlSupported) {
         PFNWGLSWAPINTERVALEXTPROC wglSwapIntervalEXT = (PFNWGLSWAPINTERVALEXTPROC)wglGetProcAddress("wglSwapIntervalEXT");
         PFNWGLGETSWAPINTERVALEXTPROC wglGetSwapIntervalEXT = (PFNWGLGETSWAPINTERVALEXTPROC)wglGetProcAddress("wglGetSwapIntervalEXT");
         // int i = wglGetSwapIntervalEXT();
         // printf("i = %d\n", i);
-        if (wglSwapIntervalEXT(1)) {
-            printf("njin::OpenGL::VSync enabled \n");
-        } else {
-            printf("njin::OpenGL::Could not enable VSync");
+        if (vsyncenable) {
+            if (wglSwapIntervalEXT(1)) {
+                printf("njin::OpenGL::VSync enabled \n");
+            } else {
+                printf("njin::OpenGL::Could not enable VSync");
+            }
         }
     } else {
         printf("njin::OpenGL::WGL_EXT_swap_control not supported \n");
@@ -646,7 +652,6 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             // printf("njin::timing::fixedtimestep = %fms\n", gameclocks.fixedtimestep);
             int refreshrate = GetDeviceCaps(hdc, VREFRESH);
             printf("njin::RefreshRate = %d\n", refreshrate);
-// #define VSYNC
 #ifdef VSYNC
             GameClocks gameclocks = {
                 .framespersecond = refreshrate,
