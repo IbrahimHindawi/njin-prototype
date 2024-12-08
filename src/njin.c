@@ -657,7 +657,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 n = 64;
+            const i32 n = 5;
             f32 z = 2.f;
             for (i32 i = 1; i < n; ++i) {
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -1071,19 +1071,20 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // guiproj = glms_mat4_identity();
     guiview = glms_mat4_identity();
     guiproj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
-    // guiproj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
-    // guiview = glms_translate(guiview, (vec3s){0.f, 0.f, -1.f});
-    guiview = glms_translate(guiview, (vec3s){cast(f32, gameviewport.width) * .5f, cast(f32, gameviewport.height) * .5f, -1.f});
+    guiview = glms_translate(guiview, (vec3s){cast(f32, gameviewport.width) * .5f, cast(f32, gameviewport.height) * .5f, -.1f});
     for (i32 i = 0; i < 1; ++i) {
+        // vec3s enemypos = dynamic_archetype->gamestate.positions.data[1];
+        //---------------------------------------------------------------------------------------------------
         guimodel = glms_mat4_identity();
         // guimodel = glms_translate(guimodel, (vec3s){-.8f, -.8f, 0.f});
         guimodel = glms_translate(guimodel, (vec3s){0.f, 0.f, 0.f});
         guimodel = glms_rotate_x(guimodel, 0.f);
         guimodel = glms_rotate_y(guimodel, 0.f);
         guimodel = glms_rotate_z(guimodel, 0.f);
+        guimodel = glms_scale(guimodel, (vec3s){10.f, 10.f, 10.f});
         // f32 hpscale = (dynamic_archetype->attribstate.health.data[EntityHero] / 1000.f) * .1f;
         // guimodel = glms_scale(guimodel, (vec3s){hpscale, .05f, 1.f});
-        guimodel = glms_scale(guimodel, (vec3s){10.f, 10.f, 10.f});
+        // guimodel = glms_scale(guimodel, (vec3s){gameviewport.width * .5f, 10.f, 10.f});
     }
 
     // mouse deprojection
