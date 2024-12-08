@@ -72,6 +72,7 @@ i32 entityDataAdd(EntityData *entitydata) {
 // -------------------------------------------------------------------------
 structdef(AttribState) {
     hkArray_f32 health;
+    hkArray_f32 maxhealth;
     hkArray_f32 damage;
     hkArray_i8 alive;
 };
@@ -79,6 +80,7 @@ structdef(AttribState) {
 AttribState attribStateAlloc(usize alloccount) {
     return (AttribState) {
         .health = hkArray_f32_create(alloccount),
+        .maxhealth = hkArray_f32_create(alloccount),
         .damage = hkArray_f32_create(alloccount),
         .alive = hkArray_i8_create(alloccount),
     };
@@ -236,6 +238,27 @@ DebugState debugStateAlloc(usize alloccount) {
     return debugstate;
 }
 
+structdef(GuiBarsState) {
+    hkArray_mat4s models;
+    hkArray_mat4s maxmodels;
+    // we don't need different vaos
+    // hkArray_u32 vaos; 
+    // we don't need different index counts
+    // hkArray_u32 idxcounts; 
+    // we don't need different shaders
+    // hkArray_u32 shaderPrograms; 
+    hkArray_u32 textures;
+};
+
+GuiBarsState guibarsStateAlloc(usize alloccount) {
+    GuiBarsState guibarsstate = {
+        .models = hkArray_mat4s_create(alloccount),
+        .maxmodels = hkArray_mat4s_create(alloccount),
+        .textures = hkArray_u32_create(alloccount),
+    };
+    return guibarsstate;
+}
+
 // -------------------------------------------------------------------------
 // archetypes
 // -------------------------------------------------------------------------
@@ -300,6 +323,18 @@ DynamicArchetype *dynamicArchetypeAlloc(usize alloccount) {
     dynamic_archetype->dbgstate = debugStateAlloc(alloccount);
     dynamic_archetype->actionstate = actionStateAlloc(alloccount);
     return dynamic_archetype;
+}
+
+structdef(GuiBarsArchetype) {
+    EntityData entitydata;
+    GuiBarsState guibarsstate;
+};
+
+GuiBarsArchetype *guibarsArchetypeAlloc(usize alloccount) {
+    GuiBarsArchetype *guibarsarchetype = malloc(sizeof(GuiBarsArchetype));
+    guibarsarchetype->entitydata.MaxEntityCount = 0;
+    guibarsarchetype->guibarsstate = guibarsStateAlloc(alloccount);
+    return guibarsarchetype;
 }
 
 structdef(GameClocks) {
