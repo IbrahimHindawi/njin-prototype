@@ -404,6 +404,11 @@ LightArchetype *light_archetype = NULL;
 
 mat4s view;
 mat4s proj;
+mat4s model;
+
+mat4s guiview;
+mat4s guiproj;
+mat4s guimodel;
 
 // lightdata
 u32 light_vao;
@@ -427,7 +432,6 @@ Animation *animationPunch;
 Animation *animationRun;
 // Animator *animator;
 
-mat4s guixform;
 
 bstring finalbonesmatricesaccessor;
 bstring bstringempty;
@@ -653,7 +657,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 n = 256;
+            const i32 n = 64;
             f32 z = 2.f;
             for (i32 i = 1; i < n; ++i) {
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -797,21 +801,19 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
         // MVP
         view = glms_mat4_identity();
-        // view = glms_translate(view, (vec3s){0.f, 0.f, -15.f});
-        // // gamestate->view = glms_rotate(gamestate->view, glm_rad(-45.f), (vec3s){1.f, 0.f, 0.f});
-        // // gamestate->view = glms_rotate(gamestate->view, glm_rad(-45.f), (vec3s){0.f, 0.f, 1.f});
-        // view = glms_scale(view, (vec3s){1.f, 1.f, 1.f});
-
         proj = glms_mat4_identity();
-        // proj = glms_perspective(glm_rad(20.f), 800.f / 600.f, 0.1f, 100.f);
-        // gamestate->model = glms_rotate(gamestate->model, glm_rad(90.f), (vec3s){0.f, 0.f, 1.f});
-        // gamestate->model = glms_scale(gamestate->model, (vec3s){.5f, .5f, .5f});
+
+        guiview = glms_mat4_identity();
+        guiproj = glms_mat4_identity();
+        guimodel = glms_mat4_identity();
+
         printf("njin::dynamic_archetype.MaxEntityCount = %d\n", dynamic_archetype->entitydata.MaxEntityCount);
         printf("njin::static_archetype.MaxEntityCount = %d\n", static_archetype->entitydata.MaxEntityCount);
         printf("njin::states initialization::complete\n");
         puts("");
     }
     proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
+    // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
 
     // $loop
     //--------------------------------------------------------------------------------------------------- 
@@ -1066,6 +1068,24 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     cameramodel = glms_translate(cameramodel, invpos);
     view = glms_mat4_mul(view, cameramodel);
 
+    // guiproj = glms_mat4_identity();
+    guiview = glms_mat4_identity();
+    guiproj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
+    // guiproj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
+    // guiview = glms_translate(guiview, (vec3s){0.f, 0.f, -1.f});
+    guiview = glms_translate(guiview, (vec3s){cast(f32, gameviewport.width) * .5f, cast(f32, gameviewport.height) * .5f, -1.f});
+    for (i32 i = 0; i < 1; ++i) {
+        guimodel = glms_mat4_identity();
+        // guimodel = glms_translate(guimodel, (vec3s){-.8f, -.8f, 0.f});
+        guimodel = glms_translate(guimodel, (vec3s){0.f, 0.f, 0.f});
+        guimodel = glms_rotate_x(guimodel, 0.f);
+        guimodel = glms_rotate_y(guimodel, 0.f);
+        guimodel = glms_rotate_z(guimodel, 0.f);
+        // f32 hpscale = (dynamic_archetype->attribstate.health.data[EntityHero] / 1000.f) * .1f;
+        // guimodel = glms_scale(guimodel, (vec3s){hpscale, .05f, 1.f});
+        guimodel = glms_scale(guimodel, (vec3s){10.f, 10.f, 10.f});
+    }
+
     // mouse deprojection
     // printf("rot = %f\n", rot);
     // gamestate->models.data[EntityHero] = glms_translate(gamestate->models.data[EntityHero], (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});
@@ -1136,15 +1156,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         light_archetype->gfxstate.models.data[i] = glms_rotate_x(light_archetype->gfxstate.models.data[i], light_archetype->gfxstate.rotations.data[i].y);
         light_archetype->gfxstate.models.data[i] = glms_rotate_x(light_archetype->gfxstate.models.data[i], light_archetype->gfxstate.rotations.data[i].z);
         light_archetype->gfxstate.models.data[i] = glms_scale(light_archetype->gfxstate.models.data[i], light_archetype->gfxstate.scales.data[i]);
-    }
-    for (i32 i = 0; i < 1; ++i) {
-        guixform = glms_mat4_identity();
-        guixform = glms_translate(guixform, (vec3s){-.8f, -.8f, 0.f});
-        guixform = glms_rotate_x(guixform, 0.f);
-        guixform = glms_rotate_x(guixform, 0.f);
-        guixform = glms_rotate_x(guixform, 0.f);
-        f32 hpscale = (dynamic_archetype->attribstate.health.data[EntityHero] / 1000.f) * .1f;
-        guixform = glms_scale(guixform, (vec3s){hpscale, .05f, 1.f});
     }
 
     // animatorUpdateAnimation(animator, gameclocks.deltatime);
@@ -1352,9 +1363,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glUseProgram(ShaderDataArray[resource_shader_gui]);
 
     glUniform4f(glGetUniformLocation(ShaderDataArray[resource_shader_gui], "Color"), 1.0f, 0.0f, 0.0f, 1.0f);
-    glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_gui], "model"), 1, GL_FALSE, &guixform.m00);
-    // glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_gui], "view"), 1, GL_FALSE, &view.m00);
-    // glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_gui], "proj"), 1, GL_FALSE, &proj.m00);
+    glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_gui], "model"), 1, GL_FALSE, &guimodel.m00);
+    glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_gui], "view"), 1, GL_FALSE, &guiview.m00);
+    glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_gui], "proj"), 1, GL_FALSE, &guiproj.m00);
 
     glBindVertexArray(MeshDataArray[resource_mesh_sprite].vao);
     glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_sprite].indices_count, GL_UNSIGNED_INT, 0);
