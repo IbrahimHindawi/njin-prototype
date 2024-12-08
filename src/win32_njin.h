@@ -9,7 +9,7 @@ void platformReadFile(const char *file_path);
 // compilation vars
 #define FPS 60
 // #define VSYNC
-#define LOG
+// #define LOG
 
 GLenum ropsCheckError(const char *file, int line);
 #define ropsCheckError_() ropsCheckError(__FILE__, __LINE__)
