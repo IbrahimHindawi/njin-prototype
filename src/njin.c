@@ -1107,8 +1107,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         dynamic_archetype->gfxskinstate.models.data[i] = glms_rotate_z(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.rotations.data[i].z);
         // dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.scales.data[i]);
         dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], (vec3s){.01f, .01f, .01f});
+    }
+    for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
     }
+
 #if DEBUGRENDER
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         dynamic_archetype->dbgstate.models.data[i] = glms_mat4_identity();
