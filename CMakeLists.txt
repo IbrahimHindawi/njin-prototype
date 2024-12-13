@@ -1,5 +1,5 @@
 include(ExternalProject)
-cmake_minimum_required(VERSION 3.10)
+cmake_minimum_required(VERSION 3.30)
 
 project(njin VERSION 1.0 LANGUAGES C)
 # configure_file(njin.h.in njin.h)

@@ -45,6 +45,7 @@
 // haikal@hkArray:ModelSkin:s
 // haikal@hkArray:Animator:s
 // haikal@hkHashMap:BoneInfo:s
+// haikal@hkHashMap:hkArray_i32:s
 
 #include <cglm/struct.h>
 #include "BoneInfo.h"
