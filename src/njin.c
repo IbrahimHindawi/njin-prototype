@@ -444,7 +444,9 @@ char boneindexstringbuffer[8];
 hkHashMap_hkArray_i32 *grid;
 char gridkeybuffer[128];
 
+#define gridcellsize 100.f
 void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
+    grid = hkHashMap_hkArray_i32_create();
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; i++) {
         vec3s pos = dynamic_archetype->gamestate.positions.data[i];
         // printf("cell[%d] = {%f, %f}\n", i, pos.x, pos.z);
@@ -457,9 +459,20 @@ void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
             hkHashMap_hkArray_i32_set(grid, gridkeybuffer, (hkArray_i32) {0});
             // this should be guranteed to exist
             cellcontainer = hkHashMap_hkArray_i32_get(grid, gridkeybuffer);
+            // printf("cellcontainer = %p\n", cellcontainer);
         }
         hkArray_i32_append(cellcontainer, i);
     }
+}
+
+void gridUpdateEntitiesDestroy() {
+    // seems like the iterator doesnt mutate the original data
+    // which forces us to nuke the hashmap. custom allocator would be great!
+    hkHashMapIterator_hkArray_i32 iter = hkHashMapIterator_hkArray_i32_create(grid);
+    while (hkHashMapIterator_hkArray_i32_next(&iter)) {
+        hkArray_i32_destroy(&iter.val);
+    }
+    hkHashMap_hkArray_i32_destroy(grid);
 }
 
 // gameplay
@@ -684,7 +697,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 entitiestoalloc = 128;
+            const i32 entitiestoalloc = 32;
             f32 z = 2.f;
             for (i32 i = 1; i < entitiestoalloc; ++i) {
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -841,18 +854,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
         guibarsarchetype->entitydata.MaxEntityCount = entitiestoalloc;
 
-        timingStart();
-        grid = hkHashMap_hkArray_i32_create();
-        gridUpdateEntities(dynamic_archetype, 100.f);
-        timingEnd("gridUpdateEntities()");
-        hkHashMapIterator_hkArray_i32 griditerator = hkHashMapIterator_hkArray_i32_create(grid);
-        while (hkHashMapIterator_hkArray_i32_next(&griditerator)) {
-            const char *name = griditerator.key;
-            i32 *data = griditerator.val.data;
-            u64 border = griditerator.val.border;
-            u64 id = griditerator.val.length;
-            printf("arr = %p, %llu, %llu\n", data, border, id);
-        }
+        // gridUpdateEntities(dynamic_archetype, gridcellsize);
+        // hkHashMapIterator_hkArray_i32 griditerator = hkHashMapIterator_hkArray_i32_create(grid);
+        // while (hkHashMapIterator_hkArray_i32_next(&griditerator)) {
+        //     const char *name = griditerator.key;
+        //     i32 *data = griditerator.val.data;
+        //     u64 border = griditerator.val.border;
+        //     u64 id = griditerator.val.length;
+        //     printf("arr = %p, %llu, %llu\n", data, border, id);
+        // }
 
         printf("njin::dynamic_archetype.MaxEntityCount = %d\n", dynamic_archetype->entitydata.MaxEntityCount);
         printf("njin::static_archetype.MaxEntityCount = %d\n", static_archetype->entitydata.MaxEntityCount);
@@ -1100,7 +1110,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // collisions
     //---------------------------------------------------------------------------------------------------
     const i32 max_pass_count = 3;
-    for (i32 pass = 0; pass < max_pass_count; pass += 1) {
+    for (i32 pass = 0; pass < max_pass_count; ++pass) {
         for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
             for (i32 j = 0; j < static_archetype->entitydata.MaxEntityCount; ++j) {
                 collide(&dynamic_archetype->gamestate, i, &static_archetype->gamestate, j);
@@ -1109,7 +1119,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     }
 
     // timingStart();
-    // for (i32 pass = 0; pass < max_pass_count; pass += 1) {
+    // for (i32 pass = 0; pass < max_pass_count; ++pass) {
     //     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
     //         for (i32 j = 0; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
     //             collideCirclesSystem(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);
@@ -1118,11 +1128,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // }
     // timingEnd("brute force collisions");
 
+    // static f32 gridtimer = 0.f;
+    // while (gridtimer < 10.f) {
+    //     gridtimer += gameclocks.deltatime;
+    // }
+    // if (gridtimer > 10.f) {
+    //     gridUpdateEntities(dynamic_archetype, gridcellsize);
+    //     gridtimer = 0.f;
+    // }
+    // log("grid timer = ", gridtimer);
+
     timingStart();
-    // gridUpdateEntities(dynamic_archetype, 10.f);
+    gridUpdateEntities(dynamic_archetype, gridcellsize);
     hkHashMapIterator_hkArray_i32 griditerator = hkHashMapIterator_hkArray_i32_create(grid);
     while (hkHashMapIterator_hkArray_i32_next(&griditerator)) {
-        for (i32 pass = 0; pass < max_pass_count; pass += 1) {
+        for (i32 pass = 0; pass < max_pass_count; ++pass) {
             for (i32 i = 0; i < griditerator.val.length; ++i) {
                 for (i32 j = 0; j < griditerator.val.length; ++j) {
                     // printf("iter'd hash result = %llu\n", griditerator.val.length);
@@ -1131,6 +1151,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             }
         }
     }
+    gridUpdateEntitiesDestroy();
     timingEnd("grid partition collisions");
 
     // camera
@@ -1186,7 +1207,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], (vec3s){.01f, .01f, .01f});
     }
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
-        // animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
+        animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
     }
     for (i32 i = 0; i < guibarsarchetype->entitydata.MaxEntityCount; ++i) {
         vec3s pos = dynamic_archetype->gamestate.positions.data[i];
@@ -1264,12 +1285,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         light_archetype->gfxstate.models.data[i] = glms_rotate_x(light_archetype->gfxstate.models.data[i], light_archetype->gfxstate.rotations.data[i].z);
         light_archetype->gfxstate.models.data[i] = glms_scale(light_archetype->gfxstate.models.data[i], light_archetype->gfxstate.scales.data[i]);
     }
-
-    // animatorUpdateAnimation(animator, gameclocks.deltatime);
-    // animatorUpdateAnimation(animator, 0.f);
-    // for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
-    //     animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
-    // }
 
     //--------------------------------------------------------------------------------------------------- 
     // render
