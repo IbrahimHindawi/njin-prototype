@@ -454,10 +454,9 @@ void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
         // printf("%s\n", gridkeybuffer);
         hkArray_i32 *cellcontainer = hkHashMap_hkArray_i32_get(grid, gridkeybuffer);
         if (!cellcontainer) {
-            // lost memory reference
-            cellcontainer = malloc(sizeof(hkArray_i32));
-            memset(cellcontainer, 0, sizeof(hkArray_i32));
-            hkHashMap_hkArray_i32_set(grid, gridkeybuffer, *cellcontainer);
+            hkHashMap_hkArray_i32_set(grid, gridkeybuffer, (hkArray_i32) {0});
+            // this should be guranteed to exist
+            cellcontainer = hkHashMap_hkArray_i32_get(grid, gridkeybuffer);
         }
         hkArray_i32_append(cellcontainer, i);
     }
@@ -1126,6 +1125,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         for (i32 pass = 0; pass < max_pass_count; pass += 1) {
             for (i32 i = 0; i < griditerator.val.length; ++i) {
                 for (i32 j = 0; j < griditerator.val.length; ++j) {
+                    // printf("iter'd hash result = %llu\n", griditerator.val.length);
                     collideCirclesSystem(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);
                 }
             }
