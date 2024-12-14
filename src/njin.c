@@ -697,7 +697,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 entitiestoalloc = 32;
+            const i32 entitiestoalloc = 128;
             f32 z = 2.f;
             for (i32 i = 1; i < entitiestoalloc; ++i) {
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -854,7 +854,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
         guibarsarchetype->entitydata.MaxEntityCount = entitiestoalloc;
 
-        // gridUpdateEntities(dynamic_archetype, gridcellsize);
         // hkHashMapIterator_hkArray_i32 griditerator = hkHashMapIterator_hkArray_i32_create(grid);
         // while (hkHashMapIterator_hkArray_i32_next(&griditerator)) {
         //     const char *name = griditerator.key;
@@ -1129,16 +1128,19 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // timingEnd("brute force collisions");
 
     // static f32 gridtimer = 0.f;
-    // while (gridtimer < 10.f) {
+    // static bool isinitialized = false;
+    // if (isinitialized == false) {
+    //     gridUpdateEntities(dynamic_archetype, gridcellsize);
+    // }
+    // log("grid timer = %f", gridtimer);
+    // if (gridtimer < 10.f) {
     //     gridtimer += gameclocks.deltatime;
     // }
-    // if (gridtimer > 10.f) {
+    // if (gridtimer >= 10.f) {
     //     gridUpdateEntities(dynamic_archetype, gridcellsize);
-    //     gridtimer = 0.f;
     // }
-    // log("grid timer = ", gridtimer);
 
-    timingStart();
+    // timingStart();
     gridUpdateEntities(dynamic_archetype, gridcellsize);
     hkHashMapIterator_hkArray_i32 griditerator = hkHashMapIterator_hkArray_i32_create(grid);
     while (hkHashMapIterator_hkArray_i32_next(&griditerator)) {
@@ -1152,7 +1154,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
     gridUpdateEntitiesDestroy();
-    timingEnd("grid partition collisions");
+    // timingEnd("grid partition collisions");
+
+    // if (gridtimer >= 10.f) {
+    //     gridUpdateEntitiesDestroy();
+    //     gridtimer = 0.f;
+    // }
+    // if (isinitialized == false) {
+    //     gridUpdateEntitiesDestroy();
+    //     isinitialized = true;
+    // }
 
     // camera
     //---------------------------------------------------------------------------------------------------
@@ -1207,7 +1218,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], (vec3s){.01f, .01f, .01f});
     }
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
-        animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
+        // animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
     }
     for (i32 i = 0; i < guibarsarchetype->entitydata.MaxEntityCount; ++i) {
         vec3s pos = dynamic_archetype->gamestate.positions.data[i];
