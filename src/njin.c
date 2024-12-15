@@ -11,6 +11,149 @@ enum Shape {
     shape_count
 };
 
+structdef(Triangle3) {
+    vec3s p0;
+    vec3s p1;
+    vec3s p2;
+};
+
+structdef(Triangle4) {
+    vec4s p0;
+    vec4s p1;
+    vec4s p2;
+};
+
+//---------------------------------------------------------------------------------------------------
+// entity
+//---------------------------------------------------------------------------------------------------
+i32 EntityHero;
+
+#include "enemyidgen.h"
+
+i32 EntityBox0;
+i32 EntityBox1;
+i32 EntityBox2;
+i32 EntityBox3;
+i32 EntityBox4;
+i32 EntityBox5;
+i32 EntityBox6;
+i32 EntityBox7;
+i32 EntityBox8;
+
+i32 EntityGround0;
+i32 EntityGround1;
+i32 EntityGround2;
+i32 EntityGround3;
+i32 EntityGround4;
+i32 EntityGround5;
+i32 EntityGround6;
+i32 EntityGround7;
+i32 EntityGround8;
+i32 EntityGround9;
+i32 EntityGround10;
+i32 EntityGround11;
+i32 EntityGround12;
+i32 EntityGround13;
+i32 EntityGround14;
+i32 EntityGround15;
+i32 EntityGround16;
+i32 EntityGround17;
+i32 EntityGround18;
+i32 EntityGround19;
+i32 EntityGround20;
+i32 EntityGround21;
+i32 EntityGround22;
+i32 EntityGround23;
+i32 EntityGround24;
+i32 EntityGround25;
+i32 EntityGround26;
+i32 EntityGround27;
+i32 EntityGround28;
+i32 EntityGround29;
+i32 EntityGround30;
+i32 EntityGround31;
+i32 EntityGround32;
+i32 EntityGround33;
+i32 EntityGround34;
+i32 EntityGround35;
+i32 EntityGround36;
+i32 EntityGround37;
+i32 EntityGround38;
+i32 EntityGround39;
+i32 EntityGround40;
+i32 EntityGround41;
+i32 EntityGround42;
+i32 EntityGround43;
+i32 EntityGround44;
+i32 EntityGround45;
+i32 EntityGround46;
+i32 EntityGround47;
+i32 EntityGround48;
+
+i32 EntityLight0;
+i32 EntityLight1;
+i32 EntityLight2;
+i32 EntityLight3;
+
+//---------------------------------------------------------------------------------------------------
+// global 
+//---------------------------------------------------------------------------------------------------
+// GameState *gamestate = NULL;
+// GfxState *gfxstate = NULL;
+StaticArchetype *static_archetype = NULL;
+DynamicArchetype *dynamic_archetype = NULL;
+GroundArchetype *ground_archetype = NULL;
+LightArchetype *light_archetype = NULL;
+GuiBarsArchetype *guibarsarchetype = NULL;
+
+// MVP perspective matrices
+mat4s view;
+mat4s proj;
+mat4s model;
+
+// MVP orthographic matrices
+mat4s guiview;
+mat4s guiproj;
+mat4s guimodel;
+
+// lightdata
+u32 light_vao;
+vec3s light_dir;
+vec3s light_dir_amb;
+vec3s light_dir_dif;
+vec3s light_dir_spc;
+vec3s backgroundcolor;
+
+vec3s light_pt_pos0;
+vec3s light_pt_pos1;
+vec3s light_pt_pos2;
+vec3s light_pt_pos3;
+
+// models
+Model *importedmodel;
+
+ModelSkin *importedmodelskin;
+Animation *animationIdle;
+Animation *animationPunch;
+Animation *animationRun;
+// Animator *animator;
+
+bstring finalbonesmatricesaccessor;
+bstring bstringempty;
+char boneindexstringbuffer[8];
+// ^interestingly, sprintf doesn't care about const-ness^
+
+// grid seperation
+hkHashMap_hkArray_i32 *grid;
+char gridkeybuffer[128];
+
+// triangle collision
+mat4s tmodel;
+mat4s tptsmodl[3];
+u32 tidx[3] = {0, 1 ,2};
+Triangle3 visibilitytriangle3;
+Triangle4 visibilitytriangle4;
+
 void collideCircles(GameState *gamestate, i32 entity_a, i32 entity_b) {
     // collisions
     f32 r0 = gamestate->scales.data[entity_a].x;
@@ -258,7 +401,7 @@ void collide(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 e
 }
 
 //---------------------------------------------------------------------------------------------------
-// game state
+// gameplay
 //---------------------------------------------------------------------------------------------------
 void gameStateSetAngleToVelocity(GameState *gamestate, i32 entity) {
     // vec3s vel = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
@@ -283,156 +426,6 @@ void gameStateSetAngleToVelocity(GameState *gamestate, i32 entity) {
     // printf("dot = %f\n", glms_vec3_dot(vel, b));
 }
 
-//---------------------------------------------------------------------------------------------------
-// entity
-//---------------------------------------------------------------------------------------------------
-i32 EntityHero;
-
-#include "enemyidgen.h"
-
-i32 EntityBox0;
-i32 EntityBox1;
-i32 EntityBox2;
-i32 EntityBox3;
-i32 EntityBox4;
-i32 EntityBox5;
-i32 EntityBox6;
-i32 EntityBox7;
-i32 EntityBox8;
-
-i32 EntityGround0;
-i32 EntityGround1;
-i32 EntityGround2;
-i32 EntityGround3;
-i32 EntityGround4;
-i32 EntityGround5;
-i32 EntityGround6;
-i32 EntityGround7;
-i32 EntityGround8;
-i32 EntityGround9;
-i32 EntityGround10;
-i32 EntityGround11;
-i32 EntityGround12;
-i32 EntityGround13;
-i32 EntityGround14;
-i32 EntityGround15;
-i32 EntityGround16;
-i32 EntityGround17;
-i32 EntityGround18;
-i32 EntityGround19;
-i32 EntityGround20;
-i32 EntityGround21;
-i32 EntityGround22;
-i32 EntityGround23;
-i32 EntityGround24;
-i32 EntityGround25;
-i32 EntityGround26;
-i32 EntityGround27;
-i32 EntityGround28;
-i32 EntityGround29;
-i32 EntityGround30;
-i32 EntityGround31;
-i32 EntityGround32;
-i32 EntityGround33;
-i32 EntityGround34;
-i32 EntityGround35;
-i32 EntityGround36;
-i32 EntityGround37;
-i32 EntityGround38;
-i32 EntityGround39;
-i32 EntityGround40;
-i32 EntityGround41;
-i32 EntityGround42;
-i32 EntityGround43;
-i32 EntityGround44;
-i32 EntityGround45;
-i32 EntityGround46;
-i32 EntityGround47;
-i32 EntityGround48;
-
-i32 EntityLight0;
-i32 EntityLight1;
-i32 EntityLight2;
-i32 EntityLight3;
-
-//// void proc(i32 entity, DynamicArchetype *dynamic_archetype, vec3s pos) {
-////         // entity = entityDataAdd(&dynamic_archetype->entitydata);
-////         dynamic_archetype->gamestate.positions.data[entity] = pos;
-////         dynamic_archetype->gamestate.scales.data[entity] = (vec3s){1.f, 1.f, 1.f};
-////         dynamic_archetype->gamestate.speeds.data[entity] = 5.f;
-////         dynamic_archetype->gamestate.shapes.data[entity] = shape_circle;
-////         dynamic_archetype->dbgstate.vaos.data[entity] = MeshDataArray[resource_mesh_circle].vao;
-////         dynamic_archetype->dbgstate.idxcounts.data[entity] = MeshDataArray[resource_mesh_circle].indices_count;
-////         dynamic_archetype->dbgstate.shaderPrograms.data[entity] = ShaderDataArray[resource_shader_debug];
-////         dynamic_archetype->dbgstate.textures.data[entity] = TexDataArray[resource_tex_white];
-////         dynamic_archetype->gfxstate.vaos.data[entity] = MeshDataArray[resource_mesh_crag].vao;
-////         dynamic_archetype->gfxstate.idxcounts.data[entity] = MeshDataArray[resource_mesh_crag].indices_count;
-////         dynamic_archetype->gfxstate.shaderPrograms.data[entity] = ShaderDataArray[resource_shader_unlit];
-////         dynamic_archetype->gfxstate.textures.data[entity] = TexDataArray[resource_tex_CragColor2];
-////         dynamic_archetype->attribstate.health.data[entity] = 100.f;
-////         dynamic_archetype->attribstate.damage.data[entity] = 10.f;
-////         dynamic_archetype->attribstate.alive.data[entity] = true;
-//// }
-
-//---------------------------------------------------------------------------------------------------
-// global 
-//---------------------------------------------------------------------------------------------------
-// GameState *gamestate = NULL;
-// GfxState *gfxstate = NULL;
-StaticArchetype *static_archetype = NULL;
-DynamicArchetype *dynamic_archetype = NULL;
-GroundArchetype *ground_archetype = NULL;
-LightArchetype *light_archetype = NULL;
-GuiBarsArchetype *guibarsarchetype = NULL;
-
-// MVP perspective matrices
-mat4s view;
-mat4s proj;
-mat4s model;
-
-// MVP orthographic matrices
-mat4s guiview;
-mat4s guiproj;
-mat4s guimodel;
-
-// lightdata
-u32 light_vao;
-vec3s light_dir;
-vec3s light_dir_amb;
-vec3s light_dir_dif;
-vec3s light_dir_spc;
-vec3s backgroundcolor;
-
-vec3s light_pt_pos0;
-vec3s light_pt_pos1;
-vec3s light_pt_pos2;
-vec3s light_pt_pos3;
-
-// models
-Model *importedmodel;
-
-ModelSkin *importedmodelskin;
-Animation *animationIdle;
-Animation *animationPunch;
-Animation *animationRun;
-// Animator *animator;
-
-bstring finalbonesmatricesaccessor;
-bstring bstringempty;
-char boneindexstringbuffer[8];
-// ^interestingly, sprintf doesn't care about const-ness^
-
-// grid seperation
-hkHashMap_hkArray_i32 *grid;
-char gridkeybuffer[128];
-
-// triangle collision
-vec3s tpos[3];
-mat4s tmodel[3];
-
-//---------------------------------------------------------------------------------------------------
-// gameplay
-//---------------------------------------------------------------------------------------------------
 #define gridcellsize 100.f
 void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
     grid = hkHashMap_hkArray_i32_create();
@@ -503,8 +496,29 @@ bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range) {
     // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
 }
 
+Triangle3 buildVisibilityTriangle3(f32 depth, f32 width) {
+    Triangle3 result = {0};
+    result.p1.z = depth;
+    result.p2.z = depth;
+    result.p1.x = width;
+    result.p2.x = -width;
+    return result;
+}
+
+Triangle4 buildVisibilityTriangle4(f32 depth, f32 width) {
+    Triangle4 result = {0};
+    result.p1.z = depth;
+    result.p2.z = depth;
+    result.p1.x = width;
+    result.p2.x = -width;
+    result.p0.w = 1.f;
+    result.p1.w = 1.f;
+    result.p2.w = 1.f;
+    return result;
+}
+
 // is a facing b?
-bool isFacingTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, f32 size) {
+bool isFacingTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, Triangle4 triangle) {
     vec3s heropos = gamestate->positions.data[entity_a];
     // log("hero {%f, %f, %f}", heropos.x, heropos.y, heropos.z);
     vec3s enemypos = gamestate->positions.data[entity_b];
@@ -514,14 +528,18 @@ bool isFacingTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, f32 size
     // printf("distance hero enemy = %f\n", dist);
     vec3s herofacing = {0.f, 0.f, 1.f};
     vec3s const up = {0.f, 1.f, 0.f};
-    f32 const rotoff = .888;
-    vec3s tp2 = heropos;
+    f32 const rotoff = .6;
     herofacing = glms_vec3_rotate(herofacing, gamestate->rotations.data[entity_a].y, up);
-    herofacing = glms_vec3_scale(herofacing, size);
-    vec3s rightsidepoint = glms_vec3_rotate(herofacing, rotoff, up);
-    vec3s tp0 = glms_vec3_add(heropos, rightsidepoint);
-    vec3s leftsidepoint = glms_vec3_rotate(herofacing, -rotoff, up);
-    vec3s tp1 = glms_vec3_add(heropos, leftsidepoint);
+
+    vec4s tp0 = triangle.p0;
+    vec4s tp1 = triangle.p1;
+    vec4s tp2 = triangle.p2;
+    // vec3s tp2 = heropos;
+    // herofacing = glms_vec3_scale(herofacing, size);
+    // vec3s rightsidepoint = glms_vec3_rotate(herofacing, rotoff, up);
+    // vec3s tp0 = glms_vec3_add(heropos, rightsidepoint);
+    // vec3s leftsidepoint = glms_vec3_rotate(herofacing, -rotoff, up);
+    // vec3s tp1 = glms_vec3_add(heropos, leftsidepoint);
     // vec3s tp0 = glms_vec3_add(heropos, herofacing);
     // vec3s fwd = glms_vec3_sub(tp0, heropos);
     // vec3s side = glms_cross(fwd, up);
@@ -531,10 +549,7 @@ bool isFacingTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, f32 size
     // side = glms_vec3_scale(side, -1);
     // tp1 = glms_vec3_add(tp1, side);
 
-    f32 areaOrig = fabs((tp2.x-tp1.x) * (tp0.z-tp1.z) - (tp0.x-tp1.x) * (tp2.z-tp1.z));
-    tpos[0] = tp0;
-    tpos[1] = tp1;
-    tpos[2] = tp2;
+    f32 areaOrig = fabs((tp1.x-tp0.x) * (tp2.z-tp0.z) - (tp2.x-tp0.x) * (tp1.z-tp0.z));
     float area0 = fabs((tp0.x-enemypos.x) * (tp1.z-enemypos.z) - (tp1.x-enemypos.x) * (tp0.z-enemypos.z));
     float area1 = fabs((tp1.x-enemypos.x) * (tp2.z-enemypos.z) - (tp2.x-enemypos.x) * (tp1.z-enemypos.z));
     float area2 = fabs((tp2.x-enemypos.x) * (tp0.z-enemypos.z) - (tp0.x-enemypos.x) * (tp2.z-enemypos.z));
@@ -620,19 +635,19 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 ////        importedmodel = malloc(sizeof(Model));
 ////        // memset(importedmodel, 0, sizeof(Model));
 ////        *importedmodel = (Model) {0};
-////        timingStart();
+////        printTimingStart();
 ////        modelLoad(importedmodel, "resources/squab.fbx");
 ////        for (i32 i = 0; i < importedmodel->meshes.length; ++i) {
 ////            meshSetupRender(&importedmodel->meshes.data[i]);
 ////        }
-////        timingEnd("squab.fbx");
+////        printTimingEnd("squab.fbx");
 
-        timingStart();
+        printTimingStart();
         importedmodelskin = malloc(sizeof(ModelSkin));
         *importedmodelskin = (ModelSkin) {0};
         // modelSkinLoad(importedmodelskin, "resources/arm.fbx");
         modelSkinLoad(importedmodelskin, "resources/G.fbx");
-        timingEnd("G.fbx");
+        printTimingEnd("G.fbx");
         // modelSkinLoad(importedmodelskin, "resources/G_idle.fbx");
         // modelSkinLoad(importedmodelskin, "resources/G_combined.fbx");
 
@@ -673,6 +688,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         MeshDataArray[resource_mesh_ground] = MeshDataInitialize(ground);
         MeshDataArray[resource_mesh_angel] = MeshDataInitialize(angel);
         MeshDataArray[resource_mesh_sprite] = MeshDataInitialize(sprite);
+        // vec3s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
+        visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f);
+        MeshDataArray[resource_mesh_triangle] = (MeshData) { .indices_count = 3, .vertices_count = 3 * 3, .vertices = (f32 *)&visibilitytriangle3, .indices = tidx, };
+        MeshVAOGenDynamic(&MeshDataArray[resource_mesh_triangle]);
         // MeshDataArray[resource_mesh_squab].vao = x->meshes.data[0].vao;
         // MeshDataArray[resource_mesh_squab].indices = x->meshes.data[0].indices.data;
         // MeshDataArray[resource_mesh_squab].indices_count = x->meshes.data[0].indices.length;
@@ -684,7 +703,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         //     MeshVAOGen(&MeshVAOArray[resource_mesh_wall], &MeshDataArray[resource_mesh_wall]);
         // }
 
-        timingStart();
+        printTimingStart();
         textureCreate(&TexDataArray[resource_tex_CragColor], "resources/CragColor.jpg");
         textureCreate(&TexDataArray[resource_tex_CragColor2], "resources/CragColor2.jpg");
         textureCreate(&TexDataArray[resource_tex_CragSpec], "resources/CragSpec.jpg");
@@ -702,7 +721,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
         textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
         textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
-        timingEnd("textures");
+        printTimingEnd("textures");
 
         shaderCreate(&ShaderDataArray[resource_shader_gui], "resources/gui.vert.glsl", "resources/gui.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_unlit], "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
@@ -780,7 +799,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 entitiestoalloc = 4;
+            const i32 entitiestoalloc = 3;
             f32 z = 2.f;
             for (i32 i = 1; i < entitiestoalloc; ++i) {
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -952,17 +971,30 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         printf("njin::states initialization::complete\n");
         puts("");
     }
-    proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
-    // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
-
-    // $loop
+    //--------------------------------------------------------------------------------------------------- 
+    // loop
     //--------------------------------------------------------------------------------------------------- 
     // log("njin::timing::fps = %f", gameclocks.framespersecond);
     log("njin::timing::fps = %f", 1 / gameclocks.deltatime);
     log("njin::timing::deltatime = %fs", gameclocks.deltatime);
     log("njin::timing::fixedtimestep = %fs", gameclocks.fixedtimestep);
+
+    proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
+    // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
+
+    visibilitytriangle4 = buildVisibilityTriangle4(3.f, 3.f); // object space
+    tmodel = glms_mat4_identity();
+    tmodel = glms_translate(tmodel, dynamic_archetype->gamestate.positions.data[EntityHero]);
+    tmodel = glms_rotate_x(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].x);
+    tmodel = glms_rotate_y(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].y);
+    tmodel = glms_rotate_z(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].z);
+    tmodel = glms_scale(tmodel, (vec3s){1.f, 1.f, 1.f});
+    visibilitytriangle4.p0 = glms_mat4_mulv(tmodel, visibilitytriangle4.p0);
+    visibilitytriangle4.p1 = glms_mat4_mulv(tmodel, visibilitytriangle4.p1);
+    visibilitytriangle4.p2 = glms_mat4_mulv(tmodel, visibilitytriangle4.p2);
+
     //--------------------------------------------------------------------------------------------------- 
-    //$input
+    // input
     //--------------------------------------------------------------------------------------------------- 
     // controllerindex[0] is keyboard, 1..4 is controllers
     for (i32 controllerindex = 1; controllerindex < sizeofarray(input->Controllers); ++controllerindex) {
@@ -1126,9 +1158,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // damage
     //---------------------------------------------------------------------------------------------------
     // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
-    // log("tpos0 = {%f, %f, %f}", tpos[0].x, tpos[0].y, tpos[0].z);
-    // log("tpos1 = {%f, %f, %f}", tpos[1].x, tpos[1].y, tpos[1].z);
-    // log("tpos2 = {%f, %f, %f}", tpos[2].x, tpos[2].y, tpos[2].z);
+    log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
+    log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
+    log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
     // dangerous zero initialization
     // hkArray_i32 todamage = hkArray_i32_create(32);
     // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
@@ -1139,7 +1171,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     for (int i = 0; i < 1; ++i) {
         for (int j = 1; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
             // if (i != j) {
-            if (isFacingTriangle(&dynamic_archetype->gamestate, 0, j, 3.f)) {
+            if (isFacingTriangle(&dynamic_archetype->gamestate, 0, j, visibilitytriangle4)) {
                 hkArray_i32_append(&todamage, j);
             }
         }
@@ -1234,7 +1266,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
 
-    // timingStart();
+    logTimingStart();
     for (i32 pass = 0; pass < max_pass_count; ++pass) {
         for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
             for (i32 j = 0; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
@@ -1242,7 +1274,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             }
         }
     }
-    // timingEnd("brute force collisions");
+    logTimingEnd("brute force collisions");
 
     // static f32 gridtimer = 0.f;
     // static f32 maxtiming = 10.f;
@@ -1256,7 +1288,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //     gridUpdateEntities(dynamic_archetype, gridcellsize);
     // }
 
-    // timingStart();
+    // logTimingStart();
     // gridUpdateEntities(dynamic_archetype, gridcellsize);
     // hkHashMapIterator_hkArray_i32 griditerator = hkHashMapIterator_hkArray_i32_create(grid);
     // while (hkHashMapIterator_hkArray_i32_next(&griditerator)) {
@@ -1270,7 +1302,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //     }
     // }
     // gridUpdateEntitiesDestroy();
-    // timingEnd("grid partition collisions");
+    // logTimingEnd("grid partition collisions");
 
     // if (gridtimer >= maxtiming) {
     //     gridUpdateEntitiesDestroy();
@@ -1324,6 +1356,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // // glUniform3f(glGetUniformLocation(gamestate->shaderPrograms.data[EntityHero], "inputPos"), 0.f, 0.f, 0.f);
 
     // model matrices
+    //---------------------------------------------------------------------------------------------------
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         dynamic_archetype->gfxskinstate.models.data[i] = glms_mat4_identity();
         dynamic_archetype->gfxskinstate.models.data[i] = glms_translate(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.positions.data[i]);
@@ -1363,17 +1396,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         hpscale = guiscalex;
         guibarsarchetype->guibarsstate.maxmodels.data[i] = glms_scale(guibarsarchetype->guibarsstate.maxmodels.data[i], (vec3s){hpscale, guiscaley, 1.f});
     }
-    for (i32 i = 0; i < 3; ++i) {
-        tmodel[i] = glms_mat4_identity();
-        tmodel[i] = glms_translate(tmodel[i], tpos[i]);
-        // tmodel[i] = glms_rotate_x(tmodel[i], dynamic_archetype->gamestate.rotations.data[i].x);
-        // tmodel[i] = glms_rotate_y(tmodel[i], dynamic_archetype->gamestate.rotations.data[i].y);
-        // tmodel[i] = glms_rotate_z(tmodel[i], dynamic_archetype->gamestate.rotations.data[i].z);
-        // tmodel[i] = glms_scale(tmodel[i], (vec3s){.01f, .01f, .01f});
-        tmodel[i] = glms_scale(tmodel[i], (vec3s){.1f, .1f, .1f});
-    }
-
 #if DEBUGRENDER
+    for (i32 i = 0; i < 1; ++i) {
+        tmodel = glms_mat4_identity();
+        tmodel = glms_translate(tmodel, dynamic_archetype->gamestate.positions.data[EntityHero]);
+        tmodel = glms_rotate_x(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].x);
+        tmodel = glms_rotate_y(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].y);
+        tmodel = glms_rotate_z(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].z);
+        tmodel = glms_scale(tmodel, (vec3s){1.f, 1.f, 1.f});
+    }
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         dynamic_archetype->dbgstate.models.data[i] = glms_mat4_identity();
         dynamic_archetype->dbgstate.models.data[i] = glms_translate(dynamic_archetype->dbgstate.models.data[i], dynamic_archetype->gamestate.positions.data[i]);
@@ -1616,11 +1647,22 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glBindTexture(GL_TEXTURE_2D, static_archetype->dbgstate.textures.data[i]);
         glUseProgram(static_archetype->dbgstate.shaderPrograms.data[i]);
         glUniform4f(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "Color"), 1.0f, 0.0f, 1.0f, 1.0f);
-        glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &tmodel[i].m00);
+        glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &tptsmodl[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
         glBindVertexArray(MeshDataArray[resource_mesh_box].vao);
         glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_box].indices_count, GL_UNSIGNED_INT, 0);
+    }
+    for (i32 i = 0; i < 1; ++i) {
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, static_archetype->dbgstate.textures.data[i]);
+        glUseProgram(static_archetype->dbgstate.shaderPrograms.data[i]);
+        glUniform4f(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "Color"), 1.0f, 0.0f, 1.0f, 1.0f);
+        glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &tmodel.m00);
+        glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
+        glBindVertexArray(MeshDataArray[resource_mesh_triangle].vao);
+        glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_triangle].indices_count, GL_UNSIGNED_INT, 0);
     }
     glEnable(GL_DEPTH_TEST);
 #endif

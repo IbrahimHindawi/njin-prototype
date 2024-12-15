@@ -49,6 +49,9 @@ void logClear() {
 
 // timing
 u64 now, after;
-#define timingStart() now = GetTickCount64();
-#define timingEnd(message) after = GetTickCount64(); printf("njin::Loaded " #message " in: %f seconds.\n", cast(f32, (after - now) / 1000.f));
+#define printTimingStart() now = GetTickCount64();
+#define printTimingEnd(message) after = GetTickCount64(); printf("njin::Executed " #message " in: %f seconds.\n", cast(f32, (after - now) / 1000.f));
+// logtiming
+#define logTimingStart() now = GetTickCount64();
+#define logTimingEnd(message) after = GetTickCount64(); log("njin::Executed " #message " in: %f seconds.", cast(f32, (after - now) / 1000.f));
 

@@ -37,6 +37,7 @@ enum MeshName {
     resource_mesh_angel,
     resource_mesh_squab,
     resource_mesh_sprite,
+    resource_mesh_triangle,
     resource_mesh_count
 };
 
