@@ -519,54 +519,27 @@ Triangle4 buildVisibilityTriangle4(f32 depth, f32 width) {
 
 // is a facing b?
 bool isFacingTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, Triangle4 triangle) {
-    vec3s heropos = gamestate->positions.data[entity_a];
-    // log("hero {%f, %f, %f}", heropos.x, heropos.y, heropos.z);
     vec3s enemypos = gamestate->positions.data[entity_b];
-    // log("enemy {%f, %f, %f}", enemypos.x, enemypos.y, enemypos.z);
-    vec3s hero2enemy = glms_vec3_sub(enemypos, heropos);
-    f32 dist = glms_vec3_norm(hero2enemy);
-    // printf("distance hero enemy = %f\n", dist);
-    vec3s herofacing = {0.f, 0.f, 1.f};
-    vec3s const up = {0.f, 1.f, 0.f};
-    f32 const rotoff = .6;
-    herofacing = glms_vec3_rotate(herofacing, gamestate->rotations.data[entity_a].y, up);
-
     vec4s tp0 = triangle.p0;
     vec4s tp1 = triangle.p1;
     vec4s tp2 = triangle.p2;
-    // vec3s tp2 = heropos;
-    // herofacing = glms_vec3_scale(herofacing, size);
-    // vec3s rightsidepoint = glms_vec3_rotate(herofacing, rotoff, up);
-    // vec3s tp0 = glms_vec3_add(heropos, rightsidepoint);
-    // vec3s leftsidepoint = glms_vec3_rotate(herofacing, -rotoff, up);
-    // vec3s tp1 = glms_vec3_add(heropos, leftsidepoint);
-    // vec3s tp0 = glms_vec3_add(heropos, herofacing);
-    // vec3s fwd = glms_vec3_sub(tp0, heropos);
-    // vec3s side = glms_cross(fwd, up);
-    // side = glms_vec3_scale(side, size);
-    // tp0 = glms_vec3_add(tp0, side);
-    // vec3s tp1 = glms_vec3_add(heropos, herofacing);
-    // side = glms_vec3_scale(side, -1);
-    // tp1 = glms_vec3_add(tp1, side);
 
     f32 areaOrig = fabs((tp1.x-tp0.x) * (tp2.z-tp0.z) - (tp2.x-tp0.x) * (tp1.z-tp0.z));
-    float area0 = fabs((tp0.x-enemypos.x) * (tp1.z-enemypos.z) - (tp1.x-enemypos.x) * (tp0.z-enemypos.z));
-    float area1 = fabs((tp1.x-enemypos.x) * (tp2.z-enemypos.z) - (tp2.x-enemypos.x) * (tp1.z-enemypos.z));
-    float area2 = fabs((tp2.x-enemypos.x) * (tp0.z-enemypos.z) - (tp0.x-enemypos.x) * (tp2.z-enemypos.z));
-    if (area0 + area1 + area2 == areaOrig) {
+    f32 area0 = fabs((tp0.x-enemypos.x) * (tp1.z-enemypos.z) - (tp1.x-enemypos.x) * (tp0.z-enemypos.z));
+    f32 area1 = fabs((tp1.x-enemypos.x) * (tp2.z-enemypos.z) - (tp2.x-enemypos.x) * (tp1.z-enemypos.z));
+    f32 area2 = fabs((tp2.x-enemypos.x) * (tp0.z-enemypos.z) - (tp0.x-enemypos.x) * (tp2.z-enemypos.z));
+    f32 areasum = area0 + area1 + area2;
+    log("[%d]:", entity_b);
+    log("sum = %f", areasum);
+    log("org = %f", areaOrig);
+    log("coll = %d", f32_ep_eq(areasum, areaOrig));
+    if (f32_ep_eq(areasum, areaOrig)) {
         // log("colliding           ");
         return true;
     } else {
         // log("not colliding       ");
         return false;
     }
-    // log("herofacing = {%f, %f, %f}", herofacing.x, herofacing.y, herofacing.z);
-    // f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
-    // BUG: conditional logging makes this problematic yikes!
-    // log("dot = %f", dot);
-    // return dist < range && dot > .75f ? true : false;
-    // printf("can_attack = %d\n", can_attack);
-    // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
 }
 
 void damageApply(AttribState *attribstate, i32 instigatorid, i32 receiverid) {
@@ -799,7 +772,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 entitiestoalloc = 3;
+            const i32 entitiestoalloc = 8;
             f32 z = 2.f;
             for (i32 i = 1; i < entitiestoalloc; ++i) {
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -1158,6 +1131,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // damage
     //---------------------------------------------------------------------------------------------------
     // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
+    log("entityheropos = {%f, %f, %f}", dynamic_archetype->gamestate.positions.data[EntityHero].x, dynamic_archetype->gamestate.positions.data[EntityHero].y, dynamic_archetype->gamestate.positions.data[EntityHero].z); 
     log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
     log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
     log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
@@ -1171,7 +1145,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     for (int i = 0; i < 1; ++i) {
         for (int j = 1; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
             // if (i != j) {
-            if (isFacingTriangle(&dynamic_archetype->gamestate, 0, j, visibilitytriangle4)) {
+            if (isFacingTriangle(&dynamic_archetype->gamestate, i, j, visibilitytriangle4)) {
                 hkArray_i32_append(&todamage, j);
             }
         }

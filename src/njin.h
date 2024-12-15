@@ -17,7 +17,7 @@
 #include "sops.c"
 #include "shops.c"
 
-#define epsilon 1e-9
+#define epsilon 1e-5
 bool f32_ep_eq(f32 x, f32 y) { return fabs(x - y) < epsilon; }
 
 // structdef(vec2) { f32 x; f32 y; };
