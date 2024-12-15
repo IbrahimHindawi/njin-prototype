@@ -161,8 +161,9 @@ void collideCirclesSystem(GameState *gamestate_a, i32 entity_a, GameState *games
         coll = true;
         f32 impulse = r0r1 - dist;
         vec3s np0p1 = glms_vec3_normalize(p0p1);
-        f32 speed = glms_vec3_norm(gamestate_b->velocities.data[entity_b]);
-        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse * speed);
+        // f32 speed = glms_vec3_norm(gamestate_b->velocities.data[entity_b]);
+        // vec3s impulse_vec = glms_vec3_scale(np0p1, impulse * speed);
+        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
         // update pos vs vel
         // gamestate->velocities.data[entity_a] = glms_vec3_add(gamestate->velocities.data[entity_a], impulse_vec);
         gamestate_a->positions.data[entity_a] = glms_vec3_add(gamestate_a->positions.data[entity_a], impulse_vec);
@@ -373,26 +374,6 @@ i32 EntityLight3;
 ////         dynamic_archetype->attribstate.alive.data[entity] = true;
 //// }
 
-// is a facing b?
-bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range) {
-    vec3s pos_hero = gamestate->positions.data[entity_a];
-    // log("hero {%f, %f, %f}", pos_hero.x, pos_hero.y, pos_hero.z);
-    vec3s pos_enemy = gamestate->positions.data[entity_b];
-    // log("enemy {%f, %f, %f}", pos_enemy.x, pos_enemy.y, pos_enemy.z);
-    vec3s hero2enemy = glms_vec3_sub(pos_enemy, pos_hero);
-    f32 dist = glms_vec3_norm(hero2enemy);
-    // printf("distance hero enemy = %f\n", dist);
-    vec3s herofacing = (vec3s){0.f, 0.f, 1.f};
-    herofacing = glms_vec3_rotate(herofacing, gamestate->rotations.data[entity_a].y, (vec3s){0.f, 1.f, 0.f});
-    // log("herofacing = {%f, %f, %f}", herofacing.x, herofacing.y, herofacing.z);
-    f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
-    // BUG: conditional logging makes this problematic yikes!
-    // log("dot = %f", dot);
-    return dist < range && dot > .75f ? true : false;
-    // printf("can_attack = %d\n", can_attack);
-    // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
-}
-
 //---------------------------------------------------------------------------------------------------
 // global 
 //---------------------------------------------------------------------------------------------------
@@ -436,15 +417,22 @@ Animation *animationPunch;
 Animation *animationRun;
 // Animator *animator;
 
-
 bstring finalbonesmatricesaccessor;
 bstring bstringempty;
 char boneindexstringbuffer[8];
 // ^interestingly, sprintf doesn't care about const-ness^
 
+// grid seperation
 hkHashMap_hkArray_i32 *grid;
 char gridkeybuffer[128];
 
+// triangle collision
+vec3s tpos[3];
+mat4s tmodel[3];
+
+//---------------------------------------------------------------------------------------------------
+// gameplay
+//---------------------------------------------------------------------------------------------------
 #define gridcellsize 100.f
 void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
     grid = hkHashMap_hkArray_i32_create();
@@ -466,6 +454,25 @@ void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
     }
 }
 
+void gridPopulateKeys() {
+    grid = hkHashMap_hkArray_i32_create();
+    i32 const numberofcells = 32;
+    i32 const halfcount = numberofcells / 2;
+    i32 const cellscale = 10;
+    for (i32 i = -halfcount; i < halfcount; i++) {
+        for (i32 j = -halfcount; j < halfcount; j++) {
+            ivec3s cell = { i * cellscale, 0, j * cellscale};
+            sprintf(gridkeybuffer, "{%d, %d, %d}", cell.x, cell.y, cell.z);
+            hkArray_i32 *cellcontainer = hkHashMap_hkArray_i32_get(grid, gridkeybuffer);
+            if (!cellcontainer) {
+                hkHashMap_hkArray_i32_set(grid, gridkeybuffer, (hkArray_i32) {0});
+                cellcontainer = hkHashMap_hkArray_i32_get(grid, gridkeybuffer);
+                *cellcontainer = hkArray_i32_create(64);
+            }
+        }
+    }
+}
+
 void gridUpdateEntitiesDestroy() {
     // seems like the iterator doesnt mutate the original data
     // which forces us to nuke the hashmap. custom allocator would be great!
@@ -476,7 +483,82 @@ void gridUpdateEntitiesDestroy() {
     hkHashMap_hkArray_i32_destroy(grid);
 }
 
-// gameplay
+// is a facing b?
+bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range) {
+    vec3s heropos = gamestate->positions.data[entity_a];
+    // log("hero {%f, %f, %f}", heropos.x, heropos.y, heropos.z);
+    vec3s enemypos = gamestate->positions.data[entity_b];
+    // log("enemy {%f, %f, %f}", enemypos.x, enemypos.y, enemypos.z);
+    vec3s hero2enemy = glms_vec3_sub(enemypos, heropos);
+    f32 dist = glms_vec3_norm(hero2enemy);
+    // printf("distance hero enemy = %f\n", dist);
+    vec3s herofacing = (vec3s){0.f, 0.f, 1.f};
+    herofacing = glms_vec3_rotate(herofacing, gamestate->rotations.data[entity_a].y, (vec3s){0.f, 1.f, 0.f});
+    // log("herofacing = {%f, %f, %f}", herofacing.x, herofacing.y, herofacing.z);
+    f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
+    // BUG: conditional logging makes this problematic yikes!
+    // log("dot = %f", dot);
+    return dist < range && dot > .75f ? true : false;
+    // printf("can_attack = %d\n", can_attack);
+    // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
+}
+
+// is a facing b?
+bool isFacingTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, f32 size) {
+    vec3s heropos = gamestate->positions.data[entity_a];
+    // log("hero {%f, %f, %f}", heropos.x, heropos.y, heropos.z);
+    vec3s enemypos = gamestate->positions.data[entity_b];
+    // log("enemy {%f, %f, %f}", enemypos.x, enemypos.y, enemypos.z);
+    vec3s hero2enemy = glms_vec3_sub(enemypos, heropos);
+    f32 dist = glms_vec3_norm(hero2enemy);
+    // printf("distance hero enemy = %f\n", dist);
+    vec3s herofacing = {0.f, 0.f, 1.f};
+    vec3s const up = {0.f, 1.f, 0.f};
+    f32 const rotoff = .888;
+    vec3s tp2 = heropos;
+    herofacing = glms_vec3_rotate(herofacing, gamestate->rotations.data[entity_a].y, up);
+    herofacing = glms_vec3_scale(herofacing, size);
+    vec3s rightsidepoint = glms_vec3_rotate(herofacing, rotoff, up);
+    vec3s tp0 = glms_vec3_add(heropos, rightsidepoint);
+    vec3s leftsidepoint = glms_vec3_rotate(herofacing, -rotoff, up);
+    vec3s tp1 = glms_vec3_add(heropos, leftsidepoint);
+    // vec3s tp0 = glms_vec3_add(heropos, herofacing);
+    // vec3s fwd = glms_vec3_sub(tp0, heropos);
+    // vec3s side = glms_cross(fwd, up);
+    // side = glms_vec3_scale(side, size);
+    // tp0 = glms_vec3_add(tp0, side);
+    // vec3s tp1 = glms_vec3_add(heropos, herofacing);
+    // side = glms_vec3_scale(side, -1);
+    // tp1 = glms_vec3_add(tp1, side);
+
+    f32 areaOrig = fabs((tp2.x-tp1.x) * (tp0.z-tp1.z) - (tp0.x-tp1.x) * (tp2.z-tp1.z));
+    tpos[0] = tp0;
+    tpos[1] = tp1;
+    tpos[2] = tp2;
+    float area0 = fabs((tp0.x-enemypos.x) * (tp1.z-enemypos.z) - (tp1.x-enemypos.x) * (tp0.z-enemypos.z));
+    float area1 = fabs((tp1.x-enemypos.x) * (tp2.z-enemypos.z) - (tp2.x-enemypos.x) * (tp1.z-enemypos.z));
+    float area2 = fabs((tp2.x-enemypos.x) * (tp0.z-enemypos.z) - (tp0.x-enemypos.x) * (tp2.z-enemypos.z));
+    if (area0 + area1 + area2 == areaOrig) {
+        // log("colliding           ");
+        return true;
+    } else {
+        // log("not colliding       ");
+        return false;
+    }
+    // log("herofacing = {%f, %f, %f}", herofacing.x, herofacing.y, herofacing.z);
+    // f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
+    // BUG: conditional logging makes this problematic yikes!
+    // log("dot = %f", dot);
+    // return dist < range && dot > .75f ? true : false;
+    // printf("can_attack = %d\n", can_attack);
+    // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
+}
+
+void damageApply(AttribState *attribstate, i32 instigatorid, i32 receiverid) {
+    attribstate->health.data[receiverid] -= attribstate->damage.data[instigatorid];
+    attribstate->health.data[receiverid] = glm_clamp(attribstate->health.data[receiverid], 0.f, attribstate->maxhealth.data[receiverid]);
+}
+
 // bool attackactuated[MaxEntityAllocCount] = {false};
 // bool attackstimulus[MaxEntityAllocCount] = {false};
 // bool attackinflightbuffer[MaxEntityAllocCount] = {false};
@@ -698,7 +780,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 entitiestoalloc = 32;
+            const i32 entitiestoalloc = 4;
             f32 z = 2.f;
             for (i32 i = 1; i < entitiestoalloc; ++i) {
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -855,6 +937,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
         guibarsarchetype->entitydata.MaxEntityCount = entitiestoalloc;
 
+        gridUpdateEntities(dynamic_archetype, gridcellsize);
         // hkHashMapIterator_hkArray_i32 griditerator = hkHashMapIterator_hkArray_i32_create(grid);
         // while (hkHashMapIterator_hkArray_i32_next(&griditerator)) {
         //     const char *name = griditerator.key;
@@ -1042,6 +1125,38 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // damage
     //---------------------------------------------------------------------------------------------------
+    // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
+    // log("tpos0 = {%f, %f, %f}", tpos[0].x, tpos[0].y, tpos[0].z);
+    // log("tpos1 = {%f, %f, %f}", tpos[1].x, tpos[1].y, tpos[1].z);
+    // log("tpos2 = {%f, %f, %f}", tpos[2].x, tpos[2].y, tpos[2].z);
+    // dangerous zero initialization
+    // hkArray_i32 todamage = hkArray_i32_create(32);
+    // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
+    // isFacingTriangle(&dynamic_archetype->gamestate, 0, 2, 3.f);
+    // isFacingTriangle(&dynamic_archetype->gamestate, 0, 3, 3.f);
+    // area damage
+    hkArray_i32 todamage = {0};
+    for (int i = 0; i < 1; ++i) {
+        for (int j = 1; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
+            // if (i != j) {
+            if (isFacingTriangle(&dynamic_archetype->gamestate, 0, j, 3.f)) {
+                hkArray_i32_append(&todamage, j);
+            }
+        }
+    }
+    log("todamage.length = %llu", todamage.length);
+    if (todamage.length > 0) {
+        if (dynamic_archetype->actionstate.actiontime.data[EntityHero] >= dynamic_archetype->actionstate.actionreset.data[EntityHero] && dynamic_archetype->actionstate.actionactuated.data[EntityHero] == false) {
+            dynamic_archetype->actionstate.actionactuated.data[EntityHero] = true;
+            for (int i = 0; i < todamage.length; ++i) {
+                i32 entityidtodamage = todamage.data[i];
+                damageApply(&dynamic_archetype->attribstate, EntityHero, entityidtodamage);
+            }
+        }
+    }
+    hkArray_i32_destroy(&todamage);
+
+    // traced damage
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         for (int j = 0; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
             if (i != j) {
@@ -1053,8 +1168,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     dynamic_archetype->actionstate.actionactuated.data[i] == false) {
                         dynamic_archetype->actionstate.actionactuated.data[i] = true;
                         // do damage
-                        dynamic_archetype->attribstate.health.data[j] -= dynamic_archetype->attribstate.damage.data[i];
-                        dynamic_archetype->attribstate.health.data[j] = glm_clamp(dynamic_archetype->attribstate.health.data[j], 0.f, 100000.f);
+                        damageApply(&dynamic_archetype->attribstate, i, j);
+                        // dynamic_archetype->attribstate.health.data[j] -= dynamic_archetype->attribstate.damage.data[i];
+                        // dynamic_archetype->attribstate.health.data[j] = glm_clamp(dynamic_archetype->attribstate.health.data[j], 0.f, dynamic_archetype->attribstate.maxhealth.data[j]);
                 }
             }
         }
@@ -1246,6 +1362,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         guibarsarchetype->guibarsstate.maxmodels.data[i] = glms_rotate_x(guibarsarchetype->guibarsstate.maxmodels.data[i], glm_rad(-45.f));
         hpscale = guiscalex;
         guibarsarchetype->guibarsstate.maxmodels.data[i] = glms_scale(guibarsarchetype->guibarsstate.maxmodels.data[i], (vec3s){hpscale, guiscaley, 1.f});
+    }
+    for (i32 i = 0; i < 3; ++i) {
+        tmodel[i] = glms_mat4_identity();
+        tmodel[i] = glms_translate(tmodel[i], tpos[i]);
+        // tmodel[i] = glms_rotate_x(tmodel[i], dynamic_archetype->gamestate.rotations.data[i].x);
+        // tmodel[i] = glms_rotate_y(tmodel[i], dynamic_archetype->gamestate.rotations.data[i].y);
+        // tmodel[i] = glms_rotate_z(tmodel[i], dynamic_archetype->gamestate.rotations.data[i].z);
+        // tmodel[i] = glms_scale(tmodel[i], (vec3s){.01f, .01f, .01f});
+        tmodel[i] = glms_scale(tmodel[i], (vec3s){.1f, .1f, .1f});
     }
 
 #if DEBUGRENDER
@@ -1485,6 +1610,17 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
         glBindVertexArray(static_archetype->dbgstate.vaos.data[i]);
         glDrawElements(GL_TRIANGLES, static_archetype->dbgstate.idxcounts.data[i], GL_UNSIGNED_INT, 0);
+    }
+    for (i32 i = 0; i < 3; ++i) {
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, static_archetype->dbgstate.textures.data[i]);
+        glUseProgram(static_archetype->dbgstate.shaderPrograms.data[i]);
+        glUniform4f(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "Color"), 1.0f, 0.0f, 1.0f, 1.0f);
+        glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &tmodel[i].m00);
+        glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
+        glBindVertexArray(MeshDataArray[resource_mesh_box].vao);
+        glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_box].indices_count, GL_UNSIGNED_INT, 0);
     }
     glEnable(GL_DEPTH_TEST);
 #endif
