@@ -21,7 +21,6 @@ set(ASSIMP_BUILD_FBX_IMPORTER ON)
 add_subdirectory(extern)
 
 include_directories(src)
-include_directories(extern/haikal/src) #include core.h
 include_directories(extern/haikal/src/meta/gen)
 include_directories(extern/bstring/bstring)
 

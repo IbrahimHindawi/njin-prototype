@@ -774,7 +774,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             f32 xpos[3] = {-2.f, 0.f, 2.f};
             const i32 entitiestoalloc = 8;
             f32 z = 2.f;
-            for (i32 i = 1; i < entitiestoalloc; ++i) {
+            for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
                     dynamic_archetype->gamestate.positions.data[EntityIndex] = (vec3s){xpos[i % 3], 0.f, z};
                     dynamic_archetype->gamestate.scales.data[EntityIndex] = (vec3s){.5f, .5f, .5f};
@@ -985,8 +985,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         } else {
             // // run only on index zero (which is keyboard)
             // // BUG: idk why this doesnt work the same way on different machines... investigate this!
-            dynamic_archetype->gamestate.velocities.data[EntityHero].x = 0.f;
-            dynamic_archetype->gamestate.velocities.data[EntityHero].z = 0.f;
+            // dynamic_archetype->gamestate.velocities.data[EntityHero].x = 0.f;
+            // dynamic_archetype->gamestate.velocities.data[EntityHero].z = 0.f;
 
             // this would have to be remapped to WASD if different buttons are to be used on the controller
             if (input->Controllers[0].Left.EndedDown) {
