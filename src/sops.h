@@ -7,8 +7,8 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 #include "AssimpNodeData.h"
-#include <hkArray.h>
-#include <hkHashMap.h>
+#include <Array.h>
+#include <Map.h>
 
 //---------------------------------------------------------------------------------------------------
 // sops
@@ -70,9 +70,9 @@ structdef(Texture) {
 };
 
 structdef(Mesh) {
-    hkArray_Vertex vertices;
-    hkArray_u32 indices;
-    hkArray_Texture textures;
+    Array_Vertex vertices;
+    Array_u32 indices;
+    Array_Texture textures;
     u32 vao;
     u32 vbo;
     u32 ebo;
@@ -81,7 +81,7 @@ void meshSetupRender(Mesh *mesh);
 void meshProcess(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
 structdef(Model) {
-    hkArray_Mesh meshes;
+    Array_Mesh meshes;
     char *directory;
 };
 void modelLoad(Model *model, char *path);
@@ -107,10 +107,10 @@ void vertexSkinSetBoneData(VertexSkin *vertex, i32 boneid, f32 weight);
 // #include "BoneInfo.h"
 
 structdef(MeshSkin) {
-    hkArray_VertexSkin vertices;
-    hkArray_u32 indices;
-    hkArray_Texture textures;
-    hkHashMap_BoneInfo boneinfomap;
+    Array_VertexSkin vertices;
+    Array_u32 indices;
+    Array_Texture textures;
+    Map_BoneInfo boneinfomap;
     i32 bonecounter;
     u32 vao;
     u32 vbo;
@@ -121,7 +121,7 @@ void meshSkinExtractIdAndWeight(MeshSkin *mesh, struct aiMesh *aimesh, const str
 void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
 structdef(ModelSkin) {
-    hkArray_MeshSkin meshes;
+    Array_MeshSkin meshes;
     char *directory;
 };
 void modelSkinLoad(ModelSkin *model, char *path);
@@ -146,11 +146,11 @@ structdef(KeyScale) {
 };
 
 structdef(Bone) {
-    hkArray_KeyPosition positions;
+    Array_KeyPosition positions;
     i32 npositions;
-    hkArray_KeyRotation rotations;
+    Array_KeyRotation rotations;
     i32 nrotations;
-    hkArray_KeyScale scales;
+    Array_KeyScale scales;
     i32 nscales;
     mat4s localtransform;
     char *name;
@@ -174,9 +174,9 @@ mat4s boneInterpolateScale(Bone *bone, f32 animationtime);
 structdef(Animation) {
     f32 duration;
     i32 tickspersecond;
-    hkArray_Bone bones;
+    Array_Bone bones;
     AssimpNodeData rootnode;
-    hkHashMap_BoneInfo boneinfomap;
+    Map_BoneInfo boneinfomap;
 };
 Animation animationInitialize(char *animationpath, ModelSkin *model);
 Bone *animationFindBone(Animation *animation, const char *name);
@@ -184,7 +184,7 @@ void animationReadMissingBones(Animation *animation, struct aiAnimation aianim, 
 void animationReadHierarchyData(Animation *animation, AssimpNodeData *dest, const struct aiNode *src);
 
 structdef(Animator) {
-    hkArray_mat4s finalbonematrices;
+    Array_mat4s finalbonematrices;
     Animation *currentanimation;
     f32 currenttime;
     f32 deltatime;

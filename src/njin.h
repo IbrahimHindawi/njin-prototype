@@ -71,43 +71,43 @@ i32 entityDataAdd(EntityData *entitydata) {
 // components
 // -------------------------------------------------------------------------
 structdef(AttribState) {
-    hkArray_f32 health;
-    hkArray_f32 maxhealth;
-    hkArray_f32 damage;
-    hkArray_i8 alive;
+    Array_f32 health;
+    Array_f32 maxhealth;
+    Array_f32 damage;
+    Array_i8 alive;
 };
 
 AttribState attribStateAlloc(usize alloccount) {
     return (AttribState) {
-        .health = hkArray_f32_create(alloccount),
-        .maxhealth = hkArray_f32_create(alloccount),
-        .damage = hkArray_f32_create(alloccount),
-        .alive = hkArray_i8_create(alloccount),
+        .health = Array_f32_create(alloccount),
+        .maxhealth = Array_f32_create(alloccount),
+        .damage = Array_f32_create(alloccount),
+        .alive = Array_i8_create(alloccount),
     };
 }
 
 structdef(GfxState) {
-    hkArray_mat4s models;
-    hkArray_vec3s positions;
-    hkArray_vec3s rotations;
-    hkArray_vec3s scales;
-    // hkArray_vec3s colors;
-    hkArray_u32 vaos;
-    hkArray_u32 idxcounts;
-    hkArray_u32 shaderPrograms;
-    hkArray_u32 textures;
+    Array_mat4s models;
+    Array_vec3s positions;
+    Array_vec3s rotations;
+    Array_vec3s scales;
+    // Array_vec3s colors;
+    Array_u32 vaos;
+    Array_u32 idxcounts;
+    Array_u32 shaderPrograms;
+    Array_u32 textures;
 };
 
 GfxState gfxStateAlloc(usize alloccount) {
     GfxState gfxstate = {
-        .models = hkArray_mat4s_create(alloccount),
-        .positions = hkArray_vec3s_create(alloccount),
-        .rotations = hkArray_vec3s_create(alloccount),
-        .scales = hkArray_vec3s_create(alloccount),
-        .vaos = hkArray_u32_create(alloccount),
-        .idxcounts = hkArray_u32_create(alloccount),
-        .shaderPrograms = hkArray_u32_create(alloccount),
-        .textures = hkArray_u32_create(alloccount),
+        .models = Array_mat4s_create(alloccount),
+        .positions = Array_vec3s_create(alloccount),
+        .rotations = Array_vec3s_create(alloccount),
+        .scales = Array_vec3s_create(alloccount),
+        .vaos = Array_u32_create(alloccount),
+        .idxcounts = Array_u32_create(alloccount),
+        .shaderPrograms = Array_u32_create(alloccount),
+        .textures = Array_u32_create(alloccount),
     };
     return gfxstate;
 }
@@ -125,52 +125,52 @@ i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s ro
 }
 
 structdef(GfxSkinState) {
-    hkArray_ModelSkin modelskins;
-    hkArray_mat4s models;
-    hkArray_vec3s positions;
-    hkArray_vec3s rotations;
-    hkArray_vec3s scales;
-    hkArray_u32 shaderPrograms;
-    hkArray_u32 textures;
+    Array_ModelSkin modelskins;
+    Array_mat4s models;
+    Array_vec3s positions;
+    Array_vec3s rotations;
+    Array_vec3s scales;
+    Array_u32 shaderPrograms;
+    Array_u32 textures;
 };
 
 GfxSkinState gfxSkinStateAlloc(usize alloccount) {
     GfxSkinState gfxskinstate = {
-        .modelskins = hkArray_ModelSkin_create(alloccount),
-        .models = hkArray_mat4s_create(alloccount),
-        .positions = hkArray_vec3s_create(alloccount),
-        .rotations = hkArray_vec3s_create(alloccount),
-        .scales = hkArray_vec3s_create(alloccount),
-        .shaderPrograms = hkArray_u32_create(alloccount),
-        .textures = hkArray_u32_create(alloccount),
+        .modelskins = Array_ModelSkin_create(alloccount),
+        .models = Array_mat4s_create(alloccount),
+        .positions = Array_vec3s_create(alloccount),
+        .rotations = Array_vec3s_create(alloccount),
+        .scales = Array_vec3s_create(alloccount),
+        .shaderPrograms = Array_u32_create(alloccount),
+        .textures = Array_u32_create(alloccount),
     };
     return gfxskinstate;
 }
 
 structdef(GameState) {
-    hkArray_vec3s positions;
-    hkArray_vec3s velocities;
-    hkArray_vec3s rotations;
-    hkArray_vec3s scales;
-    hkArray_f32 speeds;
-    hkArray_u32 shapes;
+    Array_vec3s positions;
+    Array_vec3s velocities;
+    Array_vec3s rotations;
+    Array_vec3s scales;
+    Array_f32 speeds;
+    Array_u32 shapes;
 };
 
 GameState gameStateAlloc(usize alloccount) {
     GameState gamestate = {
-        .positions = hkArray_vec3s_create(alloccount), 
-        .velocities = hkArray_vec3s_create(alloccount), 
-        .rotations = hkArray_vec3s_create(alloccount),
-        .scales = hkArray_vec3s_create(alloccount),
-        .speeds = hkArray_f32_create(alloccount),
-        .shapes = hkArray_u32_create(alloccount),
+        .positions = Array_vec3s_create(alloccount), 
+        .velocities = Array_vec3s_create(alloccount), 
+        .rotations = Array_vec3s_create(alloccount),
+        .scales = Array_vec3s_create(alloccount),
+        .speeds = Array_f32_create(alloccount),
+        .shapes = Array_u32_create(alloccount),
     };
     return gamestate;
 }
 
 // structdef(InputState) {
-//     hkArray_bool attack;
-//     hkArray_vec3s movement;
+//     Array_bool attack;
+//     Array_vec3s movement;
 // };
 
 enumdef(State) {
@@ -181,80 +181,80 @@ enumdef(State) {
 };
 
 structdef(ActionState) {
-    hkArray_bool actionactuated;
-    hkArray_bool actionstimulus;
-    hkArray_bool actioninflight;
+    Array_bool actionactuated;
+    Array_bool actionstimulus;
+    Array_bool actioninflight;
 
-    hkArray_f32 actiontime;
-    hkArray_f32 actionreset;
+    Array_f32 actiontime;
+    Array_f32 actionreset;
 
-    hkArray_f32 animationtime;
-    hkArray_f32 animationreset;
+    Array_f32 animationtime;
+    Array_f32 animationreset;
 
-    hkArray_bool canmove;
+    Array_bool canmove;
 
-    hkArray_State animstateinitialized;
-    hkArray_State animstates;
-    hkArray_Animator animators;
+    Array_State animstateinitialized;
+    Array_State animstates;
+    Array_Animator animators;
 };
 
 ActionState actionStateAlloc(usize alloccount) {
     ActionState actionstate = {
-        .actionactuated = hkArray_bool_create(alloccount),
-        .actionstimulus = hkArray_bool_create(alloccount),
-        .actioninflight = hkArray_bool_create(alloccount),
+        .actionactuated = Array_bool_create(alloccount),
+        .actionstimulus = Array_bool_create(alloccount),
+        .actioninflight = Array_bool_create(alloccount),
 
-        .actiontime = hkArray_f32_create(alloccount),
-        .actionreset = hkArray_f32_create(alloccount),
+        .actiontime = Array_f32_create(alloccount),
+        .actionreset = Array_f32_create(alloccount),
 
-        .animationtime = hkArray_f32_create(alloccount),
-        .animationreset = hkArray_f32_create(alloccount),
+        .animationtime = Array_f32_create(alloccount),
+        .animationreset = Array_f32_create(alloccount),
 
-        .canmove = hkArray_bool_create(alloccount),
+        .canmove = Array_bool_create(alloccount),
 
-        .animstateinitialized = hkArray_State_create(alloccount),
-        .animstates = hkArray_State_create(alloccount),
-        .animators = hkArray_Animator_create(alloccount),
+        .animstateinitialized = Array_State_create(alloccount),
+        .animstates = Array_State_create(alloccount),
+        .animators = Array_Animator_create(alloccount),
     };
     return actionstate;
 }
 
 structdef(DebugState) {
-    hkArray_mat4s models;
-    hkArray_u32 vaos;
-    hkArray_u32 idxcounts;
-    hkArray_u32 shaderPrograms;
-    hkArray_u32 textures;
+    Array_mat4s models;
+    Array_u32 vaos;
+    Array_u32 idxcounts;
+    Array_u32 shaderPrograms;
+    Array_u32 textures;
 };
 
 DebugState debugStateAlloc(usize alloccount) {
     DebugState debugstate = {
-        .models = hkArray_mat4s_create(alloccount),
-        .vaos = hkArray_u32_create(alloccount),
-        .idxcounts = hkArray_u32_create(alloccount),
-        .shaderPrograms = hkArray_u32_create(alloccount),
-        .textures = hkArray_u32_create(alloccount),
+        .models = Array_mat4s_create(alloccount),
+        .vaos = Array_u32_create(alloccount),
+        .idxcounts = Array_u32_create(alloccount),
+        .shaderPrograms = Array_u32_create(alloccount),
+        .textures = Array_u32_create(alloccount),
     };
     return debugstate;
 }
 
 structdef(GuiBarsState) {
-    hkArray_mat4s models;
-    hkArray_mat4s maxmodels;
+    Array_mat4s models;
+    Array_mat4s maxmodels;
     // we don't need different vaos
-    // hkArray_u32 vaos; 
+    // Array_u32 vaos; 
     // we don't need different index counts
-    // hkArray_u32 idxcounts; 
+    // Array_u32 idxcounts; 
     // we don't need different shaders
-    // hkArray_u32 shaderPrograms; 
-    hkArray_u32 textures;
+    // Array_u32 shaderPrograms; 
+    Array_u32 textures;
 };
 
 GuiBarsState guibarsStateAlloc(usize alloccount) {
     GuiBarsState guibarsstate = {
-        .models = hkArray_mat4s_create(alloccount),
-        .maxmodels = hkArray_mat4s_create(alloccount),
-        .textures = hkArray_u32_create(alloccount),
+        .models = Array_mat4s_create(alloccount),
+        .maxmodels = Array_mat4s_create(alloccount),
+        .textures = Array_u32_create(alloccount),
     };
     return guibarsstate;
 }

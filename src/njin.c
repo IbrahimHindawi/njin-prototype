@@ -144,7 +144,7 @@ char boneindexstringbuffer[8];
 // ^interestingly, sprintf doesn't care about const-ness^
 
 // grid seperation
-hkHashMap_hkArray_i32 *grid;
+Map_Array_i32 *grid;
 char gridkeybuffer[128];
 
 // triangle collision
@@ -428,7 +428,7 @@ void gameStateSetAngleToVelocity(GameState *gamestate, i32 entity) {
 
 #define gridcellsize 100.f
 void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
-    grid = hkHashMap_hkArray_i32_create();
+    grid = Map_Array_i32_create();
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; i++) {
         vec3s pos = dynamic_archetype->gamestate.positions.data[i];
         // printf("cell[%d] = {%f, %f}\n", i, pos.x, pos.z);
@@ -436,19 +436,19 @@ void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
         // printf("cell[%d] = {%d, %d, %d}\n", i, cell.x, cell.y, cell.z);
         sprintf(gridkeybuffer, "{%d, %d, %d}", cell.x, cell.y, cell.z);
         // printf("%s\n", gridkeybuffer);
-        hkArray_i32 *cellcontainer = hkHashMap_hkArray_i32_get(grid, gridkeybuffer);
+        Array_i32 *cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
         if (!cellcontainer) {
-            hkHashMap_hkArray_i32_set(grid, gridkeybuffer, (hkArray_i32) {0});
+            Map_Array_i32_set(grid, gridkeybuffer, (Array_i32) {0});
             // this should be guranteed to exist
-            cellcontainer = hkHashMap_hkArray_i32_get(grid, gridkeybuffer);
+            cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
             // printf("cellcontainer = %p\n", cellcontainer);
         }
-        hkArray_i32_append(cellcontainer, i);
+        Array_i32_append(cellcontainer, i);
     }
 }
 
 void gridPopulateKeys() {
-    grid = hkHashMap_hkArray_i32_create();
+    grid = Map_Array_i32_create();
     i32 const numberofcells = 32;
     i32 const halfcount = numberofcells / 2;
     i32 const cellscale = 10;
@@ -456,11 +456,11 @@ void gridPopulateKeys() {
         for (i32 j = -halfcount; j < halfcount; j++) {
             ivec3s cell = { i * cellscale, 0, j * cellscale};
             sprintf(gridkeybuffer, "{%d, %d, %d}", cell.x, cell.y, cell.z);
-            hkArray_i32 *cellcontainer = hkHashMap_hkArray_i32_get(grid, gridkeybuffer);
+            Array_i32 *cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
             if (!cellcontainer) {
-                hkHashMap_hkArray_i32_set(grid, gridkeybuffer, (hkArray_i32) {0});
-                cellcontainer = hkHashMap_hkArray_i32_get(grid, gridkeybuffer);
-                *cellcontainer = hkArray_i32_create(64);
+                Map_Array_i32_set(grid, gridkeybuffer, (Array_i32) {0});
+                cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
+                *cellcontainer = Array_i32_create(64);
             }
         }
     }
@@ -469,11 +469,11 @@ void gridPopulateKeys() {
 void gridUpdateEntitiesDestroy() {
     // seems like the iterator doesnt mutate the original data
     // which forces us to nuke the hashmap. custom allocator would be great!
-    hkHashMapIterator_hkArray_i32 iter = hkHashMapIterator_hkArray_i32_create(grid);
-    while (hkHashMapIterator_hkArray_i32_next(&iter)) {
-        hkArray_i32_destroy(&iter.val);
+    MapIterator_Array_i32 iter = MapIterator_Array_i32_create(grid);
+    while (MapIterator_Array_i32_next(&iter)) {
+        Array_i32_destroy(&iter.val);
     }
-    hkHashMap_hkArray_i32_destroy(grid);
+    Map_Array_i32_destroy(grid);
 }
 
 // is a facing b?
@@ -624,8 +624,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // modelSkinLoad(importedmodelskin, "resources/G_idle.fbx");
         // modelSkinLoad(importedmodelskin, "resources/G_combined.fbx");
 
-        // hkHashMapIterator_BoneInfo itboneinfomap = hkHashMapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
-        // while (hkHashMapIterator_BoneInfo_next(&itboneinfomap)) {
+        // MapIterator_BoneInfo itboneinfomap = MapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
+        // while (MapIterator_BoneInfo_next(&itboneinfomap)) {
         //     printf("key = %s, id = %d,  val = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f}\n", itboneinfomap.key, itboneinfomap.val.id,
         //         itboneinfomap.val.offset.m00, itboneinfomap.val.offset.m01, itboneinfomap.val.offset.m02, itboneinfomap.val.offset.m03, 
         //         itboneinfomap.val.offset.m10, itboneinfomap.val.offset.m11, itboneinfomap.val.offset.m12, itboneinfomap.val.offset.m13, 
@@ -930,8 +930,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         guibarsarchetype->entitydata.MaxEntityCount = entitiestoalloc;
 
         gridUpdateEntities(dynamic_archetype, gridcellsize);
-        // hkHashMapIterator_hkArray_i32 griditerator = hkHashMapIterator_hkArray_i32_create(grid);
-        // while (hkHashMapIterator_hkArray_i32_next(&griditerator)) {
+        // MapIterator_Array_i32 griditerator = MapIterator_Array_i32_create(grid);
+        // while (MapIterator_Array_i32_next(&griditerator)) {
         //     const char *name = griditerator.key;
         //     i32 *data = griditerator.val.data;
         //     u64 border = griditerator.val.border;
@@ -1136,17 +1136,17 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
     log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
     // dangerous zero initialization
-    // hkArray_i32 todamage = hkArray_i32_create(32);
+    // Array_i32 todamage = Array_i32_create(32);
     // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
     // isFacingTriangle(&dynamic_archetype->gamestate, 0, 2, 3.f);
     // isFacingTriangle(&dynamic_archetype->gamestate, 0, 3, 3.f);
     // area damage
-    hkArray_i32 todamage = {0};
+    Array_i32 todamage = {0};
     for (int i = 0; i < 1; ++i) {
         for (int j = 1; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
             // if (i != j) {
             if (isFacingTriangle(&dynamic_archetype->gamestate, i, j, visibilitytriangle4)) {
-                hkArray_i32_append(&todamage, j);
+                Array_i32_append(&todamage, j);
             }
         }
     }
@@ -1160,7 +1160,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             }
         }
     }
-    hkArray_i32_destroy(&todamage);
+    Array_i32_destroy(&todamage);
 
     // traced damage
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
@@ -1264,8 +1264,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // logTimingStart();
     // gridUpdateEntities(dynamic_archetype, gridcellsize);
-    // hkHashMapIterator_hkArray_i32 griditerator = hkHashMapIterator_hkArray_i32_create(grid);
-    // while (hkHashMapIterator_hkArray_i32_next(&griditerator)) {
+    // MapIterator_Array_i32 griditerator = MapIterator_Array_i32_create(grid);
+    // while (MapIterator_Array_i32_next(&griditerator)) {
     //     for (i32 pass = 0; pass < max_pass_count; ++pass) {
     //         for (i32 i = 0; i < griditerator.val.length; ++i) {
     //             for (i32 j = 0; j < griditerator.val.length; ++j) {
@@ -1536,7 +1536,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "proj"), 1, GL_FALSE, &proj.m00);
 
-        hkArray_mat4s transforms = dynamic_archetype->actionstate.animators.data[i].finalbonematrices;
+        Array_mat4s transforms = dynamic_archetype->actionstate.animators.data[i].finalbonematrices;
         for (i32 k = 0; k < transforms.length; k++) {
             // printf("val[%d] = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f\n}\n", 
             //     k,

@@ -14,44 +14,44 @@
 //---------------------------------------------------------------------------------------------------
 // primitives
 //---------------------------------------------------------------------------------------------------
-// haikal@hkArray:f32:p
-// haikal@hkArray:u32:p
-// haikal@hkArray:i32:p
-// haikal@hkArray:i8:p
-// haikal@hkArray:bool:p
+// haikal@Array:f32:p
+// haikal@Array:u32:p
+// haikal@Array:i32:p
+// haikal@Array:i8:p
+// haikal@Array:bool:p
 //---------------------------------------------------------------------------------------------------
 // enums
 //---------------------------------------------------------------------------------------------------
-// haikal@hkArray:State:e
+// haikal@Array:State:e
 //---------------------------------------------------------------------------------------------------
 // unions
 //---------------------------------------------------------------------------------------------------
-// haikal@hkArray:versors:u
-// haikal@hkArray:mat4s:u
-// haikal@hkArray:vec3s:u
+// haikal@Array:versors:u
+// haikal@Array:mat4s:u
+// haikal@Array:vec3s:u
 //---------------------------------------------------------------------------------------------------
 // structs
 //---------------------------------------------------------------------------------------------------
-// haikal@hkArray:AssimpNodeData:s
-// haikal@hkArray:KeyPosition:s
-// haikal@hkArray:KeyRotation:s
-// haikal@hkArray:KeyScale:s
-// haikal@hkArray:Bone:s
-// haikal@hkArray:Texture:s
-// haikal@hkArray:Vertex:s
-// haikal@hkArray:VertexSkin:s
-// haikal@hkArray:Mesh:s
-// haikal@hkArray:MeshSkin:s
-// haikal@hkArray:ModelSkin:s
-// haikal@hkArray:Animator:s
-// haikal@hkHashMap:BoneInfo:s
-// haikal@hkHashMap:hkArray_i32:s
+// haikal@Array:AssimpNodeData:s
+// haikal@Array:KeyPosition:s
+// haikal@Array:KeyRotation:s
+// haikal@Array:KeyScale:s
+// haikal@Array:Bone:s
+// haikal@Array:Texture:s
+// haikal@Array:Vertex:s
+// haikal@Array:VertexSkin:s
+// haikal@Array:Mesh:s
+// haikal@Array:MeshSkin:s
+// haikal@Array:ModelSkin:s
+// haikal@Array:Animator:s
+// haikal@Map:BoneInfo:s
+// haikal@Map:Array_i32:s
 
 #include <cglm/struct.h>
 #include "BoneInfo.h"
 
-#include <hkArray.h>
-#include <hkHashMap.h>
+#include <Array.h>
+#include <Map.h>
 
 #include "AssimpNodeData.h"
 
@@ -60,8 +60,8 @@
 
 #include <sops.h>
 
-#include <hkArray.c>
-#include <hkHashMap.c>
+#include <Array.c>
+#include <Map.c>
 
 #include "njin.c"
 
