@@ -1,4 +1,4 @@
 CompileFlags:
-  Add: [-xc]
+  Add: [/TC, -std=c99]
 Diagnostics:
   Suppress: missing-braces

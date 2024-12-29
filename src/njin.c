@@ -406,6 +406,37 @@ void collide(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 e
 //---------------------------------------------------------------------------------------------------
 // gameplay
 //---------------------------------------------------------------------------------------------------
+
+void itos(int value, char* buffer) {
+    char temp[12]; // Temporary buffer (enough for INT_MIN or INT_MAX with sign)
+    int i = 0;
+    bool is_negative = false;
+
+    // Handle negative numbers
+    if (value < 0) {
+        is_negative = true;
+        value = -value;
+    }
+
+    // Convert digits to characters in reverse order
+    do {
+        temp[i++] = (value % 10) + '0'; // Convert digit to character
+        value /= 10;
+    } while (value > 0);
+
+    // Add negative sign if necessary
+    if (is_negative) {
+        temp[i++] = '-';
+    }
+
+    // Reverse the string into the buffer
+    int j = 0;
+    while (i > 0) {
+        buffer[j++] = temp[--i];
+    }
+    buffer[j] = '\0'; // Null-terminate the string
+}
+
 void gameStateSetAngleToVelocity(GameState *gamestate, i32 entity) {
     // vec3s vel = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
     // vec3s b = (vec3s){0.f, input->Controllers[0].StickAverage.y, 0.f};
@@ -474,7 +505,7 @@ void gridPopulateKeys() {
     for (i32 i = -halfcount; i < halfcount; i++) {
         for (i32 j = -halfcount; j < halfcount; j++) {
             ivec3s cell = { i * cellscale, 0, j * cellscale};
-            sprintf(gridkeybuffer, "{%d, %d, %d}", cell.x, cell.y, cell.z);
+            // sprintf(gridkeybuffer, "{%d, %d, %d}", cell.x, cell.y, cell.z);
             Array_i32 *cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
             if (!cellcontainer) {
                 Map_Array_i32_set(grid, gridkeybuffer, (Array_i32) {0});
@@ -1565,7 +1596,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             //     transforms.data[k].m20, transforms.data[k].m21, transforms.data[k].m22, transforms.data[k].m23, 
             //     transforms.data[k].m30, transforms.data[k].m31, transforms.data[k].m32, transforms.data[k].m33
             // );
-            sprintf(boneindexstringbuffer, "%d", k);
+            itos(k, boneindexstringbuffer);
             bcatcstr(finalbonesmatricesaccessor, "finalBonesMatrices[");
             bcatcstr(finalbonesmatricesaccessor, boneindexstringbuffer);
             bcatcstr(finalbonesmatricesaccessor, "]");

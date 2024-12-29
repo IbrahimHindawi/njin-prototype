@@ -7,6 +7,7 @@
 #include <assimp/scene.h>
 #include <assimp/postprocess.h>
 #include "AssimpNodeData.h"
+#include "BoneInfo.h"
 #include <Array.h>
 #include <Map.h>
 
