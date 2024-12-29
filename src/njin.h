@@ -44,7 +44,8 @@ u32 indices[] = {
         1, 2, 3  // second triangle
 };
 
-structdef(GameMemory) {
+typedef struct GameMemory GameMemory;
+struct GameMemory {
     u64 PermanentStorageSize;
     void *PermanentStorage;
     u64 TransientStorageSize;
@@ -57,7 +58,8 @@ structdef(GameMemory) {
 // -------------------------------------------------------------------------
 #define MaxEntityAllocCount 1024
 #define EntityMaxCount 1000
-structdef(EntityData) {
+typedef struct EntityData EntityData;
+struct EntityData {
     i32 MaxEntityCount;
 };
 
@@ -70,7 +72,8 @@ i32 entityDataAdd(EntityData *entitydata) {
 // -------------------------------------------------------------------------
 // components
 // -------------------------------------------------------------------------
-structdef(AttribState) {
+typedef struct AttribState AttribState;
+struct AttribState {
     Array_f32 health;
     Array_f32 maxhealth;
     Array_f32 damage;
@@ -86,7 +89,8 @@ AttribState attribStateAlloc(usize alloccount) {
     };
 }
 
-structdef(GfxState) {
+typedef struct GfxState GfxState;
+struct GfxState {
     Array_mat4s models;
     Array_vec3s positions;
     Array_vec3s rotations;
@@ -124,7 +128,8 @@ i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s ro
     return entityid;
 }
 
-structdef(GfxSkinState) {
+typedef struct GfxSkinState GfxSkinState;
+struct GfxSkinState {
     Array_ModelSkin modelskins;
     Array_mat4s models;
     Array_vec3s positions;
@@ -147,7 +152,8 @@ GfxSkinState gfxSkinStateAlloc(usize alloccount) {
     return gfxskinstate;
 }
 
-structdef(GameState) {
+typedef struct GameState GameState;
+struct GameState {
     Array_vec3s positions;
     Array_vec3s velocities;
     Array_vec3s rotations;
@@ -180,7 +186,8 @@ enumdef(State) {
     statecount,
 };
 
-structdef(ActionState) {
+typedef struct ActionState ActionState;
+struct ActionState {
     Array_bool actionactuated;
     Array_bool actionstimulus;
     Array_bool actioninflight;
@@ -219,7 +226,8 @@ ActionState actionStateAlloc(usize alloccount) {
     return actionstate;
 }
 
-structdef(DebugState) {
+typedef struct DebugState DebugState;
+struct DebugState {
     Array_mat4s models;
     Array_u32 vaos;
     Array_u32 idxcounts;
@@ -238,7 +246,8 @@ DebugState debugStateAlloc(usize alloccount) {
     return debugstate;
 }
 
-structdef(GuiBarsState) {
+typedef struct GuiBarsState GuiBarsState;
+struct GuiBarsState {
     Array_mat4s models;
     Array_mat4s maxmodels;
     // we don't need different vaos
@@ -262,9 +271,10 @@ GuiBarsState guibarsStateAlloc(usize alloccount) {
 // -------------------------------------------------------------------------
 // archetypes
 // -------------------------------------------------------------------------
-structdef(GroundArchetype) {
-    EntityData entitydata;
+typedef struct GroundArchetype GroundArchetype;
+struct GroundArchetype {
     GfxState gfxstate;
+    EntityData entitydata;
 };
 
 GroundArchetype *groundArchetypeAlloc(usize alloccount) {
@@ -274,9 +284,10 @@ GroundArchetype *groundArchetypeAlloc(usize alloccount) {
     return ground_archetype;
 }
 
-structdef(LightArchetype) {
-    EntityData entitydata;
+typedef struct LightArchetype LightArchetype;
+struct LightArchetype {
     GfxState gfxstate;
+    EntityData entitydata;
 };
 
 LightArchetype *lightArchetypeAlloc(usize alloccount) {
@@ -287,11 +298,12 @@ LightArchetype *lightArchetypeAlloc(usize alloccount) {
 }
 
 
-structdef(StaticArchetype) {
-    EntityData entitydata;
+typedef struct StaticArchetype StaticArchetype;
+struct StaticArchetype {
     GameState gamestate;
     GfxState gfxstate;
     DebugState dbgstate;
+    EntityData entitydata;
 };
 
 StaticArchetype *staticArchetypeAlloc(usize alloccount) {
@@ -303,8 +315,8 @@ StaticArchetype *staticArchetypeAlloc(usize alloccount) {
     return static_archetype;
 }
 
-structdef(DynamicArchetype) {
-    EntityData entitydata;
+typedef struct DynamicArchetype DynamicArchetype;
+struct DynamicArchetype {
     GameState gamestate;
     // GfxState gfxstate;
     GfxSkinState gfxskinstate;
@@ -312,6 +324,7 @@ structdef(DynamicArchetype) {
     DebugState dbgstate;
     ActionState actionstate;
     // AiState *ai_state;
+    EntityData entitydata;
 };
 
 DynamicArchetype *dynamicArchetypeAlloc(usize alloccount) {
@@ -325,9 +338,10 @@ DynamicArchetype *dynamicArchetypeAlloc(usize alloccount) {
     return dynamic_archetype;
 }
 
-structdef(GuiBarsArchetype) {
-    EntityData entitydata;
+typedef struct GuiBarsArchetype GuiBarsArchetype;
+struct GuiBarsArchetype {
     GuiBarsState guibarsstate;
+    EntityData entitydata;
 };
 
 GuiBarsArchetype *guibarsArchetypeAlloc(usize alloccount) {
@@ -337,24 +351,28 @@ GuiBarsArchetype *guibarsArchetypeAlloc(usize alloccount) {
     return guibarsarchetype;
 }
 
-structdef(GameClocks) {
+typedef struct GameClocks GameClocks;
+struct GameClocks {
     u64 timeelapsed;
     f32 deltatime;
     f32 fixedtimestep;
     f32 framespersecond;
 };
 
-structdef(GameViewport) {
+typedef struct GameViewport GameViewport;
+struct GameViewport {
     i32 width;
     i32 height;
 };
 
-structdef(GameButtonState) {
+typedef struct GameButtonState GameButtonState;
+struct GameButtonState {
     int HalfTransitionCount;
     bool EndedDown;
 };
 
-structdef(GameControllerInput) {
+typedef struct GameControllerInput GameControllerInput;
+struct GameControllerInput {
     bool IsAnalogue;
     bool IsConnected;
     vec3s StickAverage;
@@ -381,7 +399,8 @@ structdef(GameControllerInput) {
     };
 };
 
-structdef(GameInput) {
+typedef struct GameInput GameInput;
+struct GameInput {
     GameButtonState MouseButtons[5];
     vec3i32 MousePos;
     GameControllerInput Controllers[5];

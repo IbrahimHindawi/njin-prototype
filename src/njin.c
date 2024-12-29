@@ -5,19 +5,22 @@
 //---------------------------------------------------------------------------------------------------
 // physics
 //---------------------------------------------------------------------------------------------------
+typedef enum Shape Shape;
 enum Shape {
     shape_circle,
     shape_box,
     shape_count
 };
 
-structdef(Triangle3) {
+typedef struct Triangle3 Triangle3;
+struct Triangle3 {
     vec3s p0;
     vec3s p1;
     vec3s p2;
 };
 
-structdef(Triangle4) {
+typedef struct Triangle4 Triangle4;
+struct Triangle4 {
     vec4s p0;
     vec4s p1;
     vec4s p2;
@@ -145,7 +148,7 @@ char boneindexstringbuffer[8];
 
 // grid seperation
 Map_Array_i32 *grid;
-char gridkeybuffer[128];
+char gridkeybuffer[3];
 
 // triangle collision
 mat4s tmodel;
@@ -426,16 +429,29 @@ void gameStateSetAngleToVelocity(GameState *gamestate, i32 entity) {
     // printf("dot = %f\n", glms_vec3_dot(vel, b));
 }
 
-#define gridcellsize 100.f
+typedef union GridEncoding GridEncoding;
+union GridEncoding {
+    char cells[3];
+    struct {
+        char x;
+        char y;
+        char z;
+    };
+};
+
+#define gridcellsize 10.f
 void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
     grid = Map_Array_i32_create();
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; i++) {
         vec3s pos = dynamic_archetype->gamestate.positions.data[i];
         // printf("cell[%d] = {%f, %f}\n", i, pos.x, pos.z);
         ivec3s cell = { floor(pos.x / cellsize), 0.f, floor(pos.z / cellsize) };
-        // printf("cell[%d] = {%d, %d, %d}\n", i, cell.x, cell.y, cell.z);
-        sprintf(gridkeybuffer, "{%d, %d, %d}", cell.x, cell.y, cell.z);
-        // printf("%s\n", gridkeybuffer);
+        gridkeybuffer[0] = (char)floor(pos.x/cellsize);
+        gridkeybuffer[1] = (char)floor(pos.z/cellsize);
+        gridkeybuffer[2] = 0;
+        /*log("%d", (char)gridkeybuffer[0]);*/
+        /*log("%d", (char)gridkeybuffer[1]);*/
+        /*log("%d", (char)gridkeybuffer[2]);*/
         Array_i32 *cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
         if (!cellcontainer) {
             Map_Array_i32_set(grid, gridkeybuffer, (Array_i32) {0});
@@ -444,6 +460,9 @@ void gridUpdateEntities(DynamicArchetype *dynamic_archetype, f32 cellsize) {
             // printf("cellcontainer = %p\n", cellcontainer);
         }
         Array_i32_append(cellcontainer, i);
+        gridkeybuffer[0] = 0;
+        gridkeybuffer[1] = 0;
+        gridkeybuffer[2] = 0;
     }
 }
 
@@ -529,10 +548,10 @@ bool isFacingTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, Triangle
     f32 area1 = fabs((tp1.x-enemypos.x) * (tp2.z-enemypos.z) - (tp2.x-enemypos.x) * (tp1.z-enemypos.z));
     f32 area2 = fabs((tp2.x-enemypos.x) * (tp0.z-enemypos.z) - (tp0.x-enemypos.x) * (tp2.z-enemypos.z));
     f32 areasum = area0 + area1 + area2;
-    log("[%d]:", entity_b);
-    log("sum = %f", areasum);
-    log("org = %f", areaOrig);
-    log("coll = %d", f32_ep_eq(areasum, areaOrig));
+    /*log("[%d]:", entity_b);*/
+    /*log("sum = %f", areasum);*/
+    /*log("org = %f", areaOrig);*/
+    /*log("coll = %d", f32_ep_eq(areasum, areaOrig));*/
     if (f32_ep_eq(areasum, areaOrig)) {
         // log("colliding           ");
         return true;
@@ -772,7 +791,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 entitiestoalloc = 8;
+            const i32 entitiestoalloc = 128;
             f32 z = 2.f;
             for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -929,7 +948,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
         guibarsarchetype->entitydata.MaxEntityCount = entitiestoalloc;
 
-        gridUpdateEntities(dynamic_archetype, gridcellsize);
+        // gridUpdateEntities(dynamic_archetype, gridcellsize);
         // MapIterator_Array_i32 griditerator = MapIterator_Array_i32_create(grid);
         // while (MapIterator_Array_i32_next(&griditerator)) {
         //     const char *name = griditerator.key;
@@ -1240,15 +1259,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
 
-    logTimingStart();
-    for (i32 pass = 0; pass < max_pass_count; ++pass) {
-        for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
-            for (i32 j = 0; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
-                collideCirclesSystem(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);
-            }
-        }
-    }
-    logTimingEnd("brute force collisions");
+    /*logTimingStart();*/
+    /*for (i32 pass = 0; pass < max_pass_count; ++pass) {*/
+    /*    for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {*/
+    /*        for (i32 j = 0; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {*/
+    /*            collideCirclesSystem(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);*/
+    /*        }*/
+    /*    }*/
+    /*}*/
+    /*logTimingEnd("brute force collisions");*/
 
     // static f32 gridtimer = 0.f;
     // static f32 maxtiming = 10.f;
@@ -1262,21 +1281,22 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //     gridUpdateEntities(dynamic_archetype, gridcellsize);
     // }
 
-    // logTimingStart();
-    // gridUpdateEntities(dynamic_archetype, gridcellsize);
-    // MapIterator_Array_i32 griditerator = MapIterator_Array_i32_create(grid);
-    // while (MapIterator_Array_i32_next(&griditerator)) {
-    //     for (i32 pass = 0; pass < max_pass_count; ++pass) {
-    //         for (i32 i = 0; i < griditerator.val.length; ++i) {
-    //             for (i32 j = 0; j < griditerator.val.length; ++j) {
-    //                 // printf("iter'd hash result = %llu\n", griditerator.val.length);
-    //                 collideCirclesSystem(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);
-    //             }
-    //         }
-    //     }
-    // }
-    // gridUpdateEntitiesDestroy();
-    // logTimingEnd("grid partition collisions");
+    logTimingStart();
+    gridUpdateEntities(dynamic_archetype, gridcellsize);
+    MapIterator_Array_i32 griditerator = MapIterator_Array_i32_create(grid);
+    while (MapIterator_Array_i32_next(&griditerator)) {
+        for (i32 pass = 0; pass < max_pass_count; ++pass) {
+            for (i32 i = 0; i < griditerator.val.length; ++i) {
+                for (i32 j = 0; j < griditerator.val.length; ++j) {
+                    // printf("iter'd hash result = %llu\n", griditerator.val.length);
+                    collideCirclesSystem(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);
+                }
+            }
+        }
+    }
+    log("grid length = %llu", grid->length);
+    gridUpdateEntitiesDestroy();
+    logTimingEnd("grid partition collisions");
 
     // if (gridtimer >= maxtiming) {
     //     gridUpdateEntitiesDestroy();
