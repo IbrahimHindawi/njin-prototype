@@ -95,6 +95,39 @@ internal void fatal_error(char *msg) {
     MessageBoxA(NULL, msg, "Error", MB_OK | MB_ICONEXCLAMATION);
     exit(EXIT_FAILURE);
 }
+
+i32 itos(int value, char* buffer) {
+    char temp[12]; // Temporary buffer (enough for INT_MIN or INT_MAX with sign)
+    int i = 0;
+    bool is_negative = false;
+
+    // Handle negative numbers
+    if (value < 0) {
+        is_negative = true;
+        value = -value;
+    }
+
+    // Convert digits to characters in reverse order
+    do {
+        temp[i++] = (value % 10) + '0'; // Convert digit to character
+        value /= 10;
+    } while (value > 0);
+
+    // Add negative sign if necessary
+    if (is_negative) {
+        temp[i++] = '-';
+    }
+
+    // Reverse the string into the buffer
+    int j = 0;
+    while (i > 0) {
+        buffer[j++] = temp[--i];
+    }
+    buffer[j] = '\0'; // Null-terminate the string
+    return j;
+    // return j + 1;
+}
+
 //FILEOPS
 //---------------------------------------------------------------------------------------------------
 void platformReadFile(const char *file_path) {
@@ -839,7 +872,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         QueryPerformanceCounter(&EndCounter);
                         i64 CounterElapsed = EndCounter.QuadPart - LastCounter.QuadPart;
                         f64 MSPerFrame = (1000 * (f64)CounterElapsed) / (f64)PerfCountFrequency;
-                        log("njin::MSPerFrame = %f", MSPerFrame);
+                        log("njin::FPS  = %f            ", 1000.f / MSPerFrame);
+                        log("njin::MS/F = %f            ", MSPerFrame);
 
                         GameInput *temp = new_input;
                         new_input = old_input;

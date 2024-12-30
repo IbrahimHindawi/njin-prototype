@@ -407,36 +407,6 @@ void collide(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 e
 // gameplay
 //---------------------------------------------------------------------------------------------------
 
-void itos(int value, char* buffer) {
-    char temp[12]; // Temporary buffer (enough for INT_MIN or INT_MAX with sign)
-    int i = 0;
-    bool is_negative = false;
-
-    // Handle negative numbers
-    if (value < 0) {
-        is_negative = true;
-        value = -value;
-    }
-
-    // Convert digits to characters in reverse order
-    do {
-        temp[i++] = (value % 10) + '0'; // Convert digit to character
-        value /= 10;
-    } while (value > 0);
-
-    // Add negative sign if necessary
-    if (is_negative) {
-        temp[i++] = '-';
-    }
-
-    // Reverse the string into the buffer
-    int j = 0;
-    while (i > 0) {
-        buffer[j++] = temp[--i];
-    }
-    buffer[j] = '\0'; // Null-terminate the string
-}
-
 void gameStateSetAngleToVelocity(GameState *gamestate, i32 entity) {
     // vec3s vel = (vec3s){input->Controllers[0].StickAverage.x, 0.f, 0.f};
     // vec3s b = (vec3s){0.f, input->Controllers[0].StickAverage.y, 0.f};
@@ -822,7 +792,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
             f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 entitiestoalloc = 128;
+            const i32 entitiestoalloc = 32;
             f32 z = 2.f;
             for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
                 i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -998,9 +968,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // loop
     //--------------------------------------------------------------------------------------------------- 
     // log("njin::timing::fps = %f", gameclocks.framespersecond);
-    log("njin::timing::fps = %f", 1 / gameclocks.deltatime);
-    log("njin::timing::deltatime = %fs", gameclocks.deltatime);
-    log("njin::timing::fixedtimestep = %fs", gameclocks.fixedtimestep);
+    // log("njin::timing::fps = %f", 1 / gameclocks.deltatime);
+    // log("njin::timing::deltatime = %fs", gameclocks.deltatime);
+    // log("njin::timing::fixedtimestep = %fs", gameclocks.fixedtimestep);
 
     proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
     // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
@@ -1110,11 +1080,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // statemachine
     //---------------------------------------------------------------------------------------------------
-    log("attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
-    log("attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
-    log("animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
-    log("attacktime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
-    log("attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
+    // log("attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
+    // log("attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
+    // log("animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
+    // log("attacktime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
+    // log("attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         // $statmachineinputs
         // f32 speed = glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[i]);
@@ -1181,10 +1151,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // damage
     //---------------------------------------------------------------------------------------------------
     // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
-    log("entityheropos = {%f, %f, %f}", dynamic_archetype->gamestate.positions.data[EntityHero].x, dynamic_archetype->gamestate.positions.data[EntityHero].y, dynamic_archetype->gamestate.positions.data[EntityHero].z); 
-    log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
-    log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
-    log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
+    // log("entityheropos = {%f, %f, %f}", dynamic_archetype->gamestate.positions.data[EntityHero].x, dynamic_archetype->gamestate.positions.data[EntityHero].y, dynamic_archetype->gamestate.positions.data[EntityHero].z); 
+    // log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
+    // log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
+    // log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
     // dangerous zero initialization
     // Array_i32 todamage = Array_i32_create(32);
     // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
@@ -1200,7 +1170,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             }
         }
     }
-    log("todamage.length = %llu", todamage.length);
+    // log("todamage.length = %llu", todamage.length);
     if (todamage.length > 0) {
         if (dynamic_archetype->actionstate.actiontime.data[EntityHero] >= dynamic_archetype->actionstate.actionreset.data[EntityHero] && dynamic_archetype->actionstate.actionactuated.data[EntityHero] == false) {
             dynamic_archetype->actionstate.actionactuated.data[EntityHero] = true;
@@ -1249,10 +1219,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // death
     //---------------------------------------------------------------------------------------------------
-    log("health[EntityHero] = %f", dynamic_archetype->attribstate.health.data[EntityHero]);
-    log("health[EntityEnemy0] = %f", dynamic_archetype->attribstate.health.data[1]);
-    log("health[EntityEnemy1] = %f", dynamic_archetype->attribstate.health.data[2]);
-    log("health[EntityEnemy2] = %f", dynamic_archetype->attribstate.health.data[3]);
+    // log("health[EntityHero] = %f", dynamic_archetype->attribstate.health.data[EntityHero]);
+    // log("health[EntityEnemy0] = %f", dynamic_archetype->attribstate.health.data[1]);
+    // log("health[EntityEnemy1] = %f", dynamic_archetype->attribstate.health.data[2]);
+    // log("health[EntityEnemy2] = %f", dynamic_archetype->attribstate.health.data[3]);
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         // printf("health[%d] = %f\n", i, dynamic_archetype->attribstate.health.data[i]);
         if (dynamic_archetype->attribstate.health.data[i] == 0.f) {
@@ -1290,16 +1260,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
 
-    /*logTimingStart();*/
-    /*for (i32 pass = 0; pass < max_pass_count; ++pass) {*/
-    /*    for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {*/
-    /*        for (i32 j = 0; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {*/
-    /*            collideCirclesSystem(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);*/
-    /*        }*/
-    /*    }*/
-    /*}*/
-    /*logTimingEnd("brute force collisions");*/
+#define BRUTEFORCE
+#ifdef BRUTEFORCE
+    logTimingStart();
+    for (i32 pass = 0; pass < max_pass_count; ++pass) {
+        for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
+            for (i32 j = 0; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
+                collideCirclesSystem(&dynamic_archetype->gamestate, i, &dynamic_archetype->gamestate, j);
+            }
+        }
+    }
+    logTimingEnd("brute force collisions");
+#endif
 
+// #define OPTIMIZED
+#ifdef OPTIMIZED
     // static f32 gridtimer = 0.f;
     // static f32 maxtiming = 10.f;
     // static bool isinitialized = false;
@@ -1325,7 +1300,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             }
         }
     }
-    log("grid length = %llu", grid->length);
+    // log("grid length = %llu", grid->length);
     gridUpdateEntitiesDestroy();
     logTimingEnd("grid partition collisions");
 
@@ -1336,7 +1311,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // if (gridtimer < maxtiming) {
     //     gridtimer += gameclocks.deltatime;
     // }
-
+#endif
 
     // camera
     //---------------------------------------------------------------------------------------------------
