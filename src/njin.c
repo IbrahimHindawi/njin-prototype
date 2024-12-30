@@ -142,7 +142,7 @@ Animation *animationRun;
 // Animator *animator;
 
 bstring finalbonesmatricesaccessor;
-bstring bstringempty;
+bstring emptystring;
 char boneindexstringbuffer[8];
 // ^interestingly, sprintf doesn't care about const-ness^
 
@@ -653,6 +653,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         //         itboneinfomap.val.offset.m30, itboneinfomap.val.offset.m31, itboneinfomap.val.offset.m32, itboneinfomap.val.offset.m33);
         // }
 
+        printTimingStart();
         for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
             meshSkinSetupRender(&importedmodelskin->meshes.data[i]);
         }
@@ -665,6 +666,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         *animationPunch = animationInitialize("resources/G_punch.fbx", importedmodelskin);
         *animationRun = animationInitialize("resources/G_run.fbx", importedmodelskin);
         // *animationIdle = animationInitialize("resources/G_combined.fbx", importedmodelskin);
+        printTimingEnd("G animations");
 
         // animator = malloc(sizeof(Animation));
         // *animator = (Animator) {0};
@@ -697,6 +699,18 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // }
 
         printTimingStart();
+        njinTexture texture = {};
+        // textureCook(&texture, "resources/CragColor.jpg", "resources/CragColor.bin");
+        // textureLoad(&TexDataArray[resource_tex_CragColor], &texture, "resources/CragColor.bin");
+
+        // textureCook(&texture, "resources/Ganfaul_diffuse.jpg", "resources/Ganfaul_diffuse.bin");
+        // textureLoad(&TexDataArray[resource_tex_GanfaulDiff], &texture, "resources/Ganfaul_diffuse.bin");
+        textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
+
+        // textureCook(&texture, "resources/Ganfaul_specular.jpg", "resources/Ganfaul_specular.bin");
+        // textureLoad(&TexDataArray[resource_tex_GanfaulSpec], &texture, "resources/Ganfaul_specular.bin");
+        textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
+
         textureCreate(&TexDataArray[resource_tex_CragColor], "resources/CragColor.jpg");
         textureCreate(&TexDataArray[resource_tex_CragColor2], "resources/CragColor2.jpg");
         textureCreate(&TexDataArray[resource_tex_CragSpec], "resources/CragSpec.jpg");
@@ -706,15 +720,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         textureCreate(&TexDataArray[resource_tex_checker], "resources/checkerfloor.jpg");
         textureCreate(&TexDataArray[resource_tex_checkerSpec], "resources/checkerfloorSpec.jpg");
         textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
-        textureCreate(&TexDataArray[resource_tex_squabDiff], "resources/squab_diffuse.jpg");
         textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
+        textureCreate(&TexDataArray[resource_tex_squabDiff], "resources/squab_diffuse.jpg");
 
         // textureCreate(&TexDataArray[resource_tex_VampireDiff], "resources/Vampire_diffuse.jpg");
         // textureCreate(&TexDataArray[resource_tex_VampireSpec], "resources/Vampire_specular.jpg");
 
-        textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
-        textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
-        printTimingEnd("textures");
+        // textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
+        // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
+        printTimingEnd("textures loading");
 
         shaderCreate(&ShaderDataArray[resource_shader_gui], "resources/gui.vert.glsl", "resources/gui.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_unlit], "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
@@ -749,8 +763,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         light_archetype = lightArchetypeAlloc(MaxEntityAllocCount);
         guibarsarchetype = guibarsArchetypeAlloc(MaxEntityAllocCount);
 
+        // skin geometry accessor allocation
         finalbonesmatricesaccessor = bfromcstralloc(128, "");
-        bstringempty = bfromcstr("");
+        emptystring = bfromcstr("");
 
         for (i32 i = 0; i < MaxEntityAllocCount; i++) {
             dynamic_archetype->actionstate.canmove.data[i] = true;
@@ -791,47 +806,50 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animstates.data[EntityHero] = idle;
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
-            f32 xpos[3] = {-2.f, 0.f, 2.f};
-            const i32 entitiestoalloc = 32;
-            f32 z = 2.f;
-            for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
-                i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
-                    dynamic_archetype->gamestate.positions.data[EntityIndex] = (vec3s){xpos[i % 3], 0.f, z};
-                    dynamic_archetype->gamestate.scales.data[EntityIndex] = (vec3s){.5f, .5f, .5f};
-                    dynamic_archetype->gamestate.speeds.data[EntityIndex] = 1.f;
-                    dynamic_archetype->gamestate.shapes.data[EntityIndex] = shape_circle;
-                    dynamic_archetype->dbgstate.vaos.data[EntityIndex] = MeshDataArray[resource_mesh_circle].vao;
-                    dynamic_archetype->dbgstate.idxcounts.data[EntityIndex] = MeshDataArray[resource_mesh_circle].indices_count;
-                    dynamic_archetype->dbgstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_debug]; 
-                    dynamic_archetype->dbgstate.textures.data[EntityIndex] = TexDataArray[resource_tex_white]; 
-                    dynamic_archetype->gfxskinstate.modelskins.data[EntityIndex] = *importedmodelskin; 
-                    dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_light]; 
-                    dynamic_archetype->gfxskinstate.textures.data[EntityIndex] = TexDataArray[resource_tex_CragColor2]; 
-                    dynamic_archetype->attribstate.health.data[EntityIndex] = 100.f; 
-                    dynamic_archetype->attribstate.maxhealth.data[EntityIndex] = 100.f; 
-                    dynamic_archetype->attribstate.damage.data[EntityIndex] = 10.f; 
-                    dynamic_archetype->attribstate.alive.data[EntityIndex] = true; 
-                    dynamic_archetype->actionstate.actionactuated.data[EntityIndex] = false; 
-                    dynamic_archetype->actionstate.actionstimulus.data[EntityIndex] = false;
-                    dynamic_archetype->actionstate.actioninflight.data[EntityIndex] = false;
-                    dynamic_archetype->actionstate.actiontime.data[EntityIndex] = 0.f; 
-                    dynamic_archetype->actionstate.actionreset.data[EntityIndex] = punchDuration * .5f; 
-                    dynamic_archetype->actionstate.animationtime.data[EntityIndex] = 0.f; 
-                    dynamic_archetype->actionstate.animationreset.data[EntityIndex] = punchDuration;
-                    dynamic_archetype->actionstate.canmove.data[EntityIndex] = false;
-                    dynamic_archetype->actionstate.animstateinitialized.data[EntityIndex] = idle;
-                    dynamic_archetype->actionstate.animstates.data[EntityIndex] = idle;
-                    dynamic_archetype->actionstate.animators.data[EntityIndex] = animatorInitialize(animationIdle);
-                if (i % 3 == 0) {
-                    z += 2.f;
-                }
+        printTimingStart();
+        f32 xpos[3] = {-2.f, 0.f, 2.f};
+        const i32 entitiestoalloc = 32;
+        f32 z = 2.f;
+        for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
+            i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
+                dynamic_archetype->gamestate.positions.data[EntityIndex] = (vec3s){xpos[i % 3], 0.f, z};
+                dynamic_archetype->gamestate.scales.data[EntityIndex] = (vec3s){.5f, .5f, .5f};
+                dynamic_archetype->gamestate.speeds.data[EntityIndex] = 1.f;
+                dynamic_archetype->gamestate.shapes.data[EntityIndex] = shape_circle;
+                dynamic_archetype->dbgstate.vaos.data[EntityIndex] = MeshDataArray[resource_mesh_circle].vao;
+                dynamic_archetype->dbgstate.idxcounts.data[EntityIndex] = MeshDataArray[resource_mesh_circle].indices_count;
+                dynamic_archetype->dbgstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_debug]; 
+                dynamic_archetype->dbgstate.textures.data[EntityIndex] = TexDataArray[resource_tex_white]; 
+                dynamic_archetype->gfxskinstate.modelskins.data[EntityIndex] = *importedmodelskin; 
+                dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_light]; 
+                dynamic_archetype->gfxskinstate.textures.data[EntityIndex] = TexDataArray[resource_tex_CragColor2]; 
+                dynamic_archetype->attribstate.health.data[EntityIndex] = 100.f; 
+                dynamic_archetype->attribstate.maxhealth.data[EntityIndex] = 100.f; 
+                dynamic_archetype->attribstate.damage.data[EntityIndex] = 10.f; 
+                dynamic_archetype->attribstate.alive.data[EntityIndex] = true; 
+                dynamic_archetype->actionstate.actionactuated.data[EntityIndex] = false; 
+                dynamic_archetype->actionstate.actionstimulus.data[EntityIndex] = false;
+                dynamic_archetype->actionstate.actioninflight.data[EntityIndex] = false;
+                dynamic_archetype->actionstate.actiontime.data[EntityIndex] = 0.f; 
+                dynamic_archetype->actionstate.actionreset.data[EntityIndex] = punchDuration * .5f; 
+                dynamic_archetype->actionstate.animationtime.data[EntityIndex] = 0.f; 
+                dynamic_archetype->actionstate.animationreset.data[EntityIndex] = punchDuration;
+                dynamic_archetype->actionstate.canmove.data[EntityIndex] = false;
+                dynamic_archetype->actionstate.animstateinitialized.data[EntityIndex] = idle;
+                dynamic_archetype->actionstate.animstates.data[EntityIndex] = idle;
+                dynamic_archetype->actionstate.animators.data[EntityIndex] = animatorInitialize(animationIdle);
+            if (i % 3 == 0) {
+                z += 2.f;
             }
+        }
+        printTimingEnd("config entities");
 
 //         for (i32 i = 0; i < EntityMaxCount; ++i) {
 //             EntityEnemy0[i] = entityDataAdd(&dynamic_archetype->entitydata);
 //             proc(EntityEnemy0[i], dynamic_archetype, (vec3s){-0.f, (f32)i * -4.f, 0.f});
 //         }
 
+        printTimingStart();
         // read level file...
         // FILE *input = fopen("resources/level_00.csv", "r");
         // if (!input) {
@@ -907,6 +925,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 }
             }
         }
+        printTimingEnd("build level");
 
         light_dir = (vec3s) {0.2f, -1.0f, -0.3f};
         light_dir_amb = (vec3s) {0.7f, 0.9f, 1.0f};
@@ -1260,7 +1279,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
 
-#define BRUTEFORCE
+// #define BRUTEFORCE
 #ifdef BRUTEFORCE
     logTimingStart();
     for (i32 pass = 0; pass < max_pass_count; ++pass) {
@@ -1273,7 +1292,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     logTimingEnd("brute force collisions");
 #endif
 
-// #define OPTIMIZED
+#define OPTIMIZED
 #ifdef OPTIMIZED
     // static f32 gridtimer = 0.f;
     // static f32 maxtiming = 10.f;
@@ -1366,9 +1385,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], dynamic_archetype->gamestate.scales.data[i]);
         dynamic_archetype->gfxskinstate.models.data[i] = glms_scale(dynamic_archetype->gfxskinstate.models.data[i], (vec3s){.01f, .01f, .01f});
     }
-    for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
-        animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
-    }
     for (i32 i = 0; i < guibarsarchetype->entitydata.MaxEntityCount; ++i) {
         vec3s pos = dynamic_archetype->gamestate.positions.data[i];
         pos.y += 2.f;
@@ -1452,6 +1468,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         light_archetype->gfxstate.models.data[i] = glms_rotate_x(light_archetype->gfxstate.models.data[i], light_archetype->gfxstate.rotations.data[i].z);
         light_archetype->gfxstate.models.data[i] = glms_scale(light_archetype->gfxstate.models.data[i], light_archetype->gfxstate.scales.data[i]);
     }
+    logTimingStart();
+    for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
+        animatorUpdateAnimation(&dynamic_archetype->actionstate.animators.data[i], gameclocks.deltatime);
+    }
+    logTimingEnd("animatorUpdateAnimation");
 
     //--------------------------------------------------------------------------------------------------- 
     // render
@@ -1577,7 +1598,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             bcatcstr(finalbonesmatricesaccessor, "]");
             // printf("%s", bdata(finalbonesmatricesaccessor));
             glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], bdata(finalbonesmatricesaccessor)), 1, GL_FALSE, &transforms.data[k].m00);
-            bassign(finalbonesmatricesaccessor, bstringempty);
+            bassign(finalbonesmatricesaccessor, emptystring);
         }
         // printf("==end==\n");
 

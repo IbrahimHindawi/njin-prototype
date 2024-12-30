@@ -1,6 +1,7 @@
 #include "shops.h"
 #include "win32_njin.h"
 #include "stb_image.h"
+#include <stdio.h>
 
 //---------------------------------------------------------------------------------------------------
 // shops
@@ -57,14 +58,60 @@ void shaderCreate(u32 *out_shader_id, const char *vertex_shader_path, const char
     return;
 }
 
-void textureCreate(u32 *texture, char *texture_path) {
+typedef struct njinTexture njinTexture;
+struct njinTexture {
+    u8 *data;
     i32 width;
     i32 height;
     i32 nchannels;
-    glGenTextures(1, texture);
-    glBindTexture(GL_TEXTURE_2D, *texture);
+};
+
+void textureCook(njinTexture *texture, char const *texturepath, char const *outpath) {
     stbi_set_flip_vertically_on_load(true);
-    u8 *data = stbi_load(texture_path, &width, &height, &nchannels, 0);
+    texture->data = stbi_load(texturepath, &texture->width, &texture->height, &texture->nchannels, 0);
+    if(!texture->data) {
+        printf("unable to cook texture: %s\n", texturepath);
+    }
+    FILE *output = fopen(outpath, "wb");
+    if (output) {
+        fwrite(texture->data, sizeof(u8), texture->width * texture->height * texture->nchannels, output);
+    } else {
+        printf("unable open cook texture path to write: %s\n", texturepath);
+    }
+    fclose(output);
+
+    FILE *outputmetadata = fopen("test.meta", "wb");
+    i32 payload[3] = { texture->width, texture->height, texture->nchannels };
+    fwrite(payload, sizeof(i32), 3, outputmetadata);
+    fclose(outputmetadata);
+
+    stbi_image_free(texture->data);
+}
+
+void textureLoad(u32 *textureid, njinTexture *texture, char const *inpath) {
+    FILE *input = fopen(inpath, "rb");
+    if (!input) {
+        printf("unable open cook texture path to read: %s\n", inpath);
+    }
+    texture->data = calloc(texture->width * texture->height * texture->nchannels, sizeof(u8));
+    fread(texture->data, sizeof(u8), texture->width * texture->height * texture->nchannels, input);
+    glGenTextures(1, textureid);
+    glBindTexture(GL_TEXTURE_2D, *textureid);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, texture->width, texture->height, 0, GL_RGB, GL_UNSIGNED_BYTE, texture->data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    fclose(input);
+    free(texture->data);
+    texture->data = NULL;
+}
+
+void textureCreate(u32 *textureid, char *texturepath) {
+    i32 width;
+    i32 height;
+    i32 nchannels;
+    glGenTextures(1, textureid);
+    glBindTexture(GL_TEXTURE_2D, *textureid);
+    stbi_set_flip_vertically_on_load(true);
+    u8 *data = stbi_load(texturepath, &width, &height, &nchannels, 0);
     if (data) {
         glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, width, height, 0, GL_RGB, GL_UNSIGNED_BYTE, data);
         glGenerateMipmap(GL_TEXTURE_2D);
