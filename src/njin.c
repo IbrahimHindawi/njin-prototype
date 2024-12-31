@@ -685,7 +685,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         MeshDataArray[resource_mesh_sprite] = MeshDataInitialize(sprite);
         // vec3s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
         visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f);
-        MeshDataArray[resource_mesh_triangle] = (MeshData) { .indices_count = 3, .vertices_count = 3 * 3, .vertices = (f32 *)&visibilitytriangle3, .indices = tidx, };
+        MeshDataArray[resource_mesh_triangle] = (MeshData) {
+            .indices_count = 3,
+            .vertices_count = 3 * 3, // 3 points * 3 floats * sizeof(f32)
+            .vertices = (f32 *)&visibilitytriangle3,
+            .indices = tidx,
+        };
         MeshVAOGenDynamic(&MeshDataArray[resource_mesh_triangle]);
         // MeshDataArray[resource_mesh_squab].vao = x->meshes.data[0].vao;
         // MeshDataArray[resource_mesh_squab].indices = x->meshes.data[0].indices.data;
@@ -706,17 +711,17 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
         textureProcess(&texture, "resources/Ganfaul_diffuse.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
         textureProcess(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
-        textureProcess(&texture,  "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
-        textureProcess(&texture,  "resources/CragColor2.jpg", &TexDataArray[resource_tex_CragColor2]);
-        textureProcess(&texture,  "resources/CragSpec.jpg", &TexDataArray[resource_tex_CragSpec]);
-        textureProcess(&texture,  "resources/stone.jpg", &TexDataArray[resource_tex_stone]);
-        textureProcess(&texture,  "resources/white.jpg", &TexDataArray[resource_tex_white]);
-        textureProcess(&texture,  "resources/black.jpg", &TexDataArray[resource_tex_black]);
-        textureProcess(&texture,  "resources/checkerfloor.jpg", &TexDataArray[resource_tex_checker]);
-        textureProcess(&texture,  "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
-        textureProcess(&texture,  "resources/angel.jpg", &TexDataArray[resource_tex_angel]);
-        textureProcess(&texture,  "resources/angelSpec.jpg", &TexDataArray[resource_tex_angelSpec]);
-        textureProcess(&texture,  "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
+        textureProcess(&texture, "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
+        textureProcess(&texture, "resources/CragColor2.jpg", &TexDataArray[resource_tex_CragColor2]);
+        textureProcess(&texture, "resources/CragSpec.jpg", &TexDataArray[resource_tex_CragSpec]);
+        textureProcess(&texture, "resources/stone.jpg", &TexDataArray[resource_tex_stone]);
+        textureProcess(&texture, "resources/white.jpg", &TexDataArray[resource_tex_white]);
+        textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
+        textureProcess(&texture, "resources/checkerfloor.jpg", &TexDataArray[resource_tex_checker]);
+        textureProcess(&texture, "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
+        textureProcess(&texture, "resources/angel.jpg", &TexDataArray[resource_tex_angel]);
+        textureProcess(&texture, "resources/angelSpec.jpg", &TexDataArray[resource_tex_angelSpec]);
+        textureProcess(&texture, "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
 
         // textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
         // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
@@ -1680,8 +1685,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     }
     for (i32 i = 0; i < 1; ++i) {
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, static_archetype->dbgstate.textures.data[i]);
-        glUseProgram(static_archetype->dbgstate.shaderPrograms.data[i]);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
+        glUseProgram(ShaderDataArray[resource_shader_debug]);
         glUniform4f(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "Color"), 1.0f, 0.0f, 1.0f, 1.0f);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &tmodel.m00);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
