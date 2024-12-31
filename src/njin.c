@@ -700,35 +700,39 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
         printTimingStart();
         njinTexture texture = {};
-        // textureCook(&texture, "resources/CragColor.jpg", "resources/CragColor.bin");
-        // textureLoad(&TexDataArray[resource_tex_CragColor], &texture, "resources/CragColor.bin");
+        // textureCook(&texture, "resources/Ganfaul_specular.jpg");
+        // textureLoad(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
+        // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
 
-        // textureCook(&texture, "resources/Ganfaul_diffuse.jpg", "resources/Ganfaul_diffuse.bin");
-        // textureLoad(&TexDataArray[resource_tex_GanfaulDiff], &texture, "resources/Ganfaul_diffuse.bin");
-        textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
-
-        // textureCook(&texture, "resources/Ganfaul_specular.jpg", "resources/Ganfaul_specular.bin");
-        // textureLoad(&TexDataArray[resource_tex_GanfaulSpec], &texture, "resources/Ganfaul_specular.bin");
-        textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
-
-        textureCreate(&TexDataArray[resource_tex_CragColor], "resources/CragColor.jpg");
-        textureCreate(&TexDataArray[resource_tex_CragColor2], "resources/CragColor2.jpg");
-        textureCreate(&TexDataArray[resource_tex_CragSpec], "resources/CragSpec.jpg");
-        textureCreate(&TexDataArray[resource_tex_stone], "resources/stone.jpg");
-        textureCreate(&TexDataArray[resource_tex_white], "resources/white.jpg");
-        textureCreate(&TexDataArray[resource_tex_black], "resources/black.jpg");
-        textureCreate(&TexDataArray[resource_tex_checker], "resources/checkerfloor.jpg");
-        textureCreate(&TexDataArray[resource_tex_checkerSpec], "resources/checkerfloorSpec.jpg");
-        textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
-        textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
-        textureCreate(&TexDataArray[resource_tex_squabDiff], "resources/squab_diffuse.jpg");
-
-        // textureCreate(&TexDataArray[resource_tex_VampireDiff], "resources/Vampire_diffuse.jpg");
-        // textureCreate(&TexDataArray[resource_tex_VampireSpec], "resources/Vampire_specular.jpg");
+        textureProcess(&texture, "resources/Ganfaul_diffuse.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
+        textureProcess(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
+        textureProcess(&texture,  "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
+        textureProcess(&texture,  "resources/CragColor2.jpg", &TexDataArray[resource_tex_CragColor2]);
+        textureProcess(&texture,  "resources/CragSpec.jpg", &TexDataArray[resource_tex_CragSpec]);
+        textureProcess(&texture,  "resources/stone.jpg", &TexDataArray[resource_tex_stone]);
+        textureProcess(&texture,  "resources/white.jpg", &TexDataArray[resource_tex_white]);
+        textureProcess(&texture,  "resources/black.jpg", &TexDataArray[resource_tex_black]);
+        textureProcess(&texture,  "resources/checkerfloor.jpg", &TexDataArray[resource_tex_checker]);
+        textureProcess(&texture,  "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
+        textureProcess(&texture,  "resources/angel.jpg", &TexDataArray[resource_tex_angel]);
+        textureProcess(&texture,  "resources/angelSpec.jpg", &TexDataArray[resource_tex_angelSpec]);
+        textureProcess(&texture,  "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
 
         // textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
         // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
-        printTimingEnd("textures loading");
+        // textureCreate(&TexDataArray[resource_tex_CragColor], "resources/CragColor.jpg");
+        // textureCreate(&TexDataArray[resource_tex_CragColor2], "resources/CragColor2.jpg");
+        // textureCreate(&TexDataArray[resource_tex_CragSpec], "resources/CragSpec.jpg");
+        // textureCreate(&TexDataArray[resource_tex_stone], "resources/stone.jpg");
+        // textureCreate(&TexDataArray[resource_tex_white], "resources/white.jpg");
+        // textureCreate(&TexDataArray[resource_tex_black], "resources/black.jpg");
+        // textureCreate(&TexDataArray[resource_tex_checker], "resources/checkerfloor.jpg");
+        // textureCreate(&TexDataArray[resource_tex_checkerSpec], "resources/checkerfloorSpec.jpg");
+        // textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
+        // textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
+        // textureCreate(&TexDataArray[resource_tex_squabDiff], "resources/squab_diffuse.jpg");
+
+        printTimingEnd("textures load");
 
         shaderCreate(&ShaderDataArray[resource_shader_gui], "resources/gui.vert.glsl", "resources/gui.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_unlit], "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
@@ -1024,8 +1028,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         } else {
             // // run only on index zero (which is keyboard)
             // // BUG: idk why this doesnt work the same way on different machines... investigate this!
-            // dynamic_archetype->gamestate.velocities.data[EntityHero].x = 0.f;
-            // dynamic_archetype->gamestate.velocities.data[EntityHero].z = 0.f;
+            dynamic_archetype->gamestate.velocities.data[EntityHero].x = 0.f;
+            dynamic_archetype->gamestate.velocities.data[EntityHero].z = 0.f;
 
             // this would have to be remapped to WASD if different buttons are to be used on the controller
             if (input->Controllers[0].Left.EndedDown) {
@@ -1279,7 +1283,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
 
-// #define BRUTEFORCE
+#define BRUTEFORCE
 #ifdef BRUTEFORCE
     logTimingStart();
     for (i32 pass = 0; pass < max_pass_count; ++pass) {
@@ -1292,7 +1296,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     logTimingEnd("brute force collisions");
 #endif
 
-#define OPTIMIZED
+// #define OPTIMIZED
 #ifdef OPTIMIZED
     // static f32 gridtimer = 0.f;
     // static f32 maxtiming = 10.f;

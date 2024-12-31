@@ -2,6 +2,8 @@
 #include "win32_njin.h"
 #include "stb_image.h"
 #include <stdio.h>
+#include <bstrlib.h>
+#include "strops.h"
 
 //---------------------------------------------------------------------------------------------------
 // shops
@@ -66,13 +68,41 @@ struct njinTexture {
     i32 nchannels;
 };
 
-void textureCook(njinTexture *texture, char const *texturepath, char const *outpath) {
+#ifdef COOK
+#define textureProcess(texture, assetpath, texdataarray) \
+    textureCook((texture), (assetpath)); \
+    textureLoad((texture), (assetpath), (texdataarray));
+#else
+#define textureProcess(texture, assetpath, texdataarray) \
+    textureLoad((texture), (assetpath), (texdataarray));
+#endif
+
+void textureCook(njinTexture *texture, char const *texturepath) { // char const *outbinpath, char const *outmetapath
     stbi_set_flip_vertically_on_load(true);
     texture->data = stbi_load(texturepath, &texture->width, &texture->height, &texture->nchannels, 0);
     if(!texture->data) {
         printf("unable to cook texture: %s\n", texturepath);
     }
-    FILE *output = fopen(outpath, "wb");
+    // no need to alloc so much! maybe make this a global pointer
+    // and make sure to allocate before processing all textures...
+    // arena allocators needed =)
+    bstring texturepathmut = bfromcstr(texturepath);
+    // printf("bdata = %s\n", bdata(texturepathmut));
+    i32 dotpos = BSTR_ERR;
+    for (i32 i = 0; i < texturepathmut->slen; i++) {
+        if (bdata(texturepathmut)[i] == '.') {
+            dotpos = i;
+        }
+    }
+    if (dotpos == BSTR_ERR) {
+        printf("path %s does not contain '.'!\n", bdata(texturepathmut));
+    }
+    // texturepathmut = bmidstr(texturepathmut, dotpos, texturepathmut->slen - dotpos);
+    texturepathmut->data[dotpos + 1] = 'b';
+    texturepathmut->data[dotpos + 2] = 'i';
+    texturepathmut->data[dotpos + 3] = 'n';
+    // printf("bdata = %s\n", bdata(texturepathmut));
+    FILE *output = fopen(bdata(texturepathmut), "wb");
     if (output) {
         fwrite(texture->data, sizeof(u8), texture->width * texture->height * texture->nchannels, output);
     } else {
@@ -80,18 +110,51 @@ void textureCook(njinTexture *texture, char const *texturepath, char const *outp
     }
     fclose(output);
 
-    FILE *outputmetadata = fopen("test.meta", "wb");
+    texturepathmut->data[dotpos + 1] = 'm';
+    texturepathmut->data[dotpos + 2] = 't';
+    texturepathmut->data[dotpos + 3] = 'a';
+    // printf("bdata = %s\n", bdata(texturepathmut));
+    FILE *metadataoutput = fopen(bdata(texturepathmut), "wb");
+    if (!metadataoutput) {
+        printf("unable open cook texture metadata path to write: %s\n", texturepath);
+    }
     i32 payload[3] = { texture->width, texture->height, texture->nchannels };
-    fwrite(payload, sizeof(i32), 3, outputmetadata);
-    fclose(outputmetadata);
+    fwrite(payload, sizeof(i32), 3, metadataoutput);
+    fclose(metadataoutput);
 
+    bdestroy(texturepathmut);
     stbi_image_free(texture->data);
 }
 
-void textureLoad(u32 *textureid, njinTexture *texture, char const *inpath) {
-    FILE *input = fopen(inpath, "rb");
+void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) {
+    bstring texturepathmut = bfromcstr(texturepath);
+    // printf("bdata = %s\n", bdata(texturepathmut));
+    i32 dotpos = BSTR_ERR;
+    for (i32 i = 0; i < texturepathmut->slen; i++) {
+        if (bdata(texturepathmut)[i] == '.') {
+            dotpos = i;
+        }
+    }
+    if (dotpos == BSTR_ERR) {
+        printf("path %s does not contain '.'!\n", bdata(texturepathmut));
+    }
+    // texturepathmut = bmidstr(texturepathmut, dotpos, texturepathmut->slen - dotpos);
+    texturepathmut->data[dotpos + 1] = 'm';
+    texturepathmut->data[dotpos + 2] = 't';
+    texturepathmut->data[dotpos + 3] = 'a';
+    int payload[3] = {};
+    FILE *metainput = fopen(bdata(texturepathmut), "rb");
+    fread(payload, sizeof(i32), 3, metainput);
+    fclose(metainput);
+    texture->width = payload[0];
+    texture->height = payload[1];
+    texture->nchannels = payload[2];
+    texturepathmut->data[dotpos + 1] = 'b';
+    texturepathmut->data[dotpos + 2] = 'i';
+    texturepathmut->data[dotpos + 3] = 'n';
+    FILE *input = fopen(bdata(texturepathmut), "rb");
     if (!input) {
-        printf("unable open cook texture path to read: %s\n", inpath);
+        printf("unable open cook texture path to read: %s\n", bdata(texturepathmut));
     }
     texture->data = calloc(texture->width * texture->height * texture->nchannels, sizeof(u8));
     fread(texture->data, sizeof(u8), texture->width * texture->height * texture->nchannels, input);
@@ -102,6 +165,7 @@ void textureLoad(u32 *textureid, njinTexture *texture, char const *inpath) {
     fclose(input);
     free(texture->data);
     texture->data = NULL;
+    bdestroy(texturepathmut);
 }
 
 void textureCreate(u32 *textureid, char *texturepath) {
