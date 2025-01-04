@@ -103,6 +103,7 @@ void textureCook(njinTexture *texture, char const *texturepath) { // char const 
     texturepathmut->data[dotpos + 3] = 'n';
     // printf("bdata = %s\n", bdata(texturepathmut));
     FILE *output = fopen(bdata(texturepathmut), "wb");
+    assert(output);
     if (output) {
         fwrite(texture->data, sizeof(u8), texture->width * texture->height * texture->nchannels, output);
     } else {
@@ -115,6 +116,7 @@ void textureCook(njinTexture *texture, char const *texturepath) { // char const 
     texturepathmut->data[dotpos + 3] = 'a';
     // printf("bdata = %s\n", bdata(texturepathmut));
     FILE *metadataoutput = fopen(bdata(texturepathmut), "wb");
+    assert(metadataoutput);
     if (!metadataoutput) {
         printf("unable open cook texture metadata path to write: %s\n", texturepath);
     }
@@ -144,6 +146,7 @@ void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) 
     texturepathmut->data[dotpos + 3] = 'a';
     int payload[3] = {};
     FILE *metainput = fopen(bdata(texturepathmut), "rb");
+    assert(metainput);
     fread(payload, sizeof(i32), 3, metainput);
     fclose(metainput);
     texture->width = payload[0];
@@ -153,10 +156,11 @@ void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) 
     texturepathmut->data[dotpos + 2] = 'i';
     texturepathmut->data[dotpos + 3] = 'n';
     FILE *input = fopen(bdata(texturepathmut), "rb");
+    assert(input);
     if (!input) {
         printf("unable open cook texture path to read: %s\n", bdata(texturepathmut));
     }
-    texture->data = calloc(texture->width * texture->height * texture->nchannels, sizeof(u8));
+    texture->data = malloc(texture->width * texture->height * texture->nchannels);
     fread(texture->data, sizeof(u8), texture->width * texture->height * texture->nchannels, input);
     glGenTextures(1, textureid);
     glBindTexture(GL_TEXTURE_2D, *textureid);

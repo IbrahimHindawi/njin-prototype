@@ -63,7 +63,7 @@ void MeshVAOGen(MeshData *mesh_data) {
     return;
 }
 
-void MeshVAOGenDynamic(MeshData *mesh_data) {
+void MeshVAOGenPos(MeshData *mesh_data) {
     u32 vbo = 0;
     u32 ebo = 0;
 

@@ -1,4 +1,5 @@
 #include "njin.h"
+#include "cglm/struct/cam.h"
 #include "win32_njin.h"
 
 
@@ -260,7 +261,7 @@ void collide_circles_boxes_single(GameState *gamestate, i32 entity_a, i32 entity
         vec3s np0p1 = glms_vec3_normalize(p0p1);
         // vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
         // printf("np0p1 = {%f, %f, %f}\n", np0p1.x, np0p1.y, np0p1.z);
-        vec3s ortho = (vec3s){0.f, 0.f, 0.f};
+        vec3s ortho = {0.f};
         const f32 threshold = .85f;
         if (np0p1.x > threshold) {
             ortho.x = 1.f;
@@ -361,21 +362,33 @@ void collideCircleBoxesSystem(GameState *gamestate_a, i32 entity_a, GameState *g
         vec3s np0p1 = glms_vec3_normalize(p0p1);
         // vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
         // printf("np0p1 = {%f, %f, %f}\n", np0p1.x, np0p1.y, np0p1.z);
-        vec3s ortho = (vec3s){0.f, 0.f, 0.f};
+        vec3s ortho = (vec3s){0.f};
         const f32 threshold = .85f;
-        if (np0p1.x > threshold) {
-            ortho.x = 1.f;
-        } else if (np0p1.x < -threshold) {
-            ortho.x = -1.f;
-        } else if (np0p1.z > threshold) {
-            ortho.z = 1.f;
-        } else if (np0p1.z < -threshold) {
-            ortho.z = -1.f;
+        if (fabsf(np0p1.x) > threshold) {
+            // ortho = glms_vec3_ortho(np0p1);
+            ortho.x = (np0p1.x > 0.f) ? 1.f : -1.f;
+        } else if (fabsf(np0p1.y) > threshold) {
+            // ortho = glms_vec3_ortho(np0p1);
+            ortho.y = (np0p1.y > 0.f) ? 1.f : -1.f;
         } else {
             ortho.x = np0p1.x;
             ortho.y = np0p1.y;
             ortho.z = np0p1.z;
+            // glms_vec3_ortho();
         }
+        // if (np0p1.x > threshold) {
+        //     ortho.x = 1.f;
+        // } else if (np0p1.x < -threshold) {
+        //     ortho.x = -1.f;
+        // } else if (np0p1.z > threshold) {
+        //     ortho.z = 1.f;
+        // } else if (np0p1.z < -threshold) {
+        //     ortho.z = -1.f;
+        // } else {
+        //     ortho.x = np0p1.x;
+        //     ortho.y = np0p1.y;
+        //     ortho.z = np0p1.z;
+        // }
         // printf("ortho = {%f, %f, %f}\n", ortho.x, ortho.y, ortho.z);
         ortho = glms_vec3_normalize(ortho);
         vec3s impulse_vec = glms_vec3_scale(ortho, impulse);
@@ -516,29 +529,50 @@ bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range) {
     // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
 }
 
-Triangle3 buildVisibilityTriangle3(f32 depth, f32 width) {
-    Triangle3 result = {0};
-    result.p1.z = depth;
-    result.p2.z = depth;
-    result.p1.x = width;
-    result.p2.x = -width;
-    return result;
+Triangle3 buildVisibilityTriangle3(f32 depth, f32 width, f32 height) {
+    return (Triangle3) {
+        .p1.x = width,
+        .p1.y = height,
+        .p1.z = depth,
+        .p2.x = -width,
+        .p2.y = height,
+        .p2.z = depth,
+    };
 }
 
-Triangle4 buildVisibilityTriangle4(f32 depth, f32 width) {
-    Triangle4 result = {0};
-    result.p1.z = depth;
-    result.p2.z = depth;
-    result.p1.x = width;
-    result.p2.x = -width;
-    result.p0.w = 1.f;
-    result.p1.w = 1.f;
-    result.p2.w = 1.f;
-    return result;
+Triangle4 buildVisibilityTriangle4(f32 depth, f32 width, f32 height) {
+    return (Triangle4) {
+        .p0.w = 1.f,
+        .p1.x = width,
+        .p1.y = height,
+        .p1.z = depth,
+        .p1.w = 1.f,
+        .p2.x = -width,
+        .p2.y = height,
+        .p2.z = depth,
+        .p2.w = 1.f,
+    };
+}
+
+Triangle4 buildVisibilityTriangle4FromTriangle3(Triangle3 triangle) {
+    return (Triangle4) {
+        .p0.x = triangle.p0.x,
+        .p0.y = triangle.p0.y,
+        .p0.z = triangle.p0.z,
+        .p0.w = 1.f,
+        .p1.x = triangle.p1.x,
+        .p1.y = triangle.p1.y,
+        .p1.z = triangle.p1.z,
+        .p1.w = 1.f,
+        .p2.x = triangle.p2.x,
+        .p2.y = triangle.p2.y,
+        .p2.z = triangle.p2.z,
+        .p2.w = 1.f,
+    };
 }
 
 // is a facing b?
-bool isFacingTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, Triangle4 triangle) {
+bool isInsideTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, Triangle4 triangle) {
     vec3s enemypos = gamestate->positions.data[entity_b];
     vec4s tp0 = triangle.p0;
     vec4s tp1 = triangle.p1;
@@ -672,6 +706,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // *animator = (Animator) {0};
         // *animator = animatorInitialize(animationIdle);
 
+        printTimingStart();
         // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
         MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
         MeshDataArray[resource_mesh_box] = MeshDataInitialize(box);
@@ -684,14 +719,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         MeshDataArray[resource_mesh_angel] = MeshDataInitialize(angel);
         MeshDataArray[resource_mesh_sprite] = MeshDataInitialize(sprite);
         // vec3s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
-        visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f);
+        visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f, .1f);
         MeshDataArray[resource_mesh_triangle] = (MeshData) {
             .indices_count = 3,
             .vertices_count = 3 * 3, // 3 points * 3 floats * sizeof(f32)
             .vertices = (f32 *)&visibilitytriangle3,
             .indices = tidx,
         };
-        MeshVAOGenDynamic(&MeshDataArray[resource_mesh_triangle]);
+        MeshVAOGenPos(&MeshDataArray[resource_mesh_triangle]);
         // MeshDataArray[resource_mesh_squab].vao = x->meshes.data[0].vao;
         // MeshDataArray[resource_mesh_squab].indices = x->meshes.data[0].indices.data;
         // MeshDataArray[resource_mesh_squab].indices_count = x->meshes.data[0].indices.length;
@@ -702,6 +737,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         //     MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall_vertices, sizeofarray(wall_vertices), wall_indices, sizeofarray(wall_indices));
         //     MeshVAOGen(&MeshVAOArray[resource_mesh_wall], &MeshDataArray[resource_mesh_wall]);
         // }
+        printTimingEnd("meshes");
 
         printTimingStart();
         njinTexture texture = {};
@@ -736,9 +772,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
         // textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
         // textureCreate(&TexDataArray[resource_tex_squabDiff], "resources/squab_diffuse.jpg");
-
         printTimingEnd("textures load");
 
+        printTimingStart();
         shaderCreate(&ShaderDataArray[resource_shader_gui], "resources/gui.vert.glsl", "resources/gui.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_unlit], "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
         shaderCreate(&ShaderDataArray[resource_shader_light], "resources/light.vert.glsl", "resources/light.frag.glsl");
@@ -756,6 +792,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUseProgram(ShaderDataArray[resource_shader_skin]);
         glUniform1i(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.diffusemap"), 0);
         glUniform1i(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.specularmap"), 1);
+        printTimingEnd("shaders");
 
         // Arena allocations?
         // GameState *gamestate = memory->PermanentStorage;
@@ -781,7 +818,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
 
         f32 punchDuration = animationPunch->duration / animationPunch->tickspersecond;
-        printf("animationPunch tickspersecond = %d\n", animationPunch->tickspersecond);
+        // printf("animationPunch tickspersecond = %d\n", animationPunch->tickspersecond);
         // hero
         EntityHero = entityDataAdd(&dynamic_archetype->entitydata);
             dynamic_archetype->gamestate.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
@@ -817,7 +854,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
         printTimingStart();
         f32 xpos[3] = {-2.f, 0.f, 2.f};
-        const i32 entitiestoalloc = 32;
+        const i32 entitiestoalloc = 16;
         f32 z = 2.f;
         for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
             i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -1003,16 +1040,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
     // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
 
-    visibilitytriangle4 = buildVisibilityTriangle4(3.f, 3.f); // object space
-    tmodel = glms_mat4_identity();
-    tmodel = glms_translate(tmodel, dynamic_archetype->gamestate.positions.data[EntityHero]);
-    tmodel = glms_rotate_x(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].x);
-    tmodel = glms_rotate_y(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].y);
-    tmodel = glms_rotate_z(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].z);
-    tmodel = glms_scale(tmodel, (vec3s){1.f, 1.f, 1.f});
-    visibilitytriangle4.p0 = glms_mat4_mulv(tmodel, visibilitytriangle4.p0);
-    visibilitytriangle4.p1 = glms_mat4_mulv(tmodel, visibilitytriangle4.p1);
-    visibilitytriangle4.p2 = glms_mat4_mulv(tmodel, visibilitytriangle4.p2);
 
     //--------------------------------------------------------------------------------------------------- 
     // input
@@ -1108,11 +1135,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // statemachine
     //---------------------------------------------------------------------------------------------------
-    // log("attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
-    // log("attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
-    // log("animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
-    // log("attacktime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
-    // log("attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
+    log("attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
+    log("attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
+    log("animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
+    log("attacktime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
+    log("attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         // $statmachineinputs
         // f32 speed = glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[i]);
@@ -1178,29 +1205,40 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // damage
     //---------------------------------------------------------------------------------------------------
-    // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
+    // isInsideTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
     // log("entityheropos = {%f, %f, %f}", dynamic_archetype->gamestate.positions.data[EntityHero].x, dynamic_archetype->gamestate.positions.data[EntityHero].y, dynamic_archetype->gamestate.positions.data[EntityHero].z); 
     // log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
     // log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
     // log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
     // dangerous zero initialization
     // Array_i32 todamage = Array_i32_create(32);
-    // isFacingTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
-    // isFacingTriangle(&dynamic_archetype->gamestate, 0, 2, 3.f);
-    // isFacingTriangle(&dynamic_archetype->gamestate, 0, 3, 3.f);
+    // isInsideTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
+    // isInsideTriangle(&dynamic_archetype->gamestate, 0, 2, 3.f);
+    // isInsideTriangle(&dynamic_archetype->gamestate, 0, 3, 3.f);
     // area damage
+    visibilitytriangle4 = buildVisibilityTriangle4FromTriangle3(visibilitytriangle3); // object space
+    tmodel = glms_mat4_identity();
+    tmodel = glms_translate(tmodel, dynamic_archetype->gamestate.positions.data[EntityHero]);
+    tmodel = glms_rotate_x(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].x);
+    tmodel = glms_rotate_y(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].y);
+    tmodel = glms_rotate_z(tmodel, dynamic_archetype->gamestate.rotations.data[EntityHero].z);
+    tmodel = glms_scale(tmodel, (vec3s){1.f, 1.f, 1.f});
+    visibilitytriangle4.p0 = glms_mat4_mulv(tmodel, visibilitytriangle4.p0);
+    visibilitytriangle4.p1 = glms_mat4_mulv(tmodel, visibilitytriangle4.p1);
+    visibilitytriangle4.p2 = glms_mat4_mulv(tmodel, visibilitytriangle4.p2);
     Array_i32 todamage = {0};
     for (int i = 0; i < 1; ++i) {
         for (int j = 1; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
             // if (i != j) {
-            if (isFacingTriangle(&dynamic_archetype->gamestate, i, j, visibilitytriangle4)) {
+            if (isInsideTriangle(&dynamic_archetype->gamestate, i, j, visibilitytriangle4)) {
                 Array_i32_append(&todamage, j);
             }
         }
     }
     // log("todamage.length = %llu", todamage.length);
     if (todamage.length > 0) {
-        if (dynamic_archetype->actionstate.actiontime.data[EntityHero] >= dynamic_archetype->actionstate.actionreset.data[EntityHero] && dynamic_archetype->actionstate.actionactuated.data[EntityHero] == false) {
+        if (dynamic_archetype->actionstate.actiontime.data[EntityHero] >= dynamic_archetype->actionstate.actionreset.data[EntityHero] && 
+                dynamic_archetype->actionstate.actionactuated.data[EntityHero] == false) {
             dynamic_archetype->actionstate.actionactuated.data[EntityHero] = true;
             for (int i = 0; i < todamage.length; ++i) {
                 i32 entityidtodamage = todamage.data[i];
@@ -1683,18 +1721,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glBindVertexArray(MeshDataArray[resource_mesh_box].vao);
         glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_box].indices_count, GL_UNSIGNED_INT, 0);
     }
+    glEnable(GL_DEPTH_TEST);
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  
     for (i32 i = 0; i < 1; ++i) {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
         glUseProgram(ShaderDataArray[resource_shader_debug]);
-        glUniform4f(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "Color"), 1.0f, 0.0f, 1.0f, 1.0f);
+        glUniform4f(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "Color"), 1.0f, 0.0f, 1.0f, 0.3f);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &tmodel.m00);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(static_archetype->dbgstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
         glBindVertexArray(MeshDataArray[resource_mesh_triangle].vao);
         glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_triangle].indices_count, GL_UNSIGNED_INT, 0);
     }
-    glEnable(GL_DEPTH_TEST);
+    glDisable(GL_BLEND);
 #endif
 
     glDisable(GL_DEPTH_TEST);
