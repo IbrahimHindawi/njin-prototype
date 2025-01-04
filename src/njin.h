@@ -186,10 +186,25 @@ enumdef(State) {
     statecount,
 };
 
+// bool attackactuated[MaxEntityAllocCount] = {false};
+// bool attackstimulus[MaxEntityAllocCount] = {false};
+// bool attackinflightbuffer[MaxEntityAllocCount] = {false};
+// 
+// f32 attacktime[MaxEntityAllocCount] = {0.f};
+// f32 attackreset[MaxEntityAllocCount] = {.666f};
+// 
+// f32 animationtime[MaxEntityAllocCount] = {0.f};
+// f32 animationreset[MaxEntityAllocCount] = {1.f};
+// 
+// bool canmove[MaxEntityAllocCount] = {false};
+// 
+// State animstateinitialized[MaxEntityAllocCount] = {idle};
+// State animstates[MaxEntityAllocCount] = {idle};
+
 typedef struct ActionState ActionState;
 struct ActionState {
-    Array_bool actionactuated;
     Array_bool actionstimulus;
+    Array_bool actionactuated;
     Array_bool actioninflight;
 
     Array_f32 actiontime;

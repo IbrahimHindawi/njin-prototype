@@ -601,60 +601,11 @@ void damageApply(AttribState *attribstate, i32 instigatorid, i32 receiverid) {
     attribstate->health.data[receiverid] = glm_clamp(attribstate->health.data[receiverid], 0.f, attribstate->maxhealth.data[receiverid]);
 }
 
-// bool attackactuated[MaxEntityAllocCount] = {false};
-// bool attackstimulus[MaxEntityAllocCount] = {false};
-// bool attackinflightbuffer[MaxEntityAllocCount] = {false};
-// 
-// f32 attacktime[MaxEntityAllocCount] = {0.f};
-// f32 attackreset[MaxEntityAllocCount] = {.666f};
-// 
-// f32 animationtime[MaxEntityAllocCount] = {0.f};
-// f32 animationreset[MaxEntityAllocCount] = {1.f};
-// 
-// bool canmove[MaxEntityAllocCount] = {false};
-// 
-// State animstateinitialized[MaxEntityAllocCount] = {idle};
-// State animstates[MaxEntityAllocCount] = {idle};
-
-#define enemy_place_at(EntityIndex, x, y, z) \
-    EntityIndex = entityDataAdd(&dynamic_archetype->entitydata); \
-    dynamic_archetype->gamestate.positions.data[EntityIndex] = (vec3s){x, y, z}; \
-    dynamic_archetype->gamestate.scales.data[EntityIndex] = (vec3s){.5f, .5f, .5f}; \
-    dynamic_archetype->gamestate.speeds.data[EntityIndex] = 1.f; \
-    dynamic_archetype->gamestate.shapes.data[EntityIndex] = shape_circle; \
-    dynamic_archetype->dbgstate.vaos.data[EntityIndex] = MeshDataArray[resource_mesh_circle].vao; \
-    dynamic_archetype->dbgstate.idxcounts.data[EntityIndex] = MeshDataArray[resource_mesh_circle].indices_count; \
-    dynamic_archetype->dbgstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_debug]; \
-    dynamic_archetype->dbgstate.textures.data[EntityIndex] = TexDataArray[resource_tex_white]; \
-    dynamic_archetype->gfxskinstate.modelskins.data[EntityIndex] = *importedmodelskin; \
-    dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_light]; \
-    dynamic_archetype->gfxskinstate.textures.data[EntityIndex] = TexDataArray[resource_tex_CragColor2]; \
-    dynamic_archetype->attribstate.health.data[EntityIndex] = 100.f; \
-    dynamic_archetype->attribstate.damage.data[EntityIndex] = 10.f; \
-    dynamic_archetype->attribstate.alive.data[EntityIndex] = true; \
-    dynamic_archetype->actionstate.actionactuated.data[EntityIndex] = false; \
-    dynamic_archetype->actionstate.actionstimulus.data[EntityIndex] = false; \
-    dynamic_archetype->actionstate.actioninflight.data[EntityIndex] = false; \
-    dynamic_archetype->actionstate.actiontime.data[EntityIndex] = 0.f; \
-    dynamic_archetype->actionstate.actionreset.data[EntityIndex] = punchDuration * .5f; \
-    dynamic_archetype->actionstate.animationtime.data[EntityIndex] = 0.f; \
-    dynamic_archetype->actionstate.animationreset.data[EntityIndex] = punchDuration; \
-    dynamic_archetype->actionstate.canmove.data[EntityIndex] = false; \
-    dynamic_archetype->actionstate.animstateinitialized.data[EntityIndex] = idle; \
-    dynamic_archetype->actionstate.animstates.data[EntityIndex] = idle; \
-    dynamic_archetype->actionstate.animators.data[EntityIndex] = animatorInitialize(animationIdle);
-
-#define ground_place_at(entityid, posx, posy, posz) \
-    entityid = entityDataAdd(&ground_archetype->entitydata); \
-    ground_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; \
-    ground_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; \
-    ground_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; \
-    ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker]; \
-    ground_archetype->gfxstate.positions.data[entityid] = (vec3s){(posx), (posy), (posz)}; 
-
 void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport) {
+    //---------------------------------------------------------------------------------------------------
+    // $gameinitialization
+    //---------------------------------------------------------------------------------------------------
     // memory is zero
-    // $init
     if (!memory->Initialized) {
         memory->Initialized = true;
         backgroundcolor = (vec3s) {.x = 0.f, .y = 0.f, .z = 0.f};
@@ -1030,7 +981,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         puts("");
     }
     //--------------------------------------------------------------------------------------------------- 
-    // loop
+    // $gameloop
     //--------------------------------------------------------------------------------------------------- 
     // log("njin::timing::fps = %f", gameclocks.framespersecond);
     // log("njin::timing::fps = %f", 1 / gameclocks.deltatime);
@@ -1042,7 +993,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
 
     //--------------------------------------------------------------------------------------------------- 
-    // input
+    // $input
     //--------------------------------------------------------------------------------------------------- 
     // controllerindex[0] is keyboard, 1..4 is controllers
     for (i32 controllerindex = 1; controllerindex < sizeofarray(input->Controllers); ++controllerindex) {
@@ -1098,9 +1049,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // log("%f, %f, %f", dynamic_archetype->gamestate.velocities.data[0].x, dynamic_archetype->gamestate.velocities.data[0].y, dynamic_archetype->gamestate.velocities.data[0].z);
 
     //--------------------------------------------------------------------------------------------------- 
-    // update
+    // $update
     //--------------------------------------------------------------------------------------------------- 
     // ai
+    //---------------------------------------------------------------------------------------------------
     //// // result = amplitude * sin(period * (x + phase)) + vertical
     //// f32 period = (2.f * Pi) / 8;
     //// f32 result = sin(gameclocks.timeelapsed * 0.001 * period) * dynamic_archetype->gamestate.speeds.data[EntityEnemy0] * gameclocks.deltatime;
@@ -1115,8 +1067,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
 
-    // ai
-    //---------------------------------------------------------------------------------------------------
     vec3s heropos = dynamic_archetype->gamestate.positions.data[EntityHero];
     for (i32 i = 1; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         vec3s enemypos = dynamic_archetype->gamestate.positions.data[i];
@@ -1133,7 +1083,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // dynamic_archetype->actionstate.actionstimulus.data[EntityEnemy2] = true;
 
-    // statemachine
+    // $statemachine
     //---------------------------------------------------------------------------------------------------
     log("attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
     log("attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
@@ -1194,7 +1144,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     }
 
-    // advance timers
+    // $timers
     //---------------------------------------------------------------------------------------------------
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         if (dynamic_archetype->actionstate.actioninflight.data[i] == true) {
@@ -1203,7 +1153,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
 
-    // damage
+    // $damage
     //---------------------------------------------------------------------------------------------------
     // isInsideTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
     // log("entityheropos = {%f, %f, %f}", dynamic_archetype->gamestate.positions.data[EntityHero].x, dynamic_archetype->gamestate.positions.data[EntityHero].y, dynamic_archetype->gamestate.positions.data[EntityHero].z); 
@@ -1211,7 +1161,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
     // log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
     // dangerous zero initialization
-    // Array_i32 todamage = Array_i32_create(32);
+    // Array_i32 entitiestodamage = Array_i32_create(32);
     // isInsideTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
     // isInsideTriangle(&dynamic_archetype->gamestate, 0, 2, 3.f);
     // isInsideTriangle(&dynamic_archetype->gamestate, 0, 3, 3.f);
@@ -1226,27 +1176,27 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     visibilitytriangle4.p0 = glms_mat4_mulv(tmodel, visibilitytriangle4.p0);
     visibilitytriangle4.p1 = glms_mat4_mulv(tmodel, visibilitytriangle4.p1);
     visibilitytriangle4.p2 = glms_mat4_mulv(tmodel, visibilitytriangle4.p2);
-    Array_i32 todamage = {0};
+    Array_i32 entitiestodamage = {0};
     for (int i = 0; i < 1; ++i) {
         for (int j = 1; j < dynamic_archetype->entitydata.MaxEntityCount; ++j) {
             // if (i != j) {
             if (isInsideTriangle(&dynamic_archetype->gamestate, i, j, visibilitytriangle4)) {
-                Array_i32_append(&todamage, j);
+                Array_i32_append(&entitiestodamage, j);
             }
         }
     }
-    // log("todamage.length = %llu", todamage.length);
-    if (todamage.length > 0) {
+    // log("entitiestodamage.length = %llu", entitiestodamage.length);
+    if (entitiestodamage.length > 0) {
         if (dynamic_archetype->actionstate.actiontime.data[EntityHero] >= dynamic_archetype->actionstate.actionreset.data[EntityHero] && 
                 dynamic_archetype->actionstate.actionactuated.data[EntityHero] == false) {
             dynamic_archetype->actionstate.actionactuated.data[EntityHero] = true;
-            for (int i = 0; i < todamage.length; ++i) {
-                i32 entityidtodamage = todamage.data[i];
+            for (int i = 0; i < entitiestodamage.length; ++i) {
+                i32 entityidtodamage = entitiestodamage.data[i];
                 damageApply(&dynamic_archetype->attribstate, EntityHero, entityidtodamage);
             }
         }
     }
-    Array_i32_destroy(&todamage);
+    Array_i32_destroy(&entitiestodamage);
 
     // traced damage
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
@@ -1268,7 +1218,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
 
-    // reset
+    // $reset
     //---------------------------------------------------------------------------------------------------
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         if (dynamic_archetype->actionstate.animationtime.data[i] >= dynamic_archetype->actionstate.animationreset.data[i]) {
@@ -1283,7 +1233,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
 
-    // death
+    // $death
     //---------------------------------------------------------------------------------------------------
     // log("health[EntityHero] = %f", dynamic_archetype->attribstate.health.data[EntityHero]);
     // log("health[EntityEnemy0] = %f", dynamic_archetype->attribstate.health.data[1]);
@@ -1296,7 +1246,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
 
-    // integration
+    // $integration
     //---------------------------------------------------------------------------------------------------
     for (int i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         if (dynamic_archetype->actionstate.canmove.data[i]) {
@@ -1315,7 +1265,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //     static_archetype->gamestate.positions.data[i] = glms_vec3_add(static_archetype->gamestate.positions.data[i], static_archetype->gamestate.velocities.data[i]);
     // }
 
-    // collisions
+    // $collisions
     //---------------------------------------------------------------------------------------------------
     const i32 max_pass_count = 3;
     for (i32 pass = 0; pass < max_pass_count; ++pass) {
@@ -1379,7 +1329,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // }
 #endif
 
-    // camera
+    // $camera
     //---------------------------------------------------------------------------------------------------
     view = glms_mat4_identity();
     mat4s cameramodel = glms_mat4_identity();
@@ -1390,6 +1340,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     cameramodel = glms_translate(cameramodel, invpos);
     view = glms_mat4_mul(view, cameramodel);
 
+    // $gui
+    //---------------------------------------------------------------------------------------------------
     guiview = glms_mat4_identity();
     guiproj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
     guiview = glms_translate(guiview, (vec3s){cast(f32, gameviewport.width) * .5f, cast(f32, gameviewport.height) * .5f, -.1f});
@@ -1408,7 +1360,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // guimodel = glms_scale(guimodel, (vec3s){gameviewport.width * .5f, 10.f, 10.f});
     }
 
-    // mouse deprojection
+    // $mouse deprojection
     //---------------------------------------------------------------------------------------------------
     // printf("rot = %f\n", rot);
     // gamestate->models.data[EntityHero] = glms_translate(gamestate->models.data[EntityHero], (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});
@@ -1421,7 +1373,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // // glUniform3f(glGetUniformLocation(gamestate->shaderPrograms.data[EntityHero], "inputPos"), input->MousePos.x, 0.f, 0.f);
     // // glUniform3f(glGetUniformLocation(gamestate->shaderPrograms.data[EntityHero], "inputPos"), 0.f, 0.f, 0.f);
 
-    // model matrices
+    // $model matrices
     //---------------------------------------------------------------------------------------------------
     for (i32 i = 0; i < dynamic_archetype->entitydata.MaxEntityCount; ++i) {
         dynamic_archetype->gfxskinstate.models.data[i] = glms_mat4_identity();
@@ -1522,7 +1474,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     logTimingEnd("animatorUpdateAnimation");
 
     //--------------------------------------------------------------------------------------------------- 
-    // render
+    // $render
     //--------------------------------------------------------------------------------------------------- 
     glClearColor(backgroundcolor.x, backgroundcolor.y, backgroundcolor.z, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
