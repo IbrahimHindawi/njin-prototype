@@ -6,6 +6,7 @@
 #define FPS 60
 // #define VSYNC
 #define LOG
+// #define LOGTIMING
 // #define COOK
 
 #define fops_buffer_size 1024 * 1024
@@ -27,7 +28,7 @@ GLenum ropsCheckError(const char *file, int line);
 #else
 #define log(...)
 #endif
-#define logvar(varname) printf(varname, #varname); lognln();
+// #define logvar(varname) printf(varname, #varname); lognln();
 
 i32 newlinecount = 0;
 #define clearcodebuffersize 128
@@ -63,6 +64,7 @@ void logClear() {
     // printf("\033[0J");  // Clear from cursor to end of screen
 }
 
+#ifdef LOGTIMING
 // timing
 u64 now, after;
 #define printTimingStart() now = GetTickCount64();
@@ -70,4 +72,12 @@ u64 now, after;
 // logtiming
 #define logTimingStart() now = GetTickCount64();
 #define logTimingEnd(message) after = GetTickCount64(); log("njin::Executed " #message " in: %f seconds.", cast(f32, (after - now) / 1000.f));
-
+#else
+// timing
+u64 now, after;
+#define printTimingStart()
+#define printTimingEnd(message)
+// logtiming
+#define logTimingStart()
+#define logTimingEnd(message)
+#endif

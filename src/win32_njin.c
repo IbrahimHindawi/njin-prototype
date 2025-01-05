@@ -23,6 +23,7 @@
 // enums
 //---------------------------------------------------------------------------------------------------
 // haikal@Array:State:e
+// haikal@Array:Action:e
 //---------------------------------------------------------------------------------------------------
 // unions
 //---------------------------------------------------------------------------------------------------
@@ -477,6 +478,9 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                     } else if (vkcode == VK_SPACE) {
                         Win32ProcessKeyboardMessage(&KeyboardController->RightShoulder, is_down);
                         // printf("space\n");
+                    } else if (vkcode == VK_BACK) {
+                        Win32ProcessKeyboardMessage(&KeyboardController->LeftShoulder, is_down);
+                        // printf("backspace\n");
                     } else if (vkcode == VK_UP) {
                         Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
                         // printf("up\n");

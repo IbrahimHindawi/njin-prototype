@@ -53,11 +53,10 @@ struct GameMemory {
     bool Initialized;
 };
 
-// -------------------------------------------------------------------------
+//-------------------------------------------------------------------------
 // entities
-// -------------------------------------------------------------------------
+//-------------------------------------------------------------------------
 #define MaxEntityAllocCount 1024
-#define EntityMaxCount 1000
 typedef struct EntityData EntityData;
 struct EntityData {
     i32 MaxEntityCount;
@@ -69,9 +68,9 @@ i32 entityDataAdd(EntityData *entitydata) {
     return old;
 }
 
-// -------------------------------------------------------------------------
+//-------------------------------------------------------------------------
 // components
-// -------------------------------------------------------------------------
+//-------------------------------------------------------------------------
 typedef struct AttribState AttribState;
 struct AttribState {
     Array_f32 health;
@@ -178,6 +177,13 @@ GameState gameStateAlloc(usize alloccount) {
 //     Array_bool attack;
 //     Array_vec3s movement;
 // };
+typedef enum Action Action;
+enum Action {
+    actionnone,
+    actionattack,
+    actionx,
+    actioncount,
+};
 
 typedef enum State State;                                              \
 enum State {
@@ -204,7 +210,7 @@ enum State {
 
 typedef struct ActionState ActionState;
 struct ActionState {
-    Array_bool actionstimulus;
+    Array_Action actionstimulus;
     Array_bool actionactuated;
     Array_bool actioninflight;
 
@@ -224,7 +230,7 @@ struct ActionState {
 ActionState actionStateAlloc(usize alloccount) {
     ActionState actionstate = {
         .actionactuated = Array_bool_create(alloccount),
-        .actionstimulus = Array_bool_create(alloccount),
+        .actionstimulus = Array_Action_create(alloccount),
         .actioninflight = Array_bool_create(alloccount),
 
         .actiontime = Array_f32_create(alloccount),
@@ -284,9 +290,9 @@ GuiBarsState guibarsStateAlloc(usize alloccount) {
     return guibarsstate;
 }
 
-// -------------------------------------------------------------------------
+//-------------------------------------------------------------------------
 // archetypes
-// -------------------------------------------------------------------------
+//-------------------------------------------------------------------------
 typedef struct GroundArchetype GroundArchetype;
 struct GroundArchetype {
     GfxState gfxstate;
