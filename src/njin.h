@@ -59,12 +59,12 @@ struct GameMemory {
 #define MaxEntityAllocCount 1024
 typedef struct EntityData EntityData;
 struct EntityData {
-    i32 MaxEntityCount;
+    i32 maxentitycount;
 };
 
 i32 entityDataAdd(EntityData *entitydata) {
-    i32 old = entitydata->MaxEntityCount;
-    entitydata->MaxEntityCount += 1;
+    i32 old = entitydata->maxentitycount;
+    entitydata->maxentitycount += 1;
     return old;
 }
 
@@ -301,7 +301,7 @@ struct GroundArchetype {
 
 GroundArchetype *groundArchetypeAlloc(usize alloccount) {
     GroundArchetype *ground_archetype = malloc(sizeof(GroundArchetype));
-    ground_archetype->entitydata.MaxEntityCount = 0;
+    ground_archetype->entitydata.maxentitycount = 0;
     ground_archetype->gfxstate = gfxStateAlloc(alloccount);
     return ground_archetype;
 }
@@ -314,7 +314,7 @@ struct LightArchetype {
 
 LightArchetype *lightArchetypeAlloc(usize alloccount) {
     LightArchetype *light_archetype = malloc(sizeof(LightArchetype));
-    light_archetype->entitydata.MaxEntityCount = 0;
+    light_archetype->entitydata.maxentitycount = 0;
     light_archetype->gfxstate = gfxStateAlloc(alloccount);
     return light_archetype;
 }
@@ -330,7 +330,7 @@ struct StaticArchetype {
 
 StaticArchetype *staticArchetypeAlloc(usize alloccount) {
     StaticArchetype *static_archetype = malloc(sizeof(StaticArchetype));
-    static_archetype->entitydata.MaxEntityCount = 0;
+    static_archetype->entitydata.maxentitycount = 0;
     static_archetype->gamestate = gameStateAlloc(alloccount);
     static_archetype->gfxstate = gfxStateAlloc(alloccount);
     static_archetype->dbgstate = debugStateAlloc(alloccount);
@@ -351,7 +351,7 @@ struct DynamicArchetype {
 
 DynamicArchetype *dynamicArchetypeAlloc(usize alloccount) {
     DynamicArchetype *dynamic_archetype = malloc(sizeof(DynamicArchetype));
-    dynamic_archetype->entitydata.MaxEntityCount = 0;
+    dynamic_archetype->entitydata.maxentitycount = 0;
     dynamic_archetype->gamestate = gameStateAlloc(alloccount);
     dynamic_archetype->gfxskinstate = gfxSkinStateAlloc(alloccount);
     dynamic_archetype->attribstate = attribStateAlloc(alloccount);
@@ -368,7 +368,7 @@ struct GuiBarsArchetype {
 
 GuiBarsArchetype *guibarsArchetypeAlloc(usize alloccount) {
     GuiBarsArchetype *guibarsarchetype = malloc(sizeof(GuiBarsArchetype));
-    guibarsarchetype->entitydata.MaxEntityCount = 0;
+    guibarsarchetype->entitydata.maxentitycount = 0;
     guibarsarchetype->guibarsstate = guibarsStateAlloc(alloccount);
     return guibarsarchetype;
 }
