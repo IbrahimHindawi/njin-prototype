@@ -187,9 +187,9 @@ enum Action {
 
 typedef enum State State;                                              \
 enum State {
-    idle,
-    run,
-    action,
+    stateidle,
+    staterun,
+    stateaction,
     statecount,
 };
 
@@ -205,8 +205,8 @@ enum State {
 // 
 // bool canmove[MaxEntityAllocCount] = {false};
 // 
-// State animstateinitialized[MaxEntityAllocCount] = {idle};
-// State animstates[MaxEntityAllocCount] = {idle};
+// State animstateinitialized[MaxEntityAllocCount] = {stateidle};
+// State animstates[MaxEntityAllocCount] = {stateidle};
 
 typedef struct ActionState ActionState;
 struct ActionState {

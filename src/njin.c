@@ -805,13 +805,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animationtime.data[EntityHero] = 0.f;
             dynamic_archetype->actionstate.animationreset.data[EntityHero] = punchDuration;
             dynamic_archetype->actionstate.canmove.data[EntityHero] = false;
-            dynamic_archetype->actionstate.animstateinitialized.data[EntityHero] = idle;
-            dynamic_archetype->actionstate.animstates.data[EntityHero] = idle;
+            dynamic_archetype->actionstate.animstateinitialized.data[EntityHero] = stateidle;
+            dynamic_archetype->actionstate.animstates.data[EntityHero] = stateidle;
             dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
 
         printTimingStart();
         f32 xpos[3] = {-2.f, 0.f, 2.f};
-        const i32 entitiestoalloc = 2;
+        i32 const entitiestoalloc = 3;
         f32 z = 2.f;
         for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
             i32 EntityIndex = entityDataAdd(&dynamic_archetype->entitydata);
@@ -838,8 +838,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 dynamic_archetype->actionstate.animationtime.data[EntityIndex] = 0.f; 
                 dynamic_archetype->actionstate.animationreset.data[EntityIndex] = punchDuration;
                 dynamic_archetype->actionstate.canmove.data[EntityIndex] = false;
-                dynamic_archetype->actionstate.animstateinitialized.data[EntityIndex] = idle;
-                dynamic_archetype->actionstate.animstates.data[EntityIndex] = idle;
+                dynamic_archetype->actionstate.animstateinitialized.data[EntityIndex] = stateidle;
+                dynamic_archetype->actionstate.animstates.data[EntityIndex] = stateidle;
                 dynamic_archetype->actionstate.animators.data[EntityIndex] = animatorInitialize(animationIdle);
             if (i % 3 == 0) {
                 z += 2.f;
@@ -1101,50 +1101,50 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         f32 speed = glms_vec3_norm(glms_vec3_normalize(dynamic_archetype->gamestate.velocities.data[i]));
         // log("speed[%d] = %f", i, speed);
         if (speed == 0 && dynamic_archetype->actionstate.actioninflight.data[i] == false) {
-            dynamic_archetype->actionstate.animstates.data[i] = idle;
+            dynamic_archetype->actionstate.animstates.data[i] = stateidle;
         }
         if (speed > 0.f && dynamic_archetype->actionstate.actioninflight.data[i] == false) {
-            dynamic_archetype->actionstate.animstates.data[i] = run;
+            dynamic_archetype->actionstate.animstates.data[i] = staterun;
         }
         if (dynamic_archetype->actionstate.actionstimulus.data[i] != actionnone) {
-            dynamic_archetype->actionstate.animstates.data[i] = action;
+            dynamic_archetype->actionstate.animstates.data[i] = stateaction;
         }
         // if (dynamic_archetype->actionstate.actionstimulus.data[i] == actionnone) {
-        //     dynamic_archetype->actionstate.animstates.data[i] = idle;
+        //     dynamic_archetype->actionstate.animstates.data[i] = stateidle;
         // }
         // $animationstatmachine
         switch (dynamic_archetype->actionstate.animstates.data[i]) {
-            case idle: {
-                if (dynamic_archetype->actionstate.animstateinitialized.data[i] != idle) {
-                    dynamic_archetype->actionstate.animstateinitialized.data[i] = idle;
+            case stateidle: {
+                if (dynamic_archetype->actionstate.animstateinitialized.data[i] != stateidle) {
+                    dynamic_archetype->actionstate.animstateinitialized.data[i] = stateidle;
                     dynamic_archetype->actionstate.animators.data[i].currentanimation = animationIdle;
                     dynamic_archetype->actionstate.animators.data[i].currenttime = animationIdle->duration;
                 }
-                log("state:idle          ");
+                log("[%d]state:idle          ", i);
                 dynamic_archetype->actionstate.canmove.data[i] = true;
             }
             break;
-            case run: {
-                if (dynamic_archetype->actionstate.animstateinitialized.data[i] != run) {
-                    dynamic_archetype->actionstate.animstateinitialized.data[i] = run;
+            case staterun: {
+                if (dynamic_archetype->actionstate.animstateinitialized.data[i] != staterun) {
+                    dynamic_archetype->actionstate.animstateinitialized.data[i] = staterun;
                     dynamic_archetype->actionstate.animators.data[i].currentanimation = animationRun;
                     dynamic_archetype->actionstate.animators.data[i].currenttime = animationRun->duration;
                 }
-                log("state:run           ");
+                log("[%d]state:run           ", i);
                 dynamic_archetype->actionstate.canmove.data[i] = true;
             }
             break;
-            case action: {
-                if (dynamic_archetype->actionstate.animstateinitialized.data[i] != action) {
-                    dynamic_archetype->actionstate.animstateinitialized.data[i] = action;
+            case stateaction: {
+                if (dynamic_archetype->actionstate.animstateinitialized.data[i] != stateaction) {
+                    dynamic_archetype->actionstate.animstateinitialized.data[i] = stateaction;
                     dynamic_archetype->actionstate.animators.data[i].currentanimation = animationPunch;
                     dynamic_archetype->actionstate.animators.data[i].currenttime = animationPunch->duration;
                 }
-                // if (dynamic_archetype->actionstate.animstateinitialized.data[i] != action) {
-                //     dynamic_archetype->actionstate.animstateinitialized.data[i] = action;
+                // if (dynamic_archetype->actionstate.animstateinitialized.data[i] != stateaction) {
+                //     dynamic_archetype->actionstate.animstateinitialized.data[i] = stateaction;
                 //     switch (dynamic_archetype->actionstate.actionstimulus.data[i]) {
                 //         case actionnone:
-                //             dynamic_archetype->actionstate.animstates.data[i] = idle;
+                //             dynamic_archetype->actionstate.animstates.data[i] = stateidle;
                 //         break;
                 //         case actionattack:
                 //             dynamic_archetype->actionstate.animators.data[i].currentanimation = animationPunch;
@@ -1164,7 +1164,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 //         break;
                 //     }
                 // }
-                log("state:action        ");
+                log("[%d]state:action        ", i);
                 dynamic_archetype->actionstate.canmove.data[i] = false;
                 dynamic_archetype->actionstate.actioninflight.data[i] = true;
             }
