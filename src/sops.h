@@ -173,11 +173,11 @@ mat4s boneInterpolateScale(Bone *bone, f32 animationtime);
 // codegen issue: seperate h & c
 
 structdef(Animation) {
-    f32 duration;
-    i32 tickspersecond;
     Array_Bone bones;
     AssimpNodeData rootnode;
     Map_BoneInfo boneinfomap;
+    f32 duration;
+    i32 tickspersecond;
 };
 Animation animationInitialize(char *animationpath, ModelSkin *model);
 Bone *animationFindBone(Animation *animation, const char *name);

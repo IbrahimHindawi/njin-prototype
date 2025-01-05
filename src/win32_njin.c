@@ -607,12 +607,16 @@ DWORD WINAPI proc(LPVOID parm) {
     return 0;
 }
 
+char *startstring = "njin::start\n";
+
 #ifdef _CONSOLE
 int main(int argc, char* argv[]) {
 #else
 int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine, int nShowCmd) {
 #endif
     system("cls");
+    HANDLE stdouthandle = GetStdHandle(STD_OUTPUT_HANDLE);
+    WriteFile(stdouthandle, startstring, strlen(startstring), NULL, NULL);
     LARGE_INTEGER PerfCountFrequencyResult;
     QueryPerformanceFrequency(&PerfCountFrequencyResult);
     i64 PerfCountFrequency = PerfCountFrequencyResult.QuadPart;

@@ -179,10 +179,11 @@ GameState gameStateAlloc(usize alloccount) {
 //     Array_vec3s movement;
 // };
 
-enumdef(State) {
+typedef enum State State;                                              \
+enum State {
     idle,
     run,
-    attack,
+    action,
     statecount,
 };
 
