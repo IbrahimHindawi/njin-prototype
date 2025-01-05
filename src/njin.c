@@ -1031,26 +1031,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
             // dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = input->Controllers[0].RightShoulder.EndedDown;
         }
+        dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = actionnone;
         if (input->Controllers[0].RightShoulder.EndedDown ||
             input->Controllers[1].RightShoulder.EndedDown ||
             input->Controllers[2].RightShoulder.EndedDown ||
             input->Controllers[3].RightShoulder.EndedDown ||
             input->Controllers[4].RightShoulder.EndedDown) {
             dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = actionattack;
-        } else {
-            dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = actionnone;
-        }
-        // if (input->Controllers[0].LeftShoulder.EndedDown ||
-        //     input->Controllers[1].LeftShoulder.EndedDown ||
-        //     input->Controllers[2].LeftShoulder.EndedDown ||
-        //     input->Controllers[3].LeftShoulder.EndedDown ||
-        //     input->Controllers[4].LeftShoulder.EndedDown) {
-        //     dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = actionx;
-        // } else {
-        //     dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = actionnone;
-        // }
-
-        // log("attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
+        } 
+        if (input->Controllers[0].LeftShoulder.EndedDown ||
+            input->Controllers[1].LeftShoulder.EndedDown ||
+            input->Controllers[2].LeftShoulder.EndedDown ||
+            input->Controllers[3].LeftShoulder.EndedDown ||
+            input->Controllers[4].LeftShoulder.EndedDown) {
+            dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = actionx;
+        } 
     }
     // in case of keyboard input for movement
     if (glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[EntityHero]) > 0.f && (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {
