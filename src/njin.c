@@ -1080,9 +1080,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         vec3s dir = glms_vec3_normalize(tohero);
         dynamic_archetype->gamestate.velocities.data[i] = dir;
         if (dist < 2.f) {
-            dynamic_archetype->actionstate.actionstimulus.data[i] = true;
+            dynamic_archetype->actionstate.actionstimulus.data[i] = actionattack;
         } else {
-            dynamic_archetype->actionstate.actionstimulus.data[i] = false;
+            dynamic_archetype->actionstate.actionstimulus.data[i] = actionnone;
         }
     }
 
@@ -1137,8 +1137,18 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             case stateaction: {
                 if (dynamic_archetype->actionstate.animstateinitialized.data[i] != stateaction) {
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = stateaction;
-                    dynamic_archetype->actionstate.animators.data[i].currentanimation = animationPunch;
-                    dynamic_archetype->actionstate.animators.data[i].currenttime = animationPunch->duration;
+                    switch (dynamic_archetype->actionstate.actionstimulus.data[i]) {
+                        case actionattack:
+                            dynamic_archetype->actionstate.animators.data[i].currentanimation = animationPunch;
+                            dynamic_archetype->actionstate.animators.data[i].currenttime = animationPunch->duration;
+                        break;
+                        case actionx:
+                            dynamic_archetype->actionstate.animators.data[i].currentanimation = animationShout;
+                            dynamic_archetype->actionstate.animators.data[i].currenttime = animationShout->duration;
+                        break;
+                        default:
+                        break;
+                    }
                 }
                 // if (dynamic_archetype->actionstate.animstateinitialized.data[i] != stateaction) {
                 //     dynamic_archetype->actionstate.animstateinitialized.data[i] = stateaction;
