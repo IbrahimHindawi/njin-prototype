@@ -255,7 +255,7 @@ void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene
     i32 count = 0;
     MapIterator_BoneInfo boneinfoiterator = MapIterator_BoneInfo_create(&mesh->boneinfomap);
     while (MapIterator_BoneInfo_next(&boneinfoiterator)) {
-        char *name = boneinfoiterator.key;
+        char const *name = boneinfoiterator.key;
         i32 id = boneinfoiterator.val.id;
         mat4s xform = boneinfoiterator.val.offset;
         count += 1;
@@ -574,7 +574,7 @@ void animatorPlayAnimation(Animator *animator, Animation *animation) {
 }
 
 void animatorCalculateBoneTransform(Animator *animator, const AssimpNodeData *node, mat4s parenttransform) {
-    char *nodename = node->name;
+    char const *nodename = node->name;
     mat4s nodetransform = node->transformation;
 
     Bone *bone = animationFindBone(animator->currentanimation, nodename);

@@ -5,7 +5,7 @@
 
 structdef(AssimpNodeData) {
     mat4s transformation;
-    char *name;
+    char const *name;
     i32 childrencount;
     Array_AssimpNodeData children;
 };

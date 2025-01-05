@@ -154,7 +154,7 @@ structdef(Bone) {
     Array_KeyScale scales;
     i32 nscales;
     mat4s localtransform;
-    char *name;
+    char const *name;
     i32 id;
 };
 Bone boneInitialize(const char *name, i32 id, const struct aiNodeAnim *channel);
