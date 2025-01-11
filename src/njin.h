@@ -1,5 +1,6 @@
 #pragma once
 
+#include "Array_Action.h"
 #include "stb_image.h"
 
 #include <core.h>
@@ -180,8 +181,8 @@ GameState gameStateAlloc(usize alloccount) {
 typedef enum Action Action;
 enum Action {
     ActionNone,
-    ActionAttack,
-    ActionX,
+    ActionAttackPrimary,
+    ActionAttackSecondary,
     ActionCount,
 };
 
@@ -193,26 +194,19 @@ enum State {
     StateCount,
 };
 
-// bool attackactuated[MaxEntityAllocCount] = {false};
-// bool attackstimulus[MaxEntityAllocCount] = {false};
-// bool attackinflightbuffer[MaxEntityAllocCount] = {false};
-// 
-// f32 attacktime[MaxEntityAllocCount] = {0.f};
-// f32 attackreset[MaxEntityAllocCount] = {.666f};
-// 
-// f32 animationtime[MaxEntityAllocCount] = {0.f};
-// f32 animationreset[MaxEntityAllocCount] = {1.f};
-// 
-// bool canmove[MaxEntityAllocCount] = {false};
-// 
-// State animstateinitialized[MaxEntityAllocCount] = {StateIdle};
-// State animstates[MaxEntityAllocCount] = {StateIdle};
+typedef enum DamageType DamageType;
+enum DamageType {
+    DamagePierce,
+    DamageCleave,
+    DamageRadial,
+    DamageCount,
+};
 
 typedef struct ActionState ActionState;
 struct ActionState {
     Array_Action actionstimulus;
-    Array_bool actionactuated;
     Array_bool actioninflight;
+    Array_bool actionactuated;
 
     Array_f32 actiontime;
     Array_f32 actionreset;
@@ -222,16 +216,17 @@ struct ActionState {
 
     Array_bool canmove;
 
+    Array_Animator animators;
     Array_State animstateinitialized;
     Array_State animstates;
-    Array_Animator animators;
+    Array_Action actionstates;
 };
 
 ActionState actionStateAlloc(usize alloccount) {
     ActionState actionstate = {
-        .actionactuated = Array_bool_create(alloccount),
         .actionstimulus = Array_Action_create(alloccount),
         .actioninflight = Array_bool_create(alloccount),
+        .actionactuated = Array_bool_create(alloccount),
 
         .actiontime = Array_f32_create(alloccount),
         .actionreset = Array_f32_create(alloccount),
@@ -241,9 +236,10 @@ ActionState actionStateAlloc(usize alloccount) {
 
         .canmove = Array_bool_create(alloccount),
 
+        .animators = Array_Animator_create(alloccount),
         .animstateinitialized = Array_State_create(alloccount),
         .animstates = Array_State_create(alloccount),
-        .animators = Array_Animator_create(alloccount),
+        .actionstates = Array_Action_create(alloccount),
     };
     return actionstate;
 }
