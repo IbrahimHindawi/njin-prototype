@@ -537,7 +537,7 @@ void animationReadHierarchyData(Animation *animation, AssimpNodeData *dest, cons
 //---------------------------------------------------------------------------------------------------
 Animator animatorInitialize(Animation *animation) {
     Animator animator = {
-        .currenttime = 0.f,
+        .currentanimationtime = 0.f,
         .currentanimation = animation,
         .finalbonematrices = Array_mat4s_create(max_bones),
     };
@@ -550,9 +550,9 @@ Animator animatorInitialize(Animation *animation) {
 void animatorUpdateAnimation(Animator *animator, f32 deltatime) {
     animator->deltatime = deltatime;
     if (animator->currentanimation) {
-        animator->currenttime += animator->currentanimation->tickspersecond * deltatime;
-        // animator->currenttime -= 0.1f;
-        animator->currenttime = fmod(animator->currenttime, animator->currentanimation->duration);
+        animator->currentanimationtime += animator->currentanimation->tickspersecond * deltatime;
+        // animator->currentanimationtime -= 0.1f;
+        animator->currentanimationtime = fmod(animator->currentanimationtime, animator->currentanimation->duration);
         animatorCalculateBoneTransform(animator, &animator->currentanimation->rootnode, glms_mat4_identity());
     }
     // for (i32 k = 0; k < max_bones; k++) {
@@ -570,7 +570,7 @@ void animatorUpdateAnimation(Animator *animator, f32 deltatime) {
 
 void animatorPlayAnimation(Animator *animator, Animation *animation) {
     animator->currentanimation = animation;
-    animator->currenttime = 0.f;
+    animator->currentanimationtime = 0.f;
 }
 
 void animatorCalculateBoneTransform(Animator *animator, const AssimpNodeData *node, mat4s parenttransform) {
@@ -579,7 +579,7 @@ void animatorCalculateBoneTransform(Animator *animator, const AssimpNodeData *no
 
     Bone *bone = animationFindBone(animator->currentanimation, nodename);
     if (bone) {
-        boneUpdate(bone, animator->currenttime);
+        boneUpdate(bone, animator->currentanimationtime);
         nodetransform = bone->localtransform;
     }
 

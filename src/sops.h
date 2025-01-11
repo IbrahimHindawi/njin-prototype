@@ -187,7 +187,7 @@ void animationReadHierarchyData(Animation *animation, AssimpNodeData *dest, cons
 structdef(Animator) {
     Array_mat4s finalbonematrices;
     Animation *currentanimation;
-    f32 currenttime;
+    f32 currentanimationtime;
     f32 deltatime;
 };
 Animator animatorInitialize(Animation *animation);

@@ -179,18 +179,18 @@ GameState gameStateAlloc(usize alloccount) {
 // };
 typedef enum Action Action;
 enum Action {
-    actionnone,
-    actionattack,
-    actionx,
-    actioncount,
+    ActionNone,
+    ActionAttack,
+    ActionX,
+    ActionCount,
 };
 
 typedef enum State State;                                              \
 enum State {
-    stateidle,
-    staterun,
-    stateaction,
-    statecount,
+    StateIdle,
+    StateRun,
+    StateAction,
+    StateCount,
 };
 
 // bool attackactuated[MaxEntityAllocCount] = {false};
@@ -205,8 +205,8 @@ enum State {
 // 
 // bool canmove[MaxEntityAllocCount] = {false};
 // 
-// State animstateinitialized[MaxEntityAllocCount] = {stateidle};
-// State animstates[MaxEntityAllocCount] = {stateidle};
+// State animstateinitialized[MaxEntityAllocCount] = {StateIdle};
+// State animstates[MaxEntityAllocCount] = {StateIdle};
 
 typedef struct ActionState ActionState;
 struct ActionState {
