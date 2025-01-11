@@ -1121,7 +1121,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // }
         // $animationstatmachine
         switch (dynamic_archetype->actionstate.animstates.data[i]) {
-            case StateIdle: {
+            case StateIdle:
                 if (dynamic_archetype->actionstate.animstateinitialized.data[i] != StateIdle) {
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = StateIdle;
                     dynamic_archetype->actionstate.animators.data[i].currentanimation = animationIdle;
@@ -1129,9 +1129,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 }
                 log("[%d]state:idle          ", i);
                 dynamic_archetype->actionstate.canmove.data[i] = true;
-            }
             break;
-            case StateRun: {
+            case StateRun:
                 if (dynamic_archetype->actionstate.animstateinitialized.data[i] != StateRun) {
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = StateRun;
                     dynamic_archetype->actionstate.animators.data[i].currentanimation = animationRun;
@@ -1139,9 +1138,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 }
                 log("[%d]state:run           ", i);
                 dynamic_archetype->actionstate.canmove.data[i] = true;
-            }
             break;
-            case StateAction: {
+            case StateAction:
                 if (dynamic_archetype->actionstate.animstateinitialized.data[i] != StateAction) {
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = StateAction;
                     switch (dynamic_archetype->actionstate.actionstimulus.data[i]) {
@@ -1166,10 +1164,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 log("[%d]state:action        ", i);
                 dynamic_archetype->actionstate.canmove.data[i] = false;
                 dynamic_archetype->actionstate.actioninflight.data[i] = true;
-            }
             break;
-            default: {
-            }
+            default:
             break;
         }
 
@@ -1186,16 +1182,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $damage
     //---------------------------------------------------------------------------------------------------
-    // isInsideTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
     // log("entityheropos = {%f, %f, %f}", dynamic_archetype->gamestate.positions.data[EntityHero].x, dynamic_archetype->gamestate.positions.data[EntityHero].y, dynamic_archetype->gamestate.positions.data[EntityHero].z); 
     // log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
     // log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
     // log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
-    // dangerous zero initialization
-    // Array_i32 entitiestodamage = Array_i32_create(32);
-    // isInsideTriangle(&dynamic_archetype->gamestate, 0, 1, 3.f);
-    // isInsideTriangle(&dynamic_archetype->gamestate, 0, 2, 3.f);
-    // isInsideTriangle(&dynamic_archetype->gamestate, 0, 3, 3.f);
     // area damage
     visibilitytriangle4 = buildVisibilityTriangle4FromTriangle3(visibilitytriangle3); // object space
     tmodel = glms_mat4_identity();
@@ -1248,6 +1238,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             }
         }
     }
+    // radial damage
+    // projectile damage
 
     // $reset
     //---------------------------------------------------------------------------------------------------
