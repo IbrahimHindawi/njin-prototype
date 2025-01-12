@@ -1247,6 +1247,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $damage
     //---------------------------------------------------------------------------------------------------
+    // docs:
+    // ---------------------------------------------------------------------------------------------------
+    // cleave damage
+    // damageApplyCleaved(dynamicarchetype);
+    // ---------------------------------------------------------------------------------------------------
+    // traced damage
+    // damageApplyTraced(dynamicarchetype);
+    // ---------------------------------------------------------------------------------------------------
+    // radial damage
+    // damageApplyRadial(dynamicarchetype);
+    // ---------------------------------------------------------------------------------------------------
+    // projectile damage
+    // damageApplyProjectile(dynamicarchetype);
+    // ---------------------------------------------------------------------------------------------------
+
     // for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
     //     switch (dynamicarchetype->actionstate.actionstates.data[i]) {
     //         case ActionNone:
@@ -1262,6 +1277,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //         break;
     //     }
     // }
+
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         if (dynamicarchetype->actionstate.actioninflight.data[i] == true) {
             switch (dynamicarchetype->actionstate.actionstates.data[i]) {
@@ -1278,18 +1294,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             }
         }
     }
-
-    // cleave damage
-    // damageApplyCleaved(dynamicarchetype);
-    // ---------------------------------------------------------------------------------------------------
-    // traced damage
-    // damageApplyTraced(dynamicarchetype);
-    // ---------------------------------------------------------------------------------------------------
-    // radial damage
-    // damageApplyRadial(dynamicarchetype);
-    // ---------------------------------------------------------------------------------------------------
-    // projectile damage
-    // damageApplyProjectile(dynamicarchetype);
 
     // $reset
     //---------------------------------------------------------------------------------------------------
