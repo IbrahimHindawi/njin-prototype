@@ -36,9 +36,9 @@ set(SOURCE
     extern/bstring/bstring/bstrlib.c
 )
 
-if(DEBUGRENDER)
-    add_compile_definitions(DEBUGRENDER)
-endif()
+# if(DEBUGRENDER)
+#     add_compile_definitions(DEBUGRENDER)
+# endif()
 
 add_executable(${PROJECT_NAME}
     ${SOURCE}

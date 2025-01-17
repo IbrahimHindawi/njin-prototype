@@ -1488,7 +1488,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         hpscale = guiscalex;
         guibarsarchetype->guibarsstate.maxmodels.data[i] = glms_scale(guibarsarchetype->guibarsstate.maxmodels.data[i], (vec3s){hpscale, guiscaley, 1.f});
     }
-#if DEBUGRENDER
+#ifdef DEBUGRENDER
     for (i32 i = 0; i < 1; ++i) {
         tmodel = glms_mat4_identity();
         tmodel = glms_translate(tmodel, dynamicarchetype->gamestate.positions.data[EntityHero]);
