@@ -46,6 +46,7 @@
 // haikal@Array:ModelSkin:s
 // haikal@Array:Animator:s
 // haikal@Array:ActionStatePayload:s
+// haikal@Array:ActionStateFragment:s
 // haikal@Map:BoneInfo:s
 // haikal@Map:Array_i32:s
 

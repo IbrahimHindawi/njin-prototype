@@ -208,14 +208,19 @@ enum DamageType {
     DamageCount,
 };
 
+typedef struct ActionStateFragment ActionStateFragment;
+struct ActionStateFragment {
+    Animation animationclip;
+    f32 animationcliptime;
+    bool canmove;
+    DamageType damagetype;
+};
+
+// typedef ActionStateFragment ActionStatePayload[ActionCount];
 typedef struct ActionStatePayload ActionStatePayload;
 struct ActionStatePayload {
-    Animation animationclip[ActionCount];
-    f32 animationcliptime[ActionCount];
-    bool canmove[ActionCount];
-    DamageType damagetype[ActionCount];
+    Array_ActionStateFragment actionstatefragments;
 };
-// typedef struct ActionStatePiece ActionStatePayload[ActionCount];
 
 typedef struct ActionState ActionState;
 struct ActionState {
@@ -235,6 +240,7 @@ struct ActionState {
     Array_State animstateinitialized;
     Array_State animstates;
     Array_Action actionstates;
+
     Array_ActionStatePayload actionstatepayloads;
 };
 
@@ -258,6 +264,9 @@ ActionState actionStateAlloc(usize alloccount) {
         .actionstates = Array_Action_create(alloccount),
         .actionstatepayloads = Array_ActionStatePayload_create(alloccount),
     };
+    for (i32 i = 0; i < alloccount; ++i) {
+        actionstate.actionstatepayloads.data[i].actionstatefragments = Array_ActionStateFragment_create(ActionCount);
+    }
     return actionstate;
 }
 
