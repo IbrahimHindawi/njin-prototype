@@ -549,6 +549,9 @@ Animator animatorInitialize(Animation *animation) {
 
 void animatorUpdateAnimation(Animator *animator, f32 deltatime) {
     animator->deltatime = deltatime;
+    if (animator->currentanimation->bones.data == NULL) {
+        __debugbreak();
+    }
     if (animator->currentanimation) {
         animator->currentanimationtime += animator->currentanimation->tickspersecond * deltatime;
         // animator->currentanimationtime -= 0.1f;

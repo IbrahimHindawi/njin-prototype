@@ -181,8 +181,14 @@ GameState gameStateAlloc(usize alloccount) {
 typedef enum Action Action;
 enum Action {
     ActionNone,
-    ActionAttackPrimary,
-    ActionAttackSecondary,
+    ActionMain,
+    ActionSpecial,
+    ActionDefense,
+    ActionDash,
+    ActionPower,
+    ActionTrait,
+    ActionUltimate,
+    ActionInteract,
     ActionCount,
 };
 
@@ -202,6 +208,15 @@ enum DamageType {
     DamageCount,
 };
 
+typedef struct ActionStatePayload ActionStatePayload;
+struct ActionStatePayload {
+    Animation animationclip[ActionCount];
+    f32 animationcliptime[ActionCount];
+    bool canmove[ActionCount];
+    DamageType damagetype[ActionCount];
+};
+// typedef struct ActionStatePiece ActionStatePayload[ActionCount];
+
 typedef struct ActionState ActionState;
 struct ActionState {
     Array_Action actionstimulus;
@@ -220,6 +235,7 @@ struct ActionState {
     Array_State animstateinitialized;
     Array_State animstates;
     Array_Action actionstates;
+    Array_ActionStatePayload actionstatepayloads;
 };
 
 ActionState actionStateAlloc(usize alloccount) {
@@ -240,6 +256,7 @@ ActionState actionStateAlloc(usize alloccount) {
         .animstateinitialized = Array_State_create(alloccount),
         .animstates = Array_State_create(alloccount),
         .actionstates = Array_Action_create(alloccount),
+        .actionstatepayloads = Array_ActionStatePayload_create(alloccount),
     };
     return actionstate;
 }

@@ -702,6 +702,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
             meshSkinSetupRender(&importedmodelskin->meshes.data[i]);
         }
+
         animationIdle = malloc(sizeof(Animation)); *animationIdle = (Animation) {0};
         *animationIdle = animationInitialize("resources/G_idle.fbx", importedmodelskin);
         f32 const animationDurationIdle = animationIdle->duration / animationIdle->tickspersecond;
@@ -870,9 +871,19 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.animstateinitialized.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animstates.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(animationIdle);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero] = (ActionStatePayload) {
+                .animationclip[ActionMain] = *animationPunch,
+                .animationcliptime[ActionMain] = animationPunch->duration,
+                .canmove[ActionMain] = false,
+                .damagetype[ActionMain] = DamageCleave,
+                .animationclip[ActionSpecial] = *animationShout,
+                .animationcliptime[ActionSpecial] = animationShout->duration,
+                .canmove[ActionSpecial] = false,
+                .damagetype[ActionSpecial] = DamageCleave,
+            };
 
         printTimingStart();
-        f32 xpos[3] = {-2.f, 0.f, 2.f};
+        f32 xpos[3] = {-2.f, 0.f, 8.f};
         i32 const entitiestoalloc = 10;
         f32 z = 2.f;
         for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
@@ -903,6 +914,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 dynamicarchetype->actionstate.animstateinitialized.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animstates.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(animationIdle);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex] = (ActionStatePayload) {
+                    .animationclip[ActionMain] = *animationPunch,
+                    .animationcliptime[ActionMain] = animationPunch->duration,
+                    .canmove[ActionMain] = false,
+                    .damagetype[ActionMain] = DamageCleave,
+                    .animationclip[ActionSpecial] = *animationShout,
+                    .animationcliptime[ActionSpecial] = animationShout->duration,
+                    .canmove[ActionSpecial] = false,
+                    .damagetype[ActionSpecial] = DamageCleave,
+                };
             if (i % 3 == 0) {
                 z += 2.f;
             }
@@ -1099,14 +1120,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             input->Controllers[2].RightShoulder.EndedDown ||
             input->Controllers[3].RightShoulder.EndedDown ||
             input->Controllers[4].RightShoulder.EndedDown) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionAttackPrimary;
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionMain;
         } 
         if (input->Controllers[0].LeftShoulder.EndedDown ||
             input->Controllers[1].LeftShoulder.EndedDown ||
             input->Controllers[2].LeftShoulder.EndedDown ||
             input->Controllers[3].LeftShoulder.EndedDown ||
             input->Controllers[4].LeftShoulder.EndedDown) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionAttackSecondary;
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionSpecial;
         } 
     }
     // in case of keyboard input for movement
@@ -1142,7 +1163,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         vec3s dir = glms_vec3_normalize(tohero);
         dynamicarchetype->gamestate.velocities.data[i] = dir;
         if (dist < 2.f) {
-            dynamicarchetype->actionstate.actionstimulus.data[i] = ActionAttackPrimary;
+            dynamicarchetype->actionstate.actionstimulus.data[i] = ActionMain;
         } else {
             dynamicarchetype->actionstate.actionstimulus.data[i] = ActionNone;
         }
@@ -1200,22 +1221,34 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 if (dynamicarchetype->actionstate.animstateinitialized.data[i] != StateAction) {
                     dynamicarchetype->actionstate.animstateinitialized.data[i] = StateAction;
                     switch (dynamicarchetype->actionstate.actionstimulus.data[i]) {
-                        case ActionAttackPrimary:
-                            dynamicarchetype->actionstate.actionstates.data[i] = ActionAttackPrimary;
-                            dynamicarchetype->actionstate.animators.data[i].currentanimation = animationPunch;
-                            dynamicarchetype->actionstate.animators.data[i].currentanimationtime = animationPunch->duration;
-                            f32 const animationDurationPunch = animationPunch->duration / animationPunch->tickspersecond;
-                            dynamicarchetype->actionstate.animationreset.data[i] = animationDurationPunch;
-                            dynamicarchetype->actionstate.actionreset.data[i] = animationDurationPunch * .5f;
+                        case ActionMain:
+                            dynamicarchetype->actionstate.actionstates.data[i] = ActionMain;
+
+                            // dynamicarchetype->actionstate.animators.data[i].currentanimation = animationPunch;
+                            // dynamicarchetype->actionstate.animators.data[i].currentanimationtime = animationPunch->duration;
+                            // f32 const animationDurationPunch = animationPunch->duration / animationPunch->tickspersecond;
+                            // dynamicarchetype->actionstate.animationreset.data[i] = animationDurationPunch;
+                            // dynamicarchetype->actionstate.actionreset.data[i] = animationDurationPunch * .5f;
+
+                            dynamicarchetype->actionstate.animators.data[i].currentanimation = &dynamicarchetype->actionstate.actionstatepayloads.data[i].animationclip[ActionMain];
+                            dynamicarchetype->actionstate.animators.data[i].currentanimationtime = dynamicarchetype->actionstate.actionstatepayloads.data[i].animationcliptime[ActionMain];
+                            dynamicarchetype->actionstate.animationreset.data[i] = dynamicarchetype->actionstate.actionstatepayloads.data[i].animationclip[ActionMain].duration / dynamicarchetype->actionstate.actionstatepayloads.data[i].animationclip[ActionMain].tickspersecond;
+                            dynamicarchetype->actionstate.actionreset.data[i] = dynamicarchetype->actionstate.animationreset.data[i] * .5f;
                             // log("[%d]actionstate:actionprimary ", i);
                             break;
-                        case ActionAttackSecondary:
-                            dynamicarchetype->actionstate.actionstates.data[i] = ActionAttackSecondary;
-                            dynamicarchetype->actionstate.animators.data[i].currentanimation = animationShout;
-                            dynamicarchetype->actionstate.animators.data[i].currentanimationtime = animationShout->duration;
-                            f32 const animationDurationShout = animationShout->duration / animationShout->tickspersecond;
-                            dynamicarchetype->actionstate.animationreset.data[i] = animationDurationShout;
-                            dynamicarchetype->actionstate.actionreset.data[i] = animationDurationShout * .5f;
+                        case ActionSpecial:
+                            dynamicarchetype->actionstate.actionstates.data[i] = ActionSpecial;
+
+                            // dynamicarchetype->actionstate.animators.data[i].currentanimation = animationShout;
+                            // dynamicarchetype->actionstate.animators.data[i].currentanimationtime = animationShout->duration;
+                            // f32 const animationDurationShout = animationShout->duration / animationShout->tickspersecond;
+                            // dynamicarchetype->actionstate.animationreset.data[i] = animationDurationShout;
+                            // dynamicarchetype->actionstate.actionreset.data[i] = animationDurationShout * .5f;
+
+                            dynamicarchetype->actionstate.animators.data[i].currentanimation = &dynamicarchetype->actionstate.actionstatepayloads.data[i].animationclip[ActionSpecial];
+                            dynamicarchetype->actionstate.animators.data[i].currentanimationtime = dynamicarchetype->actionstate.actionstatepayloads.data[i].animationcliptime[ActionSpecial];
+                            dynamicarchetype->actionstate.animationreset.data[i] = dynamicarchetype->actionstate.actionstatepayloads.data[i].animationclip[ActionSpecial].duration / dynamicarchetype->actionstate.actionstatepayloads.data[i].animationclip[ActionMain].tickspersecond;
+                            dynamicarchetype->actionstate.actionreset.data[i] = dynamicarchetype->actionstate.animationreset.data[i] * .5f;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionNone:
@@ -1267,11 +1300,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //         case ActionNone:
     //             log("entity[%d]:ActionNone             ", i);
     //         break;
-    //         case ActionAttackPrimary:
-    //             log("entity[%d]:ActionAttackPrimary    ", i);
+    //         case ActionMain:
+    //             log("entity[%d]:ActionMain    ", i);
     //         break;
-    //         case ActionAttackSecondary:
-    //             log("entity[%d]:ActionAttackSecondary  ", i);
+    //         case ActionSpecial:
+    //             log("entity[%d]:ActionSpecial  ", i);
     //         break;
     //         default:
     //         break;
@@ -1283,11 +1316,37 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             switch (dynamicarchetype->actionstate.actionstates.data[i]) {
                 case ActionNone:
                 break;
-                case ActionAttackPrimary:
-                    damageApplyTraced(dynamicarchetype);
+                case ActionMain:
+                    switch (dynamicarchetype->actionstate.actionstatepayloads.data[i].damagetype[ActionMain]) {
+                        case DamagePierce:
+                            damageApplyTraced(dynamicarchetype);
+                        break;
+                        case DamageCleave:
+                            damageApplyCleaved(dynamicarchetype, i);
+                        break;
+                        case DamageRadial:
+                            // ...
+                        break;
+                        case DamageCount:
+                            // ...
+                        break;
+                    }
                 break;
-                case ActionAttackSecondary:
-                    damageApplyCleaved(dynamicarchetype, i);
+                case ActionSpecial:
+                    switch (dynamicarchetype->actionstate.actionstatepayloads.data[i].damagetype[ActionMain]) {
+                        case DamagePierce:
+                            damageApplyTraced(dynamicarchetype);
+                        break;
+                        case DamageCleave:
+                            damageApplyCleaved(dynamicarchetype, i);
+                        break;
+                        case DamageRadial:
+                            // ...
+                        break;
+                        case DamageCount:
+                            // ...
+                        break;
+                    }
                 break;
                 default:
                 break;
