@@ -239,7 +239,7 @@ struct ActionState {
     Array_Animator animators;
     Array_State animstateinitialized;
     Array_State animstates;
-    Array_Action actionstates;
+    Array_Action actions;
 
     Array_ActionStatePayload actionstatepayloads;
 };
@@ -261,7 +261,7 @@ ActionState actionStateAlloc(usize alloccount) {
         .animators = Array_Animator_create(alloccount),
         .animstateinitialized = Array_State_create(alloccount),
         .animstates = Array_State_create(alloccount),
-        .actionstates = Array_Action_create(alloccount),
+        .actions = Array_Action_create(alloccount),
         .actionstatepayloads = Array_ActionStatePayload_create(alloccount),
     };
     for (i32 i = 0; i < alloccount; ++i) {
