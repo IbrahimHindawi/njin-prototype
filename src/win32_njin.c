@@ -471,18 +471,27 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                     } else if (vkcode == 'S') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Down, is_down);
                         // printf("s\n");
+                    } else if (vkcode == 'E') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Y, is_down);
+                        // printf("s\n");
+                    } else if (vkcode == VK_SHIFT) {
+                        Win32ProcessKeyboardMessage(&KeyboardController->B, is_down);
+                        // printf("s\n");
                     } else if (vkcode == 'A') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Left, is_down);
+                        // printf("a\n");
+                    } else if (vkcode == 'Q') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->LeftShoulder, is_down);
+                        // printf("a\n");
+                    } else if (vkcode == 'R') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->RightShoulder, is_down);
                         // printf("a\n");
                     } else if (vkcode == 'D') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Right, is_down);
                         // printf("d\n");
                     } else if (vkcode == VK_SPACE) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->RightShoulder, is_down);
+                        Win32ProcessKeyboardMessage(&KeyboardController->A, is_down);
                         // printf("space\n");
-                    } else if (vkcode == VK_BACK) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->LeftShoulder, is_down);
-                        // printf("backspace\n");
                     } else if (vkcode == VK_UP) {
                         Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
                         // printf("up\n");
@@ -501,7 +510,6 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                             paused = true;
                         }
                         // if (!paused) { paused = true; }
-                        // printf("BlaBla, BleuhBlaBla\n");
                     }
                     bool altwasdown = (message.lParam & (1 << 29));
                     if((vkcode == VK_F4) && altwasdown) {
@@ -744,11 +752,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     ScreenToClient(window_handle, &mousepos);
                     new_input->MousePos.x = mousepos.x;
                     new_input->MousePos.y = mousepos.y;
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[0], GetKeyState(VK_LBUTTON) & (1 << 15));
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[1], GetKeyState(VK_MBUTTON) & (1 << 15));
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[2], GetKeyState(VK_RBUTTON) & (1 << 15));
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[3], GetKeyState(VK_XBUTTON1) & (1 << 15));
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[4], GetKeyState(VK_XBUTTON2) & (1 << 15));
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_left], GetKeyState(VK_LBUTTON) & (1 << 15));
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_middle], GetKeyState(VK_MBUTTON) & (1 << 15));
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_right], GetKeyState(VK_RBUTTON) & (1 << 15));
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_x1], GetKeyState(VK_XBUTTON1) & (1 << 15));
+                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_x2], GetKeyState(VK_XBUTTON2) & (1 << 15));
                     // gamepad
                     i32 MaxControllerCount = XUSER_MAX_COUNT;
                     if (MaxControllerCount > sizeofarray(new_input->Controllers) - 1) {

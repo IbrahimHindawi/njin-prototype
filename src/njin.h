@@ -285,6 +285,13 @@ ActionState actionStateAlloc(usize alloccount) {
     return actionstate;
 }
 
+void actionstateIntegrate(i32 entityid, ActionState *actionstate, Action action) {
+    actionstate->animators.data[entityid].currentanimation = &actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationclip;
+    actionstate->animators.data[entityid].currentanimationtime = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationcliptime;
+    actionstate->animationreset.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationclipframetime;
+    actionstate->actionreset.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationclipframetime * .5f;
+}
+
 typedef struct DebugState DebugState;
 struct DebugState {
     Array_mat4s models;
@@ -430,6 +437,11 @@ struct GameButtonState {
     bool EndedDown;
 };
 
+//---------------------------------------------------------------------------------------------------
+// input
+//---------------------------------------------------------------------------------------------------
+#define AllInputControllersKeyBoolTest(Key) (input->Controllers[0].Key.EndedDown || input->Controllers[1].Key.EndedDown || input->Controllers[2].Key.EndedDown || input->Controllers[3].Key.EndedDown || input->Controllers[4].Key.EndedDown)
+#define AllInputControllersKeyAnalogueTest(Key) ((input->Controllers[0].Key > 0) || (input->Controllers[1].Key > 0) || (input->Controllers[2].Key > 0) || (input->Controllers[3].Key > 0) || (input->Controllers[4].Key > 0))
 typedef struct GameControllerInput GameControllerInput;
 struct GameControllerInput {
     bool IsAnalogue;
@@ -458,6 +470,16 @@ struct GameControllerInput {
     };
 };
 
+typedef enum MouseButton MouseButton;
+enum MouseButton {
+    mouse_left,
+    mouse_middle,
+    mouse_right,
+    mouse_x1,
+    mouse_x2,
+    mousebutton_count,
+};
+
 typedef struct GameInput GameInput;
 struct GameInput {
     GameButtonState MouseButtons[5];
@@ -465,5 +487,5 @@ struct GameInput {
     GameControllerInput Controllers[5];
 };
 
-void gameSetup();
+// void gameSetup();
 void gameUpdateAndRender(GameMemory *gamememory, GameClocks gameclocks, GameInput *gameinput, GameViewport gameviewport);

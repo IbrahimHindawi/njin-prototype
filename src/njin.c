@@ -911,20 +911,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 dynamicarchetype->actionstate.animstateinitialized.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animstates.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(&AnimationDataArray[resource_anim_idle]);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = (ActionStateFragment) {
-                    .animationclip = AnimationDataArray[resource_anim_punch],
-                    .animationcliptime = AnimationDataArray[resource_anim_punch].duration,
-                    .animationclipframetime = AnimationDataArray[resource_anim_punch].duration / AnimationDataArray[resource_anim_punch].tickspersecond,
-                    .canmove = false,
-                    .damagetype = DamageCleave,
-                };
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = (ActionStateFragment) {
-                    .animationclip = AnimationDataArray[resource_anim_shout],
-                    .animationcliptime = AnimationDataArray[resource_anim_shout].duration,
-                    .animationclipframetime = AnimationDataArray[resource_anim_shout].duration / AnimationDataArray[resource_anim_shout].tickspersecond,
-                    .canmove = false,
-                    .damagetype = DamageCleave,
-                };
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamageCleave);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
             if (i % 3 == 0) {
                 z += 2.f;
             }
@@ -1093,8 +1087,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         } else {
             // // run only on index zero (which is keyboard)
             // // BUG: idk why this doesnt work the same way on different machines... investigate this!
-            dynamicarchetype->gamestate.velocities.data[EntityHero].x = 0.f;
-            dynamicarchetype->gamestate.velocities.data[EntityHero].z = 0.f;
+            // dynamicarchetype->gamestate.velocities.data[EntityHero].x = 0.f;
+            // dynamicarchetype->gamestate.velocities.data[EntityHero].z = 0.f;
 
             // this would have to be remapped to WASD if different buttons are to be used on the controller
             if (input->Controllers[0].Left.EndedDown) {
@@ -1113,23 +1107,42 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             // dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = input->Controllers[0].RightShoulder.EndedDown;
         }
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionNone;
-        if (input->Controllers[0].RightShoulder.EndedDown ||
-            input->Controllers[1].RightShoulder.EndedDown ||
-            input->Controllers[2].RightShoulder.EndedDown ||
-            input->Controllers[3].RightShoulder.EndedDown ||
-            input->Controllers[4].RightShoulder.EndedDown) {
+        // mouse
+        if (input->MouseButtons[mouse_left].EndedDown) {
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionMain;
+        }
+        if (input->MouseButtons[mouse_right].EndedDown) {
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionPower;
+        }
+        // keyboard/controller
+        if (AllInputControllersKeyBoolTest(RightShoulder)) {
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionUltimate;
+        } 
+        if (AllInputControllersKeyBoolTest(LeftShoulder)) {
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionTrait;
+        } 
+        if (AllInputControllersKeyBoolTest(A)) {
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionDash;
+        } 
+        if (AllInputControllersKeyBoolTest(B)) {
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionDefense;
+        } 
+        if (AllInputControllersKeyBoolTest(X)) {
             dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionMain;
         } 
-        if (input->Controllers[0].LeftShoulder.EndedDown ||
-            input->Controllers[1].LeftShoulder.EndedDown ||
-            input->Controllers[2].LeftShoulder.EndedDown ||
-            input->Controllers[3].LeftShoulder.EndedDown ||
-            input->Controllers[4].LeftShoulder.EndedDown) {
+        if (AllInputControllersKeyBoolTest(Y)) {
             dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionSpecial;
         } 
+        if (AllInputControllersKeyAnalogueTest(LeftTrigger)) {
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionInteract;
+        }
+        if (AllInputControllersKeyAnalogueTest(RightTrigger)) {
+            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionPower;
+        }
     }
     // in case of keyboard input for movement
-    if (glms_vec3_norm(dynamicarchetype->gamestate.velocities.data[EntityHero]) > 0.f && (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {
+    if (glms_vec3_norm(dynamicarchetype->gamestate.velocities.data[EntityHero]) > 0.f && 
+            (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {
         dynamicarchetype->gamestate.velocities.data[EntityHero] = glms_vec3_rotate(dynamicarchetype->gamestate.velocities.data[EntityHero], glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
     }
     // log("%f, %f, %f", dynamicarchetype->gamestate.velocities.data[0].x, dynamicarchetype->gamestate.velocities.data[0].y, dynamicarchetype->gamestate.velocities.data[0].z);
@@ -1221,20 +1234,42 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     switch (dynamicarchetype->actionstate.actionstimulus.data[i]) {
                         case ActionMain:
                             dynamicarchetype->actionstate.actions.data[i] = ActionMain;
-                            // ...
-                            dynamicarchetype->actionstate.animators.data[i].currentanimation = &dynamicarchetype->actionstate.actionstatepayloads.data[i].actionstatefragments.data[ActionMain].animationclip;
-                            dynamicarchetype->actionstate.animators.data[i].currentanimationtime = dynamicarchetype->actionstate.actionstatepayloads.data[i].actionstatefragments.data[ActionMain].animationcliptime;
-                            dynamicarchetype->actionstate.animationreset.data[i] = dynamicarchetype->actionstate.actionstatepayloads.data[i].actionstatefragments.data[ActionMain].animationclipframetime;
-                            dynamicarchetype->actionstate.actionreset.data[i] = dynamicarchetype->actionstate.actionstatepayloads.data[i].actionstatefragments.data[ActionMain].animationclipframetime * .5f;
+                            actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionMain);
                             // log("[%d]actionstate:actionprimary ", i);
                             break;
                         case ActionSpecial:
                             dynamicarchetype->actionstate.actions.data[i] = ActionSpecial;
-                            // ...
-                            dynamicarchetype->actionstate.animators.data[i].currentanimation = &dynamicarchetype->actionstate.actionstatepayloads.data[i].actionstatefragments.data[ActionSpecial].animationclip;
-                            dynamicarchetype->actionstate.animators.data[i].currentanimationtime = dynamicarchetype->actionstate.actionstatepayloads.data[i].actionstatefragments.data[ActionSpecial].animationcliptime;
-                            dynamicarchetype->actionstate.animationreset.data[i] = dynamicarchetype->actionstate.actionstatepayloads.data[i].actionstatefragments.data[ActionSpecial].animationclipframetime;
-                            dynamicarchetype->actionstate.actionreset.data[i] = dynamicarchetype->actionstate.actionstatepayloads.data[i].actionstatefragments.data[ActionSpecial].animationclipframetime * .5f;
+                            actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionSpecial);
+                            // log("[%d]actionstate:actionsecondary", i);
+                        break;
+                        case ActionDefense:
+                            dynamicarchetype->actionstate.actions.data[i] = ActionDefense;
+                            actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionDefense);
+                            // log("[%d]actionstate:actionsecondary", i);
+                        break;
+                        case ActionDash:
+                            dynamicarchetype->actionstate.actions.data[i] = ActionDash;
+                            actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionDash);
+                            // log("[%d]actionstate:actionsecondary", i);
+                        break;
+                        case ActionPower:
+                            dynamicarchetype->actionstate.actions.data[i] = ActionPower;
+                            actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionPower);
+                            // log("[%d]actionstate:actionsecondary", i);
+                        break;
+                        case ActionTrait:
+                            dynamicarchetype->actionstate.actions.data[i] = ActionTrait;
+                            actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionTrait);
+                            // log("[%d]actionstate:actionsecondary", i);
+                        break;
+                        case ActionUltimate:
+                            dynamicarchetype->actionstate.actions.data[i] = ActionUltimate;
+                            actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionUltimate);
+                            // log("[%d]actionstate:actionsecondary", i);
+                        break;
+                        case ActionInteract:
+                            dynamicarchetype->actionstate.actions.data[i] = ActionInteract;
+                            actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionInteract);
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionNone:
@@ -1245,6 +1280,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                         break;
                     }
                 }
+                // why was this setting the variable to false?
                 dynamicarchetype->actionstate.canmove.data[i] = false;
                 dynamicarchetype->actionstate.actioninflight.data[i] = true;
                 log("[%d]state:action        ", i);
