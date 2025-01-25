@@ -1,6 +1,7 @@
 #include "njin.h"
 #include "cglm/struct/cam.h"
 #include "win32_njin.h"
+#include <stdio.h>
 
 
 //---------------------------------------------------------------------------------------------------
@@ -656,11 +657,10 @@ void damageApplyCleaved(DynamicArchetype *dynamicarchetype, i32 entityid) {
             }
         }
     }
-    log("entitiestodamage.length = %llu", entitiestodamage.length);
-    if (entitiestodamage.length > 0) {
-        if (dynamicarchetype->actionstate.actiontime.data[entityid] >= dynamicarchetype->actionstate.actionreset.data[entityid] && 
-            dynamicarchetype->actionstate.actionactuated.data[entityid] == false) {
-            dynamicarchetype->actionstate.actionactuated.data[entityid] = true;
+    // log("entitiestodamage.length = %llu", entitiestodamage.length);
+    if (dynamicarchetype->actionstate.actiontime.data[entityid] >= dynamicarchetype->actionstate.actionreset.data[entityid] && dynamicarchetype->actionstate.actionactuated.data[entityid] == false) {
+        dynamicarchetype->actionstate.actionactuated.data[entityid] = true;
+        if (entitiestodamage.length > 0) {
             for (int i = 0; i < entitiestodamage.length; ++i) {
                 i32 entityidtodamage = entitiestodamage.data[i];
                 damageApply(&dynamicarchetype->attribstate, entityid, entityidtodamage);
@@ -904,7 +904,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.animstateinitialized.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animstates.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(&AnimationDataArray[resource_anim_idle]);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamageCleave);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageCleave);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
@@ -946,7 +946,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 dynamicarchetype->actionstate.animstates.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(&AnimationDataArray[resource_anim_idle]);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
@@ -1250,7 +1250,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     dynamicarchetype->actionstate.animators.data[i].currentanimationtime = AnimationDataArray[resource_anim_idle].duration;
                 }
                 dynamicarchetype->actionstate.canmove.data[i] = true;
-                log("[%d]state:idle          ", i);
+                // log("[%d]state:idle          ", i);
             break;
             case StateRun:
                 if (dynamicarchetype->actionstate.animstateinitialized.data[i] != StateRun) {
@@ -1259,7 +1259,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     dynamicarchetype->actionstate.animators.data[i].currentanimationtime = AnimationDataArray[resource_anim_run].duration;
                 }
                 dynamicarchetype->actionstate.canmove.data[i] = true;
-                log("[%d]state:run           ", i);
+                // log("[%d]state:run           ", i);
             break;
             case StateAction:
                 if (dynamicarchetype->actionstate.animstateinitialized.data[i] != StateAction) {
@@ -1316,7 +1316,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 // why was this setting the variable to false?
                 // dynamicarchetype->actionstate.canmove.data[i] = false;
                 dynamicarchetype->actionstate.actioninflight.data[i] = true;
-                log("[%d]state:action        ", i);
+                // log("[%d]state:action        ", i);
             break;
             default:
             break;
@@ -1350,6 +1350,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // damageApplyProjectile(dynamicarchetype);
     // ---------------------------------------------------------------------------------------------------
 
+    // BUG: switch is bugging the attacks out
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         if (dynamicarchetype->actionstate.actioninflight.data[i] == true) {
             switch (dynamicarchetype->actionstate.actions.data[i]) {
@@ -1381,7 +1382,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 break;
                 case ActionCount:
                     __debugbreak();
-                    // panic!
                 break;
                 default:
                 break;
@@ -1403,6 +1403,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             // dynamicarchetype->actionstate.actionactuated.data[i] = false;
         }
     }
+    log("EntityHero: actionactuated: %d", dynamicarchetype->actionstate.actionactuated.data[EntityHero]);
+    log("EntityHero: actiontime: %f", dynamicarchetype->actionstate.actiontime.data[EntityHero]);
+    log("EntityHero: actionreset: %f", dynamicarchetype->actionstate.actionreset.data[EntityHero]);
+    log("EntityHero: animationtime: %f", dynamicarchetype->actionstate.animationtime.data[EntityHero]);
+    log("EntityHero: animationreset: %f", dynamicarchetype->actionstate.animationreset.data[EntityHero]);
 
     // $death
     //---------------------------------------------------------------------------------------------------
