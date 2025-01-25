@@ -795,7 +795,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         textureProcess(&texture, "resources/stone.jpg", &TexDataArray[resource_tex_stone]);
         textureProcess(&texture, "resources/white.jpg", &TexDataArray[resource_tex_white]);
         textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
-        textureProcess(&texture, "resources/checkerfloor.jpg", &TexDataArray[resource_tex_checker]);
+        textureProcess(&texture, "resources/checkerfloor2Diffuse.jpg", &TexDataArray[resource_tex_checker]);
         textureProcess(&texture, "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
         textureProcess(&texture, "resources/angel.jpg", &TexDataArray[resource_tex_angel]);
         textureProcess(&texture, "resources/angelSpec.jpg", &TexDataArray[resource_tex_angelSpec]);
@@ -1034,12 +1034,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         printTimingEnd("build level");
 
         light_dir = (vec3s) {0.2f, -1.0f, -0.3f};
-        light_dir_amb = (vec3s) {0.7f, 0.9f, 1.0f};
-        light_dir_amb = glms_vec3_scale(light_dir_amb, 0.5f);
-        light_dir_dif = (vec3s) {1.0f, 0.9f, 0.6f};
-        light_dir_dif = glms_vec3_scale(light_dir_dif, 0.75f);
-        light_dir_spc = (vec3s) {1.0f, 1.0f, 1.0f};
-        light_dir_spc = glms_vec3_scale(light_dir_spc, 0.75f);
+        light_dir_amb = (vec3s) {0.7f, 0.9f, 1.0f}; light_dir_amb = glms_vec3_scale(light_dir_amb, 0.5f);
+        light_dir_dif = (vec3s) {1.0f, 0.9f, 0.6f}; light_dir_dif = glms_vec3_scale(light_dir_dif, 0.75f);
+        light_dir_spc = (vec3s) {1.0f, 1.0f, 1.0f}; light_dir_spc = glms_vec3_scale(light_dir_spc, 0.75f);
 
         light_pt_pos0 = (vec3s) {4.f, 3.f, 4.f};
         EntityLight0 = gfxStateInit(&lightarchetype->entitydata, &lightarchetype->gfxstate, light_pt_pos0, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
