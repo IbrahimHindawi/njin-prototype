@@ -526,6 +526,20 @@ bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range) {
     // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
 }
 
+bool isInsideRadius(GameState *gamestate, i32 entity_a, i32 entity_b, f32 radius) {
+    vec3s heropos = gamestate->positions.data[entity_a];
+    // log("hero {%f, %f, %f}", heropos.x, heropos.y, heropos.z);
+    vec3s enemypos = gamestate->positions.data[entity_b];
+    // log("enemy {%f, %f, %f}", enemypos.x, enemypos.y, enemypos.z);
+    vec3s hero2enemy = glms_vec3_sub(enemypos, heropos);
+    f32 dist = glms_vec3_norm(hero2enemy);
+    // printf("distance hero enemy = %f\n", dist);
+    // log("herofacing = {%f, %f, %f}", herofacing.x, herofacing.y, herofacing.z);
+    return dist < radius ? true : false;
+    // printf("can_attack = %d\n", can_attack);
+    // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
+}
+
 Triangle3 buildVisibilityTriangle3(f32 depth, f32 width, f32 height) {
     return (Triangle3) {
         .p1.x = width,
@@ -599,7 +613,6 @@ void damageApply(AttribState *attribstate, i32 instigatorid, i32 receiverid) {
 }
 
 void damageApplyTraced(DynamicArchetype *dynamicarchetype) {
-    // traced damage
     for (int i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         for (int j = 0; j < dynamicarchetype->entitydata.maxentitycount; ++j) {
             if (i != j) {
@@ -643,6 +656,29 @@ void damageApplyCleaved(DynamicArchetype *dynamicarchetype, i32 entityid) {
             }
         }
     }
+    log("entitiestodamage.length = %llu", entitiestodamage.length);
+    if (entitiestodamage.length > 0) {
+        if (dynamicarchetype->actionstate.actiontime.data[entityid] >= dynamicarchetype->actionstate.actionreset.data[entityid] && 
+            dynamicarchetype->actionstate.actionactuated.data[entityid] == false) {
+            dynamicarchetype->actionstate.actionactuated.data[entityid] = true;
+            for (int i = 0; i < entitiestodamage.length; ++i) {
+                i32 entityidtodamage = entitiestodamage.data[i];
+                damageApply(&dynamicarchetype->attribstate, entityid, entityidtodamage);
+            }
+        }
+    }
+    Array_i32_destroy(&entitiestodamage);
+}
+
+void damageApplyRadial(DynamicArchetype *dynamicarchetype, i32 entityid) {
+    Array_i32 entitiestodamage = {0};
+    for (int i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
+        if (i != entityid) {
+            if (isInsideRadius(&dynamicarchetype->gamestate, entityid, i, 3.f)) {
+                Array_i32_append(&entitiestodamage, i);
+            }
+        }
+    }
     // log("entitiestodamage.length = %llu", entitiestodamage.length);
     if (entitiestodamage.length > 0) {
         if (dynamicarchetype->actionstate.actiontime.data[entityid] >= dynamicarchetype->actionstate.actionreset.data[entityid] && 
@@ -657,8 +693,6 @@ void damageApplyCleaved(DynamicArchetype *dynamicarchetype, i32 entityid) {
     Array_i32_destroy(&entitiestodamage);
 }
 
-void damageApplyRadial(DynamicArchetype *dynamicarchetype) { }
-
 void damageProcessType(DynamicArchetype *dynamicarchetype, i32 entityid, Action action) {
     switch (dynamicarchetype->actionstate.actionstatepayloads.data[entityid].actionstatefragments.data[action].damagetype) {
         case DamagePierce:
@@ -668,7 +702,7 @@ void damageProcessType(DynamicArchetype *dynamicarchetype, i32 entityid, Action 
             damageApplyCleaved(dynamicarchetype, entityid);
         break;
         case DamageRadial:
-            damageApplyRadial(dynamicarchetype);
+            damageApplyRadial(dynamicarchetype, entityid);
         break;
         case DamageCount:
             // ...
@@ -871,13 +905,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.animstates.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(&AnimationDataArray[resource_anim_idle]);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamageCleave);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageCleave);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
 
         printTimingStart();
         f32 xpos[3] = {-2.f, 0.f, 8.f};
@@ -911,7 +945,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 dynamicarchetype->actionstate.animstateinitialized.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animstates.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(&AnimationDataArray[resource_anim_idle]);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamageCleave);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
@@ -1165,7 +1199,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // dynamicarchetype->gamestate.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // dynamicarchetype->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // dynamicarchetype->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
-
     vec3s heropos = dynamicarchetype->gamestate.positions.data[EntityHero];
     for (i32 i = 1; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         vec3s enemypos = dynamicarchetype->gamestate.positions.data[i];
@@ -1281,7 +1314,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     }
                 }
                 // why was this setting the variable to false?
-                dynamicarchetype->actionstate.canmove.data[i] = false;
+                // dynamicarchetype->actionstate.canmove.data[i] = false;
                 dynamicarchetype->actionstate.actioninflight.data[i] = true;
                 log("[%d]state:action        ", i);
             break;
@@ -1320,8 +1353,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         if (dynamicarchetype->actionstate.actioninflight.data[i] == true) {
             switch (dynamicarchetype->actionstate.actions.data[i]) {
-                case ActionNone:
-                break;
                 case ActionMain:
                     damageProcessType(dynamicarchetype, i, ActionMain);
                 break;
@@ -1329,24 +1360,27 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     damageProcessType(dynamicarchetype, i, ActionSpecial);
                 break;
                 case ActionDefense:
-                    // damageProcessType(dynamicarchetype, i, ActionDefense);
+                    damageProcessType(dynamicarchetype, i, ActionDefense);
                 break;
                 case ActionDash:
-                    // damageProcessType(dynamicarchetype, i, ActionDash);
+                    damageProcessType(dynamicarchetype, i, ActionDash);
                 break;
                 case ActionPower:
-                    // damageProcessType(dynamicarchetype, i, ActionPower);
+                    damageProcessType(dynamicarchetype, i, ActionPower);
                 break;
                 case ActionTrait:
-                    // damageProcessType(dynamicarchetype, i, ActionTrait);
+                    damageProcessType(dynamicarchetype, i, ActionTrait);
                 break;
                 case ActionUltimate:
-                    // damageProcessType(dynamicarchetype, i, ActionUltimate);
+                    damageProcessType(dynamicarchetype, i, ActionUltimate);
                 break;
                 case ActionInteract:
-                    // damageProcessType(dynamicarchetype, i, ActionInteract);
+                    damageProcessType(dynamicarchetype, i, ActionInteract);
+                break;
+                case ActionNone:
                 break;
                 case ActionCount:
+                    __debugbreak();
                     // panic!
                 break;
                 default:
