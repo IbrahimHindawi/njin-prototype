@@ -212,9 +212,9 @@ MeshData MeshDataArray[resource_mesh_count];
 
 enum ResourceAnimId {
     resource_anim_idle,
+    resource_anim_run,
     resource_anim_punch,
     resource_anim_shout,
-    resource_anim_run,
     resource_anim_count
 };
 Animation AnimationDataArray[resource_anim_count];

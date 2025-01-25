@@ -870,20 +870,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.animstateinitialized.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animstates.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(&AnimationDataArray[resource_anim_idle]);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = (ActionStateFragment) {
-                .animationclip = AnimationDataArray[resource_anim_punch],
-                .animationcliptime = AnimationDataArray[resource_anim_punch].duration,
-                .animationclipframetime = AnimationDataArray[resource_anim_punch].duration / AnimationDataArray[resource_anim_punch].tickspersecond,
-                .canmove = false,
-                .damagetype = DamageCleave,
-            };
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = (ActionStateFragment) {
-                .animationclip = AnimationDataArray[resource_anim_shout],
-                .animationcliptime = AnimationDataArray[resource_anim_shout].duration,
-                .animationclipframetime = AnimationDataArray[resource_anim_shout].duration / AnimationDataArray[resource_anim_shout].tickspersecond,
-                .canmove = false,
-                .damagetype = DamageCleave,
-            };
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamageCleave);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
 
         printTimingStart();
         f32 xpos[3] = {-2.f, 0.f, 8.f};

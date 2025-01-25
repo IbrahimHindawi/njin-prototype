@@ -202,6 +202,7 @@ enum State {
 
 typedef enum DamageType DamageType;
 enum DamageType {
+    DamageNone,
     DamagePierce,
     DamageCleave,
     DamageRadial,
@@ -217,7 +218,19 @@ struct ActionStateFragment {
     DamageType damagetype;
 };
 
+ActionStateFragment actionstatefragmentInitialize(Animation animation, bool canmove, DamageType damagetype) {
+    ActionStateFragment actionstatefragment = {
+        .animationclip = animation,
+        .animationcliptime = animation.duration,
+        .animationclipframetime = animation.duration / animation.tickspersecond,
+        .canmove = canmove,
+        .damagetype = damagetype,
+    };
+    return actionstatefragment;
+}
+
 // typedef ActionStateFragment ActionStatePayload[ActionCount];
+// optimize: make 1d array
 typedef struct ActionStatePayload ActionStatePayload;
 struct ActionStatePayload {
     Array_ActionStateFragment actionstatefragments;
@@ -265,6 +278,7 @@ ActionState actionStateAlloc(usize alloccount) {
         .actions = Array_Action_create(alloccount),
         .actionstatepayloads = Array_ActionStatePayload_create(alloccount),
     };
+    // optimize: make 1d array
     for (i32 i = 0; i < alloccount; ++i) {
         actionstate.actionstatepayloads.data[i].actionstatefragments = Array_ActionStateFragment_create(ActionCount);
     }
