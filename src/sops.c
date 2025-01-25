@@ -461,7 +461,7 @@ mat4s boneInterpolateScale(Bone *bone, f32 animationtime) {
 //---------------------------------------------------------------------------------------------------
 // animation
 //---------------------------------------------------------------------------------------------------
-Animation animationInitialize(char *animationpath, ModelSkin *model) {
+Animation animationInitialize(ModelSkin *model, char const *animationpath) {
     const struct aiScene *scene = aiImportFile(animationpath, aiProcess_Triangulate);
     assert(scene && scene->mRootNode);
     struct aiAnimation *aianim = scene->mAnimations[0];

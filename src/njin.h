@@ -212,6 +212,7 @@ typedef struct ActionStateFragment ActionStateFragment;
 struct ActionStateFragment {
     Animation animationclip;
     f32 animationcliptime;
+    f32 animationclipframetime;
     bool canmove;
     DamageType damagetype;
 };

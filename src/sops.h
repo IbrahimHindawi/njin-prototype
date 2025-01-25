@@ -26,30 +26,14 @@
 #include "models/angel.h"
 #include "models/sprite.h"
 
-enum MeshName {
-    resource_mesh_circle,
-    resource_mesh_box,
-    resource_mesh_square,
-    resource_mesh_wall,
-    resource_mesh_pig,
-    resource_mesh_crag,
-    resource_mesh_column,
-    resource_mesh_ground,
-    resource_mesh_angel,
-    resource_mesh_squab,
-    resource_mesh_sprite,
-    resource_mesh_triangle,
-    resource_mesh_count
-};
-
-structdef(MeshData) {
+typedef struct MeshData MeshData;
+struct MeshData {
     f32 *vertices;
     u32 vertices_count;
     u32 *indices;
     u32 indices_count;
     u32 vao;
 };
-MeshData MeshDataArray[resource_mesh_count];
 
 // h2o
 void MeshVAOGen(MeshData *mesh_data);
@@ -59,18 +43,21 @@ MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u3
 //---------------------------------------------------------------------------------------------------
 // assimp model
 //---------------------------------------------------------------------------------------------------
-structdef(Vertex) {
+typedef struct Vertex Vertex;
+struct Vertex {
     vec3s pos;
     vec3s nor;
     vec3s tex;
 };
 
-structdef(Texture) {
+typedef struct Texture Texture;
+struct Texture {
     u32 id;
     char *type;
 };
 
-structdef(Mesh) {
+typedef struct Mesh Mesh;
+struct Mesh {
     Array_Vertex vertices;
     Array_u32 indices;
     Array_Texture textures;
@@ -81,7 +68,8 @@ structdef(Mesh) {
 void meshSetupRender(Mesh *mesh);
 void meshProcess(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
-structdef(Model) {
+typedef struct Model Model;
+struct Model {
     Array_Mesh meshes;
     char *directory;
 };
@@ -93,7 +81,8 @@ void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *s
 //---------------------------------------------------------------------------------------------------
 #define max_bones 200
 #define max_bone_influence 4
-structdef(VertexSkin) {
+typedef struct VertexSkin VertexSkin;
+struct VertexSkin {
     vec3s pos;
     vec3s nor;
     vec3s tex;
@@ -107,7 +96,8 @@ void vertexSkinSetBoneData(VertexSkin *vertex, i32 boneid, f32 weight);
 
 // #include "BoneInfo.h"
 
-structdef(MeshSkin) {
+typedef struct MeshSkin MeshSkin;
+struct MeshSkin {
     Array_VertexSkin vertices;
     Array_u32 indices;
     Array_Texture textures;
@@ -121,7 +111,8 @@ void meshSkinSetupRender(MeshSkin *mesh);
 void meshSkinExtractIdAndWeight(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
-structdef(ModelSkin) {
+typedef struct ModelSkin ModelSkin;
+struct ModelSkin {
     Array_MeshSkin meshes;
     char *directory;
 };
@@ -131,22 +122,26 @@ void modelSkinProcessNode(ModelSkin *model, struct aiNode *node, const struct ai
 //---------------------------------------------------------------------------------------------------
 // bone
 //---------------------------------------------------------------------------------------------------
-structdef(KeyPosition) {
+typedef struct KeyPosition KeyPosition;
+struct KeyPosition {
     vec3s position;
     f32 timestamp;
 };
 
-structdef(KeyRotation) {
+typedef struct KeyRotation KeyRotation;
+struct KeyRotation {
     versors orient;
     f32 timestamp;
 };
 
-structdef(KeyScale) {
+typedef struct KeyScale KeyScale;
+struct KeyScale {
     vec3s scale;
     f32 timestamp;
 };
 
-structdef(Bone) {
+typedef struct Bone Bone;
+struct Bone {
     Array_KeyPosition positions;
     i32 npositions;
     Array_KeyRotation rotations;
@@ -170,21 +165,21 @@ mat4s boneInterpolateScale(Bone *bone, f32 animationtime);
 //---------------------------------------------------------------------------------------------------
 // animation
 //---------------------------------------------------------------------------------------------------
-// codegen issue: seperate h & c
-
-structdef(Animation) {
+typedef struct Animation Animation;
+struct Animation {
     Array_Bone bones;
     AssimpNodeData rootnode;
     Map_BoneInfo boneinfomap;
     f32 duration;
     i32 tickspersecond;
 };
-Animation animationInitialize(char *animationpath, ModelSkin *model);
-Bone *animationFindBone(Animation *animation, const char *name);
+Animation animationInitialize(ModelSkin *model, char const *animationpath);
+Bone *animationFindBone(Animation *animation, char const *name);
 void animationReadMissingBones(Animation *animation, struct aiAnimation aianim, ModelSkin *model);
 void animationReadHierarchyData(Animation *animation, AssimpNodeData *dest, const struct aiNode *src);
 
-structdef(Animator) {
+typedef struct Animator Animator;
+struct Animator {
     Array_mat4s finalbonematrices;
     Animation *currentanimation;
     f32 currentanimationtime;
@@ -194,3 +189,32 @@ Animator animatorInitialize(Animation *animation);
 void animatorUpdateAnimation(Animator *animator, f32 deltatime);
 void animatorPlayAnimation(Animator *animator, Animation *animation);
 void animatorCalculateBoneTransform(Animator *animator, const AssimpNodeData *node, mat4s parenttransform);
+
+//---------------------------------------------------------------------------------------------------
+// resource ids
+//---------------------------------------------------------------------------------------------------
+enum ResourceMeshId {
+    resource_mesh_circle,
+    resource_mesh_box,
+    resource_mesh_square,
+    resource_mesh_wall,
+    resource_mesh_pig,
+    resource_mesh_crag,
+    resource_mesh_column,
+    resource_mesh_ground,
+    resource_mesh_angel,
+    resource_mesh_squab,
+    resource_mesh_sprite,
+    resource_mesh_triangle,
+    resource_mesh_count
+};
+MeshData MeshDataArray[resource_mesh_count];
+
+enum ResourceAnimId {
+    resource_anim_idle,
+    resource_anim_punch,
+    resource_anim_shout,
+    resource_anim_run,
+    resource_anim_count
+};
+Animation AnimationDataArray[resource_anim_count];
