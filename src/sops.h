@@ -215,6 +215,8 @@ enum ResourceAnimId {
     resource_anim_run,
     resource_anim_punch,
     resource_anim_shout,
-    resource_anim_count
+    resource_anim_magic,
+    resource_anim_dash,
+    resource_anim_count,
 };
 Animation AnimationDataArray[resource_anim_count];

@@ -766,6 +766,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         AnimationDataArray[resource_anim_punch] = animationInitialize(importedmodelskin, "resources/G_punch.fbx");
         AnimationDataArray[resource_anim_run] = animationInitialize(importedmodelskin, "resources/G_run.fbx");
         AnimationDataArray[resource_anim_shout] = animationInitialize(importedmodelskin, "resources/G_shout.fbx");
+        AnimationDataArray[resource_anim_magic] = animationInitialize(importedmodelskin, "resources/G_magic.fbx");
+        AnimationDataArray[resource_anim_dash] = animationInitialize(importedmodelskin, "resources/G_dash.fbx");
 
         printTimingEnd("animations");
 
@@ -913,13 +915,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.animstates.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(&AnimationDataArray[resource_anim_idle]);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageCleave);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], true, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_magic], false, DamageCleave);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_dash], true, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_magic], false, DamageRadial);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamageNone);
 
         printTimingStart();
         f32 xpos[3] = {-2.f, 0.f, 8.f};
@@ -1061,15 +1063,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
 
         for (int i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
-            // dynamicarchetype->gamestate.models.data[i] = glms_mat4_identity();
             dynamicarchetype->gfxskinstate.models.data[i] = glms_mat4_identity();
         }
         for (int i = 0; i < staticarchetype->entitydata.maxentitycount; ++i) {
-            // staticarchetype->gamestate.models.data[i] = glms_mat4_identity();
             staticarchetype->gfxstate.models.data[i] = glms_mat4_identity();
         }
         for (int i = 0; i < guibarsarchetype->entitydata.maxentitycount; ++i) {
-            // staticarchetype->gamestate.models.data[i] = glms_mat4_identity();
             guibarsarchetype->guibarsstate.models.data[i] = glms_mat4_identity();
         }
 
