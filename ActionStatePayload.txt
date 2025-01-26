@@ -2,9 +2,6 @@
 
 
 
-
-
-
 struct ActionState {
     Array_Action actionstimulus; system: 0:1
     Array_bool actioninflight; system: 0:1

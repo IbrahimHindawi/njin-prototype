@@ -238,22 +238,22 @@ struct ActionStatePayload {
 
 typedef struct ActionState ActionState;
 struct ActionState {
-    Array_Action actionstimulus;
-    Array_bool actioninflight;
-    Array_bool actionactuated;
+    Array_Action actionstimulus; // system
+    Array_bool actioninflight; // system
+    Array_bool actionactuated; // system
 
-    Array_f32 actiontime;
-    Array_f32 actionreset;
+    Array_f32 actiontime; // system
+    Array_f32 actionreset; // user
 
-    Array_f32 animationtime;
-    Array_f32 animationreset;
+    Array_f32 animationtime; // system
+    Array_f32 animationreset; // user
 
-    Array_bool canmove;
+    Array_bool canmove; // user
 
-    Array_Animator animators;
-    Array_State animstateinitialized;
-    Array_State animstates;
-    Array_Action actions;
+    Array_Animator animators; // user -> currentanimation & currentanimationtime
+    Array_State animstateinitialized; // system
+    Array_State animstates; // system
+    Array_Action actionstates; // system
 
     Array_ActionStatePayload actionstatepayloads;
 };
@@ -275,7 +275,7 @@ ActionState actionStateAlloc(usize alloccount) {
         .animators = Array_Animator_create(alloccount),
         .animstateinitialized = Array_State_create(alloccount),
         .animstates = Array_State_create(alloccount),
-        .actions = Array_Action_create(alloccount),
+        .actionstates = Array_Action_create(alloccount),
         .actionstatepayloads = Array_ActionStatePayload_create(alloccount),
     };
     // optimize: make 1d array
@@ -291,6 +291,8 @@ void actionstateIntegrate(i32 entityid, ActionState *actionstate, Action action)
     actionstate->animationreset.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationclipframetime;
     actionstate->actionreset.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationclipframetime * .5f;
     actionstate->canmove.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].canmove;
+    // printf("ACTION: %d\n", action);
+    // actionstate->actioninflight.data[entityid] = action;
 }
 
 typedef struct DebugState DebugState;
