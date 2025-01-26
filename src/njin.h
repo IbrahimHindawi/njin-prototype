@@ -239,7 +239,7 @@ struct ActionStatePayload {
 typedef struct ActionState ActionState;
 struct ActionState {
     Array_Action actionstimulus; // system
-    Array_bool actioninflight; // system
+    Array_Action actioninflight; // system
     Array_bool actionactuated; // system
 
     Array_f32 actiontime; // system
@@ -261,7 +261,7 @@ struct ActionState {
 ActionState actionStateAlloc(usize alloccount) {
     ActionState actionstate = {
         .actionstimulus = Array_Action_create(alloccount),
-        .actioninflight = Array_bool_create(alloccount),
+        .actioninflight = Array_Action_create(alloccount),
         .actionactuated = Array_bool_create(alloccount),
 
         .actiontime = Array_f32_create(alloccount),

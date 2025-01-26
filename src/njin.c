@@ -1250,6 +1250,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.animstates.data[i] = StateAction;
         }
         // $animationstatmachine
+        global Action globalactionstate = ActionNone;
         switch (dynamicarchetype->actionstate.animstates.data[i]) {
             case StateIdle:
                 if (dynamicarchetype->actionstate.animstateinitialized.data[i] != StateIdle) {
@@ -1276,41 +1277,49 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                         case ActionMain:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionMain;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionMain);
+                            globalactionstate = ActionMain;
                             // log("[%d]actionstate:actionprimary ", i);
                             break;
                         case ActionSpecial:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionSpecial;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionSpecial);
+                            globalactionstate = ActionSpecial;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionDefense:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionDefense;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionDefense);
+                            globalactionstate = ActionDefense;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionDash:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionDash;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionDash);
+                            globalactionstate = ActionDash;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionPower:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionPower;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionPower);
+                            globalactionstate = ActionPower;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionTrait:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionTrait;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionTrait);
+                            globalactionstate = ActionTrait;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionUltimate:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionUltimate;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionUltimate);
+                            globalactionstate = ActionUltimate;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionInteract:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionInteract;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionInteract);
+                            globalactionstate = ActionInteract;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionNone:
@@ -1322,9 +1331,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                         break;
                     }
                 }
-                // why was this setting the variable to false?
-                // dynamicarchetype->actionstate.canmove.data[i] = false;
-                dynamicarchetype->actionstate.actioninflight.data[i] = true;
+                dynamicarchetype->actionstate.actioninflight.data[i] = globalactionstate;
+                // dynamicarchetype->actionstate.actioninflight.data[i] = true;
+                // dynamicarchetype->actionstate.actioninflight.data[i] = true;
+                // dynamicarchetype->actionstate.actioninflight.data[i] = dynamicarchetype->actionstate.actionstimulus.data[i];
                 // log("[%d]state:action        ", i);
             break;
             default:
@@ -1336,7 +1346,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // $timers
     //---------------------------------------------------------------------------------------------------
     for (int i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
-        if (dynamicarchetype->actionstate.actioninflight.data[i] == true) {
+        if (dynamicarchetype->actionstate.actioninflight.data[i] > ActionNone) {
             dynamicarchetype->actionstate.animationtime.data[i] += gameclocks.deltatime;
             dynamicarchetype->actionstate.actiontime.data[i] += gameclocks.deltatime;
         }
@@ -1362,9 +1372,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // BUG: switch is bugging the attacks out
     // need to investigate why action state resets to zero while actionstimulus is constant
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
-        if (dynamicarchetype->actionstate.actioninflight.data[i] == true) {
-            damageApplyCleaved(dynamicarchetype, i);
-            // damageProcessType(dynamicarchetype, i, dynamicarchetype->actionstate.actioninflight.data[i]);
+        if (dynamicarchetype->actionstate.actioninflight.data[i] > ActionNone) {
+            // damageApplyCleaved(dynamicarchetype, i);
+            damageProcessType(dynamicarchetype, i, dynamicarchetype->actionstate.actioninflight.data[i]);
             // damageProcessType(dynamicarchetype, i, dynamicarchetype->actionstate.actionstates.data[i]);
             // damageProcessType(dynamicarchetype, i, dynamicarchetype->actionstate.actionstimulus.data[i]);
         }
