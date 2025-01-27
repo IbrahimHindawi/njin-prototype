@@ -291,8 +291,6 @@ void actionstateIntegrate(i32 entityid, ActionState *actionstate, Action action)
     actionstate->animationreset.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationclipframetime;
     actionstate->actionreset.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationclipframetime * .5f;
     actionstate->canmove.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].canmove;
-    // printf("ACTION: %d\n", action);
-    // actionstate->actioninflight.data[entityid] = action;
 }
 
 typedef struct DebugState DebugState;

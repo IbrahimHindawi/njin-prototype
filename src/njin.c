@@ -663,7 +663,8 @@ void damageApplyCleaved(DynamicArchetype *dynamicarchetype, i32 entityid) {
         }
     }
     // log("entitiestodamage.length = %llu", entitiestodamage.length);
-    if (dynamicarchetype->actionstate.actiontime.data[entityid] >= dynamicarchetype->actionstate.actionreset.data[entityid] && dynamicarchetype->actionstate.actionactuated.data[entityid] == false) {
+    if ((dynamicarchetype->actionstate.actiontime.data[entityid] >= dynamicarchetype->actionstate.actionreset.data[entityid]) && 
+        dynamicarchetype->actionstate.actionactuated.data[entityid] == false) {
         dynamicarchetype->actionstate.actionactuated.data[entityid] = true;
         if (entitiestodamage.length > 0) {
             for (int i = 0; i < entitiestodamage.length; ++i) {
@@ -1191,6 +1192,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //--------------------------------------------------------------------------------------------------- 
     // $update
     //--------------------------------------------------------------------------------------------------- 
+
     // ai
     //---------------------------------------------------------------------------------------------------
     //// // result = amplitude * sin(period * (x + phase)) + vertical
@@ -1206,15 +1208,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // dynamicarchetype->gamestate.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // dynamicarchetype->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // dynamicarchetype->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
-    vec3s heropos = dynamicarchetype->gamestate.positions.data[EntityHero];
     for (i32 i = 1; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
+        vec3s heropos = dynamicarchetype->gamestate.positions.data[EntityHero];
         vec3s enemypos = dynamicarchetype->gamestate.positions.data[i];
         vec3s tohero = glms_vec3_sub(heropos, enemypos);
         f32 dist = glms_vec3_norm(tohero);
         vec3s dir = glms_vec3_normalize(tohero);
         dynamicarchetype->gamestate.velocities.data[i] = dir;
         if (dist < 2.f) {
-            // dynamicarchetype->actionstate.actionstimulus.data[i] = ActionMain;
+            dynamicarchetype->actionstate.actionstimulus.data[i] = ActionMain;
         } else {
             dynamicarchetype->actionstate.actionstimulus.data[i] = ActionNone;
         }
@@ -1237,19 +1239,19 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // $statmachineinputs
         f32 const speed = glms_vec3_norm(glms_vec3_normalize(dynamicarchetype->gamestate.velocities.data[i]));
         // log("speed[%d] = %f", i, speed);
-        if (speed == 0 && dynamicarchetype->actionstate.actioninflight.data[i] == false) {
+        if (speed == 0 && dynamicarchetype->actionstate.actioninflight.data[i] == ActionNone) {
             dynamicarchetype->actionstate.animstates.data[i] = StateIdle;
             dynamicarchetype->actionstate.actionstates.data[i] = ActionNone;
         }
-        if (speed > 0.f && dynamicarchetype->actionstate.actioninflight.data[i] == false) {
+        if (speed > 0.f && dynamicarchetype->actionstate.actioninflight.data[i] == ActionNone) {
             dynamicarchetype->actionstate.animstates.data[i] = StateRun;
             dynamicarchetype->actionstate.actionstates.data[i] = ActionNone;
         }
-        if (dynamicarchetype->actionstate.actionstimulus.data[i] != ActionNone) {
+        if (dynamicarchetype->actionstate.actionstimulus.data[i] > ActionNone) {
             dynamicarchetype->actionstate.animstates.data[i] = StateAction;
         }
         // $animationstatmachine
-        global Action globalactionstate = ActionNone;
+        global Action globalactionstate[MaxEntityAllocCount] = {ActionNone};
         switch (dynamicarchetype->actionstate.animstates.data[i]) {
             case StateIdle:
                 if (dynamicarchetype->actionstate.animstateinitialized.data[i] != StateIdle) {
@@ -1276,49 +1278,49 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                         case ActionMain:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionMain;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionMain);
-                            globalactionstate = ActionMain;
+                            globalactionstate[i] = ActionMain;
                             // log("[%d]actionstate:actionprimary ", i);
                             break;
                         case ActionSpecial:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionSpecial;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionSpecial);
-                            globalactionstate = ActionSpecial;
+                            globalactionstate[i] = ActionSpecial;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionDefense:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionDefense;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionDefense);
-                            globalactionstate = ActionDefense;
+                            globalactionstate[i] = ActionDefense;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionDash:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionDash;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionDash);
-                            globalactionstate = ActionDash;
+                            globalactionstate[i] = ActionDash;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionPower:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionPower;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionPower);
-                            globalactionstate = ActionPower;
+                            globalactionstate[i] = ActionPower;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionTrait:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionTrait;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionTrait);
-                            globalactionstate = ActionTrait;
+                            globalactionstate[i] = ActionTrait;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionUltimate:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionUltimate;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionUltimate);
-                            globalactionstate = ActionUltimate;
+                            globalactionstate[i] = ActionUltimate;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionInteract:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionInteract;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionInteract);
-                            globalactionstate = ActionInteract;
+                            globalactionstate[i] = ActionInteract;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionNone:
@@ -1330,10 +1332,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                         break;
                     }
                 }
-                dynamicarchetype->actionstate.actioninflight.data[i] = globalactionstate;
-                // dynamicarchetype->actionstate.actioninflight.data[i] = true;
-                // dynamicarchetype->actionstate.actioninflight.data[i] = true;
-                // dynamicarchetype->actionstate.actioninflight.data[i] = dynamicarchetype->actionstate.actionstimulus.data[i];
+                dynamicarchetype->actionstate.actioninflight.data[i] = globalactionstate[i];
                 // log("[%d]state:action        ", i);
             break;
             default:
@@ -1342,7 +1341,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     }
 
-    // $timers
+    // $advancetimers
     //---------------------------------------------------------------------------------------------------
     for (int i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         if (dynamicarchetype->actionstate.actioninflight.data[i] > ActionNone) {
@@ -1353,38 +1352,23 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $damage
     //---------------------------------------------------------------------------------------------------
-    // docs:
-    // ---------------------------------------------------------------------------------------------------
-    // cleave damage
-    // damageApplyCleaved(dynamicarchetype);
-    // ---------------------------------------------------------------------------------------------------
-    // traced damage
-    // damageApplyPierce(dynamicarchetype);
-    // ---------------------------------------------------------------------------------------------------
-    // radial damage
-    // damageApplyRadial(dynamicarchetype);
-    // ---------------------------------------------------------------------------------------------------
-    // projectile damage
-    // damageApplyProjectile(dynamicarchetype);
-    // ---------------------------------------------------------------------------------------------------
-
-    // BUG: switch is bugging the attacks out
-    // need to investigate why action state resets to zero while actionstimulus is constant
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         if (dynamicarchetype->actionstate.actioninflight.data[i] > ActionNone) {
-            // damageApplyCleaved(dynamicarchetype, i);
             damageProcessType(dynamicarchetype, i, dynamicarchetype->actionstate.actioninflight.data[i]);
-            // damageProcessType(dynamicarchetype, i, dynamicarchetype->actionstate.actionstates.data[i]);
-            // damageProcessType(dynamicarchetype, i, dynamicarchetype->actionstate.actionstimulus.data[i]);
         }
     }
+
+    // if (dynamicarchetype->actionstate.actioninflight.data[EntityHero] == ActionMain) {
+    //     printf("hero is action main\n");
+    //     __debugbreak();
+    // }
 
     // $reset
     //---------------------------------------------------------------------------------------------------
     for (int i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         if (dynamicarchetype->actionstate.animationtime.data[i] >= dynamicarchetype->actionstate.animationreset.data[i]) {
             dynamicarchetype->actionstate.animationtime.data[i] = 0.f;
-            dynamicarchetype->actionstate.actioninflight.data[i] = false;
+            dynamicarchetype->actionstate.actioninflight.data[i] = ActionNone;
             dynamicarchetype->actionstate.actiontime.data[i] = 0.f;
             dynamicarchetype->actionstate.actionactuated.data[i] = false;
         }
@@ -1393,14 +1377,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             // dynamicarchetype->actionstate.actionactuated.data[i] = false;
         }
     }
-    log("EntityHero: actionstimulus: %d", dynamicarchetype->actionstate.actionstimulus.data[EntityHero]);
     log("EntityHero: actionstates: %d", dynamicarchetype->actionstate.actionstates.data[EntityHero]);
-    log("EntityHero: actionactuated: %d", dynamicarchetype->actionstate.actionactuated.data[EntityHero]);
+    log("EntityHero: actionstimulus: %d", dynamicarchetype->actionstate.actionstimulus.data[EntityHero]);
     log("EntityHero: actioninflight: %d", dynamicarchetype->actionstate.actioninflight.data[EntityHero]);
-    log("EntityHero: actiontime: %f", dynamicarchetype->actionstate.actiontime.data[EntityHero]);
-    log("EntityHero: actionreset: %f", dynamicarchetype->actionstate.actionreset.data[EntityHero]);
+    log("EntityHero: actionactuated: %d", dynamicarchetype->actionstate.actionactuated.data[EntityHero]);
     log("EntityHero: animationtime: %f", dynamicarchetype->actionstate.animationtime.data[EntityHero]);
     log("EntityHero: animationreset: %f", dynamicarchetype->actionstate.animationreset.data[EntityHero]);
+    log("EntityHero: actiontime: %f", dynamicarchetype->actionstate.actiontime.data[EntityHero]);
+    log("EntityHero: actionreset: %f", dynamicarchetype->actionstate.actionreset.data[EntityHero]);
 
     // $death
     //---------------------------------------------------------------------------------------------------
