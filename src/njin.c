@@ -1113,9 +1113,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //--------------------------------------------------------------------------------------------------- 
     // $input
     //--------------------------------------------------------------------------------------------------- 
+    // // run only on index zero (which is keyboard)
+    // // BUG: idk why this doesnt work the same way on different machines... investigate this!
+    dynamicarchetype->gamestate.velocities.data[EntityHero].x = 0.f;
+    dynamicarchetype->gamestate.velocities.data[EntityHero].z = 0.f;
+    const f32 speed = dynamicarchetype->gamestate.speeds.data[EntityHero];
     // controllerindex[0] is keyboard, 1..4 is controllers
     for (i32 controllerindex = 1; controllerindex < sizeofarray(input->Controllers); ++controllerindex) {
-        const f32 speed = dynamicarchetype->gamestate.speeds.data[EntityHero];
         if (input->Controllers[controllerindex].IsAnalogue && input->Controllers[controllerindex].IsConnected) {
             // attackstimulus[EntityHero] = input->Controllers[controllerindex].RightShoulder.EndedDown;
             vec3s rotated_input = (vec3s){input->Controllers[controllerindex].StickAverage.x, 0.f, input->Controllers[controllerindex].StickAverage.z};
@@ -1126,61 +1130,56 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             // dynamicarchetype->gamestate.velocities.data[EntityHero].z = input->Controllers[controllerindex].StickAverage.z * speed;
             dynamicarchetype->gamestate.velocities.data[EntityHero].x = rotated_input.x * speed * gameclocks.deltatime;
             dynamicarchetype->gamestate.velocities.data[EntityHero].z = rotated_input.z * speed * gameclocks.deltatime;
-        } else {
-            // // run only on index zero (which is keyboard)
-            // // BUG: idk why this doesnt work the same way on different machines... investigate this!
-            dynamicarchetype->gamestate.velocities.data[EntityHero].x = 0.f;
-            dynamicarchetype->gamestate.velocities.data[EntityHero].z = 0.f;
+        }
+    }
+    // this would have to be remapped to WASD if different buttons are to be used on the controller
+    if (input->Controllers[0].Left.EndedDown) {
+        dynamicarchetype->gamestate.velocities.data[EntityHero].x = -speed * gameclocks.deltatime;
+    }
+    if (input->Controllers[0].Right.EndedDown) {
+        dynamicarchetype->gamestate.velocities.data[EntityHero].x = speed * gameclocks.deltatime;
+    }
+    if (input->Controllers[0].Up.EndedDown) {
+        dynamicarchetype->gamestate.velocities.data[EntityHero].z = -speed * gameclocks.deltatime;
+    }
+    if (input->Controllers[0].Down.EndedDown) {
+        dynamicarchetype->gamestate.velocities.data[EntityHero].z = speed * gameclocks.deltatime;
+    }
+    // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
+    // dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = input->Controllers[0].RightShoulder.EndedDown;
 
-            // this would have to be remapped to WASD if different buttons are to be used on the controller
-            if (input->Controllers[0].Left.EndedDown) {
-                dynamicarchetype->gamestate.velocities.data[EntityHero].x = -speed * gameclocks.deltatime;
-            }
-            if (input->Controllers[0].Right.EndedDown) {
-                dynamicarchetype->gamestate.velocities.data[EntityHero].x = speed * gameclocks.deltatime;
-            }
-            if (input->Controllers[0].Up.EndedDown) {
-                dynamicarchetype->gamestate.velocities.data[EntityHero].z = -speed * gameclocks.deltatime;
-            }
-            if (input->Controllers[0].Down.EndedDown) {
-                dynamicarchetype->gamestate.velocities.data[EntityHero].z = speed * gameclocks.deltatime;
-            }
-            // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
-            // dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = input->Controllers[0].RightShoulder.EndedDown;
-        }
-        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionNone;
-        // mouse
-        if (input->MouseButtons[mouse_left].EndedDown) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionMain;
-        }
-        if (input->MouseButtons[mouse_right].EndedDown) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionPower;
-        }
-        // keyboard/controller
-        if (AllInputControllersKeyBoolTest(RightShoulder)) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionUltimate;
-        } 
-        if (AllInputControllersKeyBoolTest(LeftShoulder)) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionTrait;
-        } 
-        if (AllInputControllersKeyBoolTest(A)) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionDash;
-        } 
-        if (AllInputControllersKeyBoolTest(B)) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionDefense;
-        } 
-        if (AllInputControllersKeyBoolTest(X)) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionMain;
-        } 
-        if (AllInputControllersKeyBoolTest(Y)) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionSpecial;
-        } 
-        if (AllInputControllersKeyAnalogueTest(LeftTrigger)) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionInteract;
-        }
-        if (AllInputControllersKeyAnalogueTest(RightTrigger)) {
-            dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionPower;
-        }
+    dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionNone;
+    // mouse
+    if (input->MouseButtons[mouse_left].EndedDown) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionMain;
+    }
+    if (input->MouseButtons[mouse_right].EndedDown) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionPower;
+    }
+    // keyboard/controller
+    if (AllInputControllersKeyBoolTest(RightShoulder)) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionUltimate;
+    } 
+    if (AllInputControllersKeyBoolTest(LeftShoulder)) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionTrait;
+    } 
+    if (AllInputControllersKeyBoolTest(A)) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionDash;
+    } 
+    if (AllInputControllersKeyBoolTest(B)) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionDefense;
+    } 
+    if (AllInputControllersKeyBoolTest(X)) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionMain;
+    } 
+    if (AllInputControllersKeyBoolTest(Y)) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionSpecial;
+    } 
+    if (AllInputControllersKeyAnalogueTest(LeftTrigger)) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionInteract;
+    }
+    if (AllInputControllersKeyAnalogueTest(RightTrigger)) {
+        dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionPower;
     }
     // in case of keyboard input for movement
     if (glms_vec3_norm(dynamicarchetype->gamestate.velocities.data[EntityHero]) > 0.f && 
