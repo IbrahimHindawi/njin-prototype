@@ -925,7 +925,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamageNone);
 
         printTimingStart();
-        f32 xpos[3] = {-2.f, 0.f, 8.f};
+        f32 xpos[3] = {-2.f, 0.f, 4.f};
         i32 const entitiestoalloc = 10;
         f32 z = 2.f;
         for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
@@ -1129,8 +1129,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         } else {
             // // run only on index zero (which is keyboard)
             // // BUG: idk why this doesnt work the same way on different machines... investigate this!
-            // dynamicarchetype->gamestate.velocities.data[EntityHero].x = 0.f;
-            // dynamicarchetype->gamestate.velocities.data[EntityHero].z = 0.f;
+            dynamicarchetype->gamestate.velocities.data[EntityHero].x = 0.f;
+            dynamicarchetype->gamestate.velocities.data[EntityHero].z = 0.f;
 
             // this would have to be remapped to WASD if different buttons are to be used on the controller
             if (input->Controllers[0].Left.EndedDown) {

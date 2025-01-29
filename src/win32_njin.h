@@ -37,6 +37,7 @@ char clearcodebuffer[clearcodebuffersize];
 const char *prologue = "\033[";
 #define prologue_len_constant 2
 
+#ifdef LOG
 void logClear() {
     printf("\r");
     // i32 prologue_len = strlen(prologue);
@@ -64,6 +65,9 @@ void logClear() {
     // printf("\033[u");
     // printf("\033[0J");  // Clear from cursor to end of screen
 }
+#else
+void logClear() {}
+#endif
 
 #ifdef LOGTIMING
 // timing

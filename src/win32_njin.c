@@ -471,20 +471,8 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                     } else if (vkcode == 'S') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Down, is_down);
                         // printf("s\n");
-                    } else if (vkcode == 'E') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Y, is_down);
-                        // printf("s\n");
-                    } else if (vkcode == VK_SHIFT) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->B, is_down);
-                        // printf("s\n");
                     } else if (vkcode == 'A') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Left, is_down);
-                        // printf("a\n");
-                    } else if (vkcode == 'Q') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->LeftShoulder, is_down);
-                        // printf("a\n");
-                    } else if (vkcode == 'R') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->RightShoulder, is_down);
                         // printf("a\n");
                     } else if (vkcode == 'D') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Right, is_down);
@@ -492,6 +480,18 @@ internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardControlle
                     } else if (vkcode == VK_SPACE) {
                         Win32ProcessKeyboardMessage(&KeyboardController->A, is_down);
                         // printf("space\n");
+                    } else if (vkcode == VK_SHIFT) {
+                        Win32ProcessKeyboardMessage(&KeyboardController->B, is_down);
+                        // printf("s\n");
+                    } else if (vkcode == 'Q') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->LeftShoulder, is_down);
+                        // printf("a\n");
+                    } else if (vkcode == 'E') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Y, is_down);
+                        // printf("s\n");
+                    } else if (vkcode == 'R') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->RightShoulder, is_down);
+                        // printf("a\n");
                     } else if (vkcode == VK_UP) {
                         Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
                         // printf("up\n");
