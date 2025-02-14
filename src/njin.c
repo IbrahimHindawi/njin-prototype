@@ -491,7 +491,7 @@ void gridPopulateKeys() {
             if (!cellcontainer) {
                 Map_Array_i32_set(grid, gridkeybuffer, (Array_i32) {0});
                 cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
-                *cellcontainer = Array_i32_create(64);
+                *cellcontainer = Array_i32_reserve(64);
             }
         }
     }

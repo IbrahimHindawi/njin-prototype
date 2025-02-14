@@ -539,7 +539,7 @@ Animator animatorInitialize(Animation *animation) {
     Animator animator = {
         .currentanimationtime = 0.f,
         .currentanimation = animation,
-        .finalbonematrices = Array_mat4s_create(max_bones),
+        .finalbonematrices = Array_mat4s_reserve(max_bones),
     };
     for (i32 i = 0; i < max_bones; i++) {
         animator.finalbonematrices.data[i] = glms_mat4_identity();

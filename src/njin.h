@@ -82,10 +82,10 @@ struct AttribState {
 
 AttribState attribStateAlloc(usize alloccount) {
     return (AttribState) {
-        .health = Array_f32_create(alloccount),
-        .maxhealth = Array_f32_create(alloccount),
-        .damage = Array_f32_create(alloccount),
-        .alive = Array_i8_create(alloccount),
+        .health = Array_f32_reserve(alloccount),
+        .maxhealth = Array_f32_reserve(alloccount),
+        .damage = Array_f32_reserve(alloccount),
+        .alive = Array_i8_reserve(alloccount),
     };
 }
 
@@ -104,14 +104,14 @@ struct GfxState {
 
 GfxState gfxStateAlloc(usize alloccount) {
     GfxState gfxstate = {
-        .models = Array_mat4s_create(alloccount),
-        .positions = Array_vec3s_create(alloccount),
-        .rotations = Array_vec3s_create(alloccount),
-        .scales = Array_vec3s_create(alloccount),
-        .vaos = Array_u32_create(alloccount),
-        .idxcounts = Array_u32_create(alloccount),
-        .shaderPrograms = Array_u32_create(alloccount),
-        .textures = Array_u32_create(alloccount),
+        .models = Array_mat4s_reserve(alloccount),
+        .positions = Array_vec3s_reserve(alloccount),
+        .rotations = Array_vec3s_reserve(alloccount),
+        .scales = Array_vec3s_reserve(alloccount),
+        .vaos = Array_u32_reserve(alloccount),
+        .idxcounts = Array_u32_reserve(alloccount),
+        .shaderPrograms = Array_u32_reserve(alloccount),
+        .textures = Array_u32_reserve(alloccount),
     };
     return gfxstate;
 }
@@ -141,13 +141,13 @@ struct GfxSkinState {
 
 GfxSkinState gfxSkinStateAlloc(usize alloccount) {
     GfxSkinState gfxskinstate = {
-        .modelskins = Array_ModelSkin_create(alloccount),
-        .models = Array_mat4s_create(alloccount),
-        .positions = Array_vec3s_create(alloccount),
-        .rotations = Array_vec3s_create(alloccount),
-        .scales = Array_vec3s_create(alloccount),
-        .shaderPrograms = Array_u32_create(alloccount),
-        .textures = Array_u32_create(alloccount),
+        .modelskins = Array_ModelSkin_reserve(alloccount),
+        .models = Array_mat4s_reserve(alloccount),
+        .positions = Array_vec3s_reserve(alloccount),
+        .rotations = Array_vec3s_reserve(alloccount),
+        .scales = Array_vec3s_reserve(alloccount),
+        .shaderPrograms = Array_u32_reserve(alloccount),
+        .textures = Array_u32_reserve(alloccount),
     };
     return gfxskinstate;
 }
@@ -164,12 +164,12 @@ struct GameState {
 
 GameState gameStateAlloc(usize alloccount) {
     GameState gamestate = {
-        .positions = Array_vec3s_create(alloccount), 
-        .velocities = Array_vec3s_create(alloccount), 
-        .rotations = Array_vec3s_create(alloccount),
-        .scales = Array_vec3s_create(alloccount),
-        .speeds = Array_f32_create(alloccount),
-        .shapes = Array_u32_create(alloccount),
+        .positions = Array_vec3s_reserve(alloccount), 
+        .velocities = Array_vec3s_reserve(alloccount), 
+        .rotations = Array_vec3s_reserve(alloccount),
+        .scales = Array_vec3s_reserve(alloccount),
+        .speeds = Array_f32_reserve(alloccount),
+        .shapes = Array_u32_reserve(alloccount),
     };
     return gamestate;
 }
@@ -260,27 +260,27 @@ struct ActionState {
 
 ActionState actionStateAlloc(usize alloccount) {
     ActionState actionstate = {
-        .actionstimulus = Array_Action_create(alloccount),
-        .actioninflight = Array_Action_create(alloccount),
-        .actionactuated = Array_bool_create(alloccount),
+        .actionstimulus = Array_Action_reserve(alloccount),
+        .actioninflight = Array_Action_reserve(alloccount),
+        .actionactuated = Array_bool_reserve(alloccount),
 
-        .actiontime = Array_f32_create(alloccount),
-        .actionreset = Array_f32_create(alloccount),
+        .actiontime = Array_f32_reserve(alloccount),
+        .actionreset = Array_f32_reserve(alloccount),
 
-        .animationtime = Array_f32_create(alloccount),
-        .animationreset = Array_f32_create(alloccount),
+        .animationtime = Array_f32_reserve(alloccount),
+        .animationreset = Array_f32_reserve(alloccount),
 
-        .canmove = Array_bool_create(alloccount),
+        .canmove = Array_bool_reserve(alloccount),
 
-        .animators = Array_Animator_create(alloccount),
-        .animstateinitialized = Array_State_create(alloccount),
-        .animstates = Array_State_create(alloccount),
-        .actionstates = Array_Action_create(alloccount),
-        .actionstatepayloads = Array_ActionStatePayload_create(alloccount),
+        .animators = Array_Animator_reserve(alloccount),
+        .animstateinitialized = Array_State_reserve(alloccount),
+        .animstates = Array_State_reserve(alloccount),
+        .actionstates = Array_Action_reserve(alloccount),
+        .actionstatepayloads = Array_ActionStatePayload_reserve(alloccount),
     };
     // optimize: make 1d array
     for (i32 i = 0; i < alloccount; ++i) {
-        actionstate.actionstatepayloads.data[i].actionstatefragments = Array_ActionStateFragment_create(ActionCount);
+        actionstate.actionstatepayloads.data[i].actionstatefragments = Array_ActionStateFragment_reserve(ActionCount);
     }
     return actionstate;
 }
@@ -304,11 +304,11 @@ struct DebugState {
 
 DebugState debugStateAlloc(usize alloccount) {
     DebugState debugstate = {
-        .models = Array_mat4s_create(alloccount),
-        .vaos = Array_u32_create(alloccount),
-        .idxcounts = Array_u32_create(alloccount),
-        .shaderPrograms = Array_u32_create(alloccount),
-        .textures = Array_u32_create(alloccount),
+        .models = Array_mat4s_reserve(alloccount),
+        .vaos = Array_u32_reserve(alloccount),
+        .idxcounts = Array_u32_reserve(alloccount),
+        .shaderPrograms = Array_u32_reserve(alloccount),
+        .textures = Array_u32_reserve(alloccount),
     };
     return debugstate;
 }
@@ -328,9 +328,9 @@ struct GuiBarsState {
 
 GuiBarsState guibarsStateAlloc(usize alloccount) {
     GuiBarsState guibarsstate = {
-        .models = Array_mat4s_create(alloccount),
-        .maxmodels = Array_mat4s_create(alloccount),
-        .textures = Array_u32_create(alloccount),
+        .models = Array_mat4s_reserve(alloccount),
+        .maxmodels = Array_mat4s_reserve(alloccount),
+        .textures = Array_u32_reserve(alloccount),
     };
     return guibarsstate;
 }
