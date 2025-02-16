@@ -45,15 +45,21 @@ u32 indices[] = {
         1, 2, 3  // second triangle
 };
 
+// typedef struct GameMemory GameMemory;
+// struct GameMemory {
+//     u64 PermanentStorageSize;
+//     void *PermanentStorage;
+//     u64 TransientStorageSize;
+//     void *TransientStorage;
+//     bool Initialized;
+// };
+
 typedef struct GameMemory GameMemory;
 struct GameMemory {
-    u64 PermanentStorageSize;
-    void *PermanentStorage;
-    u64 TransientStorageSize;
-    void *TransientStorage;
+    Arena PermanentStorage;
+    Arena TransientStorage;
     bool Initialized;
 };
-
 //-------------------------------------------------------------------------
 // entities
 //-------------------------------------------------------------------------
@@ -80,12 +86,12 @@ struct AttribState {
     Array_i8 alive;
 };
 
-AttribState attribStateAlloc(usize alloccount) {
+AttribState attribStateAlloc(Arena *arena, usize alloccount) {
     return (AttribState) {
-        .health = Array_f32_reserve(alloccount),
-        .maxhealth = Array_f32_reserve(alloccount),
-        .damage = Array_f32_reserve(alloccount),
-        .alive = Array_i8_reserve(alloccount),
+        .health = Array_f32_reserve(arena, alloccount),
+        .maxhealth = Array_f32_reserve(arena, alloccount),
+        .damage = Array_f32_reserve(arena, alloccount),
+        .alive = Array_i8_reserve(arena, alloccount),
     };
 }
 
@@ -102,16 +108,16 @@ struct GfxState {
     Array_u32 textures;
 };
 
-GfxState gfxStateAlloc(usize alloccount) {
+GfxState gfxStateAlloc(Arena *arena, usize alloccount) {
     GfxState gfxstate = {
-        .models = Array_mat4s_reserve(alloccount),
-        .positions = Array_vec3s_reserve(alloccount),
-        .rotations = Array_vec3s_reserve(alloccount),
-        .scales = Array_vec3s_reserve(alloccount),
-        .vaos = Array_u32_reserve(alloccount),
-        .idxcounts = Array_u32_reserve(alloccount),
-        .shaderPrograms = Array_u32_reserve(alloccount),
-        .textures = Array_u32_reserve(alloccount),
+        .models = Array_mat4s_reserve(arena, alloccount),
+        .positions = Array_vec3s_reserve(arena, alloccount),
+        .rotations = Array_vec3s_reserve(arena, alloccount),
+        .scales = Array_vec3s_reserve(arena, alloccount),
+        .vaos = Array_u32_reserve(arena, alloccount),
+        .idxcounts = Array_u32_reserve(arena, alloccount),
+        .shaderPrograms = Array_u32_reserve(arena, alloccount),
+        .textures = Array_u32_reserve(arena, alloccount),
     };
     return gfxstate;
 }
@@ -139,15 +145,15 @@ struct GfxSkinState {
     Array_u32 textures;
 };
 
-GfxSkinState gfxSkinStateAlloc(usize alloccount) {
+GfxSkinState gfxSkinStateAlloc(Arena *arena, usize alloccount) {
     GfxSkinState gfxskinstate = {
-        .modelskins = Array_ModelSkin_reserve(alloccount),
-        .models = Array_mat4s_reserve(alloccount),
-        .positions = Array_vec3s_reserve(alloccount),
-        .rotations = Array_vec3s_reserve(alloccount),
-        .scales = Array_vec3s_reserve(alloccount),
-        .shaderPrograms = Array_u32_reserve(alloccount),
-        .textures = Array_u32_reserve(alloccount),
+        .modelskins = Array_ModelSkin_reserve(arena, alloccount),
+        .models = Array_mat4s_reserve(arena, alloccount),
+        .positions = Array_vec3s_reserve(arena, alloccount),
+        .rotations = Array_vec3s_reserve(arena, alloccount),
+        .scales = Array_vec3s_reserve(arena, alloccount),
+        .shaderPrograms = Array_u32_reserve(arena, alloccount),
+        .textures = Array_u32_reserve(arena, alloccount),
     };
     return gfxskinstate;
 }
@@ -162,14 +168,14 @@ struct GameState {
     Array_u32 shapes;
 };
 
-GameState gameStateAlloc(usize alloccount) {
+GameState gameStateAlloc(Arena *arena, usize alloccount) {
     GameState gamestate = {
-        .positions = Array_vec3s_reserve(alloccount), 
-        .velocities = Array_vec3s_reserve(alloccount), 
-        .rotations = Array_vec3s_reserve(alloccount),
-        .scales = Array_vec3s_reserve(alloccount),
-        .speeds = Array_f32_reserve(alloccount),
-        .shapes = Array_u32_reserve(alloccount),
+        .positions = Array_vec3s_reserve(arena, alloccount), 
+        .velocities = Array_vec3s_reserve(arena, alloccount), 
+        .rotations = Array_vec3s_reserve(arena, alloccount),
+        .scales = Array_vec3s_reserve(arena, alloccount),
+        .speeds = Array_f32_reserve(arena, alloccount),
+        .shapes = Array_u32_reserve(arena, alloccount),
     };
     return gamestate;
 }
@@ -258,29 +264,29 @@ struct ActionState {
     Array_ActionStatePayload actionstatepayloads;
 };
 
-ActionState actionStateAlloc(usize alloccount) {
+ActionState actionStateAlloc(Arena *arena, usize alloccount) {
     ActionState actionstate = {
-        .actionstimulus = Array_Action_reserve(alloccount),
-        .actioninflight = Array_Action_reserve(alloccount),
-        .actionactuated = Array_bool_reserve(alloccount),
+        .actionstimulus = Array_Action_reserve(arena, alloccount),
+        .actioninflight = Array_Action_reserve(arena, alloccount),
+        .actionactuated = Array_bool_reserve(arena, alloccount),
 
-        .actiontime = Array_f32_reserve(alloccount),
-        .actionreset = Array_f32_reserve(alloccount),
+        .actiontime = Array_f32_reserve(arena, alloccount),
+        .actionreset = Array_f32_reserve(arena, alloccount),
 
-        .animationtime = Array_f32_reserve(alloccount),
-        .animationreset = Array_f32_reserve(alloccount),
+        .animationtime = Array_f32_reserve(arena, alloccount),
+        .animationreset = Array_f32_reserve(arena, alloccount),
 
-        .canmove = Array_bool_reserve(alloccount),
+        .canmove = Array_bool_reserve(arena, alloccount),
 
-        .animators = Array_Animator_reserve(alloccount),
-        .animstateinitialized = Array_State_reserve(alloccount),
-        .animstates = Array_State_reserve(alloccount),
-        .actionstates = Array_Action_reserve(alloccount),
-        .actionstatepayloads = Array_ActionStatePayload_reserve(alloccount),
+        .animators = Array_Animator_reserve(arena, alloccount),
+        .animstateinitialized = Array_State_reserve(arena, alloccount),
+        .animstates = Array_State_reserve(arena, alloccount),
+        .actionstates = Array_Action_reserve(arena, alloccount),
+        .actionstatepayloads = Array_ActionStatePayload_reserve(arena, alloccount),
     };
     // optimize: make 1d array
     for (i32 i = 0; i < alloccount; ++i) {
-        actionstate.actionstatepayloads.data[i].actionstatefragments = Array_ActionStateFragment_reserve(ActionCount);
+        actionstate.actionstatepayloads.data[i].actionstatefragments = Array_ActionStateFragment_reserve(arena, ActionCount);
     }
     return actionstate;
 }
@@ -302,13 +308,13 @@ struct DebugState {
     Array_u32 textures;
 };
 
-DebugState debugStateAlloc(usize alloccount) {
+DebugState debugStateAlloc(Arena *arena, usize alloccount) {
     DebugState debugstate = {
-        .models = Array_mat4s_reserve(alloccount),
-        .vaos = Array_u32_reserve(alloccount),
-        .idxcounts = Array_u32_reserve(alloccount),
-        .shaderPrograms = Array_u32_reserve(alloccount),
-        .textures = Array_u32_reserve(alloccount),
+        .models = Array_mat4s_reserve(arena, alloccount),
+        .vaos = Array_u32_reserve(arena, alloccount),
+        .idxcounts = Array_u32_reserve(arena, alloccount),
+        .shaderPrograms = Array_u32_reserve(arena, alloccount),
+        .textures = Array_u32_reserve(arena, alloccount),
     };
     return debugstate;
 }
@@ -326,11 +332,11 @@ struct GuiBarsState {
     Array_u32 textures;
 };
 
-GuiBarsState guibarsStateAlloc(usize alloccount) {
+GuiBarsState guibarsStateAlloc(Arena *arena, usize alloccount) {
     GuiBarsState guibarsstate = {
-        .models = Array_mat4s_reserve(alloccount),
-        .maxmodels = Array_mat4s_reserve(alloccount),
-        .textures = Array_u32_reserve(alloccount),
+        .models = Array_mat4s_reserve(arena, alloccount),
+        .maxmodels = Array_mat4s_reserve(arena, alloccount),
+        .textures = Array_u32_reserve(arena, alloccount),
     };
     return guibarsstate;
 }
@@ -344,10 +350,10 @@ struct GroundArchetype {
     EntityData entitydata;
 };
 
-GroundArchetype *groundArchetypeAlloc(usize alloccount) {
+GroundArchetype *groundArchetypeAlloc(Arena *arena, usize alloccount) {
     GroundArchetype *ground_archetype = malloc(sizeof(GroundArchetype));
     ground_archetype->entitydata.maxentitycount = 0;
-    ground_archetype->gfxstate = gfxStateAlloc(alloccount);
+    ground_archetype->gfxstate = gfxStateAlloc(arena, alloccount);
     return ground_archetype;
 }
 
@@ -357,10 +363,10 @@ struct LightArchetype {
     EntityData entitydata;
 };
 
-LightArchetype *lightArchetypeAlloc(usize alloccount) {
+LightArchetype *lightArchetypeAlloc(Arena *arena, usize alloccount) {
     LightArchetype *light_archetype = malloc(sizeof(LightArchetype));
     light_archetype->entitydata.maxentitycount = 0;
-    light_archetype->gfxstate = gfxStateAlloc(alloccount);
+    light_archetype->gfxstate = gfxStateAlloc(arena, alloccount);
     return light_archetype;
 }
 
@@ -373,12 +379,12 @@ struct StaticArchetype {
     EntityData entitydata;
 };
 
-StaticArchetype *staticArchetypeAlloc(usize alloccount) {
+StaticArchetype *staticArchetypeAlloc(Arena *arena, usize alloccount) {
     StaticArchetype *static_archetype = malloc(sizeof(StaticArchetype));
     static_archetype->entitydata.maxentitycount = 0;
-    static_archetype->gamestate = gameStateAlloc(alloccount);
-    static_archetype->gfxstate = gfxStateAlloc(alloccount);
-    static_archetype->dbgstate = debugStateAlloc(alloccount);
+    static_archetype->gamestate = gameStateAlloc(arena, alloccount);
+    static_archetype->gfxstate = gfxStateAlloc(arena, alloccount);
+    static_archetype->dbgstate = debugStateAlloc(arena, alloccount);
     return static_archetype;
 }
 
@@ -394,14 +400,14 @@ struct DynamicArchetype {
     EntityData entitydata;
 };
 
-DynamicArchetype *dynamicArchetypeAlloc(usize alloccount) {
+DynamicArchetype *dynamicArchetypeAlloc(Arena *arena, usize alloccount) {
     DynamicArchetype *dynamic_archetype = malloc(sizeof(DynamicArchetype));
     dynamic_archetype->entitydata.maxentitycount = 0;
-    dynamic_archetype->gamestate = gameStateAlloc(alloccount);
-    dynamic_archetype->gfxskinstate = gfxSkinStateAlloc(alloccount);
-    dynamic_archetype->attribstate = attribStateAlloc(alloccount);
-    dynamic_archetype->dbgstate = debugStateAlloc(alloccount);
-    dynamic_archetype->actionstate = actionStateAlloc(alloccount);
+    dynamic_archetype->gamestate = gameStateAlloc(arena, alloccount);
+    dynamic_archetype->gfxskinstate = gfxSkinStateAlloc(arena, alloccount);
+    dynamic_archetype->attribstate = attribStateAlloc(arena, alloccount);
+    dynamic_archetype->dbgstate = debugStateAlloc(arena, alloccount);
+    dynamic_archetype->actionstate = actionStateAlloc(arena, alloccount);
     return dynamic_archetype;
 }
 
@@ -411,10 +417,10 @@ struct GuiBarsArchetype {
     EntityData entitydata;
 };
 
-GuiBarsArchetype *guibarsArchetypeAlloc(usize alloccount) {
+GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize alloccount) {
     GuiBarsArchetype *guibarsarchetype = malloc(sizeof(GuiBarsArchetype));
     guibarsarchetype->entitydata.maxentitycount = 0;
-    guibarsarchetype->guibarsstate = guibarsStateAlloc(alloccount);
+    guibarsarchetype->guibarsstate = guibarsStateAlloc(arena, alloccount);
     return guibarsarchetype;
 }
 

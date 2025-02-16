@@ -699,10 +699,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             GameInput *new_input = &gameinput[0];
             GameInput *old_input = &gameinput[1];
             GameMemory game_memory = {0};
-            game_memory.PermanentStorageSize = Megabytes(64);
-            game_memory.PermanentStorage = VirtualAlloc(0, game_memory.PermanentStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
-            game_memory.TransientStorageSize = Gigabytes(4);
-            game_memory.TransientStorage = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
+            // game_memory.PermanentStorageSize = Megabytes(64);
+            // game_memory.PermanentStorage = VirtualAlloc(0, game_memory.PermanentStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
+            // game_memory.TransientStorageSize = Gigabytes(4);
+            // game_memory.TransientStorage = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
+            arenaInit(&game_memory.PermanentStorage);
+            arenaInit(&game_memory.TransientStorage);
 
             // gameclocks.deltatime = gameclocks.fixedtimestep;
             // printf("njin::timing::fixedfps = %f\n", gameclocks.framespersecond);
@@ -732,7 +734,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
             i64 LastCycleCount = __rdtsc();
             time_previous_frame = GetTickCount64();
-            if (game_memory.PermanentStorage && game_memory.TransientStorage) {
+            // if (game_memory.PermanentStorage && game_memory.TransientStorage) {
+            if (game_memory.TransientStorage.base && game_memory.PermanentStorage.base) {
                 while (running) {
                     //game input
                     // keyboard

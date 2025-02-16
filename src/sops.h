@@ -66,20 +66,20 @@ struct Mesh {
     u32 ebo;
 };
 void meshSetupRender(Mesh *mesh);
-void meshProcess(Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
+void meshProcess(Arena *arena, Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
 typedef struct Model Model;
 struct Model {
     Array_Mesh meshes;
     char *directory;
 };
-void modelLoad(Model *model, char *path);
-void modelProcessNode(Model *model, struct aiNode *node, const struct aiScene *scene);
+void modelLoad(Arena *arena, Model *model, char *path);
+void modelProcessNode(Arena *arena, Model *model, struct aiNode *node, const struct aiScene *scene);
 
 //---------------------------------------------------------------------------------------------------
 // assimp skin model
 //---------------------------------------------------------------------------------------------------
-#define max_bones 200
+#define max_bones 100
 #define max_bone_influence 4
 typedef struct VertexSkin VertexSkin;
 struct VertexSkin {
@@ -108,16 +108,16 @@ struct MeshSkin {
     u32 ebo;
 };
 void meshSkinSetupRender(MeshSkin *mesh);
-void meshSkinExtractIdAndWeight(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
-void meshSkinProcess(MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
+void meshSkinExtractIdAndWeight(Arena *arena, MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
+void meshSkinProcess(Arena *arena, MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
 typedef struct ModelSkin ModelSkin;
 struct ModelSkin {
     Array_MeshSkin meshes;
     char *directory;
 };
-void modelSkinLoad(ModelSkin *model, char *path);
-void modelSkinProcessNode(ModelSkin *model, struct aiNode *node, const struct aiScene *scene);
+void modelSkinLoad(Arena *arena, ModelSkin *model, char *path);
+void modelSkinProcessNode(Arena *arena, ModelSkin *model, struct aiNode *node, const struct aiScene *scene);
 
 //---------------------------------------------------------------------------------------------------
 // bone
@@ -152,7 +152,7 @@ struct Bone {
     char const *name;
     i32 id;
 };
-Bone boneInitialize(const char *name, i32 id, const struct aiNodeAnim *channel);
+Bone boneInitialize(Arena *arena, const char *name, i32 id, const struct aiNodeAnim *channel);
 void boneUpdate(Bone *bone, f32 animationtime);
 i32 boneGetPositionIndex(Bone *bone, f32 animationtime);
 i32 boneGetRotationIndex(Bone *bone, f32 animationtime);
@@ -173,10 +173,10 @@ struct Animation {
     f32 duration;
     i32 tickspersecond;
 };
-Animation animationInitialize(ModelSkin *model, char const *animationpath);
+Animation animationInitialize(Arena *arena, ModelSkin *model, char const *animationpath);
 Bone *animationFindBone(Animation *animation, char const *name);
-void animationReadMissingBones(Animation *animation, struct aiAnimation aianim, ModelSkin *model);
-void animationReadHierarchyData(Animation *animation, AssimpNodeData *dest, const struct aiNode *src);
+void animationReadMissingBones(Arena *arena, Animation *animation, struct aiAnimation aianim, ModelSkin *model);
+void animationReadHierarchyData(Arena *arena, Animation *animation, AssimpNodeData *dest, const struct aiNode *src);
 
 typedef struct Animator Animator;
 struct Animator {
@@ -185,10 +185,10 @@ struct Animator {
     f32 currentanimationtime;
     f32 deltatime;
 };
-Animator animatorInitialize(Animation *animation);
-void animatorUpdateAnimation(Animator *animator, f32 deltatime);
+Animator animatorInitialize(Arena *arena, Animation *animation);
+void animatorUpdateAnimation(Arena *arena, Animator *animator, f32 deltatime);
 void animatorPlayAnimation(Animator *animator, Animation *animation);
-void animatorCalculateBoneTransform(Animator *animator, const AssimpNodeData *node, mat4s parenttransform);
+void animatorCalculateBoneTransform(Arena *arena, Animator *animator, const AssimpNodeData *node, mat4s parenttransform);
 
 //---------------------------------------------------------------------------------------------------
 // resource ids

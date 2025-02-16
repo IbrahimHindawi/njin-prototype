@@ -5,7 +5,7 @@
 // compilation vars
 #define FPS 60
 // #define VSYNC
-#define LOG
+// #define LOG
 // #define LOGTIMING
 // #define COOK
 #define DEBUGRENDER

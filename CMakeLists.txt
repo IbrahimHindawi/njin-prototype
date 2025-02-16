@@ -21,7 +21,8 @@ set(ASSIMP_BUILD_FBX_IMPORTER ON)
 add_subdirectory(extern)
 
 include_directories(src)
-include_directories(extern/haikal/src/meta/gen)
+# include_directories(extern/haikal/src/meta/gen)
+include_directories(extern/haikal/src/meta_arena/gen)
 include_directories(extern/bstring/bstring)
 
 # target_include_directories(${PROJECT_NAME} PRIVATE extern/cglm/include)

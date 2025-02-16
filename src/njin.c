@@ -452,8 +452,8 @@ union GridEncoding {
 };
 
 #define gridcellsize 10.f
-void gridUpdateEntities(DynamicArchetype *dynamicarchetype, f32 cellsize) {
-    grid = Map_Array_i32_create();
+void gridUpdateEntities(Arena *arena, DynamicArchetype *dynamicarchetype, f32 cellsize) {
+    grid = Map_Array_i32_create(arena);
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; i++) {
         vec3s pos = dynamicarchetype->gamestate.positions.data[i];
         // printf("cell[%d] = {%f, %f}\n", i, pos.x, pos.z);
@@ -464,22 +464,24 @@ void gridUpdateEntities(DynamicArchetype *dynamicarchetype, f32 cellsize) {
         /*log("%d", (char)gridkeybuffer[0]);*/
         /*log("%d", (char)gridkeybuffer[1]);*/
         /*log("%d", (char)gridkeybuffer[2]);*/
-        Array_i32 *cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
+        Array_i32 *cellcontainer = Map_Array_i32_get(arena, grid, gridkeybuffer);
         if (!cellcontainer) {
-            Map_Array_i32_set(grid, gridkeybuffer, (Array_i32) {0});
+            Map_Array_i32_set(arena, grid, gridkeybuffer, (Array_i32) {0});
             // this should be guranteed to exist
-            cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
+            cellcontainer = Map_Array_i32_get(arena, grid, gridkeybuffer);
             // printf("cellcontainer = %p\n", cellcontainer);
         }
-        Array_i32_append(cellcontainer, i);
+        // if the thing is the last element you can expand it
+        // arenaSetPos();
+        Array_i32_append(arena, cellcontainer, i);
         gridkeybuffer[0] = 0;
         gridkeybuffer[1] = 0;
         gridkeybuffer[2] = 0;
     }
 }
 
-void gridPopulateKeys() {
-    grid = Map_Array_i32_create();
+void gridPopulateKeys(Arena *arena) {
+    grid = Map_Array_i32_create(arena);
     i32 const numberofcells = 32;
     i32 const halfcount = numberofcells / 2;
     i32 const cellscale = 10;
@@ -487,24 +489,24 @@ void gridPopulateKeys() {
         for (i32 j = -halfcount; j < halfcount; j++) {
             ivec3s cell = { i * cellscale, 0, j * cellscale};
             // sprintf(gridkeybuffer, "{%d, %d, %d}", cell.x, cell.y, cell.z);
-            Array_i32 *cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
+            Array_i32 *cellcontainer = Map_Array_i32_get(arena, grid, gridkeybuffer);
             if (!cellcontainer) {
-                Map_Array_i32_set(grid, gridkeybuffer, (Array_i32) {0});
-                cellcontainer = Map_Array_i32_get(grid, gridkeybuffer);
-                *cellcontainer = Array_i32_reserve(64);
+                Map_Array_i32_set(arena, grid, gridkeybuffer, (Array_i32) {0});
+                cellcontainer = Map_Array_i32_get(arena, grid, gridkeybuffer);
+                *cellcontainer = Array_i32_reserve(arena, 64);
             }
         }
     }
 }
 
-void gridUpdateEntitiesDestroy() {
+void gridUpdateEntitiesDestroy(Arena *arena) {
     // seems like the iterator doesnt mutate the original data
     // which forces us to nuke the hashmap. custom allocator would be great!
-    MapIterator_Array_i32 iter = MapIterator_Array_i32_create(grid);
-    while (MapIterator_Array_i32_next(&iter)) {
-        Array_i32_destroy(&iter.val);
+    MapIterator_Array_i32 iter = MapIterator_Array_i32_create(arena, grid);
+    while (MapIterator_Array_i32_next(arena, &iter)) {
+        Array_i32_destroy(arena, &iter.val);
     }
-    Map_Array_i32_destroy(grid);
+    Map_Array_i32_destroy(arena, grid);
 }
 
 // is a facing b?
@@ -613,7 +615,7 @@ void damageApply(AttribState *attribstate, i32 instigatorid, i32 receiverid) {
     attribstate->health.data[receiverid] = glm_clamp(attribstate->health.data[receiverid], 0.f, attribstate->maxhealth.data[receiverid]);
 }
 
-void damageApplyPierce(DynamicArchetype *dynamicarchetype) {
+void damageApplyPierce(Arena *arena, DynamicArchetype *dynamicarchetype) {
     // printf("execute: damageApplyPierce\n");
     for (int i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         for (int j = 0; j < dynamicarchetype->entitydata.maxentitycount; ++j) {
@@ -638,12 +640,14 @@ void damageApplyPierce(DynamicArchetype *dynamicarchetype) {
     }
 }
 
-void damageApplyCleaved(DynamicArchetype *dynamicarchetype, i32 entityid) {
+void damageApplyCleaved(Arena *arena, DynamicArchetype *dynamicarchetype, i32 entityid) {
     // printf("execute: damageApplyCleaved\n");
     // log("entityheropos = {%f, %f, %f}", dynamicarchetype->gamestate.positions.data[entityid].x, dynamicarchetype->gamestate.positions.data[entityid].y, dynamicarchetype->gamestate.positions.data[entityid].z); 
     // log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
     // log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
     // log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
+    // NOTE: Arena sub_arena = arenaFrame(&current_arena)
+    void *pos = arenaGetPos(arena);
     visibilitytriangle4 = buildVisibilityTriangle4FromTriangle3(visibilitytriangle3); // object space
     tmodel = glms_mat4_identity();
     tmodel = glms_translate(tmodel, dynamicarchetype->gamestate.positions.data[entityid]);
@@ -658,7 +662,7 @@ void damageApplyCleaved(DynamicArchetype *dynamicarchetype, i32 entityid) {
     for (int i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         if (i != entityid) {
             if (isInsideTriangle(&dynamicarchetype->gamestate, entityid, i, visibilitytriangle4)) {
-                Array_i32_append(&entitiestodamage, i);
+                Array_i32_append(arena, &entitiestodamage, i);
             }
         }
     }
@@ -672,16 +676,18 @@ void damageApplyCleaved(DynamicArchetype *dynamicarchetype, i32 entityid) {
             }
         }
     }
-    Array_i32_destroy(&entitiestodamage);
+    Array_i32_destroy(arena, &entitiestodamage);
+    arenaSetPos(arena, pos);
 }
 
-void damageApplyRadial(DynamicArchetype *dynamicarchetype, i32 entityid) {
+void damageApplyRadial(Arena *arena, DynamicArchetype *dynamicarchetype, i32 entityid) {
+    void *pos = arenaGetPos(arena);
     // printf("execute: damageApplyRadial\n");
     Array_i32 entitiestodamage = {0};
     for (int i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         if (i != entityid) {
             if (isInsideRadius(&dynamicarchetype->gamestate, entityid, i, 3.f)) {
-                Array_i32_append(&entitiestodamage, i);
+                Array_i32_append(arena, &entitiestodamage, i);
             }
         }
     }
@@ -696,21 +702,22 @@ void damageApplyRadial(DynamicArchetype *dynamicarchetype, i32 entityid) {
             }
         }
     }
-    Array_i32_destroy(&entitiestodamage);
+    Array_i32_destroy(arena, &entitiestodamage);
+    arenaSetPos(arena, pos);
 }
 
 // action could come from stimulus or from `action` variable
 // action here gets reset to zero
-void damageProcessType(DynamicArchetype *dynamicarchetype, i32 entityid, Action action) {
+void damageProcessType(Arena *arena, DynamicArchetype *dynamicarchetype, i32 entityid, Action action) {
     switch (dynamicarchetype->actionstate.actionstatepayloads.data[entityid].actionstatefragments.data[action].damagetype) {
         case DamagePierce:
-            damageApplyPierce(dynamicarchetype);
+            damageApplyPierce(arena, dynamicarchetype);
         break;
         case DamageCleave:
-            damageApplyCleaved(dynamicarchetype, entityid);
+            damageApplyCleaved(arena, dynamicarchetype, entityid);
         break;
         case DamageRadial:
-            damageApplyRadial(dynamicarchetype, entityid);
+            damageApplyRadial(arena, dynamicarchetype, entityid);
         break;
         case DamageCount:
             // ...
@@ -741,10 +748,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // printTimingEnd("squab.fbx");
 
         printTimingStart();
-        importedmodelskin = malloc(sizeof(ModelSkin));
+        // importedmodelskin = malloc(sizeof(ModelSkin));
+        importedmodelskin = arenaPushStruct(&memory->PermanentStorage, ModelSkin);
         *importedmodelskin = (ModelSkin) {0};
         // modelSkinLoad(importedmodelskin, "resources/arm.fbx");
-        modelSkinLoad(importedmodelskin, "resources/G.fbx");
+        modelSkinLoad(&memory->PermanentStorage, importedmodelskin, "resources/G.fbx");
         printTimingEnd("G.fbx");
         // modelSkinLoad(importedmodelskin, "resources/G_idle.fbx");
         // modelSkinLoad(importedmodelskin, "resources/G_combined.fbx");
@@ -763,12 +771,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             meshSkinSetupRender(&importedmodelskin->meshes.data[i]);
         }
 
-        AnimationDataArray[resource_anim_idle] = animationInitialize(importedmodelskin, "resources/G_idle.fbx");
-        AnimationDataArray[resource_anim_punch] = animationInitialize(importedmodelskin, "resources/G_punch.fbx");
-        AnimationDataArray[resource_anim_run] = animationInitialize(importedmodelskin, "resources/G_run.fbx");
-        AnimationDataArray[resource_anim_shout] = animationInitialize(importedmodelskin, "resources/G_shout.fbx");
-        AnimationDataArray[resource_anim_magic] = animationInitialize(importedmodelskin, "resources/G_magic.fbx");
-        AnimationDataArray[resource_anim_dash] = animationInitialize(importedmodelskin, "resources/G_dash.fbx");
+        AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->PermanentStorage, importedmodelskin, "resources/G_idle.fbx");
+        AnimationDataArray[resource_anim_punch] = animationInitialize(&memory->PermanentStorage, importedmodelskin, "resources/G_punch.fbx");
+        AnimationDataArray[resource_anim_run] = animationInitialize(&memory->PermanentStorage, importedmodelskin, "resources/G_run.fbx");
+        AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->PermanentStorage, importedmodelskin, "resources/G_shout.fbx");
+        AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->PermanentStorage, importedmodelskin, "resources/G_magic.fbx");
+        AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->PermanentStorage, importedmodelskin, "resources/G_dash.fbx");
 
         printTimingEnd("animations");
 
@@ -869,11 +877,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // alloc
         // gameStateAlloc(gamestate);
         // gfxStateAlloc(gfxstate);
-        staticarchetype = staticArchetypeAlloc(MaxEntityAllocCount + MaxEntityAllocCount);
-        dynamicarchetype = dynamicArchetypeAlloc(MaxEntityAllocCount);
-        ground_archetype = groundArchetypeAlloc(MaxEntityAllocCount + MaxEntityAllocCount);
-        lightarchetype = lightArchetypeAlloc(MaxEntityAllocCount);
-        guibarsarchetype = guibarsArchetypeAlloc(MaxEntityAllocCount);
+        staticarchetype = staticArchetypeAlloc(&memory->PermanentStorage, MaxEntityAllocCount + MaxEntityAllocCount);
+        dynamicarchetype = dynamicArchetypeAlloc(&memory->PermanentStorage, MaxEntityAllocCount);
+        ground_archetype = groundArchetypeAlloc(&memory->PermanentStorage, MaxEntityAllocCount + MaxEntityAllocCount);
+        lightarchetype = lightArchetypeAlloc(&memory->PermanentStorage, MaxEntityAllocCount);
+        guibarsarchetype = guibarsArchetypeAlloc(&memory->PermanentStorage, MaxEntityAllocCount);
 
         // skin geometry accessor allocation
         finalbonesmatricesaccessor = bfromcstralloc(128, "");
@@ -914,7 +922,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.canmove.data[EntityHero] = false;
             dynamicarchetype->actionstate.animstateinitialized.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animstates.data[EntityHero] = StateIdle;
-            dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(&AnimationDataArray[resource_anim_idle]);
+            dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(&memory->PermanentStorage, &AnimationDataArray[resource_anim_idle]);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_magic], false, DamageCleave);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
@@ -955,7 +963,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 dynamicarchetype->actionstate.canmove.data[EntityIndex] = false;
                 dynamicarchetype->actionstate.animstateinitialized.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animstates.data[EntityIndex] = StateIdle;
-                dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(&AnimationDataArray[resource_anim_idle]);
+                dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(&memory->PermanentStorage, &AnimationDataArray[resource_anim_idle]);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
@@ -1353,7 +1361,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //---------------------------------------------------------------------------------------------------
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         if (dynamicarchetype->actionstate.actioninflight.data[i] > ActionNone) {
-            damageProcessType(dynamicarchetype, i, dynamicarchetype->actionstate.actioninflight.data[i]);
+            damageProcessType(&memory->PermanentStorage, dynamicarchetype, i, dynamicarchetype->actionstate.actioninflight.data[i]);
         }
     }
 
@@ -1621,7 +1629,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     }
     logTimingStart();
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
-        animatorUpdateAnimation(&dynamicarchetype->actionstate.animators.data[i], gameclocks.deltatime);
+        animatorUpdateAnimation(&memory->PermanentStorage, &dynamicarchetype->actionstate.animators.data[i], gameclocks.deltatime);
     }
     logTimingEnd("animatorUpdateAnimation");
 
