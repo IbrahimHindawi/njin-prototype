@@ -187,4 +187,3 @@ void textureCreate(u32 *textureid, char *texturepath) {
     stbi_image_free(data);
     return;
 }
-

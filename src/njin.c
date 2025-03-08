@@ -1718,9 +1718,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUseProgram(staticarchetype->gfxstate.shaderPrograms.data[i]);
         glUniform3f(glGetUniformLocation(staticarchetype->gfxstate.shaderPrograms.data[i], "material.ambient"), 0.7f, 0.9f, 1.0f);
         glUniform3f(glGetUniformLocation(staticarchetype->gfxstate.shaderPrograms.data[i], "material.diffuse"), 1.0f, 1.0f, 1.0f);
-        glUniform3f(glGetUniformLocation(staticarchetype->gfxstate.shaderPrograms.data[i], "material.specular"), 0.0f, 0.0f, 0.0f);
+        glUniform3f(glGetUniformLocation(staticarchetype->gfxstate.shaderPrograms.data[i], "material.specular"), 1.0f, 1.0f, 1.0f);
         glUniform1f(glGetUniformLocation(staticarchetype->gfxstate.shaderPrograms.data[i], "material.shininess"), 32.0f);
-        glUniform3f(glGetUniformLocation(staticarchetype->gfxstate.shaderPrograms.data[i], "ViewPos"), view.m03, view.m13, view.m23);
         glUniformMatrix4fv(glGetUniformLocation(staticarchetype->gfxstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &staticarchetype->gfxstate.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(staticarchetype->gfxstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(staticarchetype->gfxstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
@@ -1738,7 +1737,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.diffuse"), 1.0f, 1.0f, 1.0f);
         glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.specular"), 1.0f, 1.0f, 1.0f);
         glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "material.shininess"), 32.0f);
-        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "ViewPos"), view.m03, view.m13, view.m23);
+        glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "viewpos"), view.m03, view.m13, view.m23);
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(ShaderDataArray[resource_shader_skin], "proj"), 1, GL_FALSE, &proj.m00);
 
@@ -1776,7 +1775,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUniform3f(glGetUniformLocation(ground_archetype->gfxstate.shaderPrograms.data[i], "material.diffuse"), 1.0f, 1.0f, 1.0f);
         glUniform3f(glGetUniformLocation(ground_archetype->gfxstate.shaderPrograms.data[i], "material.specular"), 1.0f, 1.0f, 1.0f);
         glUniform1f(glGetUniformLocation(ground_archetype->gfxstate.shaderPrograms.data[i], "material.shininess"), 32.0f);
-        glUniform3f(glGetUniformLocation(ground_archetype->gfxstate.shaderPrograms.data[i], "ViewPos"), view.m03, view.m13, view.m23);
+        glUniform3f(glGetUniformLocation(ground_archetype->gfxstate.shaderPrograms.data[i], "viewpos"), view.m03, view.m13, view.m23);
         glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfxstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &ground_archetype->gfxstate.models.data[i].m00);
         glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfxstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(glGetUniformLocation(ground_archetype->gfxstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
