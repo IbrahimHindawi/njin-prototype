@@ -1,4 +1,5 @@
 #include "shops.h"
+#include "Map_u32.h"
 #include "win32_njin.h"
 #include "stb_image.h"
 #include <stdio.h>
@@ -170,6 +171,15 @@ void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) 
     free(texture->data);
     texture->data = NULL;
     bdestroy(texturepathmut);
+}
+
+u32 shaderUniformGet(Arena *arena, Shader *shader, char *uniform_name) {
+    u32 *uniform_id = Map_u32_get(arena, &shader->uniforms, uniform_name);
+    if (!uniform_id) {
+        Map_u32_set(arena, &shader->uniforms, uniform_name, glGetUniformLocation(shader->id, uniform_name));
+        uniform_id = Map_u32_get(arena, &shader->uniforms, uniform_name);
+    }
+    return *uniform_id;
 }
 
 void textureCreate(u32 *textureid, char *texturepath) {

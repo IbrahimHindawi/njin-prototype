@@ -19,6 +19,7 @@
 // haikal@Array:i32:p
 // haikal@Array:i8:p
 // haikal@Array:bool:p
+// haikal@Map:u32:p
 //---------------------------------------------------------------------------------------------------
 // enums
 //---------------------------------------------------------------------------------------------------
@@ -45,6 +46,7 @@
 // haikal@Array:MeshSkin:s
 // haikal@Array:ModelSkin:s
 // haikal@Array:Animator:s
+// haikal@Array:Shader:s
 // haikal@Array:ActionStatePayload:s
 // haikal@Array:ActionStateFragment:s
 // haikal@Map:BoneInfo:s
@@ -62,9 +64,6 @@
 #include "njin.h"
 
 #include <sops.h>
-
-#include <Array.c>
-#include <Map.c>
 
 #include "njin.c"
 
@@ -699,12 +698,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             GameInput *new_input = &gameinput[0];
             GameInput *old_input = &gameinput[1];
             GameMemory game_memory = {0};
-            // game_memory.PermanentStorageSize = Megabytes(64);
-            // game_memory.PermanentStorage = VirtualAlloc(0, game_memory.PermanentStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
+            // game_memory.permanent = Megabytes(64);
+            // game_memory.permanent = VirtualAlloc(0, game_memory.permanent, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
             // game_memory.TransientStorageSize = Gigabytes(4);
-            // game_memory.TransientStorage = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
-            arenaInit(&game_memory.PermanentStorage);
-            arenaInit(&game_memory.TransientStorage);
+            // game_memory.transient = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
+            arenaInit(&game_memory.permanent);
+            arenaInit(&game_memory.transient);
 
             // gameclocks.deltatime = gameclocks.fixedtimestep;
             // printf("njin::timing::fixedfps = %f\n", gameclocks.framespersecond);
@@ -734,8 +733,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
             i64 LastCycleCount = __rdtsc();
             time_previous_frame = GetTickCount64();
-            // if (game_memory.PermanentStorage && game_memory.TransientStorage) {
-            if (game_memory.TransientStorage.base && game_memory.PermanentStorage.base) {
+            // if (game_memory.permanent && game_memory.transient) {
+            if (game_memory.transient.base && game_memory.permanent.base) {
                 while (running) {
                     //game input
                     // keyboard
@@ -946,3 +945,5 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
     }
 	return message.wParam;
 }
+#include <Array.c>
+#include <Map.c>

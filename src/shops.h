@@ -1,5 +1,6 @@
 #pragma once
 #include <core.h>
+#include <Map.h>
 // #include <glad/gl.h>
 #include <glad/glad.h>
 
@@ -31,11 +32,19 @@ enum ShaderName {
     resource_shader_skin,
     resource_shader_count 
 };
-u32 ShaderDataArray[resource_shader_count];
+typedef struct Shader Shader;
+struct Shader {
+    Map_u32 uniforms;
+    const char *name;
+    u32 id;
+};
+Shader ShaderDataArray[resource_shader_count];
 
 void shaderCompileCheck(u32 shader);
 void shaderLinkCheck(u32 shader);
 u32 shaderCompile(const char* shader_source, GLenum shader_type);
 u32 shaderLink(u32 vertex_shader, u32 fragment_shader);
 void shaderCreate(u32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
+u32 shaderUniformGet(Arena *arena, Shader *shader, char *uniform_name);
+
 void textureCreate(u32 *texture, char *texture_path);

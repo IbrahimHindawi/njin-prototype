@@ -56,9 +56,9 @@ u32 indices[] = {
 
 typedef struct GameMemory GameMemory;
 struct GameMemory {
-    Arena PermanentStorage;
-    Arena TransientStorage;
-    bool Initialized;
+    Arena permanent;
+    Arena transient;
+    bool initialized;
 };
 //-------------------------------------------------------------------------
 // entities
@@ -104,7 +104,7 @@ struct GfxState {
     // Array_vec3s colors;
     Array_u32 vaos;
     Array_u32 idxcounts;
-    Array_u32 shaderPrograms;
+    Array_Shader shaderPrograms;
     Array_u32 textures;
 };
 
@@ -116,7 +116,7 @@ GfxState gfxStateAlloc(Arena *arena, usize alloccount) {
         .scales = Array_vec3s_reserve(arena, alloccount),
         .vaos = Array_u32_reserve(arena, alloccount),
         .idxcounts = Array_u32_reserve(arena, alloccount),
-        .shaderPrograms = Array_u32_reserve(arena, alloccount),
+        .shaderPrograms = Array_Shader_reserve(arena, alloccount),
         .textures = Array_u32_reserve(arena, alloccount),
     };
     return gfxstate;
@@ -141,7 +141,7 @@ struct GfxSkinState {
     Array_vec3s positions;
     Array_vec3s rotations;
     Array_vec3s scales;
-    Array_u32 shaderPrograms;
+    Array_Shader shaderPrograms;
     Array_u32 textures;
 };
 
@@ -152,7 +152,7 @@ GfxSkinState gfxSkinStateAlloc(Arena *arena, usize alloccount) {
         .positions = Array_vec3s_reserve(arena, alloccount),
         .rotations = Array_vec3s_reserve(arena, alloccount),
         .scales = Array_vec3s_reserve(arena, alloccount),
-        .shaderPrograms = Array_u32_reserve(arena, alloccount),
+        .shaderPrograms = Array_Shader_reserve(arena, alloccount),
         .textures = Array_u32_reserve(arena, alloccount),
     };
     return gfxskinstate;
@@ -304,7 +304,7 @@ struct DebugState {
     Array_mat4s models;
     Array_u32 vaos;
     Array_u32 idxcounts;
-    Array_u32 shaderPrograms;
+    Array_Shader shaderPrograms;
     Array_u32 textures;
 };
 
@@ -313,7 +313,7 @@ DebugState debugStateAlloc(Arena *arena, usize alloccount) {
         .models = Array_mat4s_reserve(arena, alloccount),
         .vaos = Array_u32_reserve(arena, alloccount),
         .idxcounts = Array_u32_reserve(arena, alloccount),
-        .shaderPrograms = Array_u32_reserve(arena, alloccount),
+        .shaderPrograms = Array_Shader_reserve(arena, alloccount),
         .textures = Array_u32_reserve(arena, alloccount),
     };
     return debugstate;
