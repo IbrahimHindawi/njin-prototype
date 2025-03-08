@@ -321,8 +321,8 @@ DebugState debugStateAlloc(Arena *arena, usize alloccount) {
 
 typedef struct GuiBarsState GuiBarsState;
 struct GuiBarsState {
+    // Array_mat4s models;
     Array_mat4s models;
-    Array_mat4s maxmodels;
     // we don't need different vaos
     // Array_u32 vaos; 
     // we don't need different index counts
@@ -334,8 +334,8 @@ struct GuiBarsState {
 
 GuiBarsState guibarsStateAlloc(Arena *arena, usize alloccount) {
     GuiBarsState guibarsstate = {
+        // .models = Array_mat4s_reserve(arena, alloccount),
         .models = Array_mat4s_reserve(arena, alloccount),
-        .maxmodels = Array_mat4s_reserve(arena, alloccount),
         .textures = Array_u32_reserve(arena, alloccount),
     };
     return guibarsstate;
