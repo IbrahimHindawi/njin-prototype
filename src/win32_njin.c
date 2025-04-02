@@ -417,7 +417,7 @@ internal f32 Win32ProcessXInputStickValue(SHORT value) {
 
 internal vec2s Win32ProcessXInputStickValueVector(SHORT x, SHORT y) {
     vec2s input = {x, y};
-    vec2s result = {0.f};
+    vec2s result = {};
     f32 magnitude = glms_vec2_norm(input);
     f32 nx = x / magnitude;
     f32 ny = y / magnitude;
@@ -773,13 +773,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
                             new_controller->IsConnected = true;
                             new_controller->IsAnalogue = true;
-                            // rework this code for proper deadzone without axial lock
-                            // rather, enforce radial deadzone, !Win32ProcessXInputStickValue()!
-                            // vec2s input_vector = Win32ProcessXInputStickValueVector(pad->sThumbLX, pad->sThumbLY);
-                            // new_controller->StickAverage.x = input_vector.x;
-                            // new_controller->StickAverage.y = input_vector.y;
-                            new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
-                            new_controller->StickAverage.z = Win32ProcessXInputStickValue(pad->sThumbLY);
+                            vec2s input_vector = Win32ProcessXInputStickValueVector(pad->sThumbLX, pad->sThumbLY);
+                            // log("input_vector: {%f, %f}                           ", input_vector.x, input_vector.y);
+                            new_controller->StickAverage.x = input_vector.x;
+                            new_controller->StickAverage.z = input_vector.y;
+                            // new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
+                            // new_controller->StickAverage.z = Win32ProcessXInputStickValue(pad->sThumbLY);
                             old_controller->LeftTrigger = pad->bLeftTrigger;
                             old_controller->RightTrigger = pad->bRightTrigger;
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);

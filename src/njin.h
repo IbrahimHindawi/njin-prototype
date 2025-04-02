@@ -143,6 +143,7 @@ struct GfxSkinState {
     Array_vec3s scales;
     Array_Shader shaderPrograms;
     Array_u32 textures;
+    Array_u32 skinnedmeshid;
 };
 
 GfxSkinState gfxSkinStateAlloc(Arena *arena, usize alloccount) {
@@ -154,6 +155,7 @@ GfxSkinState gfxSkinStateAlloc(Arena *arena, usize alloccount) {
         .scales = Array_vec3s_reserve(arena, alloccount),
         .shaderPrograms = Array_Shader_reserve(arena, alloccount),
         .textures = Array_u32_reserve(arena, alloccount),
+        .skinnedmeshid = Array_u32_reserve(arena, alloccount),
     };
     return gfxskinstate;
 }

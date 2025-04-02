@@ -186,9 +186,10 @@ struct Animator {
     f32 deltatime;
 };
 Animator animatorInitialize(Arena *arena, Animation *animation);
-void animatorUpdateAnimation(Arena *arena, Animator *animator, f32 deltatime);
+void animatorUpdateAnimation(Arena *arena, Animator *animator, MeshSkin *mesh, f32 deltatime);
 void animatorPlayAnimation(Animator *animator, Animation *animation);
-void animatorCalculateBoneTransform(Arena *arena, Animator *animator, const AssimpNodeData *node, mat4s parenttransform);
+// void animatorCalculateBoneTransform(Arena *arena, Animator *animator, const AssimpNodeData *node, mat4s parenttransform);
+void animatorCalculateBoneTransform(Arena *arena, Animator *animator, MeshSkin *mesh, const AssimpNodeData *node, mat4s parenttransform);
 
 //---------------------------------------------------------------------------------------------------
 // resource ids
@@ -210,6 +211,13 @@ enum ResourceMeshId {
 };
 MeshData MeshDataArray[resource_mesh_count];
 
+enum ResourceMeshSkinId {
+    resource_meshskin_g,
+    resource_meshskin_d,
+    resource_meshskin_count,
+};
+ModelSkin ModelSkinDataArray[resource_meshskin_count];
+
 enum ResourceAnimId {
     resource_anim_idle,
     resource_anim_run,
@@ -220,3 +228,5 @@ enum ResourceAnimId {
     resource_anim_count,
 };
 Animation AnimationDataArray[resource_anim_count];
+
+f32 animationGetFrames(Animation *animation) { return animation->duration / animation->tickspersecond; }

@@ -273,7 +273,6 @@ void meshSkinExtractIdAndWeight(Arena *arena, MeshSkin *mesh, struct aiMesh *aim
         if (!Map_BoneInfo_get(arena, &mesh->boneinfomap, bonename)) {
             BoneInfo boneinfo;
             boneinfo.id = mesh->bonecounter;
-            // might have to use AssimpGLMHelpers here...
             struct aiMatrix4x4 aimatrix = aimesh->mBones[bonecount]->mOffsetMatrix;
             boneinfo.offset = ai2glm_mat4s(aimatrix);
             Map_BoneInfo_set(arena, &mesh->boneinfomap, bonename, boneinfo);
@@ -284,7 +283,7 @@ void meshSkinExtractIdAndWeight(Arena *arena, MeshSkin *mesh, struct aiMesh *aim
             boneid = boneinfo->id;
         }
         assert(boneid != -1);
-        // weights...
+        // weights
         struct aiVertexWeight *weights = aimesh->mBones[bonecount]->mWeights;
         int numweights = aimesh->mBones[bonecount]->mNumWeights;
         for (i32 weightcount = 0; weightcount < numweights; weightcount++) {
@@ -395,6 +394,7 @@ i32 boneGetPositionIndex(Bone *bone, f32 animationtime) {
         }
     }
     __debugbreak();
+    return -1;
 }
 
 i32 boneGetRotationIndex(Bone *bone, f32 animationtime) {
@@ -404,6 +404,7 @@ i32 boneGetRotationIndex(Bone *bone, f32 animationtime) {
         }
     }
     __debugbreak();
+    return -1;
 }
 
 i32 boneGetScaleIndex(Bone *bone, f32 animationtime) {
@@ -413,6 +414,7 @@ i32 boneGetScaleIndex(Bone *bone, f32 animationtime) {
         }
     }
     __debugbreak();
+    return -1;
 }
 
 i32 boneGetScaleFactor(Bone *bone, f32 lasttimestep, f32 nexttimestep, f32 animationtime) {
@@ -550,7 +552,7 @@ Animator animatorInitialize(Arena *arena, Animation *animation) {
     return animator;
 }
 
-void animatorUpdateAnimation(Arena *arena, Animator *animator, f32 deltatime) {
+void animatorUpdateAnimation(Arena *arena, Animator *animator, MeshSkin *mesh, f32 deltatime) {
     animator->deltatime = deltatime;
     if (animator->currentanimation->bones.data == NULL) {
         __debugbreak();
@@ -559,7 +561,7 @@ void animatorUpdateAnimation(Arena *arena, Animator *animator, f32 deltatime) {
         animator->currentanimationtime += animator->currentanimation->tickspersecond * deltatime;
         // animator->currentanimationtime -= 0.1f;
         animator->currentanimationtime = fmod(animator->currentanimationtime, animator->currentanimation->duration);
-        animatorCalculateBoneTransform(arena, animator, &animator->currentanimation->rootnode, glms_mat4_identity());
+        animatorCalculateBoneTransform(arena, animator, mesh, &animator->currentanimation->rootnode, glms_mat4_identity());
     }
     // for (i32 k = 0; k < max_bones; k++) {
     //     Array_mat4s transforms = animator->finalbonematrices;
@@ -579,7 +581,8 @@ void animatorPlayAnimation(Animator *animator, Animation *animation) {
     animator->currentanimationtime = 0.f;
 }
 
-void animatorCalculateBoneTransform(Arena *arena, Animator *animator, const AssimpNodeData *node, mat4s parenttransform) {
+// void animatorCalculateBoneTransform(Arena *arena, Animator *animator, const AssimpNodeData *node, mat4s parenttransform) {
+void animatorCalculateBoneTransform(Arena *arena, Animator *animator, MeshSkin *mesh, const AssimpNodeData *node, mat4s parenttransform) {
     char const *nodename = node->name;
     mat4s nodetransform = node->transformation;
 
@@ -590,7 +593,8 @@ void animatorCalculateBoneTransform(Arena *arena, Animator *animator, const Assi
     }
 
     mat4s globaltransformation = glms_mat4_mul(parenttransform, nodetransform);
-    Map_BoneInfo boneinfomap = animator->currentanimation->boneinfomap;
+    // Map_BoneInfo boneinfomap = animator->currentanimation->boneinfomap;
+    Map_BoneInfo boneinfomap = mesh->boneinfomap;
     // MapIterator_BoneInfo boneinfoiterator = MapIterator_BoneInfo_create(&boneinfomap);
     // while (MapIterator_BoneInfo_next(&boneinfoiterator)) {
     //     i32 index = boneinfoiterator.val.id;
@@ -604,6 +608,6 @@ void animatorCalculateBoneTransform(Arena *arena, Animator *animator, const Assi
         animator->finalbonematrices.data[index] = glms_mat4_mul(globaltransformation, offset);
     }
     for (i32 i = 0; i < node->childrencount; i++) {
-        animatorCalculateBoneTransform(arena, animator, &node->children.data[i], globaltransformation);
+        animatorCalculateBoneTransform(arena, animator, mesh, &node->children.data[i], globaltransformation);
     }
 }

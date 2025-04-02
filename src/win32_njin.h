@@ -5,9 +5,9 @@
 // compilation vars
 #define FPS 60
 // #define VSYNC
-// #define LOG
-// #define LOGTIMING
-// #define COOK
+#define LOG
+#define LOGTIMING
+#define COOK
 #define DEBUGRENDER
 
 #define fops_buffer_size 1024 * 1024

@@ -137,9 +137,6 @@ vec3s light_pt_pos3;
 // models
 Model *importedmodel;
 
-ModelSkin *importedmodelskin;
-// Animator *animator;
-
 bstring finalbonesmatricesaccessor;
 bstring emptystring;
 char boneindexstringbuffer[8];
@@ -728,9 +725,18 @@ void damageProcessType(Arena *arena, DynamicArchetype *dynamicarchetype, i32 ent
     }
 }
 
+DWORD WINAPI threadProc(LPVOID lpParameter) {
+    char *string_to_print = lpParameter;
+    for (;;) {
+        OutputDebugString(string_to_print);
+        Sleep(1000);
+    }
+    return 0;
+}
+
 void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport) {
     //---------------------------------------------------------------------------------------------------
-    // $gameinitialization
+    // $init
     //---------------------------------------------------------------------------------------------------
     // memory is zero
     if (!memory->initialized) {
@@ -748,14 +754,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // printTimingEnd("squab.fbx");
 
         printTimingStart();
-        // importedmodelskin = malloc(sizeof(ModelSkin));
-        importedmodelskin = arenaPushStruct(&memory->permanent, ModelSkin);
-        *importedmodelskin = (ModelSkin) {0};
-        // modelSkinLoad(importedmodelskin, "resources/arm.fbx");
-        modelSkinLoad(&memory->permanent, importedmodelskin, "resources/G.fbx");
+        modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G.fbx");
         printTimingEnd("G.fbx");
-        // modelSkinLoad(importedmodelskin, "resources/G_idle.fbx");
-        // modelSkinLoad(importedmodelskin, "resources/G_combined.fbx");
+        printTimingStart();
+        modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/D.fbx");
+        printTimingEnd("D.fbx");
 
         // MapIterator_BoneInfo itboneinfomap = MapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
         // while (MapIterator_BoneInfo_next(&itboneinfomap)) {
@@ -767,16 +770,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // }
 
         printTimingStart();
-        for (i32 i = 0; i < importedmodelskin->meshes.length; ++i) {
-            meshSkinSetupRender(&importedmodelskin->meshes.data[i]);
-        }
-
-        AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, importedmodelskin, "resources/G_idle.fbx");
-        AnimationDataArray[resource_anim_punch] = animationInitialize(&memory->permanent, importedmodelskin, "resources/G_punch.fbx");
-        AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, importedmodelskin, "resources/G_run.fbx");
-        AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, importedmodelskin, "resources/G_shout.fbx");
-        AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, importedmodelskin, "resources/G_magic.fbx");
-        AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, importedmodelskin, "resources/G_dash.fbx");
+        // BUG: the fragility of the animation system is starting to rear its ugly head...
+        // since we are using assimp, the logic doesn't really pick up all the bones in `meshSkinSetupRender()`
+        // but the animation system does `animationInitialize()` picks up all the bones...
+        // we'll just use that for now, which creates a dependency on actually having an animation per skinned mesh
+        // we should completely re-implement the animation system in a custom format or debug the current one
+        // setup GPU data
+        meshSkinSetupRender(&ModelSkinDataArray[0].meshes.data[0]);
+        meshSkinSetupRender(&ModelSkinDataArray[1].meshes.data[0]);
+        // extract animation information with complete boneinfomap
+        AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_idle.fbx");
+        AnimationDataArray[resource_anim_punch] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_punch.fbx");
+        AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_run.fbx");
+        AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_shout.fbx");
+        AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_magic.fbx");
+        AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_dash.fbx");
 
         printTimingEnd("animations");
 
@@ -819,34 +827,22 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // textureLoad(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
         // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
 
-        textureProcess(&texture, "resources/Ganfaul_diffuse.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
-        textureProcess(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
-        textureProcess(&texture, "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
-        textureProcess(&texture, "resources/CragColor2.jpg", &TexDataArray[resource_tex_CragColor2]);
-        textureProcess(&texture, "resources/CragSpec.jpg", &TexDataArray[resource_tex_CragSpec]);
-        textureProcess(&texture, "resources/stone.jpg", &TexDataArray[resource_tex_stone]);
+        textureProcess(&texture, "resources/Ganfaul_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
+        textureProcess(&texture, "resources/GanfaulHuman_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
+        textureProcess(&texture, "resources/Ganfaul_specular_256.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
+        // textureProcess(&texture, "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
+        // textureProcess(&texture, "resources/CragColor2.jpg", &TexDataArray[resource_tex_CragColor2]);
+        // textureProcess(&texture, "resources/CragSpec.jpg", &TexDataArray[resource_tex_CragSpec]);
+        textureProcess(&texture, "resources/stone_diffuse_128.jpg", &TexDataArray[resource_tex_stone]);
         textureProcess(&texture, "resources/white.jpg", &TexDataArray[resource_tex_white]);
         textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
         textureProcess(&texture, "resources/checkerfloorDiffuse.jpg", &TexDataArray[resource_tex_checker]);
         textureProcess(&texture, "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
-        textureProcess(&texture, "resources/angel.jpg", &TexDataArray[resource_tex_angel]);
-        textureProcess(&texture, "resources/angelSpec.jpg", &TexDataArray[resource_tex_angelSpec]);
-        textureProcess(&texture, "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
+        textureProcess(&texture, "resources/angel_diffuse_128.jpg", &TexDataArray[resource_tex_angel]);
+        textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
+        // textureProcess(&texture, "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
 
-        // textureCreate(&TexDataArray[resource_tex_GanfaulDiff], "resources/Ganfaul_diffuse.jpg");
-        // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
-        // textureCreate(&TexDataArray[resource_tex_CragColor], "resources/CragColor.jpg");
-        // textureCreate(&TexDataArray[resource_tex_CragColor2], "resources/CragColor2.jpg");
-        // textureCreate(&TexDataArray[resource_tex_CragSpec], "resources/CragSpec.jpg");
-        // textureCreate(&TexDataArray[resource_tex_stone], "resources/stone.jpg");
-        // textureCreate(&TexDataArray[resource_tex_white], "resources/white.jpg");
-        // textureCreate(&TexDataArray[resource_tex_black], "resources/black.jpg");
-        // textureCreate(&TexDataArray[resource_tex_checker], "resources/checkerfloor.jpg");
-        // textureCreate(&TexDataArray[resource_tex_checkerSpec], "resources/checkerfloorSpec.jpg");
-        // textureCreate(&TexDataArray[resource_tex_angel], "resources/angel.jpg");
-        // textureCreate(&TexDataArray[resource_tex_angelSpec], "resources/angelSpec.jpg");
-        // textureCreate(&TexDataArray[resource_tex_squabDiff], "resources/squab_diffuse.jpg");
-        printTimingEnd("textures load");
+        printTimingEnd("textures");
 
         printTimingStart();
         shaderCreate(&ShaderDataArray[resource_shader_gui].id, "resources/gui.vert.glsl", "resources/gui.frag.glsl");
@@ -917,9 +913,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->dbgstate.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_debug];
             dynamicarchetype->dbgstate.textures.data[EntityHero] = TexDataArray[resource_tex_white];
 
-            dynamicarchetype->gfxskinstate.modelskins.data[EntityHero] = *importedmodelskin;
+            dynamicarchetype->gfxskinstate.modelskins.data[EntityHero] = ModelSkinDataArray[resource_meshskin_g];
+            dynamicarchetype->gfxskinstate.skinnedmeshid.data[EntityHero] = resource_meshskin_g;
             dynamicarchetype->gfxskinstate.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_light];
-            dynamicarchetype->gfxskinstate.textures.data[EntityHero] = TexDataArray[resource_tex_GanfaulDiff];
+            dynamicarchetype->gfxskinstate.textures.data[EntityHero] = TexDataArray[resource_tex_GanfaulHumanDiff];
 
             dynamicarchetype->attribstate.health.data[EntityHero] = 1000.f;
             dynamicarchetype->attribstate.maxhealth.data[EntityHero] = 1000.f;
@@ -930,9 +927,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = false;
             dynamicarchetype->actionstate.actioninflight.data[EntityHero] = false;
             dynamicarchetype->actionstate.actiontime.data[EntityHero] = 0.f;
-            dynamicarchetype->actionstate.actionreset.data[EntityHero] = AnimationDataArray[resource_anim_punch].duration / AnimationDataArray[resource_anim_punch].tickspersecond * .5f;
+            dynamicarchetype->actionstate.actionreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_punch]) * .5f;
             dynamicarchetype->actionstate.animationtime.data[EntityHero] = 0.f;
-            dynamicarchetype->actionstate.animationreset.data[EntityHero] = AnimationDataArray[resource_anim_punch].duration / AnimationDataArray[resource_anim_punch].tickspersecond;
+            dynamicarchetype->actionstate.animationreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_punch]);
             dynamicarchetype->actionstate.canmove.data[EntityHero] = false;
             dynamicarchetype->actionstate.animstateinitialized.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animstates.data[EntityHero] = StateIdle;
@@ -960,9 +957,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 dynamicarchetype->dbgstate.idxcounts.data[EntityIndex] = MeshDataArray[resource_mesh_circle].indices_count;
                 dynamicarchetype->dbgstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_debug]; 
                 dynamicarchetype->dbgstate.textures.data[EntityIndex] = TexDataArray[resource_tex_white]; 
-                dynamicarchetype->gfxskinstate.modelskins.data[EntityIndex] = *importedmodelskin; 
+                dynamicarchetype->gfxskinstate.modelskins.data[EntityIndex] = ModelSkinDataArray[resource_meshskin_d]; 
+                dynamicarchetype->gfxskinstate.skinnedmeshid.data[EntityIndex] = resource_meshskin_d;
                 dynamicarchetype->gfxskinstate.shaderPrograms.data[EntityIndex] = ShaderDataArray[resource_shader_light]; 
-                dynamicarchetype->gfxskinstate.textures.data[EntityIndex] = TexDataArray[resource_tex_CragColor2]; 
+                dynamicarchetype->gfxskinstate.textures.data[EntityIndex] = TexDataArray[resource_tex_GanfaulDiff]; 
                 dynamicarchetype->attribstate.health.data[EntityIndex] = 100.f; 
                 dynamicarchetype->attribstate.maxhealth.data[EntityIndex] = 100.f; 
                 dynamicarchetype->attribstate.damage.data[EntityIndex] = 10.f; 
@@ -971,9 +969,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 dynamicarchetype->actionstate.actionstimulus.data[EntityIndex] = false;
                 dynamicarchetype->actionstate.actioninflight.data[EntityIndex] = false;
                 dynamicarchetype->actionstate.actiontime.data[EntityIndex] = 0.f; 
-                dynamicarchetype->actionstate.actionreset.data[EntityIndex] = AnimationDataArray[resource_anim_punch].duration / AnimationDataArray[resource_anim_punch].tickspersecond * .5f; 
+                dynamicarchetype->actionstate.actionreset.data[EntityIndex] = animationGetFrames(&AnimationDataArray[resource_anim_punch]) * .5f; 
                 dynamicarchetype->actionstate.animationtime.data[EntityIndex] = 0.f; 
-                dynamicarchetype->actionstate.animationreset.data[EntityIndex] = AnimationDataArray[resource_anim_punch].duration / AnimationDataArray[resource_anim_punch].tickspersecond;
+                dynamicarchetype->actionstate.animationreset.data[EntityIndex] = animationGetFrames(&AnimationDataArray[resource_anim_punch]);
                 dynamicarchetype->actionstate.canmove.data[EntityIndex] = false;
                 dynamicarchetype->actionstate.animstateinitialized.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animstates.data[EntityIndex] = StateIdle;
@@ -1127,6 +1125,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // log("njin::timing::fps = %f", 1 / gameclocks.deltatime);
     // log("njin::timing::deltatime = %fs", gameclocks.deltatime);
     // log("njin::timing::fixedtimestep = %fs", gameclocks.fixedtimestep);
+    char *param = "Thread started!";
+    DWORD thread_id;
+    // HANDLE thread_handle = CreateThread(0, 0, threadProc, param, 0, &thread_id);
+    // CloseHandle(thread_handle);
 
     proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
     // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
@@ -1628,7 +1630,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     }
     logTimingStart();
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
-        animatorUpdateAnimation(&memory->permanent, &dynamicarchetype->actionstate.animators.data[i], gameclocks.deltatime);
+        animatorUpdateAnimation(&memory->permanent, &dynamicarchetype->actionstate.animators.data[i], &ModelSkinDataArray[dynamicarchetype->gfxskinstate.skinnedmeshid.data[i]].meshes.data[0], gameclocks.deltatime);
     }
     logTimingEnd("animatorUpdateAnimation");
 

@@ -35,5 +35,4 @@ i32 itos(int value, char* buffer) {
     // return j + 1;
 }
 
-i32 strgetloc(char *str, char c) {
-}
+// i32 strgetloc(char *str, char c) { }
