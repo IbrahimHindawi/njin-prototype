@@ -8,7 +8,7 @@
 #define LOG
 #define LOGTIMING
 #define COOK
-#define DEBUGRENDER
+// #define DEBUGRENDER
 
 #define fops_buffer_size 1024 * 1024
 char fops_buffer[fops_buffer_size];

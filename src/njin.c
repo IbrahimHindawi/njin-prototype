@@ -728,7 +728,7 @@ void damageProcessType(Arena *arena, DynamicArchetype *dynamicarchetype, i32 ent
 DWORD WINAPI threadProc(LPVOID lpParameter) {
     char *string_to_print = lpParameter;
     for (;;) {
-        OutputDebugString(string_to_print);
+        // OutputDebugString(string_to_print);
         Sleep(1000);
     }
     return 0;
@@ -827,7 +827,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // textureLoad(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
         // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
 
-        textureProcess(&texture, "resources/Ganfaul_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
+        textureProcess(&texture, "resources/skeletonZombie_diffuse.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
         textureProcess(&texture, "resources/GanfaulHuman_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
         textureProcess(&texture, "resources/Ganfaul_specular_256.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
         // textureProcess(&texture, "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
