@@ -323,14 +323,7 @@ DebugState debugStateAlloc(Arena *arena, usize alloccount) {
 
 typedef struct GuiBarsState GuiBarsState;
 struct GuiBarsState {
-    // Array_mat4s models;
     Array_mat4s models;
-    // we don't need different vaos
-    // Array_u32 vaos; 
-    // we don't need different index counts
-    // Array_u32 idxcounts; 
-    // we don't need different shaders
-    // Array_u32 shaderPrograms; 
     Array_u32 textures;
 };
 
@@ -341,6 +334,21 @@ GuiBarsState guibarsStateAlloc(Arena *arena, usize alloccount) {
         .textures = Array_u32_reserve(arena, alloccount),
     };
     return guibarsstate;
+}
+
+typedef struct GuiButtonsState GuiButtonsState;
+struct GuiButtonsState {
+    Array_mat4s models;
+    Array_u32 textures;
+};
+
+GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize alloccount) {
+    GuiButtonsState gui_button_state = {
+        // .models = Array_mat4s_reserve(arena, alloccount),
+        .models = Array_mat4s_reserve(arena, alloccount),
+        .textures = Array_u32_reserve(arena, alloccount),
+    };
+    return gui_button_state;
 }
 
 //-------------------------------------------------------------------------
@@ -423,6 +431,19 @@ GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize alloccount) {
     GuiBarsArchetype *guibarsarchetype = malloc(sizeof(GuiBarsArchetype));
     guibarsarchetype->entitydata.maxentitycount = 0;
     guibarsarchetype->guibarsstate = guibarsStateAlloc(arena, alloccount);
+    return guibarsarchetype;
+}
+
+typedef struct GuiButtonsArchetype GuiButtonsArchetype;
+struct GuiButtonsArchetype {
+    GuiButtonsState guibarsstate;
+    EntityData entitydata;
+};
+
+GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize alloccount) {
+    GuiButtonsArchetype *guibarsarchetype = malloc(sizeof(GuiButtonsArchetype));
+    guibarsarchetype->entitydata.maxentitycount = 0;
+    guibarsarchetype->guibarsstate = guibuttonsStateAlloc(arena, alloccount);
     return guibarsarchetype;
 }
 

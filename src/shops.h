@@ -21,6 +21,12 @@ enum TexName {
     resource_tex_GanfaulHumanDiff,
     resource_tex_GanfaulSpec,
     resource_tex_squabDiff,
+    resource_gui_button_trait,
+    resource_gui_button_attack,
+    resource_gui_button_power,
+    resource_gui_button_special,
+    resource_gui_button_defense,
+    resource_gui_button_ultimate,
     resource_tex_count
 };
 u32 TexDataArray[resource_tex_count];
