@@ -1,4 +1,5 @@
 #include "njin.h"
+#include "bstrlib.h"
 #include "cglm/struct/cam.h"
 #include "win32_njin.h"
 #include <stdio.h>
@@ -105,6 +106,7 @@ i32 EntityLight3;
 //---------------------------------------------------------------------------------------------------
 // GameState *gamestate = NULL;
 // GfxState *gfxstate = NULL;
+i32 dynamic_entities_to_alloc = 10;
 StaticArchetype *staticarchetype = NULL;
 DynamicArchetype *dynamicarchetype = NULL;
 GroundArchetype *ground_archetype = NULL;
@@ -734,6 +736,82 @@ DWORD WINAPI threadProc(LPVOID lpParameter) {
     return 0;
 }
 
+void gamestateStaticInitialize() {
+    printTimingStart();
+    const char *filename = "resources/level_00.csv";
+    FILE *fileinput;
+    struct bstrList *lines;
+    bstring b;
+    if (NULL != (fileinput = fopen(filename, "r"))) {
+        b = bread((bNread) fread, fileinput);
+        fclose(fileinput);
+        if (NULL != (lines = bsplit(b, '\n'))) {
+            for (int i = 0; i < lines->qty - 1; ++i) { // -1 coz extra line
+                // printf("line = %s\n", bdata(lines->entry[i]));
+                struct bstrList *linechunks = bsplit(lines->entry[i], ',');
+                // printf("\tlinechunk[0] = %s\n", bdata(linechunks->entry[0]));
+                // printf("\tlinechunk[1] = %s\n", bdata(linechunks->entry[1]));
+                // printf("\tlinechunk[2] = %s\n", bdata(linechunks->entry[2]));
+                // printf("\tlinechunk[3] = %s\n", bdata(linechunks->entry[3]));
+                char *endptr = "";
+                char *name = bdata(linechunks->entry[0]);
+                float x = strtof(bdata(linechunks->entry[1]), &endptr);
+                float y = strtof(bdata(linechunks->entry[2]), &endptr);
+                float z = strtof(bdata(linechunks->entry[3]), &endptr);
+                // printf("\tx = %f\n", x);
+                // printf("\ty = %f\n", y);
+                // printf("\tz = %f\n", z);
+                if (strcmp(name, "ground") == 0) {
+                    i32 entityid = entityDataAdd(&ground_archetype->entitydata); 
+                    // printf("entityid = %d\n", entityid);
+                    ground_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; 
+                    ground_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; 
+                    ground_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; 
+                    ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker]; 
+                    ground_archetype->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
+                } else if (strcmp(name, "wall") == 0) {
+                    i32 entityid = entityDataAdd(&staticarchetype->entitydata);
+                    staticarchetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
+                    staticarchetype->gamestate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
+                    staticarchetype->gamestate.speeds.data[entityid] = .0f;
+                    staticarchetype->gamestate.shapes.data[entityid] = shape_box;
+                    staticarchetype->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_square].vao;
+                    staticarchetype->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_square].indices_count;
+                    staticarchetype->dbgstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_debug];
+                    staticarchetype->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
+                    staticarchetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
+                    staticarchetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
+                    staticarchetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
+                    staticarchetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone];
+                } else if (strcmp(name, "angel") == 0) {
+                    i32 entityid = entityDataAdd(&staticarchetype->entitydata);
+                    staticarchetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
+                    staticarchetype->gamestate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
+                    staticarchetype->gamestate.speeds.data[entityid] = .0f;
+                    staticarchetype->gamestate.shapes.data[entityid] = shape_circle;
+                    staticarchetype->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_circle].vao;
+                    staticarchetype->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_circle].indices_count;
+                    staticarchetype->dbgstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_debug];
+                    staticarchetype->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
+                    staticarchetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
+                    staticarchetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
+                    staticarchetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
+                    staticarchetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_angel];
+                } else {
+                    printf("njin::levelparse::unknown type found\n");
+                }
+                bstrListDestroy(linechunks);
+            }
+        } else {
+            printf("njin::unable to split file from '\n'\n");
+        }
+        bstrListDestroy(lines);
+    } else {
+        printf("njin::unable to read file %s \n", filename);
+    }
+    printTimingEnd("build level");
+}
+
 void resourceLoad(GameMemory *memory) {
     // load skeletal meshes
     printTimingStart();
@@ -864,16 +942,25 @@ void resourceLoad(GameMemory *memory) {
     // skin geometry accessor allocation
     finalbonesmatricesaccessor = bfromcstralloc(128, "");
     emptystring = bfromcstr("");
+
+    // dynamic archetype entity id generate
+    EntityHero = entityDataAdd(&dynamicarchetype->entitydata);
+    for (i32 i = 1; i < dynamic_entities_to_alloc; ++i) { // start from 1 coz player already alloc'd above ^
+        i32 EntityIndex = entityDataAdd(&dynamicarchetype->entitydata);
+    }
+    for (i32 i = 0; i < dynamic_entities_to_alloc; ++i) {
+        dynamicarchetype->actionstate.animators.data[i] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
+    }
 }
 
-void gameInitialize(GameMemory *memory) {
+void gamestateDynamicInitialize() {
         backgroundcolor = (vec3s) {.x = 0.f, .y = 0.f, .z = 0.f};
         for (i32 i = 0; i < MaxEntityAllocCount; i++) {
             dynamicarchetype->actionstate.canmove.data[i] = true;
         }
 
         // hero
-        EntityHero = entityDataAdd(&dynamicarchetype->entitydata);
+        // EntityHero = entityDataAdd(&dynamicarchetype->entitydata);
             dynamicarchetype->gamestate.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
             dynamicarchetype->gamestate.scales.data[EntityHero] = (vec3s){.5f, .5f, .5f};
             // dynamicarchetype->gamestate.scales.data[EntityHero] = (vec3s){1.f, 1.f, 1.f};
@@ -904,7 +991,7 @@ void gameInitialize(GameMemory *memory) {
             dynamicarchetype->actionstate.canmove.data[EntityHero] = false;
             dynamicarchetype->actionstate.animstateinitialized.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animstates.data[EntityHero] = StateIdle;
-            dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
+            // dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_magic], false, DamageCleave);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
@@ -916,10 +1003,10 @@ void gameInitialize(GameMemory *memory) {
 
         printTimingStart();
         f32 xpos[3] = {-2.f, 0.f, 4.f};
-        i32 const entitiestoalloc = 10;
         f32 z = 2.f;
-        for (i32 i = 1; i < entitiestoalloc; ++i) { // start from 1 coz player already alloc'd above ^
-            i32 EntityIndex = entityDataAdd(&dynamicarchetype->entitydata);
+        for (i32 i = 1; i < dynamic_entities_to_alloc; ++i) { // start from 1 coz player already alloc'd above ^
+            // i32 EntityIndex = entityDataAdd(&dynamicarchetype->entitydata);
+            i32 EntityIndex = i;
                 dynamicarchetype->gamestate.positions.data[EntityIndex] = (vec3s){xpos[i % 3], 0.f, z};
                 dynamicarchetype->gamestate.scales.data[EntityIndex] = (vec3s){.5f, .5f, .5f};
                 dynamicarchetype->gamestate.speeds.data[EntityIndex] = 1.f;
@@ -946,7 +1033,7 @@ void gameInitialize(GameMemory *memory) {
                 dynamicarchetype->actionstate.canmove.data[EntityIndex] = false;
                 dynamicarchetype->actionstate.animstateinitialized.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animstates.data[EntityIndex] = StateIdle;
-                dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
+                // dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
@@ -961,83 +1048,6 @@ void gameInitialize(GameMemory *memory) {
         }
         printTimingEnd("config entities");
 
-        printTimingStart();
-        // read level file...
-        // FILE *input = fopen("resources/level_00.csv", "r");
-        // if (!input) {
-        //     printf("njin::failed to read level_00 file\n");
-        // }
-        // read(input);
-        // fclose(input);
-        // platformReadFile("resources/level_00.csv");
-        // // printf("%s", fops_buffer);
-        // bstring levelstring = bfromcstr(fops_buffer);
-        // // printf("%s", bdata(levelstring));
-        // struct bstrList *levellines = bsplit(fops_buffer, '\n');
-        FILE *fileinput;
-        struct bstrList *lines;
-        if (NULL != (fileinput = fopen("resources/level_00.csv", "r"))) {
-            bstring b = bread((bNread) fread, fileinput);
-            fclose(fileinput);
-            if (NULL != (lines = bsplit(b, '\n'))) {
-                for (int i = 0; i < lines->qty - 1; ++i) { // -1 coz extra line
-                    // printf("line = %s\n", bdata(lines->entry[i]));
-                    struct bstrList *linechunks = bsplit(lines->entry[i], ',');
-                    // printf("\tlinechunk[0] = %s\n", bdata(linechunks->entry[0]));
-                    // printf("\tlinechunk[1] = %s\n", bdata(linechunks->entry[1]));
-                    // printf("\tlinechunk[2] = %s\n", bdata(linechunks->entry[2]));
-                    // printf("\tlinechunk[3] = %s\n", bdata(linechunks->entry[3]));
-                    char *endptr = "";
-                    char *name = bdata(linechunks->entry[0]);
-                    float x = strtof(bdata(linechunks->entry[1]), &endptr);
-                    float y = strtof(bdata(linechunks->entry[2]), &endptr);
-                    float z = strtof(bdata(linechunks->entry[3]), &endptr);
-                    // printf("\tx = %f\n", x);
-                    // printf("\ty = %f\n", y);
-                    // printf("\tz = %f\n", z);
-                    if (strcmp(name, "ground") == 0) {
-                        i32 entityid = entityDataAdd(&ground_archetype->entitydata); 
-                        // printf("entityid = %d\n", entityid);
-                        ground_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; 
-                        ground_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; 
-                        ground_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; 
-                        ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker]; 
-                        ground_archetype->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
-                    } else if (strcmp(name, "wall") == 0) {
-                        i32 entityid = entityDataAdd(&staticarchetype->entitydata);
-                        staticarchetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
-                        staticarchetype->gamestate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
-                        staticarchetype->gamestate.speeds.data[entityid] = .0f;
-                        staticarchetype->gamestate.shapes.data[entityid] = shape_box;
-                        staticarchetype->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_square].vao;
-                        staticarchetype->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_square].indices_count;
-                        staticarchetype->dbgstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_debug];
-                        staticarchetype->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
-                        staticarchetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
-                        staticarchetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
-                        staticarchetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
-                        staticarchetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone];
-                    } else if (strcmp(name, "angel") == 0) {
-                        i32 entityid = entityDataAdd(&staticarchetype->entitydata);
-                        staticarchetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
-                        staticarchetype->gamestate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
-                        staticarchetype->gamestate.speeds.data[entityid] = .0f;
-                        staticarchetype->gamestate.shapes.data[entityid] = shape_circle;
-                        staticarchetype->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_circle].vao;
-                        staticarchetype->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_circle].indices_count;
-                        staticarchetype->dbgstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_debug];
-                        staticarchetype->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
-                        staticarchetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
-                        staticarchetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
-                        staticarchetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
-                        staticarchetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_angel];
-                    } else {
-                        printf("njin::levelparse::unknown type found\n");
-                    }
-                }
-            }
-        }
-        printTimingEnd("build level");
 
         light_dir = (vec3s) {0.2f, -1.0f, -0.3f};
         light_dir_amb = (vec3s) {0.7f, 0.9f, 1.0f}; light_dir_amb = glms_vec3_scale(light_dir_amb, 0.5f);
@@ -1072,7 +1082,7 @@ void gameInitialize(GameMemory *memory) {
         guiproj = glms_mat4_identity();
         guimodel = glms_mat4_identity();
 
-        guibarsarchetype->entitydata.maxentitycount = entitiestoalloc;
+        guibarsarchetype->entitydata.maxentitycount = dynamic_entities_to_alloc;
 
         // gridUpdateEntities(dynamicarchetype, gridcellsize);
         // MapIterator_Array_i32 griditerator = MapIterator_Array_i32_create(grid);
@@ -1097,7 +1107,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     if (!memory->initialized) {
         memory->initialized = true;
         resourceLoad(memory);
-        gameInitialize(memory);
+        gamestateStaticInitialize();
+        gamestateDynamicInitialize();
     }
     //--------------------------------------------------------------------------------------------------- 
     // $gameloop
@@ -1180,6 +1191,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     if (AllInputControllersKeyBoolTest(Y)) {
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionSpecial;
     } 
+    if (AllInputControllersKeyBoolTest(Back)) {
+        gamestateDynamicInitialize();
+    }
     if (AllInputControllersKeyAnalogueTest(LeftTrigger)) {
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionInteract;
     }
