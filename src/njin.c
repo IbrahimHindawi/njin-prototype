@@ -734,169 +734,140 @@ DWORD WINAPI threadProc(LPVOID lpParameter) {
     return 0;
 }
 
-void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport) {
-    //---------------------------------------------------------------------------------------------------
-    // $init
-    //---------------------------------------------------------------------------------------------------
-    // memory is zero
-    if (!memory->initialized) {
-        memory->initialized = true;
+void resourceLoad(GameMemory *memory) {
+    // load skeletal meshes
+    printTimingStart();
+    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G.fbx");
+    printTimingEnd("G.fbx");
+    printTimingStart();
+    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/D.fbx");
+    printTimingEnd("D.fbx");
+
+    // load animations
+    // MapIterator_BoneInfo itboneinfomap = MapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
+    // while (MapIterator_BoneInfo_next(&itboneinfomap)) {
+    //     printf("key = %s, id = %d,  val = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f}\n", itboneinfomap.key, itboneinfomap.val.id,
+    //         itboneinfomap.val.offset.m00, itboneinfomap.val.offset.m01, itboneinfomap.val.offset.m02, itboneinfomap.val.offset.m03, 
+    //         itboneinfomap.val.offset.m10, itboneinfomap.val.offset.m11, itboneinfomap.val.offset.m12, itboneinfomap.val.offset.m13, 
+    //         itboneinfomap.val.offset.m20, itboneinfomap.val.offset.m21, itboneinfomap.val.offset.m22, itboneinfomap.val.offset.m23, 
+    //         itboneinfomap.val.offset.m30, itboneinfomap.val.offset.m31, itboneinfomap.val.offset.m32, itboneinfomap.val.offset.m33);
+    // }
+    printTimingStart();
+    // BUG: the fragility of the animation system is starting to rear its ugly head...
+    // since we are using assimp, the logic doesn't really pick up all the bones in `meshSkinSetupRender()`
+    // but the animation system does `animationInitialize()` picks up all the bones...
+    // we'll just use that for now, which creates a dependency on actually having an animation per skinned mesh
+    // we should completely re-implement the animation system in a custom format or debug the current one
+    // setup GPU data
+    meshSkinSetupRender(&ModelSkinDataArray[0].meshes.data[0]);
+    meshSkinSetupRender(&ModelSkinDataArray[1].meshes.data[0]);
+    // extract animation information with complete boneinfomap
+    AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_idle.fbx");
+    AnimationDataArray[resource_anim_punch] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_punch.fbx");
+    AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_run.fbx");
+    AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_shout.fbx");
+    AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_magic.fbx");
+    AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_dash.fbx");
+    printTimingEnd("animations");
+
+    // load static meshes
+    printTimingStart();
+    // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
+    MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
+    MeshDataArray[resource_mesh_box] = MeshDataInitialize(box);
+    MeshDataArray[resource_mesh_square] = MeshDataInitialize(square);
+    MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall);
+    MeshDataArray[resource_mesh_pig] = MeshDataInitialize(pig);
+    MeshDataArray[resource_mesh_crag] = MeshDataInitialize(crag);
+    MeshDataArray[resource_mesh_column] = MeshDataInitialize(column);
+    MeshDataArray[resource_mesh_ground] = MeshDataInitialize(ground);
+    MeshDataArray[resource_mesh_angel] = MeshDataInitialize(angel);
+    MeshDataArray[resource_mesh_sprite] = MeshDataInitialize(sprite);
+    // vec3s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
+    visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f, .1f);
+    MeshDataArray[resource_mesh_triangle] = (MeshData) {
+        .indices_count = 3,
+        .vertices_count = 3 * 3, // 3 points * 3 floats * sizeof(f32)
+        .vertices = (f32 *)&visibilitytriangle3,
+        .indices = tidx,
+    };
+    MeshVAOGenPos(&MeshDataArray[resource_mesh_triangle]);
+    // MeshDataArray[resource_mesh_squab].vao = x->meshes.data[0].vao;
+    // MeshDataArray[resource_mesh_squab].indices = x->meshes.data[0].indices.data;
+    // MeshDataArray[resource_mesh_squab].indices_count = x->meshes.data[0].indices.length;
+    // MeshDataArray[resource_mesh_squab].vertices = (f32 *)x->meshes.data[0].vertices.data->pos;
+    // MeshDataArray[resource_mesh_squab].vertices_count = x->meshes.data[0].vertices.length;
+    // MeshVAOGen(&MeshDataArray->MeshVAOArray[resource_mesh_crag], &MeshDataArray[resource_mesh_crag]);
+    // for (i32 meshiter = 0; meshiter < resource_mesh_count; ++meshiter) {
+    //     MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall_vertices, sizeofarray(wall_vertices), wall_indices, sizeofarray(wall_indices));
+    //     MeshVAOGen(&MeshVAOArray[resource_mesh_wall], &MeshDataArray[resource_mesh_wall]);
+    // }
+    printTimingEnd("meshes");
+
+    // load textures
+    printTimingStart();
+    njinTexture texture = {};
+    // textureCook(&texture, "resources/Ganfaul_specular.jpg");
+    // textureLoad(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
+    // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
+    textureProcess(&texture, "resources/skeletonZombie_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
+    textureProcess(&texture, "resources/GanfaulHuman_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
+    textureProcess(&texture, "resources/Ganfaul_specular_256.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
+    // textureProcess(&texture, "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
+    // textureProcess(&texture, "resources/CragColor2.jpg", &TexDataArray[resource_tex_CragColor2]);
+    // textureProcess(&texture, "resources/CragSpec.jpg", &TexDataArray[resource_tex_CragSpec]);
+    textureProcess(&texture, "resources/stone_diffuse_128.jpg", &TexDataArray[resource_tex_stone]);
+    textureProcess(&texture, "resources/white.jpg", &TexDataArray[resource_tex_white]);
+    textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
+    textureProcess(&texture, "resources/checkerfloor_diffuse_1024.jpg", &TexDataArray[resource_tex_checker]);
+    textureProcess(&texture, "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
+    textureProcess(&texture, "resources/angel_diffuse_128.jpg", &TexDataArray[resource_tex_angel]);
+    textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
+    // textureProcess(&texture, "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
+    printTimingEnd("textures");
+
+    // load shaders
+    printTimingStart();
+    shaderCreate(&ShaderDataArray[resource_shader_gui].id, "resources/gui.vert.glsl", "resources/gui.frag.glsl");
+    ShaderDataArray[resource_shader_gui].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_gui].name = "gui";
+    shaderCreate(&ShaderDataArray[resource_shader_unlit].id, "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
+    ShaderDataArray[resource_shader_unlit].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_unlit].name = "unlit";
+    shaderCreate(&ShaderDataArray[resource_shader_light].id, "resources/light.vert.glsl", "resources/light.frag.glsl");
+    ShaderDataArray[resource_shader_light].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_light].name = "light";
+    shaderCreate(&ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/skin.frag.glsl");
+    ShaderDataArray[resource_shader_skin].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_skin].name = "skin";
+    shaderCreate(&ShaderDataArray[resource_shader_debug].id, "resources/dbg.vert", "resources/dbg.frag");
+    ShaderDataArray[resource_shader_debug].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_debug].name = "dbg";
+    // texture units config
+    glUseProgram(ShaderDataArray[resource_shader_debug].id);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_debug], "utexture"), 0);
+    glUseProgram(ShaderDataArray[resource_shader_light].id);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "material.diffusemap"), 0);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "material.specularmap"), 1);
+    glUseProgram(ShaderDataArray[resource_shader_skin].id);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.diffusemap"), 0);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.specularmap"), 1);
+    printTimingEnd("shaders");
+
+    // load archetypes into memory
+    staticarchetype = staticArchetypeAlloc(&memory->permanent, MaxEntityAllocCount + MaxEntityAllocCount);
+    dynamicarchetype = dynamicArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
+    ground_archetype = groundArchetypeAlloc(&memory->permanent, MaxEntityAllocCount + MaxEntityAllocCount);
+    lightarchetype = lightArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
+    guibarsarchetype = guibarsArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
+
+    // skin geometry accessor allocation
+    finalbonesmatricesaccessor = bfromcstralloc(128, "");
+    emptystring = bfromcstr("");
+}
+
+void gameInitialize(GameMemory *memory) {
         backgroundcolor = (vec3s) {.x = 0.f, .y = 0.f, .z = 0.f};
-
-        // importedmodel = malloc(sizeof(Model));
-        // // memset(importedmodel, 0, sizeof(Model));
-        // *importedmodel = (Model) {0};
-        // printTimingStart();
-        // modelLoad(importedmodel, "resources/squab.fbx");
-        // for (i32 i = 0; i < importedmodel->meshes.length; ++i) {
-        //     meshSetupRender(&importedmodel->meshes.data[i]);
-        // }
-        // printTimingEnd("squab.fbx");
-
-        printTimingStart();
-        modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G.fbx");
-        printTimingEnd("G.fbx");
-        printTimingStart();
-        modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/D.fbx");
-        printTimingEnd("D.fbx");
-
-        // MapIterator_BoneInfo itboneinfomap = MapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
-        // while (MapIterator_BoneInfo_next(&itboneinfomap)) {
-        //     printf("key = %s, id = %d,  val = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f}\n", itboneinfomap.key, itboneinfomap.val.id,
-        //         itboneinfomap.val.offset.m00, itboneinfomap.val.offset.m01, itboneinfomap.val.offset.m02, itboneinfomap.val.offset.m03, 
-        //         itboneinfomap.val.offset.m10, itboneinfomap.val.offset.m11, itboneinfomap.val.offset.m12, itboneinfomap.val.offset.m13, 
-        //         itboneinfomap.val.offset.m20, itboneinfomap.val.offset.m21, itboneinfomap.val.offset.m22, itboneinfomap.val.offset.m23, 
-        //         itboneinfomap.val.offset.m30, itboneinfomap.val.offset.m31, itboneinfomap.val.offset.m32, itboneinfomap.val.offset.m33);
-        // }
-
-        printTimingStart();
-        // BUG: the fragility of the animation system is starting to rear its ugly head...
-        // since we are using assimp, the logic doesn't really pick up all the bones in `meshSkinSetupRender()`
-        // but the animation system does `animationInitialize()` picks up all the bones...
-        // we'll just use that for now, which creates a dependency on actually having an animation per skinned mesh
-        // we should completely re-implement the animation system in a custom format or debug the current one
-        // setup GPU data
-        meshSkinSetupRender(&ModelSkinDataArray[0].meshes.data[0]);
-        meshSkinSetupRender(&ModelSkinDataArray[1].meshes.data[0]);
-        // extract animation information with complete boneinfomap
-        AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_idle.fbx");
-        AnimationDataArray[resource_anim_punch] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_punch.fbx");
-        AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_run.fbx");
-        AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_shout.fbx");
-        AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_magic.fbx");
-        AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_dash.fbx");
-
-        printTimingEnd("animations");
-
-        printTimingStart();
-        // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
-        MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
-        MeshDataArray[resource_mesh_box] = MeshDataInitialize(box);
-        MeshDataArray[resource_mesh_square] = MeshDataInitialize(square);
-        MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall);
-        MeshDataArray[resource_mesh_pig] = MeshDataInitialize(pig);
-        MeshDataArray[resource_mesh_crag] = MeshDataInitialize(crag);
-        MeshDataArray[resource_mesh_column] = MeshDataInitialize(column);
-        MeshDataArray[resource_mesh_ground] = MeshDataInitialize(ground);
-        MeshDataArray[resource_mesh_angel] = MeshDataInitialize(angel);
-        MeshDataArray[resource_mesh_sprite] = MeshDataInitialize(sprite);
-        // vec3s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
-        visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f, .1f);
-        MeshDataArray[resource_mesh_triangle] = (MeshData) {
-            .indices_count = 3,
-            .vertices_count = 3 * 3, // 3 points * 3 floats * sizeof(f32)
-            .vertices = (f32 *)&visibilitytriangle3,
-            .indices = tidx,
-        };
-        MeshVAOGenPos(&MeshDataArray[resource_mesh_triangle]);
-        // MeshDataArray[resource_mesh_squab].vao = x->meshes.data[0].vao;
-        // MeshDataArray[resource_mesh_squab].indices = x->meshes.data[0].indices.data;
-        // MeshDataArray[resource_mesh_squab].indices_count = x->meshes.data[0].indices.length;
-        // MeshDataArray[resource_mesh_squab].vertices = (f32 *)x->meshes.data[0].vertices.data->pos;
-        // MeshDataArray[resource_mesh_squab].vertices_count = x->meshes.data[0].vertices.length;
-        // MeshVAOGen(&MeshDataArray->MeshVAOArray[resource_mesh_crag], &MeshDataArray[resource_mesh_crag]);
-        // for (i32 meshiter = 0; meshiter < resource_mesh_count; ++meshiter) {
-        //     MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall_vertices, sizeofarray(wall_vertices), wall_indices, sizeofarray(wall_indices));
-        //     MeshVAOGen(&MeshVAOArray[resource_mesh_wall], &MeshDataArray[resource_mesh_wall]);
-        // }
-        printTimingEnd("meshes");
-
-        printTimingStart();
-        njinTexture texture = {};
-        // textureCook(&texture, "resources/Ganfaul_specular.jpg");
-        // textureLoad(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
-        // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
-
-        textureProcess(&texture, "resources/skeletonZombie_diffuse.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
-        textureProcess(&texture, "resources/GanfaulHuman_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
-        textureProcess(&texture, "resources/Ganfaul_specular_256.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
-        // textureProcess(&texture, "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
-        // textureProcess(&texture, "resources/CragColor2.jpg", &TexDataArray[resource_tex_CragColor2]);
-        // textureProcess(&texture, "resources/CragSpec.jpg", &TexDataArray[resource_tex_CragSpec]);
-        textureProcess(&texture, "resources/stone_diffuse_128.jpg", &TexDataArray[resource_tex_stone]);
-        textureProcess(&texture, "resources/white.jpg", &TexDataArray[resource_tex_white]);
-        textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
-        textureProcess(&texture, "resources/checkerfloorDiffuse.jpg", &TexDataArray[resource_tex_checker]);
-        textureProcess(&texture, "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
-        textureProcess(&texture, "resources/angel_diffuse_128.jpg", &TexDataArray[resource_tex_angel]);
-        textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
-        // textureProcess(&texture, "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
-
-        printTimingEnd("textures");
-
-        printTimingStart();
-        shaderCreate(&ShaderDataArray[resource_shader_gui].id, "resources/gui.vert.glsl", "resources/gui.frag.glsl");
-        ShaderDataArray[resource_shader_gui].uniforms = *Map_u32_create(&memory->permanent);
-        ShaderDataArray[resource_shader_gui].name = "gui";
-
-        shaderCreate(&ShaderDataArray[resource_shader_unlit].id, "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
-        ShaderDataArray[resource_shader_unlit].uniforms = *Map_u32_create(&memory->permanent);
-        ShaderDataArray[resource_shader_unlit].name = "unlit";
-
-        shaderCreate(&ShaderDataArray[resource_shader_light].id, "resources/light.vert.glsl", "resources/light.frag.glsl");
-        ShaderDataArray[resource_shader_light].uniforms = *Map_u32_create(&memory->permanent);
-        ShaderDataArray[resource_shader_light].name = "light";
-
-        shaderCreate(&ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/skin.frag.glsl");
-        ShaderDataArray[resource_shader_skin].uniforms = *Map_u32_create(&memory->permanent);
-        ShaderDataArray[resource_shader_skin].name = "skin";
-
-        shaderCreate(&ShaderDataArray[resource_shader_debug].id, "resources/dbg.vert", "resources/dbg.frag");
-        ShaderDataArray[resource_shader_debug].uniforms = *Map_u32_create(&memory->permanent);
-        ShaderDataArray[resource_shader_debug].name = "dbg";
-
-        // texture units config
-        glUseProgram(ShaderDataArray[resource_shader_debug].id);
-        glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_debug], "utexture"), 0);
-
-        glUseProgram(ShaderDataArray[resource_shader_light].id);
-        glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "material.diffusemap"), 0);
-        glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "material.specularmap"), 1);
-
-        glUseProgram(ShaderDataArray[resource_shader_skin].id);
-        glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.diffusemap"), 0);
-        glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.specularmap"), 1);
-        printTimingEnd("shaders");
-
-        // Arena allocations?
-        // GameState *gamestate = memory->permanent;
-        // GfxState *gfxstate = memory->permanent;
-        // gamestate = malloc(sizeof(GameState));
-        // gfxstate = malloc(sizeof(GfxState));
- 
-        // alloc
-        // gameStateAlloc(gamestate);
-        // gfxStateAlloc(gfxstate);
-        staticarchetype = staticArchetypeAlloc(&memory->permanent, MaxEntityAllocCount + MaxEntityAllocCount);
-        dynamicarchetype = dynamicArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
-        ground_archetype = groundArchetypeAlloc(&memory->permanent, MaxEntityAllocCount + MaxEntityAllocCount);
-        lightarchetype = lightArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
-        guibarsarchetype = guibarsArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
-
-        // skin geometry accessor allocation
-        finalbonesmatricesaccessor = bfromcstralloc(128, "");
-        emptystring = bfromcstr("");
-
         for (i32 i = 0; i < MaxEntityAllocCount; i++) {
             dynamicarchetype->actionstate.canmove.data[i] = true;
         }
@@ -1117,6 +1088,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         printf("njin::staticarchetype.maxentitycount = %d\n", staticarchetype->entitydata.maxentitycount);
         printf("njin::states initialization::complete\n");
         puts("");
+}
+
+void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport) {
+    //---------------------------------------------------------------------------------------------------
+    // $init
+    //---------------------------------------------------------------------------------------------------
+    if (!memory->initialized) {
+        memory->initialized = true;
+        resourceLoad(memory);
+        gameInitialize(memory);
     }
     //--------------------------------------------------------------------------------------------------- 
     // $gameloop
