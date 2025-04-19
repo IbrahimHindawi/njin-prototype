@@ -1,10 +1,60 @@
 #include "njin.h"
 #include "bstrlib.h"
 #include "cglm/struct/cam.h"
-#include "win32_njin.h"
+// #include "win32_njin.h"
 #include <stdio.h>
+#include "strops.h"
 
+//---------------------------------------------------------------------------------------------------
+// resource ids
+//---------------------------------------------------------------------------------------------------
+enum ResourceMeshId {
+    resource_mesh_circle,
+    resource_mesh_box,
+    resource_mesh_square,
+    resource_mesh_wall,
+    resource_mesh_pig,
+    resource_mesh_crag,
+    resource_mesh_column,
+    resource_mesh_ground,
+    resource_mesh_angel,
+    resource_mesh_squab,
+    resource_mesh_sprite,
+    resource_mesh_triangle,
+    resource_mesh_count
+};
+MeshData MeshDataArray[resource_mesh_count];
 
+enum ResourceMeshSkinId {
+    resource_meshskin_g,
+    resource_meshskin_d,
+    resource_meshskin_count,
+};
+ModelSkin ModelSkinDataArray[resource_meshskin_count];
+
+enum ResourceAnimId {
+    resource_anim_idle,
+    resource_anim_run,
+    resource_anim_punch,
+    resource_anim_shout,
+    resource_anim_magic,
+    resource_anim_dash,
+    resource_anim_count,
+};
+Animation AnimationDataArray[resource_anim_count];
+
+#include "models/circle.h"
+#include "models/box.h"
+#include "models/wall.h"
+#include "models/pig.h"
+#include "models/crag.h"
+#include "models/column.h"
+#include "models/ground.h"
+#include "models/square.h"
+#include "models/angel.h"
+#include "models/sprite.h"
+
+bool f32_ep_eq(f32 x, f32 y) { return fabs(x - y) < epsilon; }
 //---------------------------------------------------------------------------------------------------
 // physics
 //---------------------------------------------------------------------------------------------------
@@ -106,7 +156,7 @@ i32 EntityLight3;
 //---------------------------------------------------------------------------------------------------
 // GameState *gamestate = NULL;
 // GfxState *gfxstate = NULL;
-i32 dynamic_entities_to_alloc = 10;
+i32 dynamic_entities_to_alloc = 3;
 StaticArchetype *staticarchetype = NULL;
 DynamicArchetype *dynamicarchetype = NULL;
 GroundArchetype *ground_archetype = NULL;
@@ -169,7 +219,7 @@ void collideCircles(GameState *gamestate, i32 entity_a, i32 entity_b) {
     f32 dist = glms_vec3_norm(p0p1);
     f32 r0r1 = r0 + r1;
 
-    localpersist bool coll = false;
+    static_local bool coll = false;
     if (dist < r0r1 && dist != 0.f) {
         coll = true;
         f32 impulse = r0r1 - dist;
@@ -199,7 +249,7 @@ void collide_circles_single(GameState *gamestate, i32 entity_a, i32 entity_b) {
     f32 dist = glms_vec3_norm(p0p1);
     f32 r0r1 = r0 + r1;
 
-    localpersist bool coll = false;
+    static_local bool coll = false;
     if (dist < r0r1 && dist != 0.f && entity_a != entity_b) {
         coll = true;
         f32 impulse = r0r1 - dist;
@@ -251,7 +301,7 @@ void collide_circles_boxes_single(GameState *gamestate, i32 entity_a, i32 entity
     // printf("dist = %f\n", dist);
     f32 r0r1 = gamestate->scales.data[entity_a].x * .5f + gamestate->scales.data[entity_b].x * .5f;
     // printf("r0r1 = %f\n", r0r1);
-    localpersist bool bccoll = false;
+    static_local bool bccoll = false;
     if (dist <= gamestate->scales.data[entity_a].x) {
         bccoll = true;
         // f32 impulse = r0r1 - dist + gamestate->speeds.data[entity_a] * .5f;
@@ -301,7 +351,7 @@ void collideCirclesSystem(GameState *gamestate_a, i32 entity_a, GameState *games
     f32 dist = glms_vec3_norm(p0p1);
     f32 r0r1 = r0 + r1;
 
-    localpersist bool coll = false;
+    static_local bool coll = false;
     // if (dist < r0r1 && dist != 0.f && entity_a != entity_b) {
     if (dist < r0r1 && dist != 0.f) {
         coll = true;
@@ -350,7 +400,7 @@ void collideCircleBoxesSystem(GameState *gamestate_a, i32 entity_a, GameState *g
     // printf("dist = %f\n", dist);
     f32 r0r1 = gamestate_a->scales.data[entity_a].x * .5f + gamestate_b->scales.data[entity_b].x * .5f;
     // printf("r0r1 = %f\n", r0r1);
-    localpersist bool bccoll = false;
+    static_local bool bccoll = false;
     if (dist <= gamestate_a->scales.data[entity_a].x) {
         bccoll = true;
         // f32 impulse = r0r1 - dist + gamestate->speeds.data[entity_a] * .5f;
@@ -1124,7 +1174,7 @@ void gamestateDynamicInitialize() {
         puts("");
 }
 
-void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport) {
+void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport, Log *gamelog) {
     //---------------------------------------------------------------------------------------------------
     // $init
     //---------------------------------------------------------------------------------------------------
@@ -1293,7 +1343,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->actionstate.animstates.data[i] = StateAction;
         }
         // $animationstatmachine
-        global Action globalactionstate[MaxEntityAllocCount] = {ActionNone};
+        static_global Action globalactionstate[MaxEntityAllocCount] = {ActionNone};
         switch (dynamicarchetype->actionstate.animstates.data[i]) {
             case StateIdle:
                 if (dynamicarchetype->actionstate.animstateinitialized.data[i] != StateIdle) {
@@ -1419,14 +1469,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             // dynamicarchetype->actionstate.actionactuated.data[i] = false;
         }
     }
-    log("EntityHero: actionstates: %d", dynamicarchetype->actionstate.actionstates.data[EntityHero]);
-    log("EntityHero: actionstimulus: %d", dynamicarchetype->actionstate.actionstimulus.data[EntityHero]);
-    log("EntityHero: actioninflight: %d", dynamicarchetype->actionstate.actioninflight.data[EntityHero]);
-    log("EntityHero: actionactuated: %d", dynamicarchetype->actionstate.actionactuated.data[EntityHero]);
-    log("EntityHero: animationtime: %f", dynamicarchetype->actionstate.animationtime.data[EntityHero]);
-    log("EntityHero: animationreset: %f", dynamicarchetype->actionstate.animationreset.data[EntityHero]);
-    log("EntityHero: actiontime: %f", dynamicarchetype->actionstate.actiontime.data[EntityHero]);
-    log("EntityHero: actionreset: %f", dynamicarchetype->actionstate.actionreset.data[EntityHero]);
+    log(gamelog, "EntityHero: actionstates: %d", dynamicarchetype->actionstate.actionstates.data[EntityHero]);
+    log(gamelog, "EntityHero: actionstimulus: %d", dynamicarchetype->actionstate.actionstimulus.data[EntityHero]);
+    log(gamelog, "EntityHero: actioninflight: %d", dynamicarchetype->actionstate.actioninflight.data[EntityHero]);
+    log(gamelog, "EntityHero: actionactuated: %d", dynamicarchetype->actionstate.actionactuated.data[EntityHero]);
+    log(gamelog, "EntityHero: animationtime: %f", dynamicarchetype->actionstate.animationtime.data[EntityHero]);
+    log(gamelog, "EntityHero: animationreset: %f", dynamicarchetype->actionstate.animationreset.data[EntityHero]);
+    log(gamelog, "EntityHero: actiontime: %f", dynamicarchetype->actionstate.actiontime.data[EntityHero]);
+    log(gamelog, "EntityHero: actionreset: %f", dynamicarchetype->actionstate.actionreset.data[EntityHero]);
 
     // $death
     //---------------------------------------------------------------------------------------------------
@@ -1481,7 +1531,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             }
         }
     }
-    logTimingEnd("brute force collisions");
+    logTimingEnd(gamelog, "brute force collisions");
 #endif
 
 // #define OPTIMIZED
@@ -1513,7 +1563,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     }
     // log("grid length = %llu", grid->length);
     gridUpdateEntitiesDestroy();
-    logTimingEnd("grid partition collisions");
+    logTimingEnd(gamelog, "grid partition collisions");
 
     // if (gridtimer >= maxtiming) {
     //     gridUpdateEntitiesDestroy();
@@ -1561,7 +1611,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // gamestate->models.data[EntityHero] = glms_translate(gamestate->models.data[EntityHero], (vec3s){((f32)input->MousePos.x / (1024.f / 4.f)) - 2.f, (((f32)input->MousePos.y / (576.f / 4.f)) * -1.f) + 2.f, 0.f});
     // gamestate->models.data[EntityHero] = glms_translate(gamestate->models.data[EntityHero], gamestate->positions.data[EntityHero]);
     // gamestate->models.data[EntityHero] = glms_rotate(gamestate->models.data[EntityHero], glm_rad(rot), (vec3s){1.f, 0.f, 1.f});
-    localpersist bool s = true;
+    static_local bool s = true;
     // printf("%d\n", input->MouseButtons[0].EndedDown);
     if (input->MouseButtons[0].EndedDown) { s = false; } else { s = true; }
     // glUniform1f(glGetUniformLocation(gamestate->shaderPrograms.data[EntityHero], "scl"), s);
@@ -1670,7 +1720,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     for (i32 i = 0; i < dynamicarchetype->entitydata.maxentitycount; ++i) {
         animatorUpdateAnimation(&memory->permanent, &dynamicarchetype->actionstate.animators.data[i], &ModelSkinDataArray[dynamicarchetype->gfxskinstate.skinnedmeshid.data[i]].meshes.data[0], gameclocks.deltatime);
     }
-    logTimingEnd("animatorUpdateAnimation");
+    logTimingEnd(gamelog, "animatorUpdateAnimation");
 
     //--------------------------------------------------------------------------------------------------- 
     // $render

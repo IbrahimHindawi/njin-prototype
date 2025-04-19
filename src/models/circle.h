@@ -1,3 +1,4 @@
+#pragma once
 #include "core.h"
 u32 circle_indices[] = {
 	24, 25, 1, 

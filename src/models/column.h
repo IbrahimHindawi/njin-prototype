@@ -1,3 +1,4 @@
+#pragma once
 #include "core.h"
 u32 column_indices[] = {
 	29, 30, 31, 

@@ -32,6 +32,12 @@ include_directories(extern/gl/include)
 
 set(SOURCE 
     src/win32_njin.c
+    src/njin.c
+    src/gamestate.c
+    src/sops.c
+    src/shops.c
+    src/strops.c
+    src/log.c
     # src/sdl2_njin.c
     extern/gl/glad.c
     extern/bstring/bstring/bstrlib.c
@@ -44,6 +50,12 @@ set(SOURCE
 add_executable(${PROJECT_NAME}
     ${SOURCE}
 )
+
+# add_definitions(-DVSYNC)
+add_definitions(-DLOG)
+add_definitions(-DLOGTIMING)
+# add_definitions(-DCOOK)
+add_definitions(-DDEBUGRENDER)
 
 # list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 # find_package(SDL2 REQUIRED)

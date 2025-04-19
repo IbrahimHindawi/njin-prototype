@@ -1,4 +1,6 @@
 #pragma once
+// #ifndef SOPS_H
+// #define SOPS_H
 #include <core.h>
 
 #include <cglm/struct.h>
@@ -11,20 +13,12 @@
 #include <Array.h>
 #include <Map.h>
 
+#include <core.h>
+#include <saha.h>
+
 //---------------------------------------------------------------------------------------------------
 // sops
 //---------------------------------------------------------------------------------------------------
-#include "core.h"
-#include "models/circle.h"
-#include "models/box.h"
-#include "models/wall.h"
-#include "models/pig.h"
-#include "models/crag.h"
-#include "models/column.h"
-#include "models/ground.h"
-#include "models/square.h"
-#include "models/angel.h"
-#include "models/sprite.h"
 
 typedef struct MeshData MeshData;
 struct MeshData {
@@ -39,6 +33,7 @@ struct MeshData {
 void MeshVAOGen(MeshData *mesh_data);
 #define MeshDataInitialize(meshname) MeshDataInitialize_(meshname##_vertices, sizeofarray(meshname##_vertices), meshname##_indices, sizeofarray(meshname##_indices))
 MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u32 indices_count);
+void MeshVAOGenPos(MeshData *mesh_data);
 
 //---------------------------------------------------------------------------------------------------
 // assimp model
@@ -177,6 +172,7 @@ Animation animationInitialize(Arena *arena, ModelSkin *model, char const *animat
 Bone *animationFindBone(Animation *animation, char const *name);
 void animationReadMissingBones(Arena *arena, Animation *animation, struct aiAnimation aianim, ModelSkin *model);
 void animationReadHierarchyData(Arena *arena, Animation *animation, AssimpNodeData *dest, const struct aiNode *src);
+f32 animationGetFrames(Animation *animation);
 
 typedef struct Animator Animator;
 struct Animator {
@@ -191,42 +187,4 @@ void animatorPlayAnimation(Animator *animator, Animation *animation);
 // void animatorCalculateBoneTransform(Arena *arena, Animator *animator, const AssimpNodeData *node, mat4s parenttransform);
 void animatorCalculateBoneTransform(Arena *arena, Animator *animator, MeshSkin *mesh, const AssimpNodeData *node, mat4s parenttransform);
 
-//---------------------------------------------------------------------------------------------------
-// resource ids
-//---------------------------------------------------------------------------------------------------
-enum ResourceMeshId {
-    resource_mesh_circle,
-    resource_mesh_box,
-    resource_mesh_square,
-    resource_mesh_wall,
-    resource_mesh_pig,
-    resource_mesh_crag,
-    resource_mesh_column,
-    resource_mesh_ground,
-    resource_mesh_angel,
-    resource_mesh_squab,
-    resource_mesh_sprite,
-    resource_mesh_triangle,
-    resource_mesh_count
-};
-MeshData MeshDataArray[resource_mesh_count];
-
-enum ResourceMeshSkinId {
-    resource_meshskin_g,
-    resource_meshskin_d,
-    resource_meshskin_count,
-};
-ModelSkin ModelSkinDataArray[resource_meshskin_count];
-
-enum ResourceAnimId {
-    resource_anim_idle,
-    resource_anim_run,
-    resource_anim_punch,
-    resource_anim_shout,
-    resource_anim_magic,
-    resource_anim_dash,
-    resource_anim_count,
-};
-Animation AnimationDataArray[resource_anim_count];
-
-f32 animationGetFrames(Animation *animation) { return animation->duration / animation->tickspersecond; }
+// #endif

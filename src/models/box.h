@@ -1,3 +1,4 @@
+#pragma once
 #include "core.h"
 u32 box_indices[] = {
 	8, 1, 14, 

@@ -1,3 +1,4 @@
+#pragma once
 #include "core.h"
 u32 wall_indices[] = {
 	8, 10, 1536, 

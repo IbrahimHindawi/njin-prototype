@@ -611,3 +611,7 @@ void animatorCalculateBoneTransform(Arena *arena, Animator *animator, MeshSkin *
         animatorCalculateBoneTransform(arena, animator, mesh, &node->children.data[i], globaltransformation);
     }
 }
+
+f32 animationGetFrames(Animation *animation) {
+    return animation->duration / animation->tickspersecond;
+}

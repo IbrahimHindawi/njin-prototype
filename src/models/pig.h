@@ -1,3 +1,4 @@
+#pragma once
 #include "core.h"
 u32 pig_indices[] = {
 	2518, 2533, 58, 

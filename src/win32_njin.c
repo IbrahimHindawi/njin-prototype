@@ -1,5 +1,6 @@
 #define UNICODE
 #define WIN32_LEAN_AND_MEAN
+#define _CONSOLE
 
 #include <windows.h>
 #include <immintrin.h>
@@ -7,7 +8,6 @@
 #include <glad/glad.h>
 #include <xinput.h>
 #include <tchar.h>
-#define _CONSOLE
 
 //---------------------------------------------------------------------------------------------------
 // haikal metaprogramming monomorphization
@@ -52,20 +52,24 @@
 // haikal@Map:BoneInfo:s
 // haikal@Map:Array_i32:s
 
-#include <cglm/struct.h>
-#include "BoneInfo.h"
+// compilation vars
+#define FPS 60
+// #define VSYNC
+// #define LOG
+// #define LOGTIMING
+// #define COOK
+// #define DEBUGRENDER
 
+#define SAHA_IMPLEMENTATION
+#include <saha.h>
+
+#include "njin.h"
+#include "win32_njin.h"
+#include <cglm/struct.h>
+
+#include "BoneInfo.h"
 #include <Array.h>
 #include <Map.h>
-
-#include "AssimpNodeData.h"
-
-#include "win32_njin.h"
-#include "njin.h"
-
-#include <sops.h>
-
-#include "njin.c"
 
 #define CORE_IMPL
 #include <core.h>
@@ -78,22 +82,24 @@ structdef(njWindow) {
     // i32 height;
     RECT rect;
 };
-global njWindow renderwindow;
-// global HWND window_handle;
-global HWND window_handle;
+static_global njWindow renderwindow;
+// static_global HWND window_handle;
+static_global HWND window_handle;
+static_global Log *gamelog;
 #define WIDTH 1280
 #define HEIGHT 720
 
-//GLOBAL
 //---------------------------------------------------------------------------------------------------
-global TCHAR window_title[] = TEXT("njin");
-global njWindow njinwindow = {0};
-global bool running = false;
-global bool paused = false;
-global u64 GlobalPerfCountFrequency;
-global u64 time_previous_frame;
+// global
+//---------------------------------------------------------------------------------------------------
+static_global TCHAR window_title[] = TEXT("njin");
+static_global njWindow njinwindow = {0};
+static_global bool running = false;
+static_global bool paused = false;
+static_global u64 GlobalPerfCountFrequency;
+static_global u64 time_previous_frame;
 
-internal void fatal_error(char *msg) {
+static_internal void fatal_error(char *msg) {
     MessageBoxA(NULL, msg, "Error", MB_OK | MB_ICONEXCLAMATION);
     exit(EXIT_FAILURE);
 }
@@ -121,14 +127,14 @@ void platformReadFile(const char *file_path) {
     fclose(file_input);
 }
 
-internal u32 DEBUGWin32SafeTruncate(u64 value) {
+static_internal u32 DEBUGWin32SafeTruncate(u64 value) {
     u32 result = 0;
     assert(result <= 0xFFFFFFFF);
     result = (u32)value;
     return result;
 }
 
-internal void DEBUGWin32FreeFileMemory(void *memory) {
+static_internal void DEBUGWin32FreeFileMemory(void *memory) {
     if (memory) {
         VirtualFree(memory, 0, MEM_RELEASE);
     }
@@ -139,7 +145,7 @@ structdef(DEBUGReadFileResult) {
     void *ContentMemory;
 };
 
-internal DEBUGReadFileResult DEBUGWin32ReadEntireFile(LPCWSTR file_name) {
+static_internal DEBUGReadFileResult DEBUGWin32ReadEntireFile(LPCWSTR file_name) {
     DEBUGReadFileResult result = {0};
     HANDLE file_handle = CreateFile(file_name, GENERIC_READ, FILE_SHARE_READ, 0, OPEN_EXISTING, 0, 0);
     if (file_handle != INVALID_HANDLE_VALUE) {
@@ -167,7 +173,7 @@ internal DEBUGReadFileResult DEBUGWin32ReadEntireFile(LPCWSTR file_name) {
     return result;
 }
 
-internal bool DEBUGWin32WriteFile(LPCWSTR file_name, u32 memory_size, void *memory) {
+static_internal bool DEBUGWin32WriteFile(LPCWSTR file_name, u32 memory_size, void *memory) {
     bool result = false;
     HANDLE file_handle = CreateFile(file_name, GENERIC_WRITE, 0, 0, CREATE_ALWAYS, 0, 0);
     if (file_handle != INVALID_HANDLE_VALUE) {
@@ -188,16 +194,16 @@ internal bool DEBUGWin32WriteFile(LPCWSTR file_name, u32 memory_size, void *memo
 #define X_INPUT_GET_STATE(name) DWORD WINAPI name(DWORD dwUserIndex, XINPUT_STATE* pState)
 typedef X_INPUT_GET_STATE(x_input_get_state);
 X_INPUT_GET_STATE(XInputGetStateStub) { return 0; }
-global x_input_get_state *XInputGetState_ = XInputGetStateStub;
+static_global x_input_get_state *XInputGetState_ = XInputGetStateStub;
 #define XInputGetState XInputGetState_
 
 #define X_INPUT_SET_STATE(name) DWORD WINAPI name(DWORD dwUserIndex, XINPUT_VIBRATION* pVibration)
 typedef X_INPUT_SET_STATE(x_input_set_state);
 X_INPUT_SET_STATE(XInputSetStateStub) { return 0; }
-global x_input_set_state *XInputSetState_ = XInputSetStateStub;
+static_global x_input_set_state *XInputSetState_ = XInputSetStateStub;
 #define XInputSetState XInputSetState_
 
-internal void loadXInput(void) {
+static_internal void loadXInput(void) {
     HMODULE XInputLibrary = LoadLibrary(TEXT("xinput1_4.dll"));
     if (XInputLibrary) {
         XInputGetState = (x_input_get_state *)GetProcAddress(XInputLibrary, "XInputGetState");
@@ -291,7 +297,7 @@ void GLAPIENTRY glDebugOutput(GLenum source, GLenum type, unsigned int id, GLenu
 
 #define ropsCheckError_() ropsCheckError(__FILE__, __LINE__)
 
-internal int initOpenGL(HWND window_handle, HDC hdc) {
+static_internal int initOpenGL(HWND window_handle, HDC hdc) {
     PIXELFORMATDESCRIPTOR pfd;
     memset(&pfd, 0, sizeof(PIXELFORMATDESCRIPTOR));
     pfd.nSize = sizeof(PIXELFORMATDESCRIPTOR);
@@ -389,12 +395,12 @@ inline f32 Win32GetSecondsElapsed(LARGE_INTEGER Start, LARGE_INTEGER End) {
     return(Result);
 }
 
-internal void Win32ProcessXInputDigitalButton(DWORD XInputButtonState, GameButtonState *old_state, DWORD button_bit, GameButtonState *new_state) {
+static_internal void Win32ProcessXInputDigitalButton(DWORD XInputButtonState, GameButtonState *old_state, DWORD button_bit, GameButtonState *new_state) {
     new_state->EndedDown = (XInputButtonState & button_bit) == button_bit;
     new_state->HalfTransitionCount = (old_state->EndedDown != new_state->EndedDown) ? 1 : 0;
 }
 
-internal void Win32ProcessKeyboardMessage(GameButtonState *new_state, bool is_down)
+static_internal void Win32ProcessKeyboardMessage(GameButtonState *new_state, bool is_down)
 {
     // assert(new_state->EndedDown != is_down);
     if (new_state->EndedDown != is_down) {
@@ -403,7 +409,7 @@ internal void Win32ProcessKeyboardMessage(GameButtonState *new_state, bool is_do
     }
 }
 
-internal f32 Win32ProcessXInputStickValue(SHORT value) {
+static_internal f32 Win32ProcessXInputStickValue(SHORT value) {
     const i32 deadzone = 8689;
     f32 result = 0;
     if(value < -deadzone) {
@@ -415,7 +421,7 @@ internal f32 Win32ProcessXInputStickValue(SHORT value) {
     return(result);
 }
 
-internal vec2s Win32ProcessXInputStickValueVector(SHORT x, SHORT y) {
+static_internal vec2s Win32ProcessXInputStickValueVector(SHORT x, SHORT y) {
     vec2s input = {x, y};
     vec2s result = {};
     f32 magnitude = glms_vec2_norm(input);
@@ -438,7 +444,7 @@ internal vec2s Win32ProcessXInputStickValueVector(SHORT x, SHORT y) {
     return(result);
 }
 
-internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardController) {
+static_internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardController) {
     MSG message;
     while(PeekMessage(&message, 0, 0, 0, PM_REMOVE)) {
         switch(message.message) {
@@ -704,6 +710,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             // game_memory.transient = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
             arenaInit(&game_memory.permanent);
             arenaInit(&game_memory.transient);
+            gamelog = (Log *)malloc(sizeof(Log));
+            ZeroMemory(gamelog, sizeof(Log));
+            // *gamelog = {0};
+            logInit(gamelog);
 
             // gameclocks.deltatime = gameclocks.fixedtimestep;
             // printf("njin::timing::fixedfps = %f\n", gameclocks.framespersecond);
@@ -852,21 +862,21 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         time_previous_frame = GetTickCount64();
 
                         GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
-                        gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport);
+                        gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport, gamelog);
                         SwapBuffers(hdc);
 
                         LARGE_INTEGER EndCounter;
                         QueryPerformanceCounter(&EndCounter);
                         i64 CounterElapsed = EndCounter.QuadPart - LastCounter.QuadPart;
                         f64 MSPerFrame = (1000 * (f64)CounterElapsed) / (f64)PerfCountFrequency;
-                        log("njin::FPS  = %f            ", 1000.f / MSPerFrame);
-                        log("njin::MS/F = %f            ", MSPerFrame);
+                        log(gamelog, "njin::FPS  = %f            ", 1000.f / MSPerFrame);
+                        log(gamelog, "njin::MS/F = %f            ", MSPerFrame);
 
                         GameInput *temp = new_input;
                         new_input = old_input;
                         old_input = temp;
 
-                        logClear();
+                        logClear(gamelog);
                         LastCounter = EndCounter;
 
     //                    if(!paused) {

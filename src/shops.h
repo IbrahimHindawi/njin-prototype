@@ -1,8 +1,18 @@
 #pragma once
 #include <core.h>
-#include <Map.h>
+#include <saha.h>
+// #include <Map.h>
+#include <Map_u32.h>
 // #include <glad/gl.h>
 #include <glad/glad.h>
+
+typedef struct njinTexture njinTexture;
+struct njinTexture {
+    u8 *data;
+    i32 width;
+    i32 height;
+    i32 nchannels;
+};
 
 enum TexName {
     resource_tex_CragColor,
@@ -54,4 +64,13 @@ u32 shaderLink(u32 vertex_shader, u32 fragment_shader);
 void shaderCreate(u32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
 u32 shaderUniformGet(Arena *arena, Shader *shader, char *uniform_name);
 
+#ifdef COOK
+#define textureProcess(texture, assetpath, texdataarray) \
+    textureCook((texture), (assetpath)); \
+    textureLoad((texture), (assetpath), (texdataarray));
+#else
+#define textureProcess(texture, assetpath, texdataarray) \
+    textureLoad((texture), (assetpath), (texdataarray));
+#endif
 void textureCreate(u32 *texture, char *texture_path);
+void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid);

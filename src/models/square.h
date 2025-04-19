@@ -1,3 +1,4 @@
+#pragma once
 #include "core.h"
 u32 square_indices[] = {
 	0, 1, 5, 

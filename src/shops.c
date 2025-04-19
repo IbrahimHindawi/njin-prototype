@@ -61,23 +61,6 @@ void shaderCreate(u32 *out_shader_id, const char *vertex_shader_path, const char
     return;
 }
 
-typedef struct njinTexture njinTexture;
-struct njinTexture {
-    u8 *data;
-    i32 width;
-    i32 height;
-    i32 nchannels;
-};
-
-#ifdef COOK
-#define textureProcess(texture, assetpath, texdataarray) \
-    textureCook((texture), (assetpath)); \
-    textureLoad((texture), (assetpath), (texdataarray));
-#else
-#define textureProcess(texture, assetpath, texdataarray) \
-    textureLoad((texture), (assetpath), (texdataarray));
-#endif
-
 void textureCook(njinTexture *texture, char const *texturepath) { // char const *outbinpath, char const *outmetapath
     stbi_set_flip_vertically_on_load(true);
     texture->data = stbi_load(texturepath, &texture->width, &texture->height, &texture->nchannels, 0);

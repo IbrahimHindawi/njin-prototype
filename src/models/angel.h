@@ -1,3 +1,4 @@
+#pragma once
 #include "core.h"
 u32 angel_indices[] = {
 	0, 19, 18, 
