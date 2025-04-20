@@ -8,8 +8,8 @@ extern MeshData MeshDataArray[12];
 // entities
 //-------------------------------------------------------------------------
 i32 entityDataAdd(EntityData *entitydata) {
-    i32 old = entitydata->maxentitycount;
-    entitydata->maxentitycount += 1;
+    i32 old = entitydata->entitycount;
+    entitydata->entitycount += 1;
     return old;
 }
 
@@ -167,7 +167,7 @@ GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize alloccount) {
 // groundarchetype
 GroundArchetype *groundArchetypeAlloc(Arena *arena, usize alloccount) {
     GroundArchetype *ground_archetype = malloc(sizeof(GroundArchetype));
-    ground_archetype->entitydata.maxentitycount = 0;
+    ground_archetype->entitydata.entitycount = 0;
     ground_archetype->gfxstate = gfxStateAlloc(arena, alloccount);
     return ground_archetype;
 }
@@ -175,7 +175,7 @@ GroundArchetype *groundArchetypeAlloc(Arena *arena, usize alloccount) {
 // lightarchetype
 LightArchetype *lightArchetypeAlloc(Arena *arena, usize alloccount) {
     LightArchetype *light_archetype = malloc(sizeof(LightArchetype));
-    light_archetype->entitydata.maxentitycount = 0;
+    light_archetype->entitydata.entitycount = 0;
     light_archetype->gfxstate = gfxStateAlloc(arena, alloccount);
     return light_archetype;
 }
@@ -183,7 +183,7 @@ LightArchetype *lightArchetypeAlloc(Arena *arena, usize alloccount) {
 // staticarchetype
 StaticArchetype *staticArchetypeAlloc(Arena *arena, usize alloccount) {
     StaticArchetype *static_archetype = malloc(sizeof(StaticArchetype));
-    static_archetype->entitydata.maxentitycount = 0;
+    static_archetype->entitydata.entitycount = 0;
     static_archetype->gamestate = gameStateAlloc(arena, alloccount);
     static_archetype->gfxstate = gfxStateAlloc(arena, alloccount);
     static_archetype->dbgstate = debugStateAlloc(arena, alloccount);
@@ -193,7 +193,7 @@ StaticArchetype *staticArchetypeAlloc(Arena *arena, usize alloccount) {
 // dynamicarchetype
 DynamicArchetype *dynamicArchetypeAlloc(Arena *arena, usize alloccount) {
     DynamicArchetype *dynamic_archetype = malloc(sizeof(DynamicArchetype));
-    dynamic_archetype->entitydata.maxentitycount = 0;
+    dynamic_archetype->entitydata.entitycount = 0;
     dynamic_archetype->gamestate = gameStateAlloc(arena, alloccount);
     dynamic_archetype->gfxskinstate = gfxSkinStateAlloc(arena, alloccount);
     dynamic_archetype->attribstate = attribStateAlloc(arena, alloccount);
@@ -205,7 +205,7 @@ DynamicArchetype *dynamicArchetypeAlloc(Arena *arena, usize alloccount) {
 // guibars archetype
 GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize alloccount) {
     GuiBarsArchetype *guibarsarchetype = malloc(sizeof(GuiBarsArchetype));
-    guibarsarchetype->entitydata.maxentitycount = 0;
+    guibarsarchetype->entitydata.entitycount = 0;
     guibarsarchetype->guibarsstate = guibarsStateAlloc(arena, alloccount);
     return guibarsarchetype;
 }
@@ -213,7 +213,7 @@ GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize alloccount) {
 // guibuttons archetype
 GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize alloccount) {
     GuiButtonsArchetype *guibarsarchetype = malloc(sizeof(GuiButtonsArchetype));
-    guibarsarchetype->entitydata.maxentitycount = 0;
+    guibarsarchetype->entitydata.entitycount = 0;
     guibarsarchetype->guibarsstate = guibuttonsStateAlloc(arena, alloccount);
     return guibarsarchetype;
 }

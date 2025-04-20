@@ -6,25 +6,6 @@
 #include <saha.h>
 #include "shops.h"
 
-typedef struct GameClocks GameClocks;
-struct GameClocks {
-    u64 timeelapsed;
-    f32 deltatime;
-    f32 fixedtimestep;
-    f32 framespersecond;
-};
-
-typedef struct GameViewport GameViewport;
-struct GameViewport {
-    i32 width;
-    i32 height;
-};
-
-typedef struct GameButtonState GameButtonState;
-struct GameButtonState {
-    int HalfTransitionCount;
-    bool EndedDown;
-};
 
 //-------------------------------------------------------------------------
 // entities
@@ -32,7 +13,7 @@ struct GameButtonState {
 #define MaxEntityAllocCount 1024
 typedef struct EntityData EntityData;
 struct EntityData {
-    i32 maxentitycount;
+    i32 entitycount;
 };
 
 i32 entityDataAdd(EntityData *entitydata);

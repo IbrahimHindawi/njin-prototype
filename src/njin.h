@@ -25,39 +25,23 @@
 #define epsilon 1e-5
 bool f32_ep_eq(f32 x, f32 y);
 
-// structdef(vec2) { f32 x; f32 y; };
-// structdef(vec3) { f32 x; f32 y; f32 z; };
-structdef(vec2i32) { i32 x; i32 y; };
-structdef(vec3i32) { i32 x; i32 y; i32 z; };
+typedef struct GameClocks GameClocks;
+struct GameClocks {
+    u64 timeelapsed;
+    f32 deltatime;
+    f32 fixedtimestep;
+    f32 framespersecond;
+};
 
-// f32 vertices[] = {
-//     -.5f, -.5f, .0f, 
-//      .5f, -.5f, .0f,
-//      .0f,  .5f, .0f
-// };
+typedef struct GameViewport GameViewport;
+struct GameViewport {
+    i32 width;
+    i32 height;
+};
 
-// f32 vertices[] = {
-//     // positions          // colors           // texture coords
-//      0.5f,  0.5f, 0.0f,   1.0f, 0.0f, 0.0f,   1.0f, 1.0f,   // top right
-//      0.5f, -0.5f, 0.0f,   0.0f, 1.0f, 0.0f,   1.0f, 0.0f,   // bottom right
-//     -0.5f, -0.5f, 0.0f,   0.0f, 0.0f, 1.0f,   0.0f, 0.0f,   // bottom left
-//     -0.5f,  0.5f, 0.0f,   1.0f, 1.0f, 0.0f,   0.0f, 1.0f    // top left 
-// };
-
-// u32 indices[] = {  
-//         0, 1, 3, // first triangle
-//         1, 2, 3  // second triangle
-// };
-
-// typedef struct GameMemory GameMemory;
-// struct GameMemory {
-//     u64 PermanentStorageSize;
-//     void *PermanentStorage;
-//     u64 TransientStorageSize;
-//     void *TransientStorage;
-//     bool Initialized;
-// };
-
+//---------------------------------------------------------------------------------------------------
+// memory
+//---------------------------------------------------------------------------------------------------
 typedef struct GameMemory GameMemory;
 struct GameMemory {
     Arena permanent;
@@ -70,6 +54,13 @@ struct GameMemory {
 //---------------------------------------------------------------------------------------------------
 #define AllInputControllersKeyBoolTest(Key) (input->Controllers[0].Key.EndedDown || input->Controllers[1].Key.EndedDown || input->Controllers[2].Key.EndedDown || input->Controllers[3].Key.EndedDown || input->Controllers[4].Key.EndedDown)
 #define AllInputControllersKeyAnalogueTest(Key) ((input->Controllers[0].Key > 0) || (input->Controllers[1].Key > 0) || (input->Controllers[2].Key > 0) || (input->Controllers[3].Key > 0) || (input->Controllers[4].Key > 0))
+
+typedef struct GameButtonState GameButtonState;
+struct GameButtonState {
+    int HalfTransitionCount;
+    bool EndedDown;
+};
+
 typedef struct GameControllerInput GameControllerInput;
 struct GameControllerInput {
     bool IsAnalogue;
@@ -111,7 +102,7 @@ enum MouseButton {
 typedef struct GameInput GameInput;
 struct GameInput {
     GameButtonState MouseButtons[5];
-    vec3i32 MousePos;
+    vec3s MousePos;
     GameControllerInput Controllers[5];
 };
 

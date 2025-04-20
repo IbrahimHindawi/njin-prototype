@@ -39,5 +39,5 @@ u64 now, after;
 #define printTimingEnd(message)
 // logtiming
 #define logTimingStart()
-#define logTimingEnd(message)
+#define logTimingEnd(gamelog, message)
 #endif
