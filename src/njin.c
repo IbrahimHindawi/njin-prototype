@@ -1331,7 +1331,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // $statmachineinputs
         f32 const speed = glms_vec3_norm(glms_vec3_normalize(dynamicarchetype->gamestate.velocities.data[i]));
         // log(gamelog, "speed[%d] = %f", i, speed);
-        if (speed == 0 && dynamicarchetype->actionstate.actioninflight.data[i] == ActionNone) {
+        if (speed == 0.f && dynamicarchetype->actionstate.actioninflight.data[i] == ActionNone) {
             dynamicarchetype->actionstate.animstates.data[i] = StateIdle;
             dynamicarchetype->actionstate.actionstates.data[i] = ActionNone;
         }
@@ -1341,9 +1341,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
         if (dynamicarchetype->actionstate.actionstimulus.data[i] > ActionNone) {
             dynamicarchetype->actionstate.animstates.data[i] = StateAction;
+            dynamicarchetype->actionstate.actionstates.data[i] = dynamicarchetype->actionstate.actionstimulus.data[i];
         }
         // $animationstatmachine
-        static_global Action globalactionstate[MaxEntityAllocCount] = {ActionNone};
         switch (dynamicarchetype->actionstate.animstates.data[i]) {
             case StateIdle:
                 if (dynamicarchetype->actionstate.animstateinitialized.data[i] != StateIdle) {
@@ -1370,49 +1370,36 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                         case ActionMain:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionMain;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionMain);
-                            globalactionstate[i] = ActionMain;
                             // log("[%d]actionstate:actionprimary ", i);
-                            break;
+                        break;
                         case ActionSpecial:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionSpecial;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionSpecial);
-                            globalactionstate[i] = ActionSpecial;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionDefense:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionDefense;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionDefense);
-                            globalactionstate[i] = ActionDefense;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionDash:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionDash;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionDash);
-                            globalactionstate[i] = ActionDash;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionPower:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionPower;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionPower);
-                            globalactionstate[i] = ActionPower;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionTrait:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionTrait;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionTrait);
-                            globalactionstate[i] = ActionTrait;
-                            // log("[%d]actionstate:actionsecondary", i);
-                        break;
-                        case ActionUltimate:
-                            dynamicarchetype->actionstate.actionstates.data[i] = ActionUltimate;
-                            actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionUltimate);
-                            globalactionstate[i] = ActionUltimate;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionInteract:
                             dynamicarchetype->actionstate.actionstates.data[i] = ActionInteract;
                             actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionInteract);
-                            globalactionstate[i] = ActionInteract;
                             // log("[%d]actionstate:actionsecondary", i);
                         break;
                         case ActionNone:
@@ -1424,13 +1411,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                         break;
                     }
                 }
-                dynamicarchetype->actionstate.actioninflight.data[i] = globalactionstate[i];
+                dynamicarchetype->actionstate.actioninflight.data[i] = dynamicarchetype->actionstate.actionstates.data[i];
                 // log("[%d]state:action        ", i);
             break;
             default:
             break;
         }
-
     }
 
     // $advancetimers

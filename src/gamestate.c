@@ -103,6 +103,9 @@ ActionState actionStateAlloc(Arena *arena, usize alloccount) {
         .actiontime = Array_f32_reserve(arena, alloccount),
         .actionreset = Array_f32_reserve(arena, alloccount),
 
+        .actioncooldown = Array_f32_reserve(arena, alloccount),
+        .actioncooldownreset = Array_f32_reserve(arena, alloccount),
+
         .animationtime = Array_f32_reserve(arena, alloccount),
         .animationreset = Array_f32_reserve(arena, alloccount),
 

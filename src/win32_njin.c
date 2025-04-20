@@ -720,6 +720,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             // printf("njin::timing::fixedtimestep = %fms\n", gameclocks.fixedtimestep);
             int refreshrate = GetDeviceCaps(hdc, VREFRESH);
             printf("njin::RefreshRate = %d\n", refreshrate);
+            // printf("njin::sizeof(bool) = %llu\n", sizeof(bool));
 #ifdef VSYNC
             GameClocks gameclocks = {
                 .framespersecond = refreshrate,

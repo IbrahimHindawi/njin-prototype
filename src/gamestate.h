@@ -15,7 +15,6 @@ typedef struct EntityData EntityData;
 struct EntityData {
     i32 entitycount;
 };
-
 i32 entityDataAdd(EntityData *entitydata);
 
 //-------------------------------------------------------------------------
@@ -28,7 +27,6 @@ struct AttribState {
     Array_f32 damage;
     Array_i8 alive;
 };
-
 AttribState attribStateAlloc(Arena *arena, usize alloccount);
 
 typedef struct GfxState GfxState;
@@ -74,6 +72,7 @@ GameState gameStateAlloc(Arena *arena, usize alloccount);
 //     Array_bool attack;
 //     Array_vec3s movement;
 // };
+
 typedef enum Action Action;
 enum Action {
     ActionNone,
@@ -110,6 +109,8 @@ struct ActionStateFragment {
     Animation animationclip;
     f32 animationcliptime;
     f32 animationclipframetime;
+    // f32 cooldown;
+    // f32 cooldownreset;
     bool canmove;
     DamageType damagetype;
 };
@@ -130,6 +131,9 @@ struct ActionState {
 
     Array_f32 actiontime; // system
     Array_f32 actionreset; // user
+
+    Array_f32 actioncooldown; // system
+    Array_f32 actioncooldownreset; // user
 
     Array_f32 animationtime; // system
     Array_f32 animationreset; // user
