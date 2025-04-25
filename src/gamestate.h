@@ -132,8 +132,15 @@ struct ActionState {
     Array_f32 actiontime; // system
     Array_f32 actionreset; // user
 
-    Array_f32 actioncooldown; // system
-    Array_f32 actioncooldownreset; // user
+    Array_f32 actionmaincooldown;
+    Array_f32 actionspecialcooldown;
+    Array_f32 actiondefensecooldown;
+    Array_f32 actiondashcooldown;
+    Array_f32 actionpowercooldown;
+    Array_f32 actiontraitcooldown;
+    Array_f32 actionultimatecooldown;
+    Array_f32 actioninteractcooldown;
+    Array_f32 actioncountcooldown;
 
     Array_f32 animationtime; // system
     Array_f32 animationreset; // user
@@ -222,7 +229,8 @@ GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize alloccount);
 
 typedef struct GuiButtonsArchetype GuiButtonsArchetype;
 struct GuiButtonsArchetype {
-    GuiButtonsState guibarsstate;
+    GuiButtonsState guibuttonsstate;
     EntityData entitydata;
 };
 GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize alloccount);
+void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubuffer);

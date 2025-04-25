@@ -103,8 +103,15 @@ ActionState actionStateAlloc(Arena *arena, usize alloccount) {
         .actiontime = Array_f32_reserve(arena, alloccount),
         .actionreset = Array_f32_reserve(arena, alloccount),
 
-        .actioncooldown = Array_f32_reserve(arena, alloccount),
-        .actioncooldownreset = Array_f32_reserve(arena, alloccount),
+        .actionmaincooldown = Array_f32_reserve(arena, alloccount),
+        .actionspecialcooldown = Array_f32_reserve(arena, alloccount),
+        .actiondefensecooldown = Array_f32_reserve(arena, alloccount),
+        .actiondashcooldown = Array_f32_reserve(arena, alloccount),
+        .actionpowercooldown = Array_f32_reserve(arena, alloccount),
+        .actiontraitcooldown = Array_f32_reserve(arena, alloccount),
+        .actionultimatecooldown = Array_f32_reserve(arena, alloccount),
+        .actioninteractcooldown = Array_f32_reserve(arena, alloccount),
+        .actioncountcooldown = Array_f32_reserve(arena, alloccount),
 
         .animationtime = Array_f32_reserve(arena, alloccount),
         .animationreset = Array_f32_reserve(arena, alloccount),
@@ -217,6 +224,22 @@ GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize alloccount) {
 GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize alloccount) {
     GuiButtonsArchetype *guibarsarchetype = malloc(sizeof(GuiButtonsArchetype));
     guibarsarchetype->entitydata.entitycount = 0;
-    guibarsarchetype->guibarsstate = guibuttonsStateAlloc(arena, alloccount);
+    guibarsarchetype->guibuttonsstate = guibuttonsStateAlloc(arena, alloccount);
     return guibarsarchetype;
+}
+
+// guibuttonsarchetype->guibuttonsstate.textures.data[0] = TexDataArray[resource_gui_button_trait];
+// guibuttonsarchetype->guibuttonsstate.textures.data[1] = TexDataArray[resource_gui_button_attack];
+// guibuttonsarchetype->guibuttonsstate.textures.data[2] = TexDataArray[resource_gui_button_power];
+// guibuttonsarchetype->guibuttonsstate.textures.data[3] = TexDataArray[resource_gui_button_special];
+// guibuttonsarchetype->guibuttonsstate.textures.data[4] = TexDataArray[resource_gui_button_defense];
+// guibuttonsarchetype->guibuttonsstate.textures.data[5] = TexDataArray[resource_gui_button_ultimate];
+void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubuffer) {
+    i32 const heroid = 0;
+    gpubuffer[0] = dynamicarchetype->actionstate.actiontraitcooldown.data[heroid];
+    gpubuffer[1] = dynamicarchetype->actionstate.actionmaincooldown.data[heroid];
+    gpubuffer[2] = dynamicarchetype->actionstate.actionpowercooldown.data[heroid];
+    gpubuffer[3] = dynamicarchetype->actionstate.actionspecialcooldown.data[heroid];
+    gpubuffer[4] = dynamicarchetype->actionstate.actiondefensecooldown.data[heroid];
+    gpubuffer[5] = dynamicarchetype->actionstate.actionultimatecooldown.data[heroid];
 }
