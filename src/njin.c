@@ -1274,22 +1274,22 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionPower;
     }
     // keyboard/controller
-    if (AllInputControllersKeyBoolTest(RightShoulder)) {
+    if (AllInputControllersKeyBoolTest(RightShoulder)) { // R
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionUltimate;
     } 
-    if (AllInputControllersKeyBoolTest(LeftShoulder)) {
+    if (AllInputControllersKeyBoolTest(LeftShoulder)) { // Q
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionTrait;
     } 
-    if (AllInputControllersKeyBoolTest(A)) {
+    if (AllInputControllersKeyBoolTest(A)) { // Space
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionDash;
     } 
-    if (AllInputControllersKeyBoolTest(B)) {
+    if (AllInputControllersKeyBoolTest(B)) { // LShift
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionDefense;
     } 
-    if (AllInputControllersKeyBoolTest(X)) {
+    if (AllInputControllersKeyBoolTest(X)) { // LeftClick
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionMain;
     } 
-    if (AllInputControllersKeyBoolTest(Y)) {
+    if (AllInputControllersKeyBoolTest(Y)) { // E
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionSpecial;
     } 
     if (AllInputControllersKeyBoolTest(Back)) {
