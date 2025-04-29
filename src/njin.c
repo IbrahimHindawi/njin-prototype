@@ -787,7 +787,7 @@ void damageProcessType(Arena *arena, DynamicArchetype *dynamicarchetype, i32 ent
             damageApplyRadial(arena, dynamicarchetype, entityid);
         break;
         case DamageCount:
-            // ...
+            __debugbreak();
         break;
         default:
             // printf("default: %d\n", dynamicarchetype->actionstate.actionstatepayloads.data[entityid].actionstatefragments.data[action].damagetype);
@@ -1299,8 +1299,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionInteract;
     }
     if (AllInputControllersKeyAnalogueTest(RightTrigger)) {
+    // if (input->Controllers[1].RightTrigger > 0) {
         dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = ActionPower;
     }
+    // log(gamelog, "LeftTrigger = %d\n", input->Controllers[0].LeftTrigger);
+    // log(gamelog, "RightTrigger = %d\n", input->Controllers[0].RightTrigger);
     // in case of keyboard input for movement
     if (glms_vec3_norm(dynamicarchetype->gamestate.velocities.data[EntityHero]) > 0.f && 
             (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {

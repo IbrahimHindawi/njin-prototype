@@ -790,7 +790,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             new_controller->StickAverage.z = input_vector.y;
                             // new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
                             // new_controller->StickAverage.z = Win32ProcessXInputStickValue(pad->sThumbLY);
+                            // log(gamelog, "LeftTrigger = %d    ", pad->bLeftTrigger);
                             old_controller->LeftTrigger = pad->bLeftTrigger;
+                            // log(gamelog, "RightTrigger = %d    ", pad->bRightTrigger);
                             old_controller->RightTrigger = pad->bRightTrigger;
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
                             Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
