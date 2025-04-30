@@ -1,0 +1,56 @@
+[x] - Idle
+[x] - Run
+[x] - ActionMain : Randomize(Sword Swipe/Sword Stab/Kick)
+[x] - ActionSpecial : Impale
+[x] - ActionDefense : Shield Bash
+[x] - ActionDash : Dash
+[x] - ActionPower : Slow Sword Overhead Slash
+[x] - ActionTrait : Shout for Berzerk
+[ ] - ActionUltimate : Giant Slash
+[ ] - ActionInteract : Grab
+
+[ ] - lock rotation
+[ ] - fix last hit anim bug
+[ ] - slower enemy attacks
+[ ] - shield bash stun
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+

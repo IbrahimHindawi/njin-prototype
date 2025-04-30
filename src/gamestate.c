@@ -82,12 +82,13 @@ GameState gameStateAlloc(Arena *arena, usize alloccount) {
 }
 
 // actionstatefragment
-ActionStateFragment actionstatefragmentInitialize(Animation animation, bool canmove, DamageType damagetype) {
+ActionStateFragment actionstatefragmentInitialize(Animation animation, bool canmove, bool canrotate, DamageType damagetype) {
     ActionStateFragment actionstatefragment = {
         .animationclip = animation,
         .animationcliptime = animation.duration,
         .animationclipframetime = animation.duration / animation.tickspersecond,
         .canmove = canmove,
+        .canrotate = canrotate,
         .damagetype = damagetype,
     };
     return actionstatefragment;
@@ -117,6 +118,7 @@ ActionState actionStateAlloc(Arena *arena, usize alloccount) {
         .animationreset = Array_f32_reserve(arena, alloccount),
 
         .canmove = Array_bool_reserve(arena, alloccount),
+        .canrotate = Array_bool_reserve(arena, alloccount),
 
         .animators = Array_Animator_reserve(arena, alloccount),
         .animstateinitialized = Array_State_reserve(arena, alloccount),
@@ -137,6 +139,7 @@ void actionstateIntegrate(i32 entityid, ActionState *actionstate, Action action)
     actionstate->animationreset.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationclipframetime;
     actionstate->actionreset.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].animationclipframetime * .5f;
     actionstate->canmove.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].canmove;
+    actionstate->canrotate.data[entityid] = actionstate->actionstatepayloads.data[entityid].actionstatefragments.data[action].canrotate;
 }
 
 // debugstate

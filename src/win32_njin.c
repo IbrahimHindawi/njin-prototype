@@ -791,6 +791,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             // new_controller->StickAverage.x = Win32ProcessXInputStickValue(pad->sThumbLX);
                             // new_controller->StickAverage.z = Win32ProcessXInputStickValue(pad->sThumbLY);
                             // log(gamelog, "LeftTrigger = %d    ", pad->bLeftTrigger);
+                            // log(gamelog, "LeftTrigger = %d    ", old_controller->LeftTrigger);
                             old_controller->LeftTrigger = pad->bLeftTrigger;
                             // log(gamelog, "RightTrigger = %d    ", pad->bRightTrigger);
                             old_controller->RightTrigger = pad->bRightTrigger;

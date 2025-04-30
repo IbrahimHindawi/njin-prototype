@@ -112,9 +112,10 @@ struct ActionStateFragment {
     // f32 cooldown;
     // f32 cooldownreset;
     bool canmove;
+    bool canrotate;
     DamageType damagetype;
 };
-ActionStateFragment actionstatefragmentInitialize(Animation animation, bool canmove, DamageType damagetype);
+ActionStateFragment actionstatefragmentInitialize(Animation animation, bool canmove, bool canrotate, DamageType damagetype);
 
 // typedef ActionStateFragment ActionStatePayload[ActionCount];
 // optimize: make 1d array
@@ -146,6 +147,7 @@ struct ActionState {
     Array_f32 animationreset; // user
 
     Array_bool canmove; // user
+    Array_bool canrotate; // user
 
     Array_Animator animators; // user -> currentanimation & currentanimationtime
     Array_State animstateinitialized; // system

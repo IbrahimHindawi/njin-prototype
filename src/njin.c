@@ -49,9 +49,12 @@ ModelSkin ModelSkinDataArray[resource_meshskin_count];
 enum ResourceAnimId {
     resource_anim_idle,
     resource_anim_run,
-    resource_anim_punch,
+    resource_anim_main,
+    resource_anim_swipeslow,
     resource_anim_shout,
     resource_anim_magic,
+    resource_anim_trait,
+    resource_anim_power,
     resource_anim_dash,
     resource_anim_count,
 };
@@ -170,7 +173,7 @@ i32 EntityLight3;
 //---------------------------------------------------------------------------------------------------
 // GameState *gamestate = NULL;
 // GfxState *gfxstate = NULL;
-static_global i32 dynamic_entities_to_alloc = 4;
+static_global i32 dynamic_entities_to_alloc = 16;
 static_global StaticArchetype *staticarchetype = NULL;
 static_global DynamicArchetype *dynamicarchetype = NULL;
 static_global GroundArchetype *ground_archetype = NULL;
@@ -883,10 +886,10 @@ void gamestateStaticInitialize() {
 void resourceLoad(GameMemory *memory) {
     // load skeletal meshes
     printTimingStart();
-    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G.fbx");
+    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/charac.fbx");
     printTimingEnd("G.fbx");
     printTimingStart();
-    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/D.fbx");
+    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/charac.fbx");
     printTimingEnd("D.fbx");
 
     // load animations
@@ -908,12 +911,15 @@ void resourceLoad(GameMemory *memory) {
     meshSkinSetupRender(&ModelSkinDataArray[0].meshes.data[0]);
     meshSkinSetupRender(&ModelSkinDataArray[1].meshes.data[0]);
     // extract animation information with complete boneinfomap
-    AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_idle.fbx");
-    AnimationDataArray[resource_anim_punch] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_punch.fbx");
-    AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_run.fbx");
-    AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_shout.fbx");
-    AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_magic.fbx");
-    AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/G_dash.fbx");
+    AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/idle.fbx");
+    AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/run.fbx");
+    AnimationDataArray[resource_anim_main] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/swipe.fbx");
+    AnimationDataArray[resource_anim_swipeslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/swipeslow.fbx");
+    AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/bash.fbx");
+    AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/impale.fbx");
+    AnimationDataArray[resource_anim_trait] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/trait.fbx");
+    AnimationDataArray[resource_anim_power] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/power.fbx");
+    AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/dash.fbx");
     printTimingEnd("animations");
 
     // load static meshes
@@ -957,7 +963,8 @@ void resourceLoad(GameMemory *memory) {
     // textureLoad(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
     // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
     textureProcess(&texture, "resources/skeletonZombie_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
-    textureProcess(&texture, "resources/GanfaulHuman_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
+    // textureProcess(&texture, "resources/GanfaulHuman_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
+    textureProcess(&texture, "resources/button_Astral_Spirit_icon.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
     textureProcess(&texture, "resources/Ganfaul_specular_256.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
     // textureProcess(&texture, "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
     // textureProcess(&texture, "resources/CragColor2.jpg", &TexDataArray[resource_tex_CragColor2]);
@@ -1055,6 +1062,7 @@ void gamestateDynamicInitialize() {
 
         for (i32 i = 0; i < MaxEntityAllocCount; i++) {
             dynamicarchetype->actionstate.canmove.data[i] = true;
+            dynamicarchetype->actionstate.canrotate.data[i] = true;
         }
 
         // hero
@@ -1083,21 +1091,21 @@ void gamestateDynamicInitialize() {
             dynamicarchetype->actionstate.actionstimulus.data[EntityHero] = false;
             dynamicarchetype->actionstate.actioninflight.data[EntityHero] = false;
             dynamicarchetype->actionstate.actiontime.data[EntityHero] = 0.f;
-            dynamicarchetype->actionstate.actionreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_punch]) * .5f;
+            dynamicarchetype->actionstate.actionreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_main]) * .5f;
             dynamicarchetype->actionstate.animationtime.data[EntityHero] = 0.f;
-            dynamicarchetype->actionstate.animationreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_punch]);
+            dynamicarchetype->actionstate.animationreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_main]);
             dynamicarchetype->actionstate.canmove.data[EntityHero] = false;
             dynamicarchetype->actionstate.animstateinitialized.data[EntityHero] = StateIdle;
             dynamicarchetype->actionstate.animstates.data[EntityHero] = StateIdle;
             // dynamicarchetype->actionstate.animators.data[EntityHero] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_magic], false, DamageCleave);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageRadial);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_dash], true, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_magic], false, DamageRadial);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_main], false, false, DamagePierce);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_magic], false, false, DamageCleave);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageCleave);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_dash], false, false, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_power], false, false, DamageCleave);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_trait], false, false, DamageNone);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageRadial);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
 
         printTimingStart();
         f32 xpos[3] = {-2.f, 0.f, 4.f};
@@ -1125,21 +1133,21 @@ void gamestateDynamicInitialize() {
                 dynamicarchetype->actionstate.actionstimulus.data[EntityIndex] = false;
                 dynamicarchetype->actionstate.actioninflight.data[EntityIndex] = false;
                 dynamicarchetype->actionstate.actiontime.data[EntityIndex] = 0.f; 
-                dynamicarchetype->actionstate.actionreset.data[EntityIndex] = animationGetFrames(&AnimationDataArray[resource_anim_punch]) * .5f; 
+                dynamicarchetype->actionstate.actionreset.data[EntityIndex] = animationGetFrames(&AnimationDataArray[resource_anim_main]) * .5f; 
                 dynamicarchetype->actionstate.animationtime.data[EntityIndex] = 0.f; 
-                dynamicarchetype->actionstate.animationreset.data[EntityIndex] = animationGetFrames(&AnimationDataArray[resource_anim_punch]);
+                dynamicarchetype->actionstate.animationreset.data[EntityIndex] = animationGetFrames(&AnimationDataArray[resource_anim_main]);
                 dynamicarchetype->actionstate.canmove.data[EntityIndex] = false;
                 dynamicarchetype->actionstate.animstateinitialized.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animstates.data[EntityIndex] = StateIdle;
                 // dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_punch], false, DamagePierce);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_swipeslow], false, false, DamagePierce);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
             if (i % 3 == 0) {
                 z += 2.f;
             }
@@ -1354,7 +1362,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // log(gamelog, "actiontime[EntityHero] = %f", dynamicarchetype->actionstate.actiontime.data[EntityHero]);
     // log(gamelog, "attackactuated[EntityHero] = %d", dynamicarchetype->actionstate.actionactuated.data[EntityHero]);
     // log(gamelog, "animationduration[EntityHero] = %f", dynamicarchetype->actionstate.animationreset.data[EntityHero]);
-    // log(gamelog, "animationduration[punch] %f", AnimationDataArray[resource_anim_punch].duration);
+    // log(gamelog, "animationduration[punch] %f", AnimationDataArray[resource_anim_main].duration);
     // log(gamelog, "animationduration[idle] %f", AnimationDataArray[resource_anim_idle].duration);
     // log(gamelog, "animationduration[shout] %f", animationShout->duration);
     for (int i = 0; i < dynamicarchetype->entitydata.entitycount; ++i) {
@@ -1434,6 +1442,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     dynamicarchetype->actionstate.animators.data[i].currentanimationtime = AnimationDataArray[resource_anim_idle].duration;
                 }
                 dynamicarchetype->actionstate.canmove.data[i] = true;
+                dynamicarchetype->actionstate.canrotate.data[i] = true;
                 // log("[%d]state:idle          ", i);
             } break;
             case StateRun: {
@@ -1443,6 +1452,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     dynamicarchetype->actionstate.animators.data[i].currentanimationtime = AnimationDataArray[resource_anim_run].duration;
                 }
                 dynamicarchetype->actionstate.canmove.data[i] = true;
+                dynamicarchetype->actionstate.canrotate.data[i] = true;
                 // log("[%d]state:run           ", i);
            } break;
             case StateAction: {
@@ -1673,6 +1683,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $integration
     //---------------------------------------------------------------------------------------------------
+    static_global f32 last_nonzero_velocity;
     for (int i = 0; i < dynamicarchetype->entitydata.entitycount; ++i) {
         if (dynamicarchetype->actionstate.canmove.data[i]) {
             dynamicarchetype->gamestate.velocities.data[i] = glms_vec3_normalize(dynamicarchetype->gamestate.velocities.data[i]);
@@ -1682,7 +1693,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamicarchetype->gamestate.velocities.data[i] = glms_vec3_scale(dynamicarchetype->gamestate.velocities.data[i], dynamicarchetype->gamestate.speeds.data[i] * gameclocks.deltatime);
             dynamicarchetype->gamestate.positions.data[i] = glms_vec3_add(dynamicarchetype->gamestate.positions.data[i], dynamicarchetype->gamestate.velocities.data[i]);
         }
-        gameStateSetAngleToVelocity(&dynamicarchetype->gamestate, i);
+        if (dynamicarchetype->actionstate.canrotate.data[i]) {
+            gameStateSetAngleToVelocity(&dynamicarchetype->gamestate, i);
+        }
+        if (dynamicarchetype->actionstate.actioninflight.data[i] == ActionDash) {
+        }
     }
     // for (int i = 0; i < staticarchetype->entitydata.entitycount; ++i) {
     //     staticarchetype->gamestate.velocities.data[i] = glms_vec3_normalize(staticarchetype->gamestate.velocities.data[i]);
