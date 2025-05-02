@@ -51,6 +51,7 @@ enum ResourceAnimId {
     resource_anim_run,
     resource_anim_main,
     resource_anim_swipeslow,
+    resource_anim_powerslow,
     resource_anim_shout,
     resource_anim_magic,
     resource_anim_trait,
@@ -838,7 +839,7 @@ void gamestateStaticInitialize() {
                     ground_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; 
                     ground_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; 
                     ground_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; 
-                    ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker]; 
+                    ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
                     ground_archetype->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
                 } else if (strcmp(name, "wall") == 0) {
                     i32 entityid = entityDataAdd(&staticarchetype->entitydata);
@@ -853,7 +854,7 @@ void gamestateStaticInitialize() {
                     staticarchetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
                     staticarchetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
                     staticarchetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
-                    staticarchetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone];
+                    staticarchetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker];
                 } else if (strcmp(name, "angel") == 0) {
                     i32 entityid = entityDataAdd(&staticarchetype->entitydata);
                     staticarchetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
@@ -889,7 +890,7 @@ void resourceLoad(GameMemory *memory) {
     modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/charac.fbx");
     printTimingEnd("G.fbx");
     printTimingStart();
-    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/charac.fbx");
+    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/enemy.fbx");
     printTimingEnd("D.fbx");
 
     // load animations
@@ -915,6 +916,7 @@ void resourceLoad(GameMemory *memory) {
     AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/run.fbx");
     AnimationDataArray[resource_anim_main] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/swipe.fbx");
     AnimationDataArray[resource_anim_swipeslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/swipeslow.fbx");
+    AnimationDataArray[resource_anim_powerslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/powerslow.fbx");
     AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/bash.fbx");
     AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/impale.fbx");
     AnimationDataArray[resource_anim_trait] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/trait.fbx");
@@ -962,17 +964,18 @@ void resourceLoad(GameMemory *memory) {
     // textureCook(&texture, "resources/Ganfaul_specular.jpg");
     // textureLoad(&texture, "resources/Ganfaul_specular.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
     // textureCreate(&TexDataArray[resource_tex_GanfaulSpec], "resources/Ganfaul_specular.jpg");
-    textureProcess(&texture, "resources/skeletonZombie_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
+    textureProcess(&texture, "resources/enemy_diffuse_128.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
     // textureProcess(&texture, "resources/GanfaulHuman_diffuse_256.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
-    textureProcess(&texture, "resources/button_Astral_Spirit_icon.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
+    textureProcess(&texture, "resources/hero_diffuse_128.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
     textureProcess(&texture, "resources/Ganfaul_specular_256.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
     // textureProcess(&texture, "resources/CragColor.jpg", &TexDataArray[resource_tex_CragColor]);
     // textureProcess(&texture, "resources/CragColor2.jpg", &TexDataArray[resource_tex_CragColor2]);
     // textureProcess(&texture, "resources/CragSpec.jpg", &TexDataArray[resource_tex_CragSpec]);
-    textureProcess(&texture, "resources/stone_diffuse_128.jpg", &TexDataArray[resource_tex_stone]);
+    textureProcess(&texture, "resources/stone_desat_128.jpg", &TexDataArray[resource_tex_stone]);
     textureProcess(&texture, "resources/white.jpg", &TexDataArray[resource_tex_white]);
     textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
-    textureProcess(&texture, "resources/checkerfloor_diffuse_1024.jpg", &TexDataArray[resource_tex_checker]);
+    textureProcess(&texture, "resources/checkerfloor_mini.jpg", &TexDataArray[resource_tex_checkerfloor]);
+    textureProcess(&texture, "resources/checker.jpg", &TexDataArray[resource_tex_checker]);
     textureProcess(&texture, "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
     textureProcess(&texture, "resources/angel_diffuse_128.jpg", &TexDataArray[resource_tex_angel]);
     textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
@@ -1140,7 +1143,7 @@ void gamestateDynamicInitialize() {
                 dynamicarchetype->actionstate.animstateinitialized.data[EntityIndex] = StateIdle;
                 dynamicarchetype->actionstate.animstates.data[EntityIndex] = StateIdle;
                 // dynamicarchetype->actionstate.animators.data[EntityIndex] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
-                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_swipeslow], false, false, DamagePierce);
+                dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_powerslow], false, false, DamagePierce);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
                 dynamicarchetype->actionstate.actionstatepayloads.data[EntityIndex].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);

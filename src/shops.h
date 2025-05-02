@@ -22,6 +22,7 @@ enum TexName {
     resource_tex_white,
     resource_tex_black,
     resource_tex_checker,
+    resource_tex_checkerfloor,
     resource_tex_checkerSpec,
     resource_tex_angel,
     resource_tex_angelSpec,
@@ -73,5 +74,6 @@ u32 shaderUniformGet(Arena *arena, Shader *shader, char *uniform_name);
 #define textureProcess(texture, assetpath, texdataarray) \
     textureLoad((texture), (assetpath), (texdataarray));
 #endif
+void textureCook(njinTexture *texture, char const *texturepath);
 void textureCreate(u32 *texture, char *texture_path);
 void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid);
