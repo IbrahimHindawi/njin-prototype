@@ -14,10 +14,11 @@ enum ButtonsOrder {
     ButtonDefense,
     ButtonUltimate,
     ButtonDash,
-    button_count,
+    ButtonInteract,
+    ButtonCount,
 };
-static_global f32 gpubuffer_buttons_state[button_count];
-static_global f32 gpubuffer_buttons_max_state[button_count];
+static_global f32 gpubuffer_buttons_state[ButtonCount];
+static_global f32 gpubuffer_buttons_max_state[ButtonCount];
 
 //---------------------------------------------------------------------------------------------------
 // resource ids
@@ -181,7 +182,6 @@ static_global GroundArchetype *ground_archetype = NULL;
 static_global LightArchetype *lightarchetype = NULL;
 static_global GuiBarsArchetype *guibarsarchetype = NULL;
 static_global GuiButtonsArchetype *guibuttonsarchetype = NULL;
-static_global i32 gui_buttons_max_alloc_count = 6;
 static_global f32 cooldown_actionmain = 0.f;
 static_global f32 cooldown_actionspecial = 0.f;
 
@@ -981,11 +981,13 @@ void resourceLoad(GameMemory *memory) {
     textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
     textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
     textureProcess(&texture, "resources/button_Astral_Spirit_icon.jpg", &TexDataArray[resource_gui_button_trait]);
-    textureProcess(&texture, "resources/button_Blink_29_icon.jpg", &TexDataArray[resource_gui_button_attack]);
+    textureProcess(&texture, "resources/button_Culling_Blade_icon.jpg", &TexDataArray[resource_gui_button_attack]);
     textureProcess(&texture, "resources/button_Chaos_Bolt_icon.jpg", &TexDataArray[resource_gui_button_power]);
     textureProcess(&texture, "resources/button_Cold_Snap_icon.jpg", &TexDataArray[resource_gui_button_special]);
     textureProcess(&texture, "resources/button_Dark_Pact_icon.jpg", &TexDataArray[resource_gui_button_defense]);
-    textureProcess(&texture, "resources/button_Degen_Aura_icon.jpg", &TexDataArray[resource_gui_button_ultimate]);
+    textureProcess(&texture, "resources/button_Arena_Of_Blood_icon.jpg", &TexDataArray[resource_gui_button_ultimate]);
+    textureProcess(&texture, "resources/button_Blink_29_icon.jpg", &TexDataArray[resource_gui_button_dash]);
+    textureProcess(&texture, "resources/button_Degen_Aura_icon.jpg", &TexDataArray[resource_gui_button_interact]);
     // textureProcess(&texture, "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
     printTimingEnd("textures");
 
@@ -1040,7 +1042,7 @@ void resourceLoad(GameMemory *memory) {
     for (i32 i = 0; i < dynamic_entities_to_alloc; ++i) {
         dynamicarchetype->actionstate.animators.data[i] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
     }
-    for (i32 i = 0; i < gui_buttons_max_alloc_count; ++i) {
+    for (i32 i = 0; i < ButtonCount; ++i) {
         entityDataAdd(&guibuttonsarchetype->entitydata);
     }
 }
@@ -1054,6 +1056,8 @@ void gamestateDynamicInitialize() {
         guibuttonsarchetype->guibuttonsstate.textures.data[3] = TexDataArray[resource_gui_button_special];
         guibuttonsarchetype->guibuttonsstate.textures.data[4] = TexDataArray[resource_gui_button_defense];
         guibuttonsarchetype->guibuttonsstate.textures.data[5] = TexDataArray[resource_gui_button_ultimate];
+        guibuttonsarchetype->guibuttonsstate.textures.data[6] = TexDataArray[resource_gui_button_dash];
+        guibuttonsarchetype->guibuttonsstate.textures.data[7] = TexDataArray[resource_gui_button_interact];
 
         gpubuffer_buttons_max_state[ButtonTrait] = 10.f;
         gpubuffer_buttons_max_state[ButtonAttack] = .1f;
@@ -1062,6 +1066,7 @@ void gamestateDynamicInitialize() {
         gpubuffer_buttons_max_state[ButtonDefense] = 10.f;
         gpubuffer_buttons_max_state[ButtonUltimate] = 10.f;
         gpubuffer_buttons_max_state[ButtonDash] = 3.f;
+        gpubuffer_buttons_max_state[ButtonInteract] = 3.f;
 
         for (i32 i = 0; i < MaxEntityAllocCount; i++) {
             dynamicarchetype->actionstate.canmove.data[i] = true;
@@ -1182,7 +1187,7 @@ void gamestateDynamicInitialize() {
         for (int i = 0; i < guibarsarchetype->entitydata.entitycount; ++i) {
             guibarsarchetype->guibarsstate.models.data[i] = glms_mat4_identity();
         }
-        for (i32 i = 0; i < gui_buttons_max_alloc_count; ++i) {
+        for (i32 i = 0; i < ButtonCount; ++i) {
             guibuttonsarchetype->guibuttonsstate.models.data[i] = glms_mat4_identity();
         }
 
@@ -1241,8 +1246,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //--------------------------------------------------------------------------------------------------- 
     // $input
     //--------------------------------------------------------------------------------------------------- 
-    // // run only on index zero (which is keyboard)
-    // // BUG: idk why this doesnt work the same way on different machines... investigate this!
+    // run only on index zero (which is keyboard)
     dynamicarchetype->gamestate.velocities.data[EntityHero].x = 0.f;
     dynamicarchetype->gamestate.velocities.data[EntityHero].z = 0.f;
     const f32 speed = dynamicarchetype->gamestate.speeds.data[EntityHero];
@@ -1624,14 +1628,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     log(gamelog, "ultimate = %f", dynamicarchetype->actionstate.actionultimatecooldown.data[0]);
     log(gamelog, "interact = %f", dynamicarchetype->actionstate.actioninteractcooldown.data[0]);
     for (int i = 0; i < dynamicarchetype->entitydata.entitycount; ++i) {
-        dynamicarchetype->actionstate.actionmaincooldown.data[i]  = glm_clamp(dynamicarchetype->actionstate.actionmaincooldown.data[i] - gameclocks.deltatime, 0.f, .1f);
-        dynamicarchetype->actionstate.actionspecialcooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actionspecialcooldown.data[i] - gameclocks.deltatime, 0.f, 10.f);
-        dynamicarchetype->actionstate.actiondefensecooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actiondefensecooldown.data[i] - gameclocks.deltatime, 0.f, 10.f);
-        dynamicarchetype->actionstate.actiondashcooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actiondashcooldown.data[i] - gameclocks.deltatime, 0.f, 10.f);
-        dynamicarchetype->actionstate.actionpowercooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actionpowercooldown.data[i] - gameclocks.deltatime, 0.f, 10.f);
-        dynamicarchetype->actionstate.actiontraitcooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actiontraitcooldown.data[i] - gameclocks.deltatime, 0.f, 10.f);
-        dynamicarchetype->actionstate.actionultimatecooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actionultimatecooldown.data[i] - gameclocks.deltatime, 0.f, 10.f);
-        dynamicarchetype->actionstate.actioninteractcooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actioninteractcooldown.data[i] - gameclocks.deltatime, 0.f, .1f);
+        dynamicarchetype->actionstate.actionmaincooldown.data[i]  = glm_clamp(dynamicarchetype->actionstate.actionmaincooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonAttack]);
+        dynamicarchetype->actionstate.actionspecialcooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actionspecialcooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonSpecial]);
+        dynamicarchetype->actionstate.actiondefensecooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actiondefensecooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonDefense]);
+        dynamicarchetype->actionstate.actiondashcooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actiondashcooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonDash]);
+        dynamicarchetype->actionstate.actionpowercooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actionpowercooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonPower]);
+        dynamicarchetype->actionstate.actiontraitcooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actiontraitcooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonTrait]);
+        dynamicarchetype->actionstate.actionultimatecooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actionultimatecooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonUltimate]);
+        dynamicarchetype->actionstate.actioninteractcooldown.data[i] = glm_clamp(dynamicarchetype->actionstate.actioninteractcooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonInteract]);
     }
 
     // $damage
@@ -1816,7 +1820,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // // glUniform3f(glGetUniformLocation(gamestate->shaderPrograms.data[EntityHero], "inputPos"), input->MousePos.x, 0.f, 0.f);
     // // glUniform3f(glGetUniformLocation(gamestate->shaderPrograms.data[EntityHero], "inputPos"), 0.f, 0.f, 0.f);
 
-    // $model matrices
+    // $models
     //---------------------------------------------------------------------------------------------------
     for (i32 i = 0; i < dynamicarchetype->entitydata.entitycount; ++i) {
         dynamicarchetype->gfxskinstate.models.data[i] = glms_mat4_identity();
@@ -1852,12 +1856,21 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         guibuttonsarchetype->guibuttonsstate.models.data[i] = glms_rotate_x(guibuttonsarchetype->guibuttonsstate.models.data[i], glm_rad(-45.f));
         guibuttonsarchetype->guibuttonsstate.models.data[i] = glms_scale(guibuttonsarchetype->guibuttonsstate.models.data[i], (vec3s){guiscalex, guiscaley, 1.f});
     }
-    guibuttonsarchetype->guibuttonsstate.models.data[0] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[0], (vec3s){-6.5f, -8.f, 0.f});
-    guibuttonsarchetype->guibuttonsstate.models.data[1] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[1], (vec3s){-4.0f, -8.f, 0.f});
-    guibuttonsarchetype->guibuttonsstate.models.data[2] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[2], (vec3s){-1.5f, -8.f, 0.f});
-    guibuttonsarchetype->guibuttonsstate.models.data[3] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[3], (vec3s){ 1.5f, -8.f, 0.f});
-    guibuttonsarchetype->guibuttonsstate.models.data[4] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[4], (vec3s){  4.f, -8.f, 0.f});
-    guibuttonsarchetype->guibuttonsstate.models.data[5] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[5], (vec3s){ 6.5f, -8.f, 0.f});
+    for (i32 i = 0; i < guibuttonsarchetype->entitydata.entitycount; ++i) {
+        f32 movement = -10.f;
+        f32 increment = (f32)i * 3.f;
+        guibuttonsarchetype->guibuttonsstate.models.data[i] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[i], (vec3s){movement + increment, -8.f, 0.f});
+    }
+    // guibuttonsarchetype->guibuttonsstate.models.data[ButtonTrait] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[ButtonTrait], (vec3s){-6.5f, -8.f, 0.f});
+    // guibuttonsarchetype->guibuttonsstate.models.data[ButtonAttack] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[ButtonAttack], (vec3s){-4.0f, -8.f, 0.f});
+    // guibuttonsarchetype->guibuttonsstate.models.data[ButtonPower] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[ButtonPower], (vec3s){-1.5f, -8.f, 0.f});
+    // guibuttonsarchetype->guibuttonsstate.models.data[ButtonSpecial] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[ButtonSpecial], (vec3s){1.5f, -8.f, 0.f});
+    // guibuttonsarchetype->guibuttonsstate.models.data[ButtonDefense] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[ButtonDefense], (vec3s){4.f, -8.f, 0.f});
+    // guibuttonsarchetype->guibuttonsstate.models.data[ButtonUltimate] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[ButtonUltimate], (vec3s){6.5f, -8.f, 0.f});
+    // guibuttonsarchetype->guibuttonsstate.models.data[ButtonDash] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[ButtonDash], (vec3s){-8.5f, -8.f, 0.f});
+    // guibuttonsarchetype->guibuttonsstate.models.data[ButtonInteract] = glms_translate(guibuttonsarchetype->guibuttonsstate.models.data[ButtonInteract], (vec3s){-10.5f, -8.f, 0.f});
+    // ButtonDash
+    // ButtonInteract
 #ifdef DEBUGRENDER
     for (i32 i = 0; i < 1; ++i) {
         tmodel = glms_mat4_identity();
@@ -2152,8 +2165,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glBindVertexArray(MeshDataArray[resource_mesh_sprite].vao);
         glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_sprite].indices_count, GL_UNSIGNED_INT, 0);
     }
-    guibuttonCopyDataToGPUBuffer(dynamicarchetype, gpubuffer_buttons_state);
-    for (i32 i = 0; i < gui_buttons_max_alloc_count; ++i) {
+    guibuttonCopyDataToGPUBuffer(dynamicarchetype, gpubuffer_buttons_state, ButtonCount);
+    for (i32 i = 0; i < ButtonCount; ++i) {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, guibuttonsarchetype->guibuttonsstate.textures.data[i]);
         glUseProgram(ShaderDataArray[resource_shader_action].id);

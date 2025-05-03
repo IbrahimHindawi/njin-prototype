@@ -235,4 +235,4 @@ struct GuiButtonsArchetype {
     EntityData entitydata;
 };
 GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize alloccount);
-void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubuffer);
+void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubuffer, i32 gpubufferlen);

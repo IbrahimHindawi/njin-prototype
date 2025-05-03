@@ -41,8 +41,8 @@
             {
                 "type": "trait",
                 "name": "Smoldering Core",
-                "passive": "Generate 1 EMBER every 3 seconds in combat (max 10). EMBERS empower abilities.",
-                "active": "Consume all EMBERS to gain BLAZING FORM for 6 seconds: +20% MOVE SPEED, +30% DAMAGE, and INTANGIBLE for the first second."
+                "active": "Consume all EMBERS to gain BLAZING FORM for 6 seconds: +20% MOVE SPEED, +30% DAMAGE, and INTANGIBLE for the first second.",
+                "passive": "Generate 1 EMBER every 3 seconds in combat (max 10). EMBERS empower abilities."
             },
             {
                 "type": "attack",

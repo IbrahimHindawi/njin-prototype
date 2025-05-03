@@ -38,6 +38,8 @@ enum TexName {
     resource_gui_button_special,
     resource_gui_button_defense,
     resource_gui_button_ultimate,
+    resource_gui_button_dash,
+    resource_gui_button_interact,
     resource_tex_count
 };
 u32 TexDataArray[resource_tex_count];

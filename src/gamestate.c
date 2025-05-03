@@ -237,12 +237,15 @@ GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize alloccount) {
 // guibuttonsarchetype->guibuttonsstate.textures.data[3] = TexDataArray[resource_gui_button_special];
 // guibuttonsarchetype->guibuttonsstate.textures.data[4] = TexDataArray[resource_gui_button_defense];
 // guibuttonsarchetype->guibuttonsstate.textures.data[5] = TexDataArray[resource_gui_button_ultimate];
-void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubuffer) {
+void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubuffer, i32 gpubufferlen) {
     i32 const heroid = 0;
+    // for (i32 i = 0; i < gpubufferlen; ++i) { }
     gpubuffer[0] = dynamicarchetype->actionstate.actiontraitcooldown.data[heroid];
     gpubuffer[1] = dynamicarchetype->actionstate.actionmaincooldown.data[heroid];
     gpubuffer[2] = dynamicarchetype->actionstate.actionpowercooldown.data[heroid];
     gpubuffer[3] = dynamicarchetype->actionstate.actionspecialcooldown.data[heroid];
     gpubuffer[4] = dynamicarchetype->actionstate.actiondefensecooldown.data[heroid];
     gpubuffer[5] = dynamicarchetype->actionstate.actionultimatecooldown.data[heroid];
+    gpubuffer[6] = dynamicarchetype->actionstate.actiondashcooldown.data[heroid];
+    gpubuffer[7] = dynamicarchetype->actionstate.actioninteractcooldown.data[heroid];
 }
