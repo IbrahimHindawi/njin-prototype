@@ -55,7 +55,7 @@ add_executable(${PROJECT_NAME}
 add_definitions(-DLOG)
 # add_definitions(-DLOGTIMING)
 add_definitions(-DCOOK)
-add_definitions(-DDEBUGRENDER)
+# add_definitions(-DDEBUGRENDER)
 
 # list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 # find_package(SDL2 REQUIRED)
