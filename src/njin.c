@@ -5,6 +5,8 @@
 #include <stdio.h>
 #include "strops.h"
 
+static_global f32 last_angle;
+
 typedef enum ButtonsOrder ButtonsOrder;
 enum ButtonsOrder {
     ButtonTrait,
@@ -102,69 +104,6 @@ struct Triangle4 {
 // entity
 //---------------------------------------------------------------------------------------------------
 i32 EntityHero = 0;
-
-#include "enemyidgen.h"
-
-i32 EntityBox0;
-i32 EntityBox1;
-i32 EntityBox2;
-i32 EntityBox3;
-i32 EntityBox4;
-i32 EntityBox5;
-i32 EntityBox6;
-i32 EntityBox7;
-i32 EntityBox8;
-
-i32 EntityGround0;
-i32 EntityGround1;
-i32 EntityGround2;
-i32 EntityGround3;
-i32 EntityGround4;
-i32 EntityGround5;
-i32 EntityGround6;
-i32 EntityGround7;
-i32 EntityGround8;
-i32 EntityGround9;
-i32 EntityGround10;
-i32 EntityGround11;
-i32 EntityGround12;
-i32 EntityGround13;
-i32 EntityGround14;
-i32 EntityGround15;
-i32 EntityGround16;
-i32 EntityGround17;
-i32 EntityGround18;
-i32 EntityGround19;
-i32 EntityGround20;
-i32 EntityGround21;
-i32 EntityGround22;
-i32 EntityGround23;
-i32 EntityGround24;
-i32 EntityGround25;
-i32 EntityGround26;
-i32 EntityGround27;
-i32 EntityGround28;
-i32 EntityGround29;
-i32 EntityGround30;
-i32 EntityGround31;
-i32 EntityGround32;
-i32 EntityGround33;
-i32 EntityGround34;
-i32 EntityGround35;
-i32 EntityGround36;
-i32 EntityGround37;
-i32 EntityGround38;
-i32 EntityGround39;
-i32 EntityGround40;
-i32 EntityGround41;
-i32 EntityGround42;
-i32 EntityGround43;
-i32 EntityGround44;
-i32 EntityGround45;
-i32 EntityGround46;
-i32 EntityGround47;
-i32 EntityGround48;
-
 i32 EntityLight0;
 i32 EntityLight1;
 i32 EntityLight2;
@@ -980,12 +919,12 @@ void resourceLoad(GameMemory *memory) {
     textureProcess(&texture, "resources/angel_diffuse_128.jpg", &TexDataArray[resource_tex_angel]);
     textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
     textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
-    textureProcess(&texture, "resources/button_Astral_Spirit_icon.jpg", &TexDataArray[resource_gui_button_trait]);
-    textureProcess(&texture, "resources/button_Culling_Blade_icon.jpg", &TexDataArray[resource_gui_button_attack]);
-    textureProcess(&texture, "resources/button_Chaos_Bolt_icon.jpg", &TexDataArray[resource_gui_button_power]);
-    textureProcess(&texture, "resources/button_Cold_Snap_icon.jpg", &TexDataArray[resource_gui_button_special]);
-    textureProcess(&texture, "resources/button_Dark_Pact_icon.jpg", &TexDataArray[resource_gui_button_defense]);
-    textureProcess(&texture, "resources/button_Arena_Of_Blood_icon.jpg", &TexDataArray[resource_gui_button_ultimate]);
+    textureProcess(&texture, "resources/button_trait.jpg", &TexDataArray[resource_gui_button_trait]);
+    textureProcess(&texture, "resources/button_attack.jpg", &TexDataArray[resource_gui_button_attack]);
+    textureProcess(&texture, "resources/button_power.jpg", &TexDataArray[resource_gui_button_power]);
+    textureProcess(&texture, "resources/button_special.jpg", &TexDataArray[resource_gui_button_special]);
+    textureProcess(&texture, "resources/button_defense.jpg", &TexDataArray[resource_gui_button_defense]);
+    textureProcess(&texture, "resources/button_ultimate.jpg", &TexDataArray[resource_gui_button_ultimate]);
     textureProcess(&texture, "resources/button_Blink_29_icon.jpg", &TexDataArray[resource_gui_button_dash]);
     textureProcess(&texture, "resources/button_Degen_Aura_icon.jpg", &TexDataArray[resource_gui_button_interact]);
     // textureProcess(&texture, "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
@@ -1112,7 +1051,7 @@ void gamestateDynamicInitialize() {
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_dash], false, false, DamageNone);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_power], false, false, DamageCleave);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_trait], false, false, DamageNone);
-            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageRadial);
+            dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_trait], false, false, DamageRadial);
             dynamicarchetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
 
         printTimingStart();
@@ -1690,7 +1629,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $integration
     //---------------------------------------------------------------------------------------------------
-    static_global f32 last_nonzero_velocity;
     for (int i = 0; i < dynamicarchetype->entitydata.entitycount; ++i) {
         if (dynamicarchetype->actionstate.canmove.data[i]) {
             dynamicarchetype->gamestate.velocities.data[i] = glms_vec3_normalize(dynamicarchetype->gamestate.velocities.data[i]);
@@ -1706,6 +1644,25 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         if (dynamicarchetype->actionstate.actioninflight.data[i] == ActionDash) {
         }
     }
+
+    // log(gamelog, "EntityHero velocity = %f, %f, %f", dynamicarchetype->gamestate.velocities.data[EntityHero].x, dynamicarchetype->gamestate.velocities.data[EntityHero].y, dynamicarchetype->gamestate.velocities.data[EntityHero].z);
+    // log(gamelog, "EntityHero rotation = %f, %f, %f", dynamicarchetype->gamestate.rotations.data[EntityHero].x, dynamicarchetype->gamestate.rotations.data[EntityHero].y, dynamicarchetype->gamestate.rotations.data[EntityHero].z);
+    if (dynamicarchetype->actionstate.actionstates.data[EntityHero] == ActionDash) {
+        vec3s dashdirection = (vec3s){0.f, 0.f, 1.f};
+        dashdirection = glms_vec3_rotate(dashdirection, dynamicarchetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
+        dashdirection = glms_vec3_normalize(dashdirection);
+        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 10.f);
+        dynamicarchetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamicarchetype->gamestate.positions.data[EntityHero], dashdirection);
+    }
+    if (dynamicarchetype->actionstate.actionstates.data[EntityHero] == ActionSpecial) {
+        vec3s dashdirection = (vec3s){0.f, 0.f, 1.f};
+        dashdirection = glms_vec3_rotate(dashdirection, dynamicarchetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
+        dashdirection = glms_vec3_normalize(dashdirection);
+        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 10.f);
+        dynamicarchetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamicarchetype->gamestate.positions.data[EntityHero], dashdirection);
+    }
+    // dynamicarchetype->gamestate.rotations.data[EntityHero].y;
+
     // for (int i = 0; i < staticarchetype->entitydata.entitycount; ++i) {
     //     staticarchetype->gamestate.velocities.data[i] = glms_vec3_normalize(staticarchetype->gamestate.velocities.data[i]);
     //     staticarchetype->gamestate.velocities.data[i] = glms_vec3_scale(staticarchetype->gamestate.velocities.data[i], staticarchetype->gamestate.speeds.data[i] * gameclocks.deltatime);

@@ -35,9 +35,11 @@ You wanna frontload your development so that things can become easier down the l
 - Pause Menu
 
 - [ ] Gameplay
-    - [ ] implement dodge root motion xform       
-    - [ ] rework cooldown data structure          
+    - [x] implement dodge root motion xform       
     - [ ] rework time representation to i32 vs f32
+    - [ ] parametrize time instead of having the state machine control it implicitly
+    - [ ] implement attack combos
+    - [ ] rework cooldown data structure          
 - [ ] implement ashen knight
     - [ ] trait smoldering core   
         - [ ] generate ember every few seconds (needs ui)
