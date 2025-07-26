@@ -628,6 +628,10 @@ DWORD WINAPI proc(LPVOID parm) {
 
 char *startstring = "njin::start\n";
 
+// force discrete GPU
+__declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
+__declspec(dllexport) int AmdPowerXpressRequestHighPerformance = 1;
+
 #ifdef _CONSOLE
 int main(int argc, char* argv[]) {
 #else

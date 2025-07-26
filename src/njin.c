@@ -827,10 +827,10 @@ void resourceLoad(GameMemory *memory) {
     // load skeletal meshes
     printTimingStart();
     modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/charac.fbx");
-    printTimingEnd("G.fbx");
+    printTimingEnd("charac.fbx");
     printTimingStart();
     modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/enemy.fbx");
-    printTimingEnd("D.fbx");
+    printTimingEnd("enemy.fbx");
 
     // load animations
     // MapIterator_BoneInfo itboneinfomap = MapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
