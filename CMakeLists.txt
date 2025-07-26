@@ -18,7 +18,17 @@ set(ASSIMP_INSTALL OFF)
 set(ASSIMP_BUILD_ALL_EXPORTERS_BY_DEFAULT OFF)
 set(ASSIMP_BUILD_ALL_IMPORTERS_BY_DEFAULT OFF)
 set(ASSIMP_BUILD_FBX_IMPORTER ON)
-add_subdirectory(extern)
+
+option(ASSIMP_FORCE_BUILD_RELEASE "Build Assimp in Release mode" ON)
+
+if(ASSIMP_FORCE_BUILD_RELEASE)
+    set(CMAKE_BUILD_TYPE_BACKUP "${CMAKE_BUILD_TYPE}")
+    set(CMAKE_BUILD_TYPE Release)
+    add_subdirectory(extern extern_release)  # use unique build dir!
+    set(CMAKE_BUILD_TYPE "${CMAKE_BUILD_TYPE_BACKUP}")
+else()
+    add_subdirectory(extern)
+endif()
 
 include_directories(src)
 # include_directories(extern/haikal/src/meta/gen)
@@ -42,10 +52,6 @@ set(SOURCE
     extern/gl/glad.c
     extern/bstring/bstring/bstrlib.c
 )
-
-# if(DEBUGRENDER)
-#     add_compile_definitions(DEBUGRENDER)
-# endif()
 
 add_executable(${PROJECT_NAME}
     ${SOURCE}
