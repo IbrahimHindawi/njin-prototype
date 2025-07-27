@@ -114,7 +114,7 @@ i32 EntityLight3;
 //---------------------------------------------------------------------------------------------------
 // GameState *gamestate = NULL;
 // GfxState *gfxstate = NULL;
-static_global i32 dynamic_entities_to_alloc = 16;
+static_global i32 dynamic_entities_to_alloc = 64;
 static_global StaticArchetype *staticarchetype = NULL;
 static_global DynamicArchetype *dynamicarchetype = NULL;
 static_global GroundArchetype *ground_archetype = NULL;
@@ -322,9 +322,11 @@ void collideCirclesSystem(GameState *gamestate_a, i32 entity_a, GameState *games
         // update pos vs vel
         // gamestate->velocities.data[entity_a] = glms_vec3_add(gamestate->velocities.data[entity_a], impulse_vec);
         gamestate_a->positions.data[entity_a] = glms_vec3_add(gamestate_a->positions.data[entity_a], impulse_vec);
+        // note(ibrahim): one way of stopping the pushing is to mult by speed which should be set to zero during execution of action
+        // gamestate_a->positions.data[entity_a] = glms_vec3_add(gamestate_a->positions.data[entity_a], glms_vec3_scale(impulse_vec, gamestate_a->speeds.data[entity_a]));
 
         // push vector
-        impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
+        // impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
         // impulse_vec = glms_vec3_scale(impulse_vec, gamestate_b->speeds.data[entity_b]);
         // gamestate_b->positions.data[entity_b] = glms_vec3_add(gamestate_b->positions.data[entity_b], impulse_vec);
         // printf("%d, %f\n", coll, dist);
@@ -1410,6 +1412,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 dynamicarchetype->actionstate.actionstates.data[i] = ActionMain;
                                 actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionMain);
                                 dynamicarchetype->actionstate.actionmaincooldown.data[i] = gpubuffer_buttons_max_state[ButtonAttack];
+                                // note(ibrahim): speed = 0 in case action needs to stop pushing
+                                // dynamicarchetype->gamestate.speeds.data[i] = 0.f;
                             }
                             // dynamicarchetype->actionstate.actionstates.data[i] = ActionMain;
                             // actionstateIntegrate(i, &dynamicarchetype->actionstate, ActionMain);
