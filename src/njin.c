@@ -1292,11 +1292,13 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         vec3s tohero = glms_vec3_sub(heropos, enemypos);
         f32 dist = glms_vec3_norm(tohero);
         vec3s dir = glms_vec3_normalize(tohero);
-        dynamicarchetype->gamestate.velocities.data[i] = dir;
-        if (dist < 2.f) {
-            dynamicarchetype->actionstate.actionstimulus.data[i] = ActionMain;
-        } else {
-            dynamicarchetype->actionstate.actionstimulus.data[i] = ActionNone;
+        if (dist < 10.f) {
+            dynamicarchetype->gamestate.velocities.data[i] = dir;
+            if (dist < 2.f) {
+                dynamicarchetype->actionstate.actionstimulus.data[i] = ActionMain;
+            } else {
+                dynamicarchetype->actionstate.actionstimulus.data[i] = ActionNone;
+            }
         }
     }
 
