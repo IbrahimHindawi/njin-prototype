@@ -10,7 +10,9 @@
 //-------------------------------------------------------------------------
 // entities
 //-------------------------------------------------------------------------
-#define MaxEntityAllocCount 1024
+// #define MaxEntityAllocCount 1024
+#define MaxEntityAllocCount 2048
+// #define MaxEntityAllocCount 16384
 typedef struct EntityData EntityData;
 struct EntityData {
     i32 entitycount;
