@@ -11,8 +11,8 @@
 // entities
 //-------------------------------------------------------------------------
 // #define MaxEntityAllocCount 1024
-#define MaxEntityAllocCount 2048
-// #define MaxEntityAllocCount 16384
+// #define MaxEntityAllocCount 2048
+#define MaxEntityAllocCount 16384
 typedef struct EntityData EntityData;
 struct EntityData {
     i32 entitycount;
@@ -37,6 +37,7 @@ struct GfxState {
     Array_vec3s positions;
     Array_vec3s rotations;
     Array_vec3s scales;
+    Array_f32 bounding_radii;
     // Array_vec3s colors;
     Array_u32 vaos;
     Array_u32 idxcounts;
@@ -44,7 +45,7 @@ struct GfxState {
     Array_u32 textures;
 };
 GfxState gfxStateAlloc(Arena *arena, usize alloccount);
-i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, i32 mesh, i32 shader, i32 tex);
+i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex);
 
 typedef struct GfxSkinState GfxSkinState;
 struct GfxSkinState {

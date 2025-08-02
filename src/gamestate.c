@@ -33,6 +33,7 @@ GfxState gfxStateAlloc(Arena *arena, usize alloccount) {
         .positions = Array_vec3s_reserve(arena, alloccount),
         .rotations = Array_vec3s_reserve(arena, alloccount),
         .scales = Array_vec3s_reserve(arena, alloccount),
+        .bounding_radii = Array_f32_reserve(arena, alloccount),
         .vaos = Array_u32_reserve(arena, alloccount),
         .idxcounts = Array_u32_reserve(arena, alloccount),
         .shaderPrograms = Array_Shader_reserve(arena, alloccount),
@@ -41,7 +42,7 @@ GfxState gfxStateAlloc(Arena *arena, usize alloccount) {
     return gfxstate;
 }
 
-i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, i32 mesh, i32 shader, i32 tex) {
+i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex) {
     i32 entityid = entityDataAdd(entitydata);
     gfxstate->vaos.data[entityid] = MeshDataArray[mesh].vao;
     gfxstate->idxcounts.data[entityid] = MeshDataArray[mesh].indices_count;
@@ -50,6 +51,7 @@ i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s ro
     gfxstate->positions.data[entityid] = pos; 
     gfxstate->rotations.data[entityid] = rot; 
     gfxstate->scales.data[entityid] = scale; 
+    gfxstate->bounding_radii.data[entityid] = bounding_radius;
     return entityid;
 }
 

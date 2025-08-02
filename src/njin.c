@@ -1,11 +1,16 @@
 #include "njin.h"
+#include "Array_i32.h"
 #include "bstrlib.h"
 #include "cglm/struct/cam.h"
 // #include "win32_njin.h"
 #include <math.h>
 #include <stdio.h>
 #include <stdlib.h>
+#include "cglm/struct/frustum.h"
+#include "cglm/struct/mat4.h"
+#include "cglm/struct/vec3.h"
 #include "gamestate.h"
+#include "saha.h"
 #include "strops.h"
 
 static_global f32 last_angle;
@@ -129,6 +134,7 @@ static_global GuiButtonsArchetype *guibuttons_archetype = NULL;
 mat4s view;
 mat4s proj;
 mat4s model;
+vec4s frustum_planes[6];
 
 // MVP orthographic matrices
 mat4s guiview;
@@ -780,6 +786,7 @@ void gamestateStaticInitialize() {
                     ground_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; 
                     ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
                     ground_archetype->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
+                    ground_archetype->gfxstate.bounding_radii.data[entityid] = 1.f;
                 } else if (strcmp(name, "wall") == 0) {
                     i32 entityid = entityDataAdd(&static_archetype->entitydata);
                     static_archetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
@@ -794,6 +801,7 @@ void gamestateStaticInitialize() {
                     static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
                     static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
                     static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker];
+                    static_archetype->gfxstate.bounding_radii.data[entityid] = 1.f;
                 } else if (strcmp(name, "angel") == 0) {
                     i32 entityid = entityDataAdd(&static_archetype->entitydata);
                     static_archetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
@@ -808,6 +816,7 @@ void gamestateStaticInitialize() {
                     static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
                     static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
                     static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_angel];
+                    static_archetype->gfxstate.bounding_radii.data[entityid] = 1.f;
                 } else {
                     printf("njin::levelparse::unknown type found\n");
                 }
@@ -1165,13 +1174,13 @@ void gamestateDynamicInitialize() {
         light_dir_spc = (vec3s) {1.0f, 1.0f, 1.0f}; light_dir_spc = glms_vec3_scale(light_dir_spc, 0.75f);
 
         light_pt_pos0 = (vec3s) {4.f, 3.f, 4.f};
-        EntityLight0 = gfxStateInit(&light_archetype->entitydata, &light_archetype->gfxstate, light_pt_pos0, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+        EntityLight0 = gfxStateInit(&light_archetype->entitydata, &light_archetype->gfxstate, light_pt_pos0, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
         light_pt_pos1 = (vec3s) {-4.f, 3.f, 4.f};
-        EntityLight1 = gfxStateInit(&light_archetype->entitydata, &light_archetype->gfxstate, light_pt_pos1, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+        EntityLight1 = gfxStateInit(&light_archetype->entitydata, &light_archetype->gfxstate, light_pt_pos1, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
         light_pt_pos2 = (vec3s) {1.f, 3.f, -1.f};
-        EntityLight2 = gfxStateInit(&light_archetype->entitydata, &light_archetype->gfxstate, light_pt_pos2, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+        EntityLight2 = gfxStateInit(&light_archetype->entitydata, &light_archetype->gfxstate, light_pt_pos2, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
         light_pt_pos3 = (vec3s) {-1.f, 3.f, -1.f};
-        EntityLight3 = gfxStateInit(&light_archetype->entitydata, &light_archetype->gfxstate, light_pt_pos3, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+        EntityLight3 = gfxStateInit(&light_archetype->entitydata, &light_archetype->gfxstate, light_pt_pos3, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
 
 
         for (int i = 0; i < dynamic_archetype->entitydata.entitycount; ++i) {
@@ -1213,6 +1222,17 @@ void gamestateDynamicInitialize() {
         puts("");
 }
 
+bool frustum_sphere_test(vec3s position, f32 radius, vec4s frustum_planes[6]) {
+    for(i32 i = 0; i < 6; ++i) {
+        vec4s p = frustum_planes[i];
+        f32 distance = glms_dot(position, (vec3s){p.x, p.y, p.z}) + p.w;
+        if(distance < -radius) {
+            return false;
+        }
+    }
+    return true;
+}
+
 void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport, Log *gamelog) {
     //---------------------------------------------------------------------------------------------------
     // $init
@@ -1235,9 +1255,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // HANDLE thread_handle = CreateThread(0, 0, threadProc, param, 0, &thread_id);
     // CloseHandle(thread_handle);
 
+    // $camera
+    //---------------------------------------------------------------------------------------------------
     proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
     // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
-
 
     //--------------------------------------------------------------------------------------------------- 
     // $input
@@ -1797,8 +1818,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // }
 #endif
 
-    // $camera
-    //---------------------------------------------------------------------------------------------------
     view = glms_mat4_identity();
     mat4s cameramodel = glms_mat4_identity();
     view = glms_translate(view, (vec3s){0.f, 0.f, -30.f});
@@ -1807,6 +1826,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     vec3s invpos = glms_vec3_scale(dynamic_archetype->gamestate.positions.data[EntityHero], -1.f);
     cameramodel = glms_translate(cameramodel, invpos);
     view = glms_mat4_mul(view, cameramodel);
+    glms_frustum_planes(glms_mat4_mul(proj, view), frustum_planes);
 
     // $gui
     //---------------------------------------------------------------------------------------------------
@@ -2031,23 +2051,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.diffuse"), light_dir_dif.x, light_dir_dif.y, light_dir_dif.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.specular"), light_dir_spc.x, light_dir_spc.y, light_dir_spc.z);
 
-    for (i32 i = 0; i < static_archetype->entitydata.entitycount; ++i) {
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, static_archetype->gfxstate.textures.data[i]);
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_black]);
-        glUseProgram(static_archetype->gfxstate.shaderPrograms.data[i].id);
-        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[i], "material.ambient"), 0.7f, 0.9f, 1.0f);
-        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[i], "material.diffuse"), 1.0f, 1.0f, 1.0f);
-        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[i], "material.specular"), 1.0f, 1.0f, 1.0f);
-        glUniform1f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[i], "material.shininess"), 32.0f);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &static_archetype->gfxstate.models.data[i].m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
-        glBindVertexArray(static_archetype->gfxstate.vaos.data[i]);
-        glDrawElements(GL_TRIANGLES, static_archetype->gfxstate.idxcounts.data[i], GL_UNSIGNED_INT, 0);
-    }
-
     for (i32 i = 0; i < dynamic_archetype->entitydata.entitycount; ++i) {
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, dynamic_archetype->gfxskinstate.textures.data[i]);
@@ -2086,23 +2089,65 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glDrawElements(GL_TRIANGLES, dynamic_archetype->gfxskinstate.modelskins.data[i].meshes.data[0].indices.length, GL_UNSIGNED_INT, 0);
     }
 
-    for (i32 i = 0; i < ground_archetype->entitydata.entitycount; ++i) {
+    void *memory_position = NULL;
+    memory_position = arenaGetPos(&memory->transient);
+    Array_i32 frustum_cull_indices = Array_i32_reserve(&memory->transient, 1024);
+    for (i32 i = 0; i < static_archetype->entitydata.entitycount; ++i) {
+        if(frustum_sphere_test(static_archetype->gamestate.positions.data[i], static_archetype->gfxstate.bounding_radii.data[i], frustum_planes)) {
+            Array_i32_append(&memory->transient, &frustum_cull_indices, i);
+        }
+    }
+    log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
+    // for (i32 i = 0; i < static_archetype->entitydata.entitycount; ++i) {
+    for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
+        i32 index = frustum_cull_indices.data[i];
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, ground_archetype->gfxstate.textures.data[i]);
+        glBindTexture(GL_TEXTURE_2D, static_archetype->gfxstate.textures.data[index]);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_black]);
+        glUseProgram(static_archetype->gfxstate.shaderPrograms.data[index].id);
+        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.shininess"), 32.0f);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "model"), 1, GL_FALSE, &static_archetype->gfxstate.models.data[index].m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "proj"), 1, GL_FALSE, &proj.m00);
+        glBindVertexArray(static_archetype->gfxstate.vaos.data[index]);
+        glDrawElements(GL_TRIANGLES, static_archetype->gfxstate.idxcounts.data[index], GL_UNSIGNED_INT, 0);
+    }
+    frustum_cull_indices.length = frustum_cull_indices.border = 0;
+    arenaSetPos(&memory->transient, memory_position);
+
+    memory_position = arenaGetPos(&memory->transient);
+    frustum_cull_indices = Array_i32_reserve(&memory->transient, 1024);
+    for (i32 i = 0; i < ground_archetype->entitydata.entitycount; ++i) {
+        if(frustum_sphere_test(ground_archetype->gfxstate.positions.data[i], ground_archetype->gfxstate.bounding_radii.data[i], frustum_planes)) {
+            Array_i32_append(&memory->transient, &frustum_cull_indices, i);
+        }
+    }
+    log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
+    // for (i32 i = 0; i < ground_archetype->entitydata.entitycount; ++i) {
+    for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
+        i32 index = frustum_cull_indices.data[i];
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, ground_archetype->gfxstate.textures.data[index]);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerSpec]);
-        glUseProgram(ground_archetype->gfxstate.shaderPrograms.data[i].id);
-        glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[i], "material.ambient"), 0.7f, 0.9f, 1.0f);
-        glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[i], "material.diffuse"), 1.0f, 1.0f, 1.0f);
-        glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[i], "material.specular"), 1.0f, 1.0f, 1.0f);
-        glUniform1f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[i], "material.shininess"), 32.0f);
-        glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[i], "viewpos"), view.m03, view.m13, view.m23);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &ground_archetype->gfxstate.models.data[i].m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
-        glBindVertexArray(ground_archetype->gfxstate.vaos.data[i]);
-        glDrawElements(GL_TRIANGLES, ground_archetype->gfxstate.idxcounts.data[i], GL_UNSIGNED_INT, 0);
+        glUseProgram(ground_archetype->gfxstate.shaderPrograms.data[index].id);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "material.shininess"), 32.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "viewpos"), view.m03, view.m13, view.m23);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "model"), 1, GL_FALSE, &ground_archetype->gfxstate.models.data[index].m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "proj"), 1, GL_FALSE, &proj.m00);
+        glBindVertexArray(ground_archetype->gfxstate.vaos.data[index]);
+        glDrawElements(GL_TRIANGLES, ground_archetype->gfxstate.idxcounts.data[index], GL_UNSIGNED_INT, 0);
     }
+    frustum_cull_indices.length = frustum_cull_indices.border = 0;
+    arenaSetPos(&memory->transient, memory_position);
 
     for (i32 i = 0; i < light_archetype->entitydata.entitycount; ++i) {
         glActiveTexture(GL_TEXTURE0);
