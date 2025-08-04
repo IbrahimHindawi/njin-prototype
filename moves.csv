@@ -1,0 +1,9 @@
+button_name, action, ability
+A, ActionDash, normal dash
+B, ActionDefense, shield bash
+X, ActionMain, sword slash
+Y, ActionSpecial, sword charge
+RB, ActionUltimate, shout aoe
+RT, ActionPower, overhead giant slash
+LB, ActionTrait, berzerker
+LT, ActionInteract, normal interact animation

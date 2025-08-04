@@ -1,4 +1,5 @@
 #include "gamestate.h"
+#include "saha.h"
 
 // investigate this
 // extern Animation AnimationDataArray[6];
@@ -7,9 +8,9 @@ extern MeshData MeshDataArray[12];
 //-------------------------------------------------------------------------
 // entities
 //-------------------------------------------------------------------------
-i32 entityDataAdd(EntityData *entitydata) {
-    i32 old = entitydata->entitycount;
-    entitydata->entitycount += 1;
+i32 entityDataAdd(EntityData *entity_data) {
+    i32 old = entity_data->entity_length;
+    entity_data->entity_length += 1;
     return old;
 }
 
@@ -17,33 +18,33 @@ i32 entityDataAdd(EntityData *entitydata) {
 // components
 //-------------------------------------------------------------------------
 // attrib
-AttribState attribStateAlloc(Arena *arena, usize alloccount) {
+AttribState attribStateAlloc(Arena *arena, usize max_capacity) {
     return (AttribState) {
-        .health = Array_f32_reserve(arena, alloccount),
-        .maxhealth = Array_f32_reserve(arena, alloccount),
-        .damage = Array_f32_reserve(arena, alloccount),
-        .alive = Array_i8_reserve(arena, alloccount),
+        .health = Array_f32_reserve(arena, max_capacity),
+        .maxhealth = Array_f32_reserve(arena, max_capacity),
+        .damage = Array_f32_reserve(arena, max_capacity),
+        .alive = Array_i8_reserve(arena, max_capacity),
     };
 }
 
 // gfx
-GfxState gfxStateAlloc(Arena *arena, usize alloccount) {
+GfxState gfxStateAlloc(Arena *arena, usize max_capacity) {
     GfxState gfxstate = {
-        .models = Array_mat4s_reserve(arena, alloccount),
-        .positions = Array_vec3s_reserve(arena, alloccount),
-        .rotations = Array_vec3s_reserve(arena, alloccount),
-        .scales = Array_vec3s_reserve(arena, alloccount),
-        .bounding_radii = Array_f32_reserve(arena, alloccount),
-        .vaos = Array_u32_reserve(arena, alloccount),
-        .idxcounts = Array_u32_reserve(arena, alloccount),
-        .shaderPrograms = Array_Shader_reserve(arena, alloccount),
-        .textures = Array_u32_reserve(arena, alloccount),
+        .models = Array_mat4s_reserve(arena, max_capacity),
+        .positions = Array_vec3s_reserve(arena, max_capacity),
+        .rotations = Array_vec3s_reserve(arena, max_capacity),
+        .scales = Array_vec3s_reserve(arena, max_capacity),
+        .bounding_radii = Array_f32_reserve(arena, max_capacity),
+        .vaos = Array_u32_reserve(arena, max_capacity),
+        .idxcounts = Array_u32_reserve(arena, max_capacity),
+        .shaderPrograms = Array_Shader_reserve(arena, max_capacity),
+        .textures = Array_u32_reserve(arena, max_capacity),
     };
     return gfxstate;
 }
 
-i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex) {
-    i32 entityid = entityDataAdd(entitydata);
+i32 gfxStateInit(EntityData *entity_data, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex) {
+    i32 entityid = entityDataAdd(entity_data);
     gfxstate->vaos.data[entityid] = MeshDataArray[mesh].vao;
     gfxstate->idxcounts.data[entityid] = MeshDataArray[mesh].indices_count;
     gfxstate->shaderPrograms.data[entityid] = ShaderDataArray[shader];
@@ -56,29 +57,29 @@ i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s ro
 }
 
 // gfxskin
-GfxSkinState gfxSkinStateAlloc(Arena *arena, usize alloccount) {
+GfxSkinState gfxSkinStateAlloc(Arena *arena, usize max_capacity) {
     GfxSkinState gfxskinstate = {
-        .modelskins = Array_ModelSkin_reserve(arena, alloccount),
-        .models = Array_mat4s_reserve(arena, alloccount),
-        .positions = Array_vec3s_reserve(arena, alloccount),
-        .rotations = Array_vec3s_reserve(arena, alloccount),
-        .scales = Array_vec3s_reserve(arena, alloccount),
-        .shaderPrograms = Array_Shader_reserve(arena, alloccount),
-        .textures = Array_u32_reserve(arena, alloccount),
-        .skinnedmeshid = Array_u32_reserve(arena, alloccount),
+        .modelskins = Array_ModelSkin_reserve(arena, max_capacity),
+        .models = Array_mat4s_reserve(arena, max_capacity),
+        .positions = Array_vec3s_reserve(arena, max_capacity),
+        .rotations = Array_vec3s_reserve(arena, max_capacity),
+        .scales = Array_vec3s_reserve(arena, max_capacity),
+        .shaderPrograms = Array_Shader_reserve(arena, max_capacity),
+        .textures = Array_u32_reserve(arena, max_capacity),
+        .skinnedmeshid = Array_u32_reserve(arena, max_capacity),
     };
     return gfxskinstate;
 }
 
 // game
-GameState gameStateAlloc(Arena *arena, usize alloccount) {
+GameState gameStateAlloc(Arena *arena, usize max_capacity) {
     GameState gamestate = {
-        .positions = Array_vec3s_reserve(arena, alloccount), 
-        .velocities = Array_vec3s_reserve(arena, alloccount), 
-        .rotations = Array_vec3s_reserve(arena, alloccount),
-        .scales = Array_vec3s_reserve(arena, alloccount),
-        .speeds = Array_f32_reserve(arena, alloccount),
-        .shapes = Array_u32_reserve(arena, alloccount),
+        .positions = Array_vec3s_reserve(arena, max_capacity), 
+        .velocities = Array_vec3s_reserve(arena, max_capacity), 
+        .rotations = Array_vec3s_reserve(arena, max_capacity),
+        .scales = Array_vec3s_reserve(arena, max_capacity),
+        .speeds = Array_f32_reserve(arena, max_capacity),
+        .shapes = Array_u32_reserve(arena, max_capacity),
     };
     return gamestate;
 }
@@ -97,39 +98,39 @@ ActionStateFragment actionstatefragmentInitialize(Animation animation, bool canm
 }
 
 // actionstate
-ActionState actionStateAlloc(Arena *arena, usize alloccount) {
+ActionState actionStateAlloc(Arena *arena, usize max_capacity) {
     ActionState actionstate = {
-        .actionstimulus = Array_Action_reserve(arena, alloccount),
-        .actioninflight = Array_Action_reserve(arena, alloccount),
-        .actionactuated = Array_bool_reserve(arena, alloccount),
+        .actionstimulus = Array_Action_reserve(arena, max_capacity),
+        .actioninflight = Array_Action_reserve(arena, max_capacity),
+        .actionactuated = Array_bool_reserve(arena, max_capacity),
 
-        .actiontime = Array_f32_reserve(arena, alloccount),
-        .actionreset = Array_f32_reserve(arena, alloccount),
+        .actiontime = Array_f32_reserve(arena, max_capacity),
+        .actionreset = Array_f32_reserve(arena, max_capacity),
 
-        .actionmaincooldown = Array_f32_reserve(arena, alloccount),
-        .actionspecialcooldown = Array_f32_reserve(arena, alloccount),
-        .actiondefensecooldown = Array_f32_reserve(arena, alloccount),
-        .actiondashcooldown = Array_f32_reserve(arena, alloccount),
-        .actionpowercooldown = Array_f32_reserve(arena, alloccount),
-        .actiontraitcooldown = Array_f32_reserve(arena, alloccount),
-        .actionultimatecooldown = Array_f32_reserve(arena, alloccount),
-        .actioninteractcooldown = Array_f32_reserve(arena, alloccount),
-        .actioncountcooldown = Array_f32_reserve(arena, alloccount),
+        .actionmaincooldown = Array_f32_reserve(arena, max_capacity),
+        .actionspecialcooldown = Array_f32_reserve(arena, max_capacity),
+        .actiondefensecooldown = Array_f32_reserve(arena, max_capacity),
+        .actiondashcooldown = Array_f32_reserve(arena, max_capacity),
+        .actionpowercooldown = Array_f32_reserve(arena, max_capacity),
+        .actiontraitcooldown = Array_f32_reserve(arena, max_capacity),
+        .actionultimatecooldown = Array_f32_reserve(arena, max_capacity),
+        .actioninteractcooldown = Array_f32_reserve(arena, max_capacity),
+        .actioncountcooldown = Array_f32_reserve(arena, max_capacity),
 
-        .animationtime = Array_f32_reserve(arena, alloccount),
-        .animationreset = Array_f32_reserve(arena, alloccount),
+        .animationtime = Array_f32_reserve(arena, max_capacity),
+        .animationreset = Array_f32_reserve(arena, max_capacity),
 
-        .canmove = Array_bool_reserve(arena, alloccount),
-        .canrotate = Array_bool_reserve(arena, alloccount),
+        .canmove = Array_bool_reserve(arena, max_capacity),
+        .canrotate = Array_bool_reserve(arena, max_capacity),
 
-        .animators = Array_Animator_reserve(arena, alloccount),
-        .animstateinitialized = Array_State_reserve(arena, alloccount),
-        .animstates = Array_State_reserve(arena, alloccount),
-        .actionstates = Array_Action_reserve(arena, alloccount),
-        .actionstatepayloads = Array_ActionStatePayload_reserve(arena, alloccount),
+        .animators = Array_Animator_reserve(arena, max_capacity),
+        .animstateinitialized = Array_State_reserve(arena, max_capacity),
+        .animstates = Array_State_reserve(arena, max_capacity),
+        .actionstates = Array_Action_reserve(arena, max_capacity),
+        .actionstatepayloads = Array_ActionStatePayload_reserve(arena, max_capacity),
     };
     // optimize: make 1d array
-    for (i32 i = 0; i < alloccount; ++i) {
+    for (i32 i = 0; i < max_capacity; ++i) {
         actionstate.actionstatepayloads.data[i].actionstatefragments = Array_ActionStateFragment_reserve(arena, ActionCount);
     }
     return actionstate;
@@ -145,33 +146,33 @@ void actionstateIntegrate(i32 entityid, ActionState *actionstate, Action action)
 }
 
 // debugstate
-DebugState debugStateAlloc(Arena *arena, usize alloccount) {
+DebugState debugStateAlloc(Arena *arena, usize max_capacity) {
     DebugState debugstate = {
-        .models = Array_mat4s_reserve(arena, alloccount),
-        .vaos = Array_u32_reserve(arena, alloccount),
-        .idxcounts = Array_u32_reserve(arena, alloccount),
-        .shaderPrograms = Array_Shader_reserve(arena, alloccount),
-        .textures = Array_u32_reserve(arena, alloccount),
+        .models = Array_mat4s_reserve(arena, max_capacity),
+        .vaos = Array_u32_reserve(arena, max_capacity),
+        .idxcounts = Array_u32_reserve(arena, max_capacity),
+        .shaderPrograms = Array_Shader_reserve(arena, max_capacity),
+        .textures = Array_u32_reserve(arena, max_capacity),
     };
     return debugstate;
 }
 
 // guibarsstate
-GuiBarsState guibarsStateAlloc(Arena *arena, usize alloccount) {
+GuiBarsState guibarsStateAlloc(Arena *arena, usize max_capacity) {
     GuiBarsState guibarsstate = {
-        // .models = Array_mat4s_reserve(arena, alloccount),
-        .models = Array_mat4s_reserve(arena, alloccount),
-        .textures = Array_u32_reserve(arena, alloccount),
+        // .models = Array_mat4s_reserve(arena, max_capacity),
+        .models = Array_mat4s_reserve(arena, max_capacity),
+        .textures = Array_u32_reserve(arena, max_capacity),
     };
     return guibarsstate;
 }
 
 // guibuttonsstate
-GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize alloccount) {
+GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize max_capacity) {
     GuiButtonsState gui_button_state = {
-        // .models = Array_mat4s_reserve(arena, alloccount),
-        .models = Array_mat4s_reserve(arena, alloccount),
-        .textures = Array_u32_reserve(arena, alloccount),
+        // .models = Array_mat4s_reserve(arena, max_capacity),
+        .models = Array_mat4s_reserve(arena, max_capacity),
+        .textures = Array_u32_reserve(arena, max_capacity),
     };
     return gui_button_state;
 }
@@ -180,57 +181,63 @@ GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize alloccount) {
 // archetypes
 //-------------------------------------------------------------------------
 // groundarchetype
-GroundArchetype *groundArchetypeAlloc(Arena *arena, usize alloccount) {
-    GroundArchetype *ground_archetype = malloc(sizeof(GroundArchetype));
-    ground_archetype->entitydata.entitycount = 0;
-    ground_archetype->gfxstate = gfxStateAlloc(arena, alloccount);
+GroundArchetype *groundArchetypeAlloc(Arena *arena, usize max_capacity) {
+    GroundArchetype *ground_archetype = arenaPushStruct(arena, GroundArchetype);
+    ground_archetype->entity_data.entity_length = 0;
+    ground_archetype->entity_data.entity_border = max_capacity;
+    ground_archetype->gfxstate = gfxStateAlloc(arena, max_capacity);
     return ground_archetype;
 }
 
 // lightarchetype
-LightArchetype *lightArchetypeAlloc(Arena *arena, usize alloccount) {
-    LightArchetype *light_archetype = malloc(sizeof(LightArchetype));
-    light_archetype->entitydata.entitycount = 0;
-    light_archetype->gfxstate = gfxStateAlloc(arena, alloccount);
+LightArchetype *lightArchetypeAlloc(Arena *arena, usize max_capacity) {
+    LightArchetype *light_archetype = arenaPushStruct(arena, LightArchetype);
+    light_archetype->entity_data.entity_length = 0;
+    light_archetype->entity_data.entity_border = max_capacity;
+    light_archetype->gfxstate = gfxStateAlloc(arena, max_capacity);
     return light_archetype;
 }
 
 // staticarchetype
-StaticArchetype *staticArchetypeAlloc(Arena *arena, usize alloccount) {
-    StaticArchetype *static_archetype = malloc(sizeof(StaticArchetype));
-    static_archetype->entitydata.entitycount = 0;
-    static_archetype->gamestate = gameStateAlloc(arena, alloccount);
-    static_archetype->gfxstate = gfxStateAlloc(arena, alloccount);
-    static_archetype->dbgstate = debugStateAlloc(arena, alloccount);
+StaticArchetype *staticArchetypeAlloc(Arena *arena, usize max_capacity) {
+    StaticArchetype *static_archetype = arenaPushStruct(arena, StaticArchetype);
+    static_archetype->entity_data.entity_length = 0;
+    static_archetype->entity_data.entity_border = max_capacity;
+    static_archetype->gamestate = gameStateAlloc(arena, max_capacity);
+    static_archetype->gfxstate = gfxStateAlloc(arena, max_capacity);
+    static_archetype->dbgstate = debugStateAlloc(arena, max_capacity);
     return static_archetype;
 }
 
 // dynamicarchetype
-DynamicArchetype *dynamicArchetypeAlloc(Arena *arena, usize alloccount) {
-    DynamicArchetype *dynamic_archetype = malloc(sizeof(DynamicArchetype));
-    dynamic_archetype->entitydata.entitycount = 0;
-    dynamic_archetype->gamestate = gameStateAlloc(arena, alloccount);
-    dynamic_archetype->gfxskinstate = gfxSkinStateAlloc(arena, alloccount);
-    dynamic_archetype->attribstate = attribStateAlloc(arena, alloccount);
-    dynamic_archetype->dbgstate = debugStateAlloc(arena, alloccount);
-    dynamic_archetype->actionstate = actionStateAlloc(arena, alloccount);
+DynamicArchetype *dynamicArchetypeAlloc(Arena *arena, usize max_capacity) {
+    DynamicArchetype *dynamic_archetype = arenaPushStruct(arena, DynamicArchetype);
+    dynamic_archetype->entity_data.entity_length = 0;
+    dynamic_archetype->entity_data.entity_border = max_capacity;
+    dynamic_archetype->gamestate = gameStateAlloc(arena, max_capacity);
+    dynamic_archetype->gfxskinstate = gfxSkinStateAlloc(arena, max_capacity);
+    dynamic_archetype->attribstate = attribStateAlloc(arena, max_capacity);
+    dynamic_archetype->dbgstate = debugStateAlloc(arena, max_capacity);
+    dynamic_archetype->actionstate = actionStateAlloc(arena, max_capacity);
     return dynamic_archetype;
 }
 
 // guibars archetype
-GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize alloccount) {
-    GuiBarsArchetype *guibarsarchetype = malloc(sizeof(GuiBarsArchetype));
-    guibarsarchetype->entitydata.entitycount = 0;
-    guibarsarchetype->guibarsstate = guibarsStateAlloc(arena, alloccount);
-    return guibarsarchetype;
+GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize max_capacity) {
+    GuiBarsArchetype *gui_bars_archetype = arenaPushStruct(arena, GuiBarsArchetype);
+    gui_bars_archetype->entity_data.entity_length = 0;
+    gui_bars_archetype->entity_data.entity_border = max_capacity;
+    gui_bars_archetype->guibarsstate = guibarsStateAlloc(arena, max_capacity);
+    return gui_bars_archetype;
 }
 
 // guibuttons archetype
-GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize alloccount) {
-    GuiButtonsArchetype *guibarsarchetype = malloc(sizeof(GuiButtonsArchetype));
-    guibarsarchetype->entitydata.entitycount = 0;
-    guibarsarchetype->guibuttonsstate = guibuttonsStateAlloc(arena, alloccount);
-    return guibarsarchetype;
+GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize max_capacity) {
+    GuiButtonsArchetype *gui_buttons_archetype = arenaPushStruct(arena, GuiButtonsArchetype);
+    gui_buttons_archetype->entity_data.entity_length = 0;
+    gui_buttons_archetype->entity_data.entity_border = max_capacity;
+    gui_buttons_archetype->guibuttonsstate = guibuttonsStateAlloc(arena, max_capacity);
+    return gui_buttons_archetype;
 }
 
 // guibuttonsarchetype->guibuttonsstate.textures.data[0] = TexDataArray[resource_gui_button_trait];

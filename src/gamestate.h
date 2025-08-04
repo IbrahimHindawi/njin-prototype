@@ -15,9 +15,10 @@
 #define MaxEntityAllocCount 16384
 typedef struct EntityData EntityData;
 struct EntityData {
-    i32 entitycount;
+    i32 entity_length;
+    i32 entity_border;
 };
-i32 entityDataAdd(EntityData *entitydata);
+i32 entityDataAdd(EntityData *entity_data);
 
 //-------------------------------------------------------------------------
 // components
@@ -29,7 +30,7 @@ struct AttribState {
     Array_f32 damage;
     Array_i8 alive;
 };
-AttribState attribStateAlloc(Arena *arena, usize alloccount);
+AttribState attribStateAlloc(Arena *arena, usize max_capacity);
 
 typedef struct GfxState GfxState;
 struct GfxState {
@@ -44,8 +45,8 @@ struct GfxState {
     Array_Shader shaderPrograms;
     Array_u32 textures;
 };
-GfxState gfxStateAlloc(Arena *arena, usize alloccount);
-i32 gfxStateInit(EntityData *entitydata, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex);
+GfxState gfxStateAlloc(Arena *arena, usize max_capacity);
+i32 gfxStateInit(EntityData *entity_data, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex);
 
 typedef struct GfxSkinState GfxSkinState;
 struct GfxSkinState {
@@ -58,7 +59,7 @@ struct GfxSkinState {
     Array_u32 textures;
     Array_u32 skinnedmeshid;
 };
-GfxSkinState gfxSkinStateAlloc(Arena *arena, usize alloccount);
+GfxSkinState gfxSkinStateAlloc(Arena *arena, usize max_capacity);
 
 typedef struct GameState GameState;
 struct GameState {
@@ -69,7 +70,7 @@ struct GameState {
     Array_f32 speeds;
     Array_u32 shapes;
 };
-GameState gameStateAlloc(Arena *arena, usize alloccount);
+GameState gameStateAlloc(Arena *arena, usize max_capacity);
 
 // structdef(InputState) {
 //     Array_bool attack;
@@ -159,7 +160,7 @@ struct ActionState {
 
     Array_ActionStatePayload actionstatepayloads;
 };
-ActionState actionStateAlloc(Arena *arena, usize alloccount);
+ActionState actionStateAlloc(Arena *arena, usize max_capacity);
 void actionstateIntegrate(i32 entityid, ActionState *actionstate, Action action);
 
 typedef struct DebugState DebugState;
@@ -170,21 +171,21 @@ struct DebugState {
     Array_Shader shaderPrograms;
     Array_u32 textures;
 };
-DebugState debugStateAlloc(Arena *arena, usize alloccount);
+DebugState debugStateAlloc(Arena *arena, usize max_capacity);
 
 typedef struct GuiBarsState GuiBarsState;
 struct GuiBarsState {
     Array_mat4s models;
     Array_u32 textures;
 };
-GuiBarsState guibarsStateAlloc(Arena *arena, usize alloccount);
+GuiBarsState guibarsStateAlloc(Arena *arena, usize max_capacity);
 
 typedef struct GuiButtonsState GuiButtonsState;
 struct GuiButtonsState {
     Array_mat4s models;
     Array_u32 textures;
 };
-GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize alloccount);
+GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize max_capacity);
 
 //-------------------------------------------------------------------------
 // archetypes
@@ -192,25 +193,25 @@ GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize alloccount);
 typedef struct GroundArchetype GroundArchetype;
 struct GroundArchetype {
     GfxState gfxstate;
-    EntityData entitydata;
+    EntityData entity_data;
 };
-GroundArchetype *groundArchetypeAlloc(Arena *arena, usize alloccount);
+GroundArchetype *groundArchetypeAlloc(Arena *arena, usize max_capacity);
 
 typedef struct LightArchetype LightArchetype;
 struct LightArchetype {
     GfxState gfxstate;
-    EntityData entitydata;
+    EntityData entity_data;
 };
-LightArchetype *lightArchetypeAlloc(Arena *arena, usize alloccount);
+LightArchetype *lightArchetypeAlloc(Arena *arena, usize max_capacity);
 
 typedef struct StaticArchetype StaticArchetype;
 struct StaticArchetype {
     GameState gamestate;
     GfxState gfxstate;
     DebugState dbgstate;
-    EntityData entitydata;
+    EntityData entity_data;
 };
-StaticArchetype *staticArchetypeAlloc(Arena *arena, usize alloccount);
+StaticArchetype *staticArchetypeAlloc(Arena *arena, usize max_capacity);
 
 typedef struct DynamicArchetype DynamicArchetype;
 struct DynamicArchetype {
@@ -221,21 +222,21 @@ struct DynamicArchetype {
     DebugState dbgstate;
     ActionState actionstate;
     // AiState *ai_state;
-    EntityData entitydata;
+    EntityData entity_data;
 };
-DynamicArchetype *dynamicArchetypeAlloc(Arena *arena, usize alloccount);
+DynamicArchetype *dynamicArchetypeAlloc(Arena *arena, usize max_capacity);
 
 typedef struct GuiBarsArchetype GuiBarsArchetype;
 struct GuiBarsArchetype {
     GuiBarsState guibarsstate;
-    EntityData entitydata;
+    EntityData entity_data;
 };
-GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize alloccount);
+GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize max_capacity);
 
 typedef struct GuiButtonsArchetype GuiButtonsArchetype;
 struct GuiButtonsArchetype {
     GuiButtonsState guibuttonsstate;
-    EntityData entitydata;
+    EntityData entity_data;
 };
-GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize alloccount);
+GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize max_capacity);
 void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubuffer, i32 gpubufferlen);
