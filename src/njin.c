@@ -15,6 +15,8 @@
 
 static_global f32 last_angle;
 
+#define level_name "resources/level_01.csv"
+
 typedef enum ButtonsOrder ButtonsOrder;
 enum ButtonsOrder {
     ButtonTrait,
@@ -753,9 +755,45 @@ DWORD WINAPI threadProc(LPVOID lpParameter) {
     return 0;
 }
 
+void gameStateStaticAllocate(Arena *arena) {
+    i32 static_archetype_alloc_max_capacity = 0;
+    i32 ground_archetype_alloc_max_capacity = 0;
+    // ...
+    const char *filename = level_name;
+    FILE *fileinput;
+    struct bstrList *lines;
+    bstring buffer;
+    if(NULL != (fileinput = fopen(filename, "r"))) {
+        buffer = bread((bNread) fread, fileinput);
+        fclose(fileinput);
+        if(NULL != (lines = bsplit(buffer, '\n'))) {
+            for(int i = 0; i < lines->qty - 1; ++i) {
+                struct bstrList *linechunks = bsplit(lines->entry[i], ',');
+                char *name = bdata(linechunks->entry[0]);
+                if(strcmp(name, "ground") == 0) {
+                    ground_archetype_alloc_max_capacity += 1;
+                } else if (strcmp(name, "angel") == 0) {
+                    static_archetype_alloc_max_capacity += 1;
+                } else if (strcmp(name, "wall") == 0) {
+                    static_archetype_alloc_max_capacity += 1;
+                } else {
+                    printf("njin::levelparse::unknown type found\n");
+                }
+                bstrListDestroy(linechunks);
+            }
+            bstrListDestroy(lines);
+        } else {
+        }
+    } else {
+    }
+    static_archetype = staticArchetypeAlloc(arena, static_archetype_alloc_max_capacity);
+    ground_archetype = groundArchetypeAlloc(arena, ground_archetype_alloc_max_capacity);
+    light_archetype = lightArchetypeAlloc(arena, 4);
+}
+
 void gamestateStaticInitialize() {
     printTimingStart();
-    const char *filename = "resources/level_01.csv";
+    const char *filename = level_name;
     FILE *fileinput;
     struct bstrList *lines;
     bstring buffer;
@@ -970,17 +1008,14 @@ void resourceLoad(GameMemory *memory) {
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.specularmap"), 1);
     printTimingEnd("shaders");
 
-    // load archetypes into memory
-    static_archetype = staticArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
-    dynamic_archetype = dynamicArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
-    ground_archetype = groundArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
-    light_archetype = lightArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
-    guibars_archetype = guibarsArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
-    guibuttons_archetype = guibuttonsArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
-
     // skin geometry accessor allocation
     finalbonesmatricesaccessor = bfromcstralloc(128, "");
     emptystring = bfromcstr("");
+
+    // allocate archetypes memory
+    dynamic_archetype = dynamicArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
+    guibars_archetype = guibarsArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
+    guibuttons_archetype = guibuttonsArchetypeAlloc(&memory->permanent, MaxEntityAllocCount);
 
     // dynamic archetype entity id generate
     EntityHero = entityDataAdd(&dynamic_archetype->entity_data);
@@ -1240,6 +1275,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     if (!memory->initialized) {
         memory->initialized = true;
         resourceLoad(memory);
+        gameStateStaticAllocate(&memory->permanent);
         gamestateStaticInitialize();
         gamestateDynamicInitialize();
     }

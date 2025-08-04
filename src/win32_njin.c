@@ -714,6 +714,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             // game_memory.transient = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
             arenaInit(&game_memory.permanent);
             arenaInit(&game_memory.transient);
+            // gamelog = arenaPushStruct(&game_memory.permanent, Log);
             gamelog = (Log *)malloc(sizeof(Log));
             ZeroMemory(gamelog, sizeof(Log));
             // *gamelog = {0};

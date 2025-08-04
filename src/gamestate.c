@@ -11,6 +11,11 @@ extern MeshData MeshDataArray[12];
 i32 entityDataAdd(EntityData *entity_data) {
     i32 old = entity_data->entity_length;
     entity_data->entity_length += 1;
+    // debug break if above max cap
+    // assert(entity_data->entity_length < entity_data->entity_border);
+    if(entity_data->entity_length > entity_data->entity_border) {
+        __debugbreak();
+    }
     return old;
 }
 
