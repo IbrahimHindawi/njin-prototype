@@ -1,5 +1,6 @@
 #include "gamestate.h"
 #include "saha.h"
+#include <stdio.h>
 
 // investigate this
 // extern Animation AnimationDataArray[6];
@@ -14,6 +15,7 @@ i32 entityDataAdd(EntityData *entity_data) {
     // debug break if above max cap
     // assert(entity_data->entity_length < entity_data->entity_border);
     if(entity_data->entity_length > entity_data->entity_border) {
+        printf("Assertion Failed: entity_length > entity_border!\n");
         __debugbreak();
     }
     return old;
