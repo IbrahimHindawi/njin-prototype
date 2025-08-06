@@ -191,17 +191,21 @@ void collideCircleBoxesSystem(GameState *gamestate_a, i32 entity_a, GameState *g
     }
     f32 distx = cx - testx;
     f32 disty = cy - testy;
-    f32 dist = (f32)sqrt((distx * distx) + (disty * disty));
+    f32 dist2 = (distx * distx) + (disty * disty);
+    f32 radius = gamestate_a->scales.data[entity_a].x;
+    f32 radius2 = radius * radius;
     // printf("dist = %f\n", dist);
     f32 r0r1 = gamestate_a->scales.data[entity_a].x * .5f + gamestate_b->scales.data[entity_b].x * .5f;
     // printf("r0r1 = %f\n", r0r1);
     static_local bool bccoll = false;
-    if (dist <= gamestate_a->scales.data[entity_a].x) {
+    // if (dist <= gamestate_a->scales.data[entity_a].x) {
+    if (dist2 <= radius2) {
         bccoll = true;
+        f32 dist = (f32)sqrt(dist2);
         // f32 impulse = r0r1 - dist + gamestate->speeds.data[entity_a] * .5f;
         // fixed bug, investigate why
         // f32 impulse = r0r1 - dist;
-        f32 impulse = gamestate_a->scales.data[entity_a].x - dist;
+        f32 impulse = radius - dist;
         vec3s p0p1 = glms_vec3_sub(gamestate_a->positions.data[entity_a], gamestate_b->positions.data[entity_b]);
         vec3s np0p1 = glms_vec3_normalize(p0p1);
         // vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);

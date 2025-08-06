@@ -29,6 +29,7 @@ void collideBoxesSystem(GameState *gamestate, i32 entity_a, i32 entity_b);
 void collide_circles_boxes_single(GameState *gamestate, i32 entity_a, i32 entity_b);
 void collideCirclesSystem(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 entity_b);
 void collide(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 entity_b);
+void collideCircleBoxesSystem(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 entity_b);
 
 bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range);
 bool isInsideRadius(GameState *gamestate, i32 entity_a, i32 entity_b, f32 radius);
