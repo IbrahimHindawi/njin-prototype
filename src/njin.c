@@ -16,14 +16,14 @@
 #include "physics.h"
 
 // meshes
-#include "models/circle.h"
-#include "models/box.h"
-#include "models/pig.h"
-#include "models/crag.h"
-#include "models/column.h"
-#include "models/square.h"
+// #include "models/pig.h"
+// #include "models/crag.h"
+// #include "models/column.h"
 #include "models/angel.h"
 #include "models/sprite.h"
+#include "models/circle.h"
+#include "models/box.h"
+#include "models/square.h"
 #include "models/wall.h"
 #include "models/ground.h"
 
@@ -444,7 +444,7 @@ void gamestateStaticInitialize() {
                     ground_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; 
                     ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
                     ground_archetype->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
-                    ground_archetype->gfxstate.bounding_radii.data[entityid] = 1.f;
+                    ground_archetype->gfxstate.bounding_radii.data[entityid] = 2.f;
                 } else if (strcmp(name, "wall") == 0) {
                     i32 entityid = entityDataAdd(&static_archetype->entity_data);
                     static_archetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
@@ -473,7 +473,7 @@ void gamestateStaticInitialize() {
                     static_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
                     static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
                     static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
-                    static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_angel];
+                    static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_blue];
                     static_archetype->gfxstate.bounding_radii.data[entityid] = 1.f;
                 } else {
                     printf("njin::levelparse::unknown type found\n");
@@ -533,13 +533,13 @@ void resourceLoad(GameMemory *memory) {
     // load static meshes
     printTimingStart();
     // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
+    // MeshDataArray[resource_mesh_pig] = MeshDataInitialize(pig);
+    // MeshDataArray[resource_mesh_crag] = MeshDataInitialize(crag);
+    // MeshDataArray[resource_mesh_column] = MeshDataInitialize(column);
     MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
     MeshDataArray[resource_mesh_box] = MeshDataInitialize(box);
     MeshDataArray[resource_mesh_square] = MeshDataInitialize(square);
     MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall);
-    MeshDataArray[resource_mesh_pig] = MeshDataInitialize(pig);
-    MeshDataArray[resource_mesh_crag] = MeshDataInitialize(crag);
-    MeshDataArray[resource_mesh_column] = MeshDataInitialize(column);
     MeshDataArray[resource_mesh_ground] = MeshDataInitialize(ground);
     MeshDataArray[resource_mesh_angel] = MeshDataInitialize(angel);
     MeshDataArray[resource_mesh_sprite] = MeshDataInitialize(sprite);
@@ -580,11 +580,12 @@ void resourceLoad(GameMemory *memory) {
     textureProcess(&texture, "resources/stone_desat_128.jpg", &TexDataArray[resource_tex_stone]);
     textureProcess(&texture, "resources/white.jpg", &TexDataArray[resource_tex_white]);
     textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
+    textureProcess(&texture, "resources/blueish.jpg", &TexDataArray[resource_tex_blueish]);
+    textureProcess(&texture, "resources/blue.jpg", &TexDataArray[resource_tex_blue]);
     textureProcess(&texture, "resources/checkerfloor_mini.jpg", &TexDataArray[resource_tex_checkerfloor]);
     textureProcess(&texture, "resources/checker.jpg", &TexDataArray[resource_tex_checker]);
     textureProcess(&texture, "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
     textureProcess(&texture, "resources/angel_diffuse_128.jpg", &TexDataArray[resource_tex_angel]);
-    textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
     textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
     textureProcess(&texture, "resources/button_trait.jpg", &TexDataArray[resource_gui_button_trait]);
     textureProcess(&texture, "resources/button_attack.jpg", &TexDataArray[resource_gui_button_attack]);
@@ -594,7 +595,7 @@ void resourceLoad(GameMemory *memory) {
     textureProcess(&texture, "resources/button_ultimate.jpg", &TexDataArray[resource_gui_button_ultimate]);
     textureProcess(&texture, "resources/button_Blink_29_icon.jpg", &TexDataArray[resource_gui_button_dash]);
     textureProcess(&texture, "resources/button_Degen_Aura_icon.jpg", &TexDataArray[resource_gui_button_interact]);
-    // textureProcess(&texture, "resources/squab_diffuse.jpg", &TexDataArray[resource_tex_squabDiff]);
+    textureProcess(&texture, "resources/button_Dark_Pact_icon.jpg", &TexDataArray[resource_tex_squabDiff]);
     printTimingEnd("textures");
 
     // load shaders

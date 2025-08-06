@@ -21,6 +21,8 @@ enum TexName {
     resource_tex_stone,
     resource_tex_white,
     resource_tex_black,
+    resource_tex_blueish,
+    resource_tex_blue,
     resource_tex_checker,
     resource_tex_checkerfloor,
     resource_tex_checkerSpec,
