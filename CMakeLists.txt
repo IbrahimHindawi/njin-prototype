@@ -41,14 +41,16 @@ include_directories(extern/cglm/include)
 include_directories(extern/gl/include)
 
 set(SOURCE 
+    # src/sdl2_njin.c
     src/win32_njin.c
     src/njin.c
     src/gamestate.c
     src/sops.c
+    src/physics.c
     src/shops.c
     src/strops.c
+    src/primitives.c
     src/log.c
-    # src/sdl2_njin.c
     extern/gl/glad.c
     extern/bstring/bstring/bstrlib.c
 )

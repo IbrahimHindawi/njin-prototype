@@ -9,9 +9,23 @@
 #include "cglm/struct/frustum.h"
 #include "cglm/struct/mat4.h"
 #include "cglm/struct/vec3.h"
-#include "gamestate.h"
 #include "saha.h"
 #include "strops.h"
+
+#include "gamestate.h"
+#include "physics.h"
+
+// meshes
+#include "models/circle.h"
+#include "models/box.h"
+#include "models/pig.h"
+#include "models/crag.h"
+#include "models/column.h"
+#include "models/square.h"
+#include "models/angel.h"
+#include "models/sprite.h"
+#include "models/wall.h"
+#include "models/ground.h"
 
 static_global f32 last_angle;
 
@@ -75,42 +89,6 @@ enum ResourceAnimId {
 };
 Animation AnimationDataArray[resource_anim_count];
 
-#include "models/circle.h"
-#include "models/box.h"
-#include "models/wall.h"
-#include "models/pig.h"
-#include "models/crag.h"
-#include "models/column.h"
-#include "models/ground.h"
-#include "models/square.h"
-#include "models/angel.h"
-#include "models/sprite.h"
-
-bool f32_ep_eq(f32 x, f32 y) { return fabs(x - y) < epsilon; }
-//---------------------------------------------------------------------------------------------------
-// physics
-//---------------------------------------------------------------------------------------------------
-typedef enum Shape Shape;
-enum Shape {
-    shape_circle,
-    shape_box,
-    shape_count
-};
-
-typedef struct Triangle3 Triangle3;
-struct Triangle3 {
-    vec3s p0;
-    vec3s p1;
-    vec3s p2;
-};
-
-typedef struct Triangle4 Triangle4;
-struct Triangle4 {
-    vec4s p0;
-    vec4s p1;
-    vec4s p2;
-};
-
 //---------------------------------------------------------------------------------------------------
 // entity
 //---------------------------------------------------------------------------------------------------
@@ -123,9 +101,7 @@ i32 EntityLight3;
 //---------------------------------------------------------------------------------------------------
 // global 
 //---------------------------------------------------------------------------------------------------
-// GameState *gamestate = NULL;
-// GfxState *gfxstate = NULL;
-// static_global i32 dynamic_entities_to_alloc = 86;
+// archetypes
 static_global StaticArchetype *static_archetype = NULL;
 static_global GroundArchetype *ground_archetype = NULL;
 static_global LightArchetype *light_archetype = NULL;
@@ -175,266 +151,6 @@ mat4s tptsmodl[3];
 u32 tidx[3] = {0, 1 ,2};
 Triangle3 visibilitytriangle3;
 Triangle4 visibilitytriangle4;
-
-void collideCircles(GameState *gamestate, i32 entity_a, i32 entity_b) {
-    // collisions
-    f32 r0 = gamestate->scales.data[entity_a].x;
-    vec3s p0 = gamestate->positions.data[entity_a];
-
-    f32 r1 = gamestate->scales.data[entity_b].x;
-    vec3s p1 = gamestate->positions.data[entity_b];
-
-    vec3s p0p1 = glms_vec3_sub(p0, p1);
-    f32 dist = glms_vec3_norm(p0p1);
-    f32 r0r1 = r0 + r1;
-
-    static_local bool coll = false;
-    if (dist < r0r1 && dist != 0.f) {
-        coll = true;
-        f32 impulse = r0r1 - dist;
-        vec3s np0p1 = glms_vec3_normalize(p0p1);
-        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
-        // gamestate->positions.data[entity_a] = glms_vec3_add(gamestate->positions.data[entity_a], impulse_vec);
-        gamestate->velocities.data[entity_a] = glms_vec3_add(gamestate->velocities.data[entity_a], impulse_vec);
-
-        impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
-        gamestate->velocities.data[entity_b] = glms_vec3_add(gamestate->velocities.data[entity_b], impulse_vec);
-        printf("%d, %f\n", coll, dist);
-    } else {
-        coll = false;
-        printf("%d, %f\n", coll, dist);
-    }
-}
-
-void collide_circles_single(GameState *gamestate, i32 entity_a, i32 entity_b) {
-    // collisions
-    f32 r0 = gamestate->scales.data[entity_a].x;
-    vec3s p0 = gamestate->positions.data[entity_a];
-
-    f32 r1 = gamestate->scales.data[entity_b].x;
-    vec3s p1 = gamestate->positions.data[entity_b];
-
-    vec3s p0p1 = glms_vec3_sub(p0, p1);
-    f32 dist = glms_vec3_norm(p0p1);
-    f32 r0r1 = r0 + r1;
-
-    static_local bool coll = false;
-    if (dist < r0r1 && dist != 0.f && entity_a != entity_b) {
-        coll = true;
-        f32 impulse = r0r1 - dist;
-        vec3s np0p1 = glms_vec3_normalize(p0p1);
-        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
-        // update pos vs vel
-        // gamestate->velocities.data[entity_a] = glms_vec3_add(gamestate->velocities.data[entity_a], impulse_vec);
-        gamestate->positions.data[entity_a] = glms_vec3_add(gamestate->positions.data[entity_a], impulse_vec);
-
-        // push vector
-        impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
-        impulse_vec = glms_vec3_scale(impulse_vec, gamestate->speeds.data[entity_b]);
-        gamestate->positions.data[entity_b] = glms_vec3_add(gamestate->positions.data[entity_b], impulse_vec);
-        // printf("%d, %f\n", coll, dist);
-    } else {
-        coll = false;
-        // printf("%d, %f\n", coll, dist);
-    }
-}
-
-void collideBoxesSystem(GameState *gamestate, i32 entity_a, i32 entity_b) {
-    // AABB
-}
-
-// a = circle, b = box
-void collide_circles_boxes_single(GameState *gamestate, i32 entity_a, i32 entity_b) {
-    // printf("CB\n");
-    f32 cx = gamestate->positions.data[entity_a].x;
-    f32 cy = gamestate->positions.data[entity_a].y;
-    f32 testx = cx;
-    f32 testy = cy;
-    f32 rx = gamestate->positions.data[entity_b].x - gamestate->scales.data[entity_b].x;
-    f32 ry = gamestate->positions.data[entity_b].y - gamestate->scales.data[entity_b].y;
-    f32 rw = gamestate->scales.data[entity_b].x * 2.f;
-    f32 rh = gamestate->scales.data[entity_b].y * 2.f;
-    if (cx < rx) {
-        testx = rx;
-    } else if (cx > rx + rw) {
-        testx = rx + rw;
-    }
-    if (cy < ry) {
-        testy = ry;
-    } else if (cy > ry + rh) {
-        testy = ry + rh;
-    }
-    f32 distx = cx - testx;
-    f32 disty = cy - testy;
-    f32 dist = (f32)sqrt((distx * distx) + (disty * disty));
-    // printf("dist = %f\n", dist);
-    f32 r0r1 = gamestate->scales.data[entity_a].x * .5f + gamestate->scales.data[entity_b].x * .5f;
-    // printf("r0r1 = %f\n", r0r1);
-    static_local bool bccoll = false;
-    if (dist <= gamestate->scales.data[entity_a].x) {
-        bccoll = true;
-        // f32 impulse = r0r1 - dist + gamestate->speeds.data[entity_a] * .5f;
-        f32 impulse = r0r1 - dist;
-        vec3s p0p1 = glms_vec3_sub(gamestate->positions.data[entity_a], gamestate->positions.data[entity_b]);
-        vec3s np0p1 = glms_vec3_normalize(p0p1);
-        // vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
-        // printf("np0p1 = {%f, %f, %f}\n", np0p1.x, np0p1.y, np0p1.z);
-        vec3s ortho = {0.f};
-        const f32 threshold = .85f;
-        if (np0p1.x > threshold) {
-            ortho.x = 1.f;
-        } else if (np0p1.x < -threshold) {
-            ortho.x = -1.f;
-        } else if (np0p1.y > threshold) {
-            ortho.y = 1.f;
-        } else if (np0p1.y < -threshold) {
-            ortho.y = -1.f;
-        } else {
-            ortho.x = np0p1.x;
-            ortho.y = np0p1.y;
-            ortho.z = np0p1.z;
-        }
-        // printf("ortho = {%f, %f, %f}\n", ortho.x, ortho.y, ortho.z);
-        vec3s impulse_vec = glms_vec3_scale(ortho, impulse);
-        // update pos vs vel
-        // gamestate->velocities.data[entity_a] = glms_vec3_add(gamestate->velocities.data[entity_a], impulse_vec);
-        gamestate->positions.data[entity_a] = glms_vec3_add(gamestate->positions.data[entity_a], impulse_vec);
-        // printf("bccoll = %d\n", bccoll);
-    } else {
-        bccoll = false;
-        // printf("bccoll = %d\n", bccoll);
-    }
-}
-
-void collideCirclesSystem(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 entity_b) {
-    // collisions
-    // component0
-    f32 r0 = gamestate_a->scales.data[entity_a].x;
-    vec3s p0 = gamestate_a->positions.data[entity_a];
-
-    // component1
-    f32 r1 = gamestate_b->scales.data[entity_b].x;
-    vec3s p1 = gamestate_b->positions.data[entity_b];
-
-    vec3s p0p1 = glms_vec3_sub(p0, p1);
-    f32 dist = glms_vec3_norm(p0p1);
-    f32 r0r1 = r0 + r1;
-
-    static_local bool coll = false;
-    // if (dist < r0r1 && dist != 0.f && entity_a != entity_b) {
-    if (dist < r0r1 && dist != 0.f) {
-        coll = true;
-        f32 impulse = r0r1 - dist;
-        vec3s np0p1 = glms_vec3_normalize(p0p1);
-        // f32 speed = glms_vec3_norm(gamestate_b->velocities.data[entity_b]);
-        // vec3s impulse_vec = glms_vec3_scale(np0p1, impulse * speed);
-        vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
-        // update pos vs vel
-        // gamestate->velocities.data[entity_a] = glms_vec3_add(gamestate->velocities.data[entity_a], impulse_vec);
-        gamestate_a->positions.data[entity_a] = glms_vec3_add(gamestate_a->positions.data[entity_a], impulse_vec);
-        // note(ibrahim): one way of stopping the pushing is to mult by speed which should be set to zero during execution of action
-        // gamestate_a->positions.data[entity_a] = glms_vec3_add(gamestate_a->positions.data[entity_a], glms_vec3_scale(impulse_vec, gamestate_a->speeds.data[entity_a]));
-
-        // push vector
-        // impulse_vec = glms_vec3_scale(impulse_vec, -1.f);
-        // impulse_vec = glms_vec3_scale(impulse_vec, gamestate_b->speeds.data[entity_b]);
-        // gamestate_b->positions.data[entity_b] = glms_vec3_add(gamestate_b->positions.data[entity_b], impulse_vec);
-        // printf("%d, %f\n", coll, dist);
-    } else {
-        coll = false;
-        // printf("%d, %f\n", coll, dist);
-    }
-}
-
-void collideCircleBoxesSystem(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 entity_b) {
-    f32 cx = gamestate_a->positions.data[entity_a].x;
-    f32 cy = gamestate_a->positions.data[entity_a].z;
-    f32 testx = cx;
-    f32 testy = cy;
-    f32 rx = gamestate_b->positions.data[entity_b].x - gamestate_b->scales.data[entity_b].x;
-    f32 ry = gamestate_b->positions.data[entity_b].z - gamestate_b->scales.data[entity_b].z;
-    f32 rw = gamestate_b->scales.data[entity_b].x * 2.f;
-    f32 rh = gamestate_b->scales.data[entity_b].z * 2.f;
-    if (cx < rx) {
-        testx = rx;
-    } else if (cx > rx + rw) {
-        testx = rx + rw;
-    }
-    if (cy < ry) {
-        testy = ry;
-    } else if (cy > ry + rh) {
-        testy = ry + rh;
-    }
-    f32 distx = cx - testx;
-    f32 disty = cy - testy;
-    f32 dist = (f32)sqrt((distx * distx) + (disty * disty));
-    // printf("dist = %f\n", dist);
-    f32 r0r1 = gamestate_a->scales.data[entity_a].x * .5f + gamestate_b->scales.data[entity_b].x * .5f;
-    // printf("r0r1 = %f\n", r0r1);
-    static_local bool bccoll = false;
-    if (dist <= gamestate_a->scales.data[entity_a].x) {
-        bccoll = true;
-        // f32 impulse = r0r1 - dist + gamestate->speeds.data[entity_a] * .5f;
-        // fixed bug, investigate why
-        // f32 impulse = r0r1 - dist;
-        f32 impulse = gamestate_a->scales.data[entity_a].x - dist;
-        vec3s p0p1 = glms_vec3_sub(gamestate_a->positions.data[entity_a], gamestate_b->positions.data[entity_b]);
-        vec3s np0p1 = glms_vec3_normalize(p0p1);
-        // vec3s impulse_vec = glms_vec3_scale(np0p1, impulse);
-        // printf("np0p1 = {%f, %f, %f}\n", np0p1.x, np0p1.y, np0p1.z);
-        vec3s ortho = (vec3s){0.f};
-        const f32 threshold = .85f;
-        if (fabsf(np0p1.x) > threshold) {
-            // ortho = glms_vec3_ortho(np0p1);
-            ortho.x = (np0p1.x > 0.f) ? 1.f : -1.f;
-        } else if (fabsf(np0p1.y) > threshold) {
-            // ortho = glms_vec3_ortho(np0p1);
-            ortho.y = (np0p1.y > 0.f) ? 1.f : -1.f;
-        } else {
-            ortho.x = np0p1.x;
-            ortho.y = np0p1.y;
-            ortho.z = np0p1.z;
-            // glms_vec3_ortho();
-        }
-        // if (np0p1.x > threshold) {
-        //     ortho.x = 1.f;
-        // } else if (np0p1.x < -threshold) {
-        //     ortho.x = -1.f;
-        // } else if (np0p1.z > threshold) {
-        //     ortho.z = 1.f;
-        // } else if (np0p1.z < -threshold) {
-        //     ortho.z = -1.f;
-        // } else {
-        //     ortho.x = np0p1.x;
-        //     ortho.y = np0p1.y;
-        //     ortho.z = np0p1.z;
-        // }
-        // printf("ortho = {%f, %f, %f}\n", ortho.x, ortho.y, ortho.z);
-        ortho = glms_vec3_normalize(ortho);
-        vec3s impulse_vec = glms_vec3_scale(ortho, impulse);
-        // update pos vs vel
-        // gamestate->velocities.data[entity_a] = glms_vec3_add(gamestate->velocities.data[entity_a], impulse_vec);
-        gamestate_a->positions.data[entity_a] = glms_vec3_add(gamestate_a->positions.data[entity_a], impulse_vec);
-        // printf("bccoll = %d\n", bccoll);
-    } else {
-        bccoll = false;
-        // printf("bccoll = %d\n", bccoll);
-    }
-}
-
-void collide(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 entity_b) {
-    u32 shape_a = gamestate_a->shapes.data[entity_a];
-    u32 shape_b = gamestate_b->shapes.data[entity_b];
-    if (shape_a == shape_circle && shape_b == shape_circle) {
-        collideCirclesSystem(gamestate_a, entity_a, gamestate_b, entity_b);
-    // } else if (shape_a == shape_box && shape_b == shape_box) {
-        // collideBoxesSystem(gamestate, entity_a, entity_b);
-    } else if (shape_a == shape_circle && shape_b == shape_box) {
-        collideCircleBoxesSystem(gamestate_a, entity_a, gamestate_b, entity_b);
-    } else if (shape_a == shape_box && shape_b == shape_circle) {
-        // collideCircleBoxesSystem(gamestate_b, entity_b, gamestate_a, entity_a);
-    }
-}
 
 //---------------------------------------------------------------------------------------------------
 // gameplay
@@ -529,105 +245,6 @@ void gridUpdateEntitiesDestroy(Arena *arena) {
     Map_Array_i32_destroy(arena, grid);
 }
 
-// is a facing b?
-bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range) {
-    vec3s heropos = gamestate->positions.data[entity_a];
-    // log("hero {%f, %f, %f}", heropos.x, heropos.y, heropos.z);
-    vec3s enemypos = gamestate->positions.data[entity_b];
-    // log("enemy {%f, %f, %f}", enemypos.x, enemypos.y, enemypos.z);
-    vec3s hero2enemy = glms_vec3_sub(enemypos, heropos);
-    f32 dist = glms_vec3_norm(hero2enemy);
-    // printf("distance hero enemy = %f\n", dist);
-    vec3s herofacing = (vec3s){0.f, 0.f, 1.f};
-    herofacing = glms_vec3_rotate(herofacing, gamestate->rotations.data[entity_a].y, (vec3s){0.f, 1.f, 0.f});
-    // log("herofacing = {%f, %f, %f}", herofacing.x, herofacing.y, herofacing.z);
-    f32 dot = glms_dot(glms_vec3_normalize(herofacing), glms_vec3_normalize(hero2enemy));
-    // log("dot = %f", dot);
-    return dist < range && dot > .75f ? true : false;
-    // printf("can_attack = %d\n", can_attack);
-    // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
-}
-
-bool isInsideRadius(GameState *gamestate, i32 entity_a, i32 entity_b, f32 radius) {
-    vec3s heropos = gamestate->positions.data[entity_a];
-    // log("hero {%f, %f, %f}", heropos.x, heropos.y, heropos.z);
-    vec3s enemypos = gamestate->positions.data[entity_b];
-    // log("enemy {%f, %f, %f}", enemypos.x, enemypos.y, enemypos.z);
-    vec3s hero2enemy = glms_vec3_sub(enemypos, heropos);
-    f32 dist = glms_vec3_norm(hero2enemy);
-    // printf("distance hero enemy = %f\n", dist);
-    // log("herofacing = {%f, %f, %f}", herofacing.x, herofacing.y, herofacing.z);
-    return dist < radius ? true : false;
-    // printf("can_attack = %d\n", can_attack);
-    // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
-}
-
-Triangle3 buildVisibilityTriangle3(f32 depth, f32 width, f32 height) {
-    return (Triangle3) {
-        .p1.x = width,
-        .p1.y = height,
-        .p1.z = depth,
-        .p2.x = -width,
-        .p2.y = height,
-        .p2.z = depth,
-    };
-}
-
-Triangle4 buildVisibilityTriangle4(f32 depth, f32 width, f32 height) {
-    return (Triangle4) {
-        .p0.w = 1.f,
-        .p1.x = width,
-        .p1.y = height,
-        .p1.z = depth,
-        .p1.w = 1.f,
-        .p2.x = -width,
-        .p2.y = height,
-        .p2.z = depth,
-        .p2.w = 1.f,
-    };
-}
-
-Triangle4 buildVisibilityTriangle4FromTriangle3(Triangle3 triangle) {
-    return (Triangle4) {
-        .p0.x = triangle.p0.x,
-        .p0.y = triangle.p0.y,
-        .p0.z = triangle.p0.z,
-        .p0.w = 1.f,
-        .p1.x = triangle.p1.x,
-        .p1.y = triangle.p1.y,
-        .p1.z = triangle.p1.z,
-        .p1.w = 1.f,
-        .p2.x = triangle.p2.x,
-        .p2.y = triangle.p2.y,
-        .p2.z = triangle.p2.z,
-        .p2.w = 1.f,
-    };
-}
-
-// is a facing b?
-bool isInsideTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, Triangle4 triangle) {
-    vec3s enemypos = gamestate->positions.data[entity_b];
-    vec4s tp0 = triangle.p0;
-    vec4s tp1 = triangle.p1;
-    vec4s tp2 = triangle.p2;
-
-    f32 areaOrig = fabs((tp1.x-tp0.x) * (tp2.z-tp0.z) - (tp2.x-tp0.x) * (tp1.z-tp0.z));
-    f32 area0 = fabs((tp0.x-enemypos.x) * (tp1.z-enemypos.z) - (tp1.x-enemypos.x) * (tp0.z-enemypos.z));
-    f32 area1 = fabs((tp1.x-enemypos.x) * (tp2.z-enemypos.z) - (tp2.x-enemypos.x) * (tp1.z-enemypos.z));
-    f32 area2 = fabs((tp2.x-enemypos.x) * (tp0.z-enemypos.z) - (tp0.x-enemypos.x) * (tp2.z-enemypos.z));
-    f32 areasum = area0 + area1 + area2;
-    /*log("[%d]:", entity_b);*/
-    /*log("sum = %f", areasum);*/
-    /*log("org = %f", areaOrig);*/
-    /*log("coll = %d", f32_ep_eq(areasum, areaOrig));*/
-    if (f32_ep_eq(areasum, areaOrig)) {
-        // log("colliding           ");
-        return true;
-    } else {
-        // log("not colliding       ");
-        return false;
-    }
-}
 
 void damageApply(AttribState *attribstate, i32 instigatorid, i32 receiverid) {
     attribstate->health.data[receiverid] -= attribstate->damage.data[instigatorid];

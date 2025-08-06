@@ -22,9 +22,6 @@
 #include "strops.h"
 #include "log.h"
 
-#define epsilon 1e-5
-bool f32_ep_eq(f32 x, f32 y);
-
 typedef struct GameClocks GameClocks;
 struct GameClocks {
     u64 timeelapsed;
