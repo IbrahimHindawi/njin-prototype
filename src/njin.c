@@ -93,10 +93,9 @@ Animation AnimationDataArray[resource_anim_count];
 // entity
 //---------------------------------------------------------------------------------------------------
 i32 EntityHero = 0;
-i32 EntityLight0;
-i32 EntityLight1;
-i32 EntityLight2;
-i32 EntityLight3;
+
+#define lights_max_count 4
+i32 EntityLights[lights_max_count];
 
 //---------------------------------------------------------------------------------------------------
 // global 
@@ -155,6 +154,7 @@ Triangle4 visibilitytriangle4;
 //---------------------------------------------------------------------------------------------------
 // gameplay
 //---------------------------------------------------------------------------------------------------
+vec3s dynamic_archetype_initial_positions[1024];
 
 // void gameStateSetAngleToVelocity(GameState *gamestate, i32 entity) {
 //     vec3s vel = (vec3s){ gamestate->velocities.data[entity].x, 0.f, gamestate->velocities.data[entity].z};
@@ -860,6 +860,10 @@ void gamestateDynamicInitialize() {
         enemyInitializeEntities();
         // enemyInitializePositionRectangular();
         enemyInitializeEntitiesFromFile();
+        // cache initial positions
+        for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
+            dynamic_archetype_initial_positions[i] = dynamic_archetype->gamestate.positions.data[i];
+        }
         printTimingEnd("config entities");
 
 
@@ -870,13 +874,13 @@ void gamestateDynamicInitialize() {
 
         light_archetype->entity_data.entity_length = 0;
         light_pt_pos0 = (vec3s) {4.f, 3.f, 4.f};
-        EntityLight0 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos0, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+        EntityLights[0] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos0, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
         light_pt_pos1 = (vec3s) {-4.f, 3.f, 4.f};
-        EntityLight1 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos1, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+        EntityLights[1] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos1, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
         light_pt_pos2 = (vec3s) {1.f, 3.f, -1.f};
-        EntityLight2 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos2, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+        EntityLights[2] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos2, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
         light_pt_pos3 = (vec3s) {-1.f, 3.f, -1.f};
-        EntityLight3 = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos3, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+        EntityLights[3] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos3, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
 
 
         for (int i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
@@ -1044,8 +1048,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //--------------------------------------------------------------------------------------------------- 
     // $update
     //--------------------------------------------------------------------------------------------------- 
-
-    // ai
+    // $ai
     //---------------------------------------------------------------------------------------------------
     //// // result = amplitude * sin(period * (x + phase)) + vertical
     //// f32 period = (2.f * Pi) / 8;
@@ -1060,22 +1063,30 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
-    f32 const aggro_radius = 8.f;
+    f32 const enemy_aggro_radius = 8.f;
+    f32 const enemy_attack_range = 2.f;
+    f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < dynamic_archetype->entity_data.entity_length; ++i) {
-        vec3s heropos = dynamic_archetype->gamestate.positions.data[EntityHero];
-        vec3s enemypos = dynamic_archetype->gamestate.positions.data[i];
-        vec3s tohero = glms_vec3_sub(heropos, enemypos);
-        f32 dist = glms_vec3_norm(tohero);
-        vec3s dir = glms_vec3_normalize(tohero);
-        if (dist < aggro_radius) {
-            dynamic_archetype->gamestate.velocities.data[i] = dir;
-            if (dist < 2.f) {
+        vec3s hero_pos = dynamic_archetype->gamestate.positions.data[EntityHero];
+        vec3s enemy_pos = dynamic_archetype->gamestate.positions.data[i];
+        vec3s enemy_to_hero = glms_vec3_sub(hero_pos, enemy_pos);
+        f32 distance_enemy_to_hero = glms_vec3_norm(enemy_to_hero);
+        if (distance_enemy_to_hero < enemy_aggro_radius) {
+            vec3s enemy_to_hero_direction = glms_vec3_normalize(enemy_to_hero);
+            dynamic_archetype->gamestate.velocities.data[i] = enemy_to_hero_direction;
+            if (distance_enemy_to_hero < enemy_attack_range) {
                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionMain;
             } else {
                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
             }
         } else {
-            dynamic_archetype->gamestate.velocities.data[i] = (vec3s){0.f};
+            vec3s enemy_to_initpos = glms_vec3_sub(dynamic_archetype_initial_positions[i], enemy_pos);
+            if (glms_vec3_norm(enemy_to_initpos) < enemy_return_satisfied_distance) {
+                dynamic_archetype->gamestate.velocities.data[i] = (vec3s){0.f};
+            } else {
+                vec3s enemy_to_initpos_dir = glms_vec3_normalize(enemy_to_initpos);
+                dynamic_archetype->gamestate.velocities.data[i] = enemy_to_initpos_dir;
+            }
         }
     }
 
