@@ -493,10 +493,10 @@ void gamestateStaticInitialize() {
 void resourceLoad(GameMemory *memory) {
     // load skeletal meshes
     printTimingStart();
-    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/charac.fbx");
+    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/charac.fbx");
     printTimingEnd("charac.fbx");
     printTimingStart();
-    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/enemy.fbx");
+    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/enemy.fbx");
     printTimingEnd("enemy.fbx");
 
     // load animations
@@ -518,16 +518,16 @@ void resourceLoad(GameMemory *memory) {
     meshSkinSetupRender(&ModelSkinDataArray[0].meshes.data[0]);
     meshSkinSetupRender(&ModelSkinDataArray[1].meshes.data[0]);
     // extract animation information with complete boneinfomap
-    AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/idle.fbx");
-    AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/run.fbx");
-    AnimationDataArray[resource_anim_main] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/swipe.fbx");
-    AnimationDataArray[resource_anim_swipeslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/swipeslow.fbx");
-    AnimationDataArray[resource_anim_powerslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/powerslow.fbx");
-    AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/bash.fbx");
-    AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/impale.fbx");
-    AnimationDataArray[resource_anim_trait] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/trait.fbx");
-    AnimationDataArray[resource_anim_power] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/power.fbx");
-    AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/dash.fbx");
+    AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/idle.fbx");
+    AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/run.fbx");
+    AnimationDataArray[resource_anim_main] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/swipe.fbx");
+    AnimationDataArray[resource_anim_swipeslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/swipeslow.fbx");
+    AnimationDataArray[resource_anim_powerslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/powerslow.fbx");
+    AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/bash.fbx");
+    AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/impale.fbx");
+    AnimationDataArray[resource_anim_trait] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/trait.fbx");
+    AnimationDataArray[resource_anim_power] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/power.fbx");
+    AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/dash.fbx");
     printTimingEnd("animations");
 
     // load static meshes

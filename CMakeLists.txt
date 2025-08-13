@@ -60,10 +60,10 @@ add_executable(${PROJECT_NAME}
 )
 
 # add_definitions(-DVSYNC)
-# add_definitions(-DLOG)
-# add_definitions(-DLOGTIMING)
-# add_definitions(-DCOOK)
-# add_definitions(-DDEBUGRENDER)
+add_definitions(-DLOG)
+add_definitions(-DLOGTIMING)
+add_definitions(-DCOOK)
+add_definitions(-DDEBUGRENDER)
 
 # list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 # find_package(SDL2 REQUIRED)
@@ -89,3 +89,4 @@ if (CMAKE_SYSTEM_NAME STREQUAL "Linux")
 endif()
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/resources ${CMAKE_CURRENT_BINARY_DIR}/resources)
+add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets/Guts/anim ${CMAKE_SOURCE_DIR}/resources)
