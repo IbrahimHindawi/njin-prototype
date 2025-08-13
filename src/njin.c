@@ -459,7 +459,7 @@ void gamestateStaticInitialize() {
                     static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
                     static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
                     static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker];
-                    static_archetype->gfxstate.bounding_radii.data[entityid] = 1.f;
+                    static_archetype->gfxstate.bounding_radii.data[entityid] = 3.f;
                 } else if (strcmp(name, "angel") == 0) {
                     i32 entityid = entityDataAdd(&static_archetype->entity_data);
                     static_archetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
@@ -474,7 +474,7 @@ void gamestateStaticInitialize() {
                     static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
                     static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
                     static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_blue];
-                    static_archetype->gfxstate.bounding_radii.data[entityid] = 1.f;
+                    static_archetype->gfxstate.bounding_radii.data[entityid] = 2.f;
                 } else {
                     printf("njin::levelparse::unknown type found\n");
                 }
@@ -819,7 +819,7 @@ void gamestateDynamicInitialize() {
         dynamic_archetype->gamestate.positions.data[EntityHero] = (vec3s){0.f, 0.f, 0.f};
         dynamic_archetype->gamestate.scales.data[EntityHero] = (vec3s){.5f, .5f, .5f};
         // dynamic_archetype->gamestate.scales.data[EntityHero] = (vec3s){1.f, 1.f, 1.f};
-        dynamic_archetype->gamestate.speeds.data[EntityHero] = 6.f;
+        dynamic_archetype->gamestate.speeds.data[EntityHero] = 8.f;
         dynamic_archetype->gamestate.shapes.data[EntityHero] = shape_circle;
         dynamic_archetype->dbgstate.vaos.data[EntityHero] = MeshDataArray[resource_mesh_circle].vao;
         dynamic_archetype->dbgstate.idxcounts.data[EntityHero] = MeshDataArray[resource_mesh_circle].indices_count;
@@ -831,9 +831,9 @@ void gamestateDynamicInitialize() {
         dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_light];
         dynamic_archetype->gfxskinstate.textures.data[EntityHero] = TexDataArray[resource_tex_GanfaulHumanDiff];
 
-        dynamic_archetype->attribstate.health.data[EntityHero] = 1000.f;
-        dynamic_archetype->attribstate.maxhealth.data[EntityHero] = 1000.f;
-        dynamic_archetype->attribstate.damage.data[EntityHero] = 34.f;
+        dynamic_archetype->attribstate.health.data[EntityHero] = 100.f;
+        dynamic_archetype->attribstate.maxhealth.data[EntityHero] = 100.f;
+        dynamic_archetype->attribstate.damage.data[EntityHero] = 8.f;
         dynamic_archetype->attribstate.alive.data[EntityHero] = true;
 
         dynamic_archetype->actionstate.actionactuated.data[EntityHero] = false;
@@ -1445,14 +1445,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         vec3s dashdirection = (vec3s){0.f, 0.f, 1.f};
         dashdirection = glms_vec3_rotate(dashdirection, dynamic_archetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
         dashdirection = glms_vec3_normalize(dashdirection);
-        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 10.f);
+        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 15.f);
         dynamic_archetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamic_archetype->gamestate.positions.data[EntityHero], dashdirection);
     }
     if (dynamic_archetype->actionstate.actionstates.data[EntityHero] == ActionSpecial) {
         vec3s dashdirection = (vec3s){0.f, 0.f, 1.f};
         dashdirection = glms_vec3_rotate(dashdirection, dynamic_archetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
         dashdirection = glms_vec3_normalize(dashdirection);
-        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 10.f);
+        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 15.f);
         dynamic_archetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamic_archetype->gamestate.positions.data[EntityHero], dashdirection);
     }
     // dynamic_archetype->gamestate.rotations.data[EntityHero].y;
