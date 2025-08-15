@@ -27,8 +27,6 @@
 #include "models/wall.h"
 #include "models/ground.h"
 
-static_global f32 last_angle;
-
 #define level_name "resources/level_01.csv"
 #define level_enemy_name "resources/level_enemy_01.csv"
 
@@ -96,6 +94,9 @@ i32 EntityHero = 0;
 
 #define lights_max_count 4
 i32 EntityLights[lights_max_count];
+
+Action last_stimulus = ActionNone;
+f32 down_time = 0.f;
 
 //---------------------------------------------------------------------------------------------------
 // global 
@@ -675,7 +676,7 @@ void enemyInitializeEntities() {
 }
 
 void enemyInitializeEntitiesFromFile() {
-    printTimingStart();
+    // printTimingStart();
     const char *filename = level_enemy_name;
     FILE *fileinput;
     struct bstrList *lines;
@@ -718,7 +719,7 @@ void enemyInitializeEntitiesFromFile() {
     } else {
         printf("njin::unable to read file %s \n", filename);
     }
-    printTimingEnd("build level");
+    // printTimingEnd("build level");
 }
 
 void enemyInitializePositionRectangular() {
@@ -833,8 +834,17 @@ void gamestateDynamicInitialize() {
 
         dynamic_archetype->attribstate.health.data[EntityHero] = 100.f;
         dynamic_archetype->attribstate.maxhealth.data[EntityHero] = 100.f;
-        dynamic_archetype->attribstate.damage.data[EntityHero] = 8.f;
+        dynamic_archetype->attribstate.damage.data[EntityHero] = 20.f;
         dynamic_archetype->attribstate.alive.data[EntityHero] = true;
+
+        dynamic_archetype->actionstate.actionmaincooldown.data[EntityHero] = 0.f;
+        dynamic_archetype->actionstate.actionspecialcooldown.data[EntityHero] = 0.f;
+        dynamic_archetype->actionstate.actiondefensecooldown.data[EntityHero] = 0.f;
+        dynamic_archetype->actionstate.actiondashcooldown.data[EntityHero] = 0.f;
+        dynamic_archetype->actionstate.actionpowercooldown.data[EntityHero] = 0.f;
+        dynamic_archetype->actionstate.actiontraitcooldown.data[EntityHero] = 0.f;
+        dynamic_archetype->actionstate.actionultimatecooldown.data[EntityHero] = 0.f;
+        dynamic_archetype->actionstate.actioninteractcooldown.data[EntityHero] = 0.f;
 
         dynamic_archetype->actionstate.actionactuated.data[EntityHero] = false;
         dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = false;
@@ -916,10 +926,10 @@ void gamestateDynamicInitialize() {
         //     printf("arr = %p, %llu, %llu\n", data, border, id);
         // }
 
-        printf("njin::dynamic_archetype.entity_length = %d\n", dynamic_archetype->entity_data.entity_length);
-        printf("njin::static_archetype.entity_length = %d\n", static_archetype->entity_data.entity_length);
-        printf("njin::states initialization::complete\n");
-        puts("");
+        // printf("njin::dynamic_archetype.entity_length = %d\n", dynamic_archetype->entity_data.entity_length);
+        // printf("njin::static_archetype.entity_length = %d\n", static_archetype->entity_data.entity_length);
+        // printf("njin::states initialization::complete\n");
+        // puts("");
 }
 
 bool frustum_sphere_test(vec3s position, f32 radius, vec4s frustum_planes[6]) {
@@ -1033,9 +1043,18 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = ActionInteract;
     }
     if (AllInputControllersKeyAnalogueTest(RightTrigger)) {
-    // if (input->Controllers[1].RightTrigger > 0) {
         dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = ActionPower;
     }
+    // if (last_stimulus == dynamic_archetype->actionstate.actionstimulus.data[EntityHero]) {
+    if (last_stimulus != ActionNone) {
+        // printf("proc'd stimulus\n");
+        dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = ActionNone;
+        // if (down_time >= 0.f) {
+        //     dynamic_archetype->actionstate.actionstates.data[EntityHero] = ActionNone;
+        // }
+    }
+    // down_time -= gameclocks.fixedtimestep;
+
     // log(gamelog, "LeftTrigger = %d\n", input->Controllers[0].LeftTrigger);
     // log(gamelog, "RightTrigger = %d\n", input->Controllers[0].RightTrigger);
     // in case of keyboard input for movement
@@ -1094,12 +1113,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $statemachine
     //---------------------------------------------------------------------------------------------------
-    // log(gamelog, "attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
-    // log(gamelog, "attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
-    // log(gamelog, "animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
-    // log(gamelog, "actiontime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
-    // log(gamelog, "attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
-    // log(gamelog, "animationduration[EntityHero] = %f", dynamic_archetype->actionstate.animationreset.data[EntityHero]);
+    log(gamelog, "attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
+    log(gamelog, "attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
+    log(gamelog, "animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
+    log(gamelog, "actiontime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
+    log(gamelog, "attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
+    log(gamelog, "animationduration[EntityHero] = %f", dynamic_archetype->actionstate.animationreset.data[EntityHero]);
     // log(gamelog, "animationduration[punch] %f", AnimationDataArray[resource_anim_main].duration);
     // log(gamelog, "animationduration[idle] %f", AnimationDataArray[resource_anim_idle].duration);
     // log(gamelog, "animationduration[shout] %f", animationShout->duration);
@@ -1115,61 +1134,59 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.animstates.data[i] = StateRun;
             dynamic_archetype->actionstate.actionstates.data[i] = ActionNone;
         }
-        if (dynamic_archetype->actionstate.actionstimulus.data[i] > ActionNone) {
-            // dynamic_archetype->actionstate.animstates.data[i] = StateAction;
-            // dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
-            switch (dynamic_archetype->actionstate.actionstimulus.data[i]) {
-                case ActionMain: {
-                    if (dynamic_archetype->actionstate.actionmaincooldown.data[i] == 0.f) {
-                        dynamic_archetype->actionstate.animstates.data[i] = StateAction;
-                        dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
-                    }
-                } break;
-                case ActionSpecial: {
-                    if (dynamic_archetype->actionstate.actionspecialcooldown.data[i] == 0.f) {
-                        dynamic_archetype->actionstate.animstates.data[i] = StateAction;
-                        dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
-                    }
-                } break;
-                case ActionDefense: {
-                    if (dynamic_archetype->actionstate.actiondefensecooldown.data[i] == 0.f) {
-                        dynamic_archetype->actionstate.animstates.data[i] = StateAction;
-                        dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
-                    }
-                } break;
-                case ActionDash: {
-                    if (dynamic_archetype->actionstate.actiondashcooldown.data[i] == 0.f) {
-                        dynamic_archetype->actionstate.animstates.data[i] = StateAction;
-                        dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
-                    }
-                } break;
-                case ActionPower: {
-                    if (dynamic_archetype->actionstate.actionpowercooldown.data[i] == 0.f) {
-                        dynamic_archetype->actionstate.animstates.data[i] = StateAction;
-                        dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
-                    }
-                } break;
-                case ActionTrait: {
-                    if (dynamic_archetype->actionstate.actiontraitcooldown.data[i] == 0.f) {
-                        dynamic_archetype->actionstate.animstates.data[i] = StateAction;
-                        dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
-                    }
-                } break;
-                case ActionInteract: {
-                    if (dynamic_archetype->actionstate.actioninteractcooldown.data[i] == 0.f) {
-                        dynamic_archetype->actionstate.animstates.data[i] = StateAction;
-                        dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
-                    }
-                } break;
-                case ActionUltimate: {
-                    if (dynamic_archetype->actionstate.actionultimatecooldown.data[i] == 0.f) {
-                        dynamic_archetype->actionstate.animstates.data[i] = StateAction;
-                        dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
-                    }
-                } break;
-                default: {
-                } break;
-            }
+        // dynamic_archetype->actionstate.animstates.data[i] = StateAction;
+        // dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
+        switch (dynamic_archetype->actionstate.actionstimulus.data[i]) {
+            case ActionMain: {
+                if (dynamic_archetype->actionstate.actionmaincooldown.data[i] == 0.f) {
+                    dynamic_archetype->actionstate.animstates.data[i] = StateAction;
+                    dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
+                }
+            } break;
+            case ActionSpecial: {
+                if (dynamic_archetype->actionstate.actionspecialcooldown.data[i] == 0.f) {
+                    dynamic_archetype->actionstate.animstates.data[i] = StateAction;
+                    dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
+                }
+            } break;
+            case ActionDefense: {
+                if (dynamic_archetype->actionstate.actiondefensecooldown.data[i] == 0.f) {
+                    dynamic_archetype->actionstate.animstates.data[i] = StateAction;
+                    dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
+                }
+            } break;
+            case ActionDash: {
+                if (dynamic_archetype->actionstate.actiondashcooldown.data[i] == 0.f) {
+                    dynamic_archetype->actionstate.animstates.data[i] = StateAction;
+                    dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
+                }
+            } break;
+            case ActionPower: {
+                if (dynamic_archetype->actionstate.actionpowercooldown.data[i] == 0.f) {
+                    dynamic_archetype->actionstate.animstates.data[i] = StateAction;
+                    dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
+                }
+            } break;
+            case ActionTrait: {
+                if (dynamic_archetype->actionstate.actiontraitcooldown.data[i] == 0.f) {
+                    dynamic_archetype->actionstate.animstates.data[i] = StateAction;
+                    dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
+                }
+            } break;
+            case ActionInteract: {
+                if (dynamic_archetype->actionstate.actioninteractcooldown.data[i] == 0.f) {
+                    dynamic_archetype->actionstate.animstates.data[i] = StateAction;
+                    dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
+                }
+            } break;
+            case ActionUltimate: {
+                if (dynamic_archetype->actionstate.actionultimatecooldown.data[i] == 0.f) {
+                    dynamic_archetype->actionstate.animstates.data[i] = StateAction;
+                    dynamic_archetype->actionstate.actionstates.data[i] = dynamic_archetype->actionstate.actionstimulus.data[i];
+                }
+            } break;
+            default: {
+            } break;
         }
         // $animationstatmachine
         switch (dynamic_archetype->actionstate.animstates.data[i]) {
@@ -1198,10 +1215,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = StateAction;
                     switch (dynamic_archetype->actionstate.actionstimulus.data[i]) {
                         case ActionMain: {
-                            if (dynamic_archetype->actionstate.actionmaincooldown.data[i] == 0.f) {
+                            if (dynamic_archetype->actionstate.actionmaincooldown.data[i] <= 0.f) {
                                 dynamic_archetype->actionstate.actionstates.data[i] = ActionMain;
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionMain);
                                 dynamic_archetype->actionstate.actionmaincooldown.data[i] = gpubuffer_buttons_max_state[ButtonAttack];
+                                dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                log(gamelog, "EntityHero: ActionMain: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                                 // note(ibrahim): speed = 0 in case action needs to stop pushing
                                 // dynamic_archetype->gamestate.speeds.data[i] = 0.f;
                             }
@@ -1210,61 +1229,75 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                             // log("[%d]actionstate:actionprimary ", i);
                         } break;
                         case ActionSpecial: {
-                            if (dynamic_archetype->actionstate.actionspecialcooldown.data[i] == 0.f) {
+                            if (dynamic_archetype->actionstate.actionspecialcooldown.data[i] <= 0.f) {
                                 dynamic_archetype->actionstate.actionstates.data[i] = ActionSpecial;
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionSpecial);
                                 dynamic_archetype->actionstate.actionspecialcooldown.data[i] = gpubuffer_buttons_max_state[ButtonSpecial];
+                                dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                log(gamelog, "EntityHero: ActionSpecial: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // dynamic_archetype->actionstate.actionstates.data[i] = ActionSpecial;
                             // actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionSpecial);
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
                         case ActionDefense: {
-                            if (dynamic_archetype->actionstate.actiondefensecooldown.data[i] == 0.f) {
+                            if (dynamic_archetype->actionstate.actiondefensecooldown.data[i] <= 0.f) {
                                 dynamic_archetype->actionstate.actionstates.data[i] = ActionDefense;
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionDefense);
                                 dynamic_archetype->actionstate.actiondefensecooldown.data[i] = gpubuffer_buttons_max_state[ButtonDefense];
+                                dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                log(gamelog, "EntityHero: ActionDefense: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
                         case ActionDash: {
-                            if (dynamic_archetype->actionstate.actiondashcooldown.data[i] == 0.f) {
+                            if (dynamic_archetype->actionstate.actiondashcooldown.data[i] <= 0.f) {
                                 // printf("I just executed actiondashcooldown!");
                                 dynamic_archetype->actionstate.actionstates.data[i] = ActionDash;
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionDash);
                                 dynamic_archetype->actionstate.actiondashcooldown.data[i] = gpubuffer_buttons_max_state[ButtonDash];
+                                dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                log(gamelog, "EntityHero: ActionDash: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
                         case ActionPower: {
-                            if (dynamic_archetype->actionstate.actionpowercooldown.data[i] == 0.f) {
+                            if (dynamic_archetype->actionstate.actionpowercooldown.data[i] <= 0.f) {
                                 dynamic_archetype->actionstate.actionstates.data[i] = ActionPower;
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionPower);
                                 dynamic_archetype->actionstate.actionpowercooldown.data[i] = gpubuffer_buttons_max_state[ButtonPower];
+                                dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                log(gamelog, "EntityHero: ActionPower: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
                         case ActionTrait: {
-                            if (dynamic_archetype->actionstate.actiontraitcooldown.data[i] == 0.f) {
+                            if (dynamic_archetype->actionstate.actiontraitcooldown.data[i] <= 0.f) {
                                 dynamic_archetype->actionstate.actionstates.data[i] = ActionTrait;
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionTrait);
                                 dynamic_archetype->actionstate.actiontraitcooldown.data[i] = gpubuffer_buttons_max_state[ButtonTrait];
+                                dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                log(gamelog, "EntityHero: ActionTrait: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
                         case ActionInteract: {
-                            if (dynamic_archetype->actionstate.actioninteractcooldown.data[i] == 0.f) {
+                            if (dynamic_archetype->actionstate.actioninteractcooldown.data[i] <= 0.f) {
                                 dynamic_archetype->actionstate.actionstates.data[i] = ActionInteract;
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionInteract);
                                 dynamic_archetype->actionstate.actioninteractcooldown.data[i] = 10.f;
+                                dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                log(gamelog, "EntityHero: ActionInteract: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
                         case ActionUltimate: {
-                            if (dynamic_archetype->actionstate.actionultimatecooldown.data[i] == 0.f) {
+                            if (dynamic_archetype->actionstate.actionultimatecooldown.data[i] <= 0.f) {
                                 dynamic_archetype->actionstate.actionstates.data[i] = ActionUltimate;
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionUltimate);
                                 dynamic_archetype->actionstate.actionultimatecooldown.data[i] = gpubuffer_buttons_max_state[ButtonUltimate];
+                                dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                log(gamelog, "EntityHero: ActionUltimate: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
@@ -1278,13 +1311,25 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                         } break;
                     }
                 }
-                dynamic_archetype->actionstate.actioninflight.data[i] = dynamic_archetype->actionstate.actionstates.data[i];
+                if (dynamic_archetype->actionstate.actionstates.data[i] != dynamic_archetype->actionstate.actionstimulus.data[i]) {
+                    dynamic_archetype->actionstate.actioninflight.data[i] = dynamic_archetype->actionstate.actionstates.data[i];
+                }
                 // log(gamelog, "[%d]state:action        ", i);
             } break;
             default: {
             } break;
         }
     }
+    // log actionstates
+    log(gamelog, "EntityHero: actionstates: %d", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+    log(gamelog, "EntityHero: actionstimulus: %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
+    log(gamelog, "EntityHero: actioninflight: %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
+    log(gamelog, "EntityHero: actionactuated: %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
+    log(gamelog, "EntityHero: animationtime: %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
+    log(gamelog, "EntityHero: animationreset: %f", dynamic_archetype->actionstate.animationreset.data[EntityHero]);
+    log(gamelog, "EntityHero: actiontime: %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
+    log(gamelog, "EntityHero: actionreset: %f", dynamic_archetype->actionstate.actionreset.data[EntityHero]);
+    log(gamelog, "EntityHero: currentanimationtime: %f", dynamic_archetype->actionstate.animators.data[EntityHero].currentanimationtime);
 
     // $advancetimers
     //---------------------------------------------------------------------------------------------------
@@ -1349,17 +1394,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             } break;
         }
     }
-
-
-    log(gamelog, "state:action[%d]        ", dynamic_archetype->actionstate.actionstates.data[0]);
-    log(gamelog, "main = %f", dynamic_archetype->actionstate.actionmaincooldown.data[0]);
-    log(gamelog, "special = %f", dynamic_archetype->actionstate.actionspecialcooldown.data[0]);
-    log(gamelog, "defense = %f", dynamic_archetype->actionstate.actiondefensecooldown.data[0]);
-    log(gamelog, "dash = %f", dynamic_archetype->actionstate.actiondashcooldown.data[0]);
-    log(gamelog, "power = %f", dynamic_archetype->actionstate.actionpowercooldown.data[0]);
-    log(gamelog, "trait = %f", dynamic_archetype->actionstate.actiontraitcooldown.data[0]);
-    log(gamelog, "ultimate = %f", dynamic_archetype->actionstate.actionultimatecooldown.data[0]);
-    log(gamelog, "interact = %f", dynamic_archetype->actionstate.actioninteractcooldown.data[0]);
+    // log cooldowns
+    // log(gamelog, "state:action[%d]        ", dynamic_archetype->actionstate.actionstates.data[0]);
+    // log(gamelog, "EntityHero: main = %f", dynamic_archetype->actionstate.actionmaincooldown.data[0]);
+    // log(gamelog, "EntityHero: special = %f", dynamic_archetype->actionstate.actionspecialcooldown.data[0]);
+    // log(gamelog, "EntityHero: defense = %f", dynamic_archetype->actionstate.actiondefensecooldown.data[0]);
+    // log(gamelog, "EntityHero: dash = %f", dynamic_archetype->actionstate.actiondashcooldown.data[0]);
+    // log(gamelog, "EntityHero: power = %f", dynamic_archetype->actionstate.actionpowercooldown.data[0]);
+    // log(gamelog, "EntityHero: trait = %f", dynamic_archetype->actionstate.actiontraitcooldown.data[0]);
+    // log(gamelog, "EntityHero: ultimate = %f", dynamic_archetype->actionstate.actionultimatecooldown.data[0]);
+    // log(gamelog, "EntityHero: interact = %f", dynamic_archetype->actionstate.actioninteractcooldown.data[0]);
     for (int i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
         dynamic_archetype->actionstate.actionmaincooldown.data[i]  = glm_clamp(dynamic_archetype->actionstate.actionmaincooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonAttack]);
         dynamic_archetype->actionstate.actionspecialcooldown.data[i] = glm_clamp(dynamic_archetype->actionstate.actionspecialcooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonSpecial]);
@@ -1392,21 +1436,15 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.actioninflight.data[i] = ActionNone;
             dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
             dynamic_archetype->actionstate.actionactuated.data[i] = false;
+            dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+            // down_time = 1.f;
         }
         if ((dynamic_archetype->actionstate.actiontime.data[i] >= dynamic_archetype->actionstate.actionreset.data[i])) {
             dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
             // dynamic_archetype->actionstate.actionactuated.data[i] = false;
         }
     }
-    log(gamelog, "EntityHero: actionstates: %d", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
-    log(gamelog, "EntityHero: actionstimulus: %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
-    log(gamelog, "EntityHero: actioninflight: %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
-    log(gamelog, "EntityHero: actionactuated: %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
-    log(gamelog, "EntityHero: animationtime: %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
-    log(gamelog, "EntityHero: animationreset: %f", dynamic_archetype->actionstate.animationreset.data[EntityHero]);
-    log(gamelog, "EntityHero: actiontime: %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
-    log(gamelog, "EntityHero: actionreset: %f", dynamic_archetype->actionstate.actionreset.data[EntityHero]);
-    log(gamelog, "EntityHero: currentanimationtime: %f", dynamic_archetype->actionstate.animators.data[EntityHero].currentanimationtime);
+    last_stimulus = dynamic_archetype->actionstate.actionstimulus.data[EntityHero];
 
     // $death
     //---------------------------------------------------------------------------------------------------
@@ -1445,17 +1483,22 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         vec3s dashdirection = (vec3s){0.f, 0.f, 1.f};
         dashdirection = glms_vec3_rotate(dashdirection, dynamic_archetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
         dashdirection = glms_vec3_normalize(dashdirection);
-        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 15.f);
+        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 12.f);
         dynamic_archetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamic_archetype->gamestate.positions.data[EntityHero], dashdirection);
     }
     if (dynamic_archetype->actionstate.actionstates.data[EntityHero] == ActionSpecial) {
         vec3s dashdirection = (vec3s){0.f, 0.f, 1.f};
         dashdirection = glms_vec3_rotate(dashdirection, dynamic_archetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
         dashdirection = glms_vec3_normalize(dashdirection);
-        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 15.f);
+        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 11.f);
         dynamic_archetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamic_archetype->gamestate.positions.data[EntityHero], dashdirection);
     }
     // dynamic_archetype->gamestate.rotations.data[EntityHero].y;
+    logTimingStart();
+    for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
+        animatorUpdateAnimation(&memory->permanent, &dynamic_archetype->actionstate.animators.data[i], &ModelSkinDataArray[dynamic_archetype->gfxskinstate.skinnedmeshid.data[i]].meshes.data[0], gameclocks.deltatime);
+    }
+    logTimingEnd(gamelog, "animatorUpdateAnimation");
 
     // for (int i = 0; i < static_archetype->entity_data.entity_length; ++i) {
     //     static_archetype->gamestate.velocities.data[i] = glms_vec3_normalize(static_archetype->gamestate.velocities.data[i]);
@@ -1677,11 +1720,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         light_archetype->gfxstate.models.data[i] = glms_rotate_x(light_archetype->gfxstate.models.data[i], light_archetype->gfxstate.rotations.data[i].z);
         light_archetype->gfxstate.models.data[i] = glms_scale(light_archetype->gfxstate.models.data[i], light_archetype->gfxstate.scales.data[i]);
     }
-    logTimingStart();
-    for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
-        animatorUpdateAnimation(&memory->permanent, &dynamic_archetype->actionstate.animators.data[i], &ModelSkinDataArray[dynamic_archetype->gfxskinstate.skinnedmeshid.data[i]].meshes.data[0], gameclocks.deltatime);
-    }
-    logTimingEnd(gamelog, "animatorUpdateAnimation");
 
     //--------------------------------------------------------------------------------------------------- 
     // $render
@@ -1806,7 +1844,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             Array_i32_append(&memory->transient, &frustum_cull_indices, i);
         }
     }
-    log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
+    // log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
     // for (i32 i = 0; i < static_archetype->entity_data.entity_length; ++i) {
     for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
         i32 index = frustum_cull_indices.data[i];
@@ -1835,7 +1873,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             Array_i32_append(&memory->transient, &frustum_cull_indices, i);
         }
     }
-    log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
+    // log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
     // for (i32 i = 0; i < ground_archetype->entity_data.entity_length; ++i) {
     for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
         i32 index = frustum_cull_indices.data[i];
