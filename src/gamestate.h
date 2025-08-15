@@ -145,7 +145,7 @@ struct ActionState {
     Array_f32 actiontraitcooldown;
     Array_f32 actionultimatecooldown;
     Array_f32 actioninteractcooldown;
-    Array_f32 actioncountcooldown;
+    // Array_f32 actioncountcooldown;
 
     Array_f32 animationtime; // system
     Array_f32 animationreset; // user

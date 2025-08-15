@@ -122,7 +122,7 @@ ActionState actionStateAlloc(Arena *arena, usize max_capacity) {
         .actiontraitcooldown = Array_f32_reserve(arena, max_capacity),
         .actionultimatecooldown = Array_f32_reserve(arena, max_capacity),
         .actioninteractcooldown = Array_f32_reserve(arena, max_capacity),
-        .actioncountcooldown = Array_f32_reserve(arena, max_capacity),
+        // .actioncountcooldown = Array_f32_reserve(arena, max_capacity),
 
         .animationtime = Array_f32_reserve(arena, max_capacity),
         .animationreset = Array_f32_reserve(arena, max_capacity),
