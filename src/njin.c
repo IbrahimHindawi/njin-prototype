@@ -1,11 +1,5 @@
 #include "njin.h"
-#include "Array_i32.h"
-#include "bstrlib.h"
 #include "cglm/struct/cam.h"
-// #include "win32_njin.h"
-#include <math.h>
-#include <stdio.h>
-#include <stdlib.h>
 #include "cglm/struct/frustum.h"
 #include "cglm/struct/mat4.h"
 #include "cglm/struct/vec3.h"

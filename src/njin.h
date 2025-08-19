@@ -1,6 +1,5 @@
 #pragma once
 
-#include "Array_Action.h"
 #include "stb_image.h"
 
 #include <core.h>
@@ -9,10 +8,6 @@
 
 #include <glad/glad.h>
 #include <cglm/struct.h>
-
-#include <assimp/cimport.h>
-#include <assimp/scene.h>
-#include <assimp/postprocess.h>
 
 #include <bstrlib.h>
 

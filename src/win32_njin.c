@@ -878,8 +878,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         QueryPerformanceCounter(&EndCounter);
                         i64 CounterElapsed = EndCounter.QuadPart - LastCounter.QuadPart;
                         f64 MSPerFrame = (1000 * (f64)CounterElapsed) / (f64)PerfCountFrequency;
-                        log(gamelog, "njin::FPS  = %f            ", 1000.f / MSPerFrame);
-                        log(gamelog, "njin::MS/F = %f            ", MSPerFrame);
+                        // log(gamelog, "njin::FPS  = %f            ", 1000.f / MSPerFrame);
+                        // log(gamelog, "njin::MS/F = %f            ", MSPerFrame);
 
                         GameInput *temp = new_input;
                         new_input = old_input;

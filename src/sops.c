@@ -88,7 +88,7 @@ void MeshVAOGenPos(MeshData *mesh_data) {
     return;
 }
 
-MeshData MeshDataInitialize_(f32 *vertices, u32 vertices_count, u32 *indices, u32 indices_count) {
+MeshData MeshDataInitialize_(const f32 *vertices, u32 vertices_count, const u32 *indices, u32 indices_count) {
     MeshData result = {0};
     result.vertices = vertices;
     result.vertices_count = vertices_count;

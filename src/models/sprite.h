@@ -1,13 +1,5 @@
-#pragma once
 #include "core.h"
-u32 sprite_indices[] = {
-	0, 1, 3, 
-	3, 2, 0, 
-};
+extern const u32 sprite_indices[6];
 
-f32 sprite_vertices[] = {
-	-1.0f, -1.0f, 0.0f, 2.0563602447509766e-05f, 1.0f, 0.0f, 0.0f, 0.0f, -1.0f,
-	1.0f, -1.0f, 0.0f, 1.0f, 1.0f, 0.0f, 0.0f, 0.0f, -1.0f,
-	-1.0f, 1.0f, 0.0f, 2.0503997802734375e-05f, 2.0503997802734375e-05f, 0.0f, 0.0f, 0.0f, -1.0f,
-	1.0f, 1.0f, 0.0f, 1.0f, 2.0503997802734375e-05f, 0.0f, 0.0f, 0.0f, -1.0f,
-};
+extern const f32 sprite_vertices[36];
+

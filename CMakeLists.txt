@@ -53,6 +53,15 @@ set(SOURCE
     src/log.c
     extern/gl/glad.c
     extern/bstring/bstring/bstrlib.c
+    # models
+    src/models/angel.c
+    src/models/box.c
+    src/models/circle.c
+    src/models/column.c
+    src/models/ground.c
+    src/models/square.c
+    src/models/sprite.c
+    src/models/wall.c
 )
 
 add_executable(${PROJECT_NAME}
@@ -60,10 +69,10 @@ add_executable(${PROJECT_NAME}
 )
 
 # add_definitions(-DVSYNC)
-add_definitions(-DLOG)
-add_definitions(-DLOGTIMING)
-add_definitions(-DCOOK)
-add_definitions(-DDEBUGRENDER)
+# add_definitions(-DLOG)
+# add_definitions(-DLOGTIMING)
+# add_definitions(-DCOOK)
+# add_definitions(-DDEBUGRENDER)
 
 # list(APPEND CMAKE_MODULE_PATH "${CMAKE_CURRENT_SOURCE_DIR}/cmake")
 # find_package(SDL2 REQUIRED)
