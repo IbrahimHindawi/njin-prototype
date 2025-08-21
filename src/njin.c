@@ -102,6 +102,7 @@ static_global LightArchetype *light_archetype = NULL;
 static_global DynamicArchetype *dynamic_archetype = NULL;
 static_global GuiBarsArchetype *guibars_archetype = NULL;
 static_global GuiButtonsArchetype *guibuttons_archetype = NULL;
+static_global SpriteArchetype *sprite_archetype = NULL;
 
 // MVP perspective matrices
 mat4s view;
@@ -596,22 +597,22 @@ void resourceLoad(GameMemory *memory) {
     // load shaders
     printTimingStart();
     shaderCreate(&ShaderDataArray[resource_shader_gui].id, "resources/gui.vert.glsl", "resources/gui.frag.glsl");
-    ShaderDataArray[resource_shader_gui].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_gui].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_gui].name = "gui";
     shaderCreate(&ShaderDataArray[resource_shader_unlit].id, "resources/unlit.vert.glsl", "resources/unlit.frag.glsl");
-    ShaderDataArray[resource_shader_unlit].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_unlit].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_unlit].name = "unlit";
     shaderCreate(&ShaderDataArray[resource_shader_light].id, "resources/light.vert.glsl", "resources/light.frag.glsl");
-    ShaderDataArray[resource_shader_light].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_light].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_light].name = "light";
     shaderCreate(&ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/skin.frag.glsl");
-    ShaderDataArray[resource_shader_skin].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_skin].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skin].name = "skin";
     shaderCreate(&ShaderDataArray[resource_shader_debug].id, "resources/dbg.vert", "resources/dbg.frag");
-    ShaderDataArray[resource_shader_debug].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_debug].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_debug].name = "dbg";
     shaderCreate(&ShaderDataArray[resource_shader_action].id, "resources/action.vert.glsl", "resources/action.frag.glsl");
-    ShaderDataArray[resource_shader_action].uniforms = *Map_u32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_action].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_action].name = "action";
     // texture units config
     glUseProgram(ShaderDataArray[resource_shader_debug].id);
@@ -766,23 +767,28 @@ void gamestateDynamicAllocate(Arena *arena) {
     }
     guibars_archetype = guibarsArchetypeAlloc(arena, dynamic_archetype_alloc_max_capacity);
     guibuttons_archetype = guibuttonsArchetypeAlloc(arena, ButtonCount); // max button count
+    sprite_archetype = spriteArchetypeAlloc(arena, 1);
 }
 
 void gamestateDynamicInitialize() {
     backgroundcolor = (vec3s) {.x = 0.f, .y = 0.f, .z = 0.f};
 
     guibuttons_archetype->entity_data.entity_length = 0;
-    guibuttons_archetype->guibuttonsstate.textures.data[0] = TexDataArray[resource_gui_button_trait];
-    guibuttons_archetype->guibuttonsstate.textures.data[1] = TexDataArray[resource_gui_button_attack];
-    guibuttons_archetype->guibuttonsstate.textures.data[2] = TexDataArray[resource_gui_button_power];
-    guibuttons_archetype->guibuttonsstate.textures.data[3] = TexDataArray[resource_gui_button_special];
-    guibuttons_archetype->guibuttonsstate.textures.data[4] = TexDataArray[resource_gui_button_defense];
-    guibuttons_archetype->guibuttonsstate.textures.data[5] = TexDataArray[resource_gui_button_ultimate];
-    guibuttons_archetype->guibuttonsstate.textures.data[6] = TexDataArray[resource_gui_button_dash];
-    guibuttons_archetype->guibuttonsstate.textures.data[7] = TexDataArray[resource_gui_button_interact];
+    guibuttons_archetype->gui_buttons_state.textures.data[0] = TexDataArray[resource_gui_button_trait];
+    guibuttons_archetype->gui_buttons_state.textures.data[1] = TexDataArray[resource_gui_button_attack];
+    guibuttons_archetype->gui_buttons_state.textures.data[2] = TexDataArray[resource_gui_button_power];
+    guibuttons_archetype->gui_buttons_state.textures.data[3] = TexDataArray[resource_gui_button_special];
+    guibuttons_archetype->gui_buttons_state.textures.data[4] = TexDataArray[resource_gui_button_defense];
+    guibuttons_archetype->gui_buttons_state.textures.data[5] = TexDataArray[resource_gui_button_ultimate];
+    guibuttons_archetype->gui_buttons_state.textures.data[6] = TexDataArray[resource_gui_button_dash];
+    guibuttons_archetype->gui_buttons_state.textures.data[7] = TexDataArray[resource_gui_button_interact];
     for (i32 i = 0; i < ButtonCount; ++i) {
         entityDataAdd(&guibuttons_archetype->entity_data);
     }
+
+    entityDataAdd(&sprite_archetype->entity_data);
+    sprite_archetype->gui_buttons_state.textures.data[0] = TexDataArray[resource_tex_blue];
+    sprite_archetype->gui_buttons_state.models.data[0] = glms_mat4_identity();
 
     // dynamic archetype entity id generate
     dynamic_archetype->entity_data.entity_length = 0;
@@ -897,7 +903,7 @@ void gamestateDynamicInitialize() {
             guibars_archetype->guibarsstate.models.data[i] = glms_mat4_identity();
         }
         for (i32 i = 0; i < ButtonCount; ++i) {
-            guibuttons_archetype->guibuttonsstate.models.data[i] = glms_mat4_identity();
+            guibuttons_archetype->gui_buttons_state.models.data[i] = glms_mat4_identity();
         }
 
         // MVP
@@ -1636,28 +1642,34 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         vec3s pos = dynamic_archetype->gamestate.positions.data[0];
         const f32 guiscalex = 0.5f;
         const f32 guiscaley = 0.5f;
-        guibuttons_archetype->guibuttonsstate.models.data[i] = glms_mat4_identity();
-        guibuttons_archetype->guibuttonsstate.models.data[i] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[i], pos);
-        guibuttons_archetype->guibuttonsstate.models.data[i] = glms_rotate_z(guibuttons_archetype->guibuttonsstate.models.data[i], glm_rad(0.f));
-        guibuttons_archetype->guibuttonsstate.models.data[i] = glms_rotate_y(guibuttons_archetype->guibuttonsstate.models.data[i], glm_rad(45.f));
-        guibuttons_archetype->guibuttonsstate.models.data[i] = glms_rotate_x(guibuttons_archetype->guibuttonsstate.models.data[i], glm_rad(-45.f));
-        guibuttons_archetype->guibuttonsstate.models.data[i] = glms_scale(guibuttons_archetype->guibuttonsstate.models.data[i], (vec3s){guiscalex, guiscaley, 1.f});
+        guibuttons_archetype->gui_buttons_state.models.data[i] = glms_mat4_identity();
+        guibuttons_archetype->gui_buttons_state.models.data[i] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[i], pos);
+        guibuttons_archetype->gui_buttons_state.models.data[i] = glms_rotate_z(guibuttons_archetype->gui_buttons_state.models.data[i], glm_rad(0.f));
+        guibuttons_archetype->gui_buttons_state.models.data[i] = glms_rotate_y(guibuttons_archetype->gui_buttons_state.models.data[i], glm_rad(45.f));
+        guibuttons_archetype->gui_buttons_state.models.data[i] = glms_rotate_x(guibuttons_archetype->gui_buttons_state.models.data[i], glm_rad(-45.f));
+        guibuttons_archetype->gui_buttons_state.models.data[i] = glms_scale(guibuttons_archetype->gui_buttons_state.models.data[i], (vec3s){guiscalex, guiscaley, 1.f});
     }
     for (i32 i = 0; i < guibuttons_archetype->entity_data.entity_length; ++i) {
         f32 movement = -10.f;
         f32 increment = (f32)i * 3.f;
-        guibuttons_archetype->guibuttonsstate.models.data[i] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[i], (vec3s){movement + increment, -8.f, 0.f});
+        guibuttons_archetype->gui_buttons_state.models.data[i] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[i], (vec3s){movement + increment, -8.f, 0.f});
     }
-    // guibuttons_archetype->guibuttonsstate.models.data[ButtonTrait] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[ButtonTrait], (vec3s){-6.5f, -8.f, 0.f});
-    // guibuttons_archetype->guibuttonsstate.models.data[ButtonAttack] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[ButtonAttack], (vec3s){-4.0f, -8.f, 0.f});
-    // guibuttons_archetype->guibuttonsstate.models.data[ButtonPower] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[ButtonPower], (vec3s){-1.5f, -8.f, 0.f});
-    // guibuttons_archetype->guibuttonsstate.models.data[ButtonSpecial] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[ButtonSpecial], (vec3s){1.5f, -8.f, 0.f});
-    // guibuttons_archetype->guibuttonsstate.models.data[ButtonDefense] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[ButtonDefense], (vec3s){4.f, -8.f, 0.f});
-    // guibuttons_archetype->guibuttonsstate.models.data[ButtonUltimate] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[ButtonUltimate], (vec3s){6.5f, -8.f, 0.f});
-    // guibuttons_archetype->guibuttonsstate.models.data[ButtonDash] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[ButtonDash], (vec3s){-8.5f, -8.f, 0.f});
-    // guibuttons_archetype->guibuttonsstate.models.data[ButtonInteract] = glms_translate(guibuttons_archetype->guibuttonsstate.models.data[ButtonInteract], (vec3s){-10.5f, -8.f, 0.f});
-    // ButtonDash
-    // ButtonInteract
+    // guibuttons_archetype->gui_buttons_state.models.data[ButtonTrait] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[ButtonTrait], (vec3s){-6.5f, -8.f, 0.f});
+    // guibuttons_archetype->gui_buttons_state.models.data[ButtonAttack] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[ButtonAttack], (vec3s){-4.0f, -8.f, 0.f});
+    // guibuttons_archetype->gui_buttons_state.models.data[ButtonPower] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[ButtonPower], (vec3s){-1.5f, -8.f, 0.f});
+    // guibuttons_archetype->gui_buttons_state.models.data[ButtonSpecial] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[ButtonSpecial], (vec3s){1.5f, -8.f, 0.f});
+    // guibuttons_archetype->gui_buttons_state.models.data[ButtonDefense] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[ButtonDefense], (vec3s){4.f, -8.f, 0.f});
+    // guibuttons_archetype->gui_buttons_state.models.data[ButtonUltimate] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[ButtonUltimate], (vec3s){6.5f, -8.f, 0.f});
+    // guibuttons_archetype->gui_buttons_state.models.data[ButtonDash] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[ButtonDash], (vec3s){-8.5f, -8.f, 0.f});
+    // guibuttons_archetype->gui_buttons_state.models.data[ButtonInteract] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[ButtonInteract], (vec3s){-10.5f, -8.f, 0.f});
+    for (i32 i = 0; i < sprite_archetype->entity_data.entity_length; ++i) {
+        sprite_archetype->gui_buttons_state.models.data[i] = glms_mat4_identity();
+        sprite_archetype->gui_buttons_state.models.data[i] = glms_translate(sprite_archetype->gui_buttons_state.models.data[i], (vec3s){0.f});
+        // sprite_archetype->gui_buttons_state.models.data[i] = glms_rotate_z(sprite_archetype->gui_buttons_state.models.data[i], glm_rad(0.f));
+        // sprite_archetype->gui_buttons_state.models.data[i] = glms_rotate_y(sprite_archetype->gui_buttons_state.models.data[i], glm_rad(45.f));
+        // sprite_archetype->gui_buttons_state.models.data[i] = glms_rotate_x(sprite_archetype->gui_buttons_state.models.data[i], glm_rad(-45.f));
+        // sprite_archetype->gui_buttons_state.models.data[i] = glms_scale(sprite_archetype->gui_buttons_state.models.data[i], (vec3s){1.f});
+    }
 #ifdef DEBUGRENDER
     for (i32 i = 0; i < 1; ++i) {
         tmodel = glms_mat4_identity();
@@ -1975,13 +1987,27 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     guibuttonCopyDataToGPUBuffer(dynamic_archetype, gpubuffer_buttons_state, ButtonCount);
     for (i32 i = 0; i < ButtonCount; ++i) {
         glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, guibuttons_archetype->guibuttonsstate.textures.data[i]);
+        glBindTexture(GL_TEXTURE_2D, guibuttons_archetype->gui_buttons_state.textures.data[i]);
         glUseProgram(ShaderDataArray[resource_shader_action].id);
 
         glUniform4f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
         glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "normalized_value"), gpubuffer_buttons_state[i] / gpubuffer_buttons_max_state[i]);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "model"), 1, GL_FALSE, &guibuttons_archetype->guibuttonsstate.models.data[i].m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "model"), 1, GL_FALSE, &guibuttons_archetype->gui_buttons_state.models.data[i].m00);
         // glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "model"), 1, GL_FALSE, &dynamic_archetype->gfxskinstate.models.data[EntityHero].m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "proj"), 1, GL_FALSE, &proj.m00);
+
+        glBindVertexArray(MeshDataArray[resource_mesh_sprite].vao);
+        glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_sprite].indices_count, GL_UNSIGNED_INT, 0);
+    }
+    for (i32 i = 0; i < sprite_archetype->entity_data.entity_length; ++i) {
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, sprite_archetype->gui_buttons_state.textures.data[i]);
+        glUseProgram(ShaderDataArray[resource_shader_action].id);
+
+        glUniform4f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "normalized_value"), gpubuffer_buttons_state[i] / gpubuffer_buttons_max_state[i]);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "model"), 1, GL_FALSE, &sprite_archetype->gui_buttons_state.models.data[i].m00);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "proj"), 1, GL_FALSE, &proj.m00);
 

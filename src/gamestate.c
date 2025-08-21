@@ -164,26 +164,21 @@ DebugState debugStateAlloc(Arena *arena, usize max_capacity) {
     return debugstate;
 }
 
-// guibarsstate
 GuiBarsState guibarsStateAlloc(Arena *arena, usize max_capacity) {
     GuiBarsState guibarsstate = {
-        // .models = Array_mat4s_reserve(arena, max_capacity),
         .models = Array_mat4s_reserve(arena, max_capacity),
         .textures = Array_u32_reserve(arena, max_capacity),
     };
     return guibarsstate;
 }
 
-// guibuttonsstate
 GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize max_capacity) {
     GuiButtonsState gui_button_state = {
-        // .models = Array_mat4s_reserve(arena, max_capacity),
         .models = Array_mat4s_reserve(arena, max_capacity),
         .textures = Array_u32_reserve(arena, max_capacity),
     };
     return gui_button_state;
 }
-
 //-------------------------------------------------------------------------
 // archetypes
 //-------------------------------------------------------------------------
@@ -243,16 +238,24 @@ GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize max_capacity) 
     GuiButtonsArchetype *gui_buttons_archetype = arenaPushStruct(arena, GuiButtonsArchetype);
     gui_buttons_archetype->entity_data.entity_length = 0;
     gui_buttons_archetype->entity_data.entity_border = max_capacity;
-    gui_buttons_archetype->guibuttonsstate = guibuttonsStateAlloc(arena, max_capacity);
+    gui_buttons_archetype->gui_buttons_state = guibuttonsStateAlloc(arena, max_capacity);
     return gui_buttons_archetype;
 }
 
-// guibuttonsarchetype->guibuttonsstate.textures.data[0] = TexDataArray[resource_gui_button_trait];
-// guibuttonsarchetype->guibuttonsstate.textures.data[1] = TexDataArray[resource_gui_button_attack];
-// guibuttonsarchetype->guibuttonsstate.textures.data[2] = TexDataArray[resource_gui_button_power];
-// guibuttonsarchetype->guibuttonsstate.textures.data[3] = TexDataArray[resource_gui_button_special];
-// guibuttonsarchetype->guibuttonsstate.textures.data[4] = TexDataArray[resource_gui_button_defense];
-// guibuttonsarchetype->guibuttonsstate.textures.data[5] = TexDataArray[resource_gui_button_ultimate];
+SpriteArchetype *spriteArchetypeAlloc(Arena *arena, usize max_capacity) {
+    SpriteArchetype *sprite_archetype = arenaPushStruct(arena, SpriteArchetype);
+    sprite_archetype->entity_data.entity_length = 0;
+    sprite_archetype->entity_data.entity_border = max_capacity;
+    sprite_archetype->gui_buttons_state = guibuttonsStateAlloc(arena, max_capacity);
+    return sprite_archetype;
+}
+
+// guibuttonsarchetype->gui_buttons_state.textures.data[0] = TexDataArray[resource_gui_button_trait];
+// guibuttonsarchetype->gui_buttons_state.textures.data[1] = TexDataArray[resource_gui_button_attack];
+// guibuttonsarchetype->gui_buttons_state.textures.data[2] = TexDataArray[resource_gui_button_power];
+// guibuttonsarchetype->gui_buttons_state.textures.data[3] = TexDataArray[resource_gui_button_special];
+// guibuttonsarchetype->gui_buttons_state.textures.data[4] = TexDataArray[resource_gui_button_defense];
+// guibuttonsarchetype->gui_buttons_state.textures.data[5] = TexDataArray[resource_gui_button_ultimate];
 void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubuffer, i32 gpubufferlen) {
     i32 const heroid = 0;
     // for (i32 i = 0; i < gpubufferlen; ++i) { }

@@ -3,6 +3,7 @@
 #include <saha.h>
 // #include <Map.h>
 #include <Map_u32.h>
+#include <Map_i32.h>
 // #include <glad/gl.h>
 #include <glad/glad.h>
 
@@ -57,9 +58,9 @@ enum ShaderName {
 };
 typedef struct Shader Shader;
 struct Shader {
-    Map_u32 uniforms;
+    Map_i32 uniforms;
     const char *name;
-    u32 id;
+    i32 id;
 };
 Shader ShaderDataArray[resource_shader_count];
 
@@ -68,7 +69,7 @@ void shaderLinkCheck(u32 shader);
 u32 shaderCompile(const char* shader_source, GLenum shader_type);
 u32 shaderLink(u32 vertex_shader, u32 fragment_shader);
 void shaderCreate(u32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
-u32 shaderUniformGet(Arena *arena, Shader *shader, char *uniform_name);
+i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name);
 
 #ifdef COOK
 #define textureProcess(texture, assetpath, texdataarray) \

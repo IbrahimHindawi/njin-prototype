@@ -232,8 +232,15 @@ GuiBarsArchetype *guibarsArchetypeAlloc(Arena *arena, usize max_capacity);
 
 typedef struct GuiButtonsArchetype GuiButtonsArchetype;
 struct GuiButtonsArchetype {
-    GuiButtonsState guibuttonsstate;
+    GuiButtonsState gui_buttons_state;
     EntityData entity_data;
 };
 GuiButtonsArchetype *guibuttonsArchetypeAlloc(Arena *arena, usize max_capacity);
 void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubuffer, i32 gpubufferlen);
+
+typedef struct SpriteArchetype SpriteArchetype;
+struct SpriteArchetype {
+    GuiButtonsState gui_buttons_state;
+    EntityData entity_data;
+};
+SpriteArchetype *spriteArchetypeAlloc(Arena *arena, usize max_capacity);
