@@ -52,6 +52,7 @@ enum ShaderName {
     resource_shader_gui,
     resource_shader_debug,
     resource_shader_action,
+    resource_shader_fx_sprite,
     resource_shader_light,
     resource_shader_skin,
     resource_shader_count 
@@ -68,7 +69,7 @@ void shaderCompileCheck(u32 shader);
 void shaderLinkCheck(u32 shader);
 u32 shaderCompile(const char* shader_source, GLenum shader_type);
 u32 shaderLink(u32 vertex_shader, u32 fragment_shader);
-void shaderCreate(u32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
+void shaderCreate(i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
 i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name);
 
 #ifdef COOK

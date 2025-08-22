@@ -60,4 +60,6 @@ You wanna frontload your development so that things can become easier down the l
 - [ ] ai
     - [ ] add ai aggro
 - [ ] vfx
-    - [ ] initialize particle system
+    - [ ] sprite with animated texture
+    - [ ] polygonal sweep
+    - [ ] particle system

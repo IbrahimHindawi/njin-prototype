@@ -47,7 +47,7 @@ u32 shaderLink(u32 vertex_shader, u32 fragment_shader) {
     return shader_program;
 }
 
-void shaderCreate(u32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path) {
+void shaderCreate(i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path) {
     platformReadFile(vertex_shader_path);
     u32 vertex_shader = shaderCompile(fops_buffer, GL_VERTEX_SHADER);
     // printf("%s", fops_buffer);
