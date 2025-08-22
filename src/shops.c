@@ -156,6 +156,50 @@ void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) 
     bdestroy(texturepathmut);
 }
 
+void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *textureid) {
+    bstring texturepathmut = bfromcstr(texturepath);
+    // printf("bdata = %s\n", bdata(texturepathmut));
+    i32 dotpos = BSTR_ERR;
+    for (i32 i = 0; i < texturepathmut->slen; i++) {
+        if (bdata(texturepathmut)[i] == '.') {
+            dotpos = i;
+        }
+    }
+    if (dotpos == BSTR_ERR) {
+        printf("path %s does not contain '.'!\n", bdata(texturepathmut));
+    }
+    // texturepathmut = bmidstr(texturepathmut, dotpos, texturepathmut->slen - dotpos);
+    texturepathmut->data[dotpos + 1] = 'm';
+    texturepathmut->data[dotpos + 2] = 't';
+    texturepathmut->data[dotpos + 3] = 'a';
+    int payload[3] = {};
+    FILE *metainput = fopen(bdata(texturepathmut), "rb");
+    assert(metainput);
+    fread(payload, sizeof(i32), 3, metainput);
+    fclose(metainput);
+    texture->width = payload[0];
+    texture->height = payload[1];
+    texture->nchannels = payload[2];
+    texturepathmut->data[dotpos + 1] = 'b';
+    texturepathmut->data[dotpos + 2] = 'i';
+    texturepathmut->data[dotpos + 3] = 'n';
+    FILE *input = fopen(bdata(texturepathmut), "rb");
+    assert(input);
+    if (!input) {
+        printf("unable open cook texture path to read: %s\n", bdata(texturepathmut));
+    }
+    texture->data = malloc(texture->width * texture->height * texture->nchannels);
+    fread(texture->data, sizeof(u8), texture->width * texture->height * texture->nchannels, input);
+    glGenTextures(1, textureid);
+    glBindTexture(GL_TEXTURE_2D, *textureid);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texture->width, texture->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, texture->data);
+    glGenerateMipmap(GL_TEXTURE_2D);
+    fclose(input);
+    free(texture->data);
+    texture->data = NULL;
+    bdestroy(texturepathmut);
+}
+
 i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name) {
     i32 *uniform_id = Map_i32_get(arena, &shader->uniforms, uniform_name);
     if (!uniform_id) {

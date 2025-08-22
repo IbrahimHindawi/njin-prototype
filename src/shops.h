@@ -35,6 +35,7 @@ enum TexName {
     resource_tex_GanfaulHumanDiff,
     resource_tex_GanfaulSpec,
     resource_tex_squabDiff,
+    resource_tex_fx_sprite_shockwave,
     resource_gui_button_trait,
     resource_gui_button_attack,
     resource_gui_button_power,
@@ -83,3 +84,4 @@ i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name);
 void textureCook(njinTexture *texture, char const *texturepath);
 void textureCreate(u32 *texture, char *texture_path);
 void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid);
+void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *textureid);

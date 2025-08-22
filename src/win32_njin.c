@@ -492,6 +492,9 @@ static_internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardCo
                     } else if (vkcode == 'Q') {
                         Win32ProcessKeyboardMessage(&KeyboardController->LeftShoulder, is_down);
                         // printf("a\n");
+                    } else if (vkcode == '6') {
+                        Win32ProcessKeyboardMessage(&KeyboardController->Back, is_down);
+                        // printf("6\n");
                     } else if (vkcode == 'E') {
                         Win32ProcessKeyboardMessage(&KeyboardController->Y, is_down);
                         // printf("s\n");
