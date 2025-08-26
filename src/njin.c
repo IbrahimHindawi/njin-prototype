@@ -868,7 +868,7 @@ void gamestateDynamicInitialize() {
         dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageCleave);
         dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_dash], false, false, DamageNone);
         dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_power], false, false, DamageCleave);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_trait], false, false, DamageNone);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_trait], false, false, DamageRadial);
         dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_ultimate], false, false, DamageRadial);
         dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_interact], false, false, DamageNone);
 
@@ -1119,12 +1119,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $statemachine
     //---------------------------------------------------------------------------------------------------
-    log(gamelog, "attackstimulus[EntityHero] = %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
-    log(gamelog, "attackinflightbuffer[EntityHero] = %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
-    log(gamelog, "animationtime[EntityHero] = %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
-    log(gamelog, "actiontime[EntityHero] = %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
-    log(gamelog, "attackactuated[EntityHero] = %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
-    log(gamelog, "animationduration[EntityHero] = %f", dynamic_archetype->actionstate.animationreset.data[EntityHero]);
     // log(gamelog, "animationduration[punch] %f", AnimationDataArray[resource_anim_main].duration);
     // log(gamelog, "animationduration[idle] %f", AnimationDataArray[resource_anim_idle].duration);
     // log(gamelog, "animationduration[shout] %f", animationShout->duration);
@@ -1328,15 +1322,17 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         }
     }
     // log actionstates
-    log(gamelog, "EntityHero: actionstates: %d", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
-    log(gamelog, "EntityHero: actionstimulus: %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
-    log(gamelog, "EntityHero: actioninflight: %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
-    log(gamelog, "EntityHero: actionactuated: %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
-    log(gamelog, "EntityHero: animationtime: %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
-    log(gamelog, "EntityHero: animationreset: %f", dynamic_archetype->actionstate.animationreset.data[EntityHero]);
-    log(gamelog, "EntityHero: actiontime: %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
-    log(gamelog, "EntityHero: actionreset: %f", dynamic_archetype->actionstate.actionreset.data[EntityHero]);
-    log(gamelog, "EntityHero: currentanimationtime: %f", dynamic_archetype->actionstate.animators.data[EntityHero].currentanimationtime);
+    log(gamelog, "[EntityHero]");
+    log(gamelog, "actionstimulus: %d", dynamic_archetype->actionstate.actionstimulus.data[EntityHero]);
+    log(gamelog, "actionstates: %d", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+    log(gamelog, "actioninflight: %d", dynamic_archetype->actionstate.actioninflight.data[EntityHero]);
+    log(gamelog, "actionactuated: %d", dynamic_archetype->actionstate.actionactuated.data[EntityHero]);
+    log(gamelog, "animationtime: %f", dynamic_archetype->actionstate.animationtime.data[EntityHero]);
+    log(gamelog, "animationreset: %f", dynamic_archetype->actionstate.animationreset.data[EntityHero]);
+    log(gamelog, "actiontime: %f", dynamic_archetype->actionstate.actiontime.data[EntityHero]);
+    log(gamelog, "actionreset: %f", dynamic_archetype->actionstate.actionreset.data[EntityHero]);
+    log(gamelog, "currentanimationtime: %f", dynamic_archetype->actionstate.animators.data[EntityHero].currentanimationtime);
+    log(gamelog, "+-------------------------+");
 
     // $advancetimers
     //---------------------------------------------------------------------------------------------------
@@ -1491,18 +1487,18 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // log(gamelog, "EntityHero velocity = %f, %f, %f", dynamic_archetype->gamestate.velocities.data[EntityHero].x, dynamic_archetype->gamestate.velocities.data[EntityHero].y, dynamic_archetype->gamestate.velocities.data[EntityHero].z);
     // log(gamelog, "EntityHero rotation = %f, %f, %f", dynamic_archetype->gamestate.rotations.data[EntityHero].x, dynamic_archetype->gamestate.rotations.data[EntityHero].y, dynamic_archetype->gamestate.rotations.data[EntityHero].z);
     if (dynamic_archetype->actionstate.actionstates.data[EntityHero] == ActionDash) {
-        vec3s dashdirection = (vec3s){0.f, 0.f, 1.f};
-        dashdirection = glms_vec3_rotate(dashdirection, dynamic_archetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
-        dashdirection = glms_vec3_normalize(dashdirection);
-        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 12.f);
-        dynamic_archetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamic_archetype->gamestate.positions.data[EntityHero], dashdirection);
+        vec3s dash_direction_step = (vec3s){0.f, 0.f, 1.f};
+        dash_direction_step = glms_vec3_rotate(dash_direction_step, dynamic_archetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
+        dash_direction_step = glms_vec3_normalize(dash_direction_step);
+        dash_direction_step = glms_vec3_scale(dash_direction_step, gameclocks.deltatime * 15.f);
+        dynamic_archetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamic_archetype->gamestate.positions.data[EntityHero], dash_direction_step);
     }
     if (dynamic_archetype->actionstate.actionstates.data[EntityHero] == ActionSpecial) {
-        vec3s dashdirection = (vec3s){0.f, 0.f, 1.f};
-        dashdirection = glms_vec3_rotate(dashdirection, dynamic_archetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
-        dashdirection = glms_vec3_normalize(dashdirection);
-        dashdirection = glms_vec3_scale(dashdirection, gameclocks.deltatime * 11.f);
-        dynamic_archetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamic_archetype->gamestate.positions.data[EntityHero], dashdirection);
+        vec3s dash_direction_step = (vec3s){0.f, 0.f, 1.f};
+        dash_direction_step = glms_vec3_rotate(dash_direction_step, dynamic_archetype->gamestate.rotations.data[EntityHero].y, (vec3s){0.f, 1.f, 0.f});
+        dash_direction_step = glms_vec3_normalize(dash_direction_step);
+        dash_direction_step = glms_vec3_scale(dash_direction_step, gameclocks.deltatime * 11.f);
+        dynamic_archetype->gamestate.positions.data[EntityHero] = glms_vec3_add(dynamic_archetype->gamestate.positions.data[EntityHero], dash_direction_step);
     }
     // dynamic_archetype->gamestate.rotations.data[EntityHero].y;
     logTimingStart();
