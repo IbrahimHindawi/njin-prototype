@@ -79,6 +79,8 @@ enum ResourceAnimId {
     resource_anim_trait,
     resource_anim_power,
     resource_anim_dash,
+    resource_anim_interact,
+    resource_anim_ultimate,
     resource_anim_count,
 };
 Animation AnimationDataArray[resource_anim_count];
@@ -526,6 +528,8 @@ void resourceLoad(GameMemory *memory) {
     AnimationDataArray[resource_anim_trait] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/trait.fbx");
     AnimationDataArray[resource_anim_power] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/power.fbx");
     AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/dash.fbx");
+    AnimationDataArray[resource_anim_interact] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/interact.fbx");
+    AnimationDataArray[resource_anim_ultimate] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/ulti.fbx");
     printTimingEnd("animations");
 
     // load static meshes
@@ -865,8 +869,8 @@ void gamestateDynamicInitialize() {
         dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_dash], false, false, DamageNone);
         dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_power], false, false, DamageCleave);
         dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_trait], false, false, DamageNone);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_trait], false, false, DamageRadial);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageNone);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_ultimate], false, false, DamageRadial);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_interact], false, false, DamageNone);
 
         printTimingStart();
         enemyInitializeEntities();
@@ -1083,7 +1087,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
-    f32 const enemy_aggro_radius = 1000.f;
+    // f32 const enemy_aggro_radius = 1000.f;
+    f32 const enemy_aggro_radius = 1.f;
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < dynamic_archetype->entity_data.entity_length; ++i) {
@@ -1268,7 +1273,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionPower);
                                 dynamic_archetype->actionstate.actionpowercooldown.data[i] = gpubuffer_buttons_max_state[ButtonPower];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-                                sprite_archetype->is_active.data[i] = true;
                                 // log(gamelog, "EntityHero: ActionPower: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
@@ -1279,6 +1283,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionTrait);
                                 dynamic_archetype->actionstate.actiontraitcooldown.data[i] = gpubuffer_buttons_max_state[ButtonTrait];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                sprite_archetype->is_active.data[i] = true;
                                 // log(gamelog, "EntityHero: ActionTrait: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
