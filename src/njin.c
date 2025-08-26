@@ -1060,8 +1060,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // log(gamelog, "LeftTrigger = %d\n", input->Controllers[0].LeftTrigger);
     // log(gamelog, "RightTrigger = %d\n", input->Controllers[0].RightTrigger);
     // in case of keyboard input for movement
-    if (glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[EntityHero]) > 0.f && 
-            (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {
+    if (glms_vec3_norm(dynamic_archetype->gamestate.velocities.data[EntityHero]) > 0.f && (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {
         dynamic_archetype->gamestate.velocities.data[EntityHero] = glms_vec3_rotate(dynamic_archetype->gamestate.velocities.data[EntityHero], glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
     }
     // log("%f, %f, %f", dynamic_archetype->gamestate.velocities.data[0].x, dynamic_archetype->gamestate.velocities.data[0].y, dynamic_archetype->gamestate.velocities.data[0].z);
@@ -1084,7 +1083,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
-    f32 const enemy_aggro_radius = 8.f;
+    f32 const enemy_aggro_radius = 1000.f;
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < dynamic_archetype->entity_data.entity_length; ++i) {
@@ -1101,7 +1100,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
             }
         } else {
-            vec3s enemy_to_initpos = glms_vec3_sub(dynamic_archetype_initial_positions[i], enemy_pos);
+            vec3s enemy_to_initpos =glms_vec3_sub(dynamic_archetype_initial_positions[i], enemy_pos);
             if (glms_vec3_norm(enemy_to_initpos) < enemy_return_satisfied_distance) {
                 dynamic_archetype->gamestate.velocities.data[i] = (vec3s){0.f};
             } else {
@@ -1222,7 +1221,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionMain);
                                 dynamic_archetype->actionstate.actionmaincooldown.data[i] = gpubuffer_buttons_max_state[ButtonAttack];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-                                log(gamelog, "EntityHero: ActionMain: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+                                // log(gamelog, "EntityHero: ActionMain: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                                 // note(ibrahim): speed = 0 in case action needs to stop pushing
                                 // dynamic_archetype->gamestate.speeds.data[i] = 0.f;
                             }
@@ -1236,7 +1235,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionSpecial);
                                 dynamic_archetype->actionstate.actionspecialcooldown.data[i] = gpubuffer_buttons_max_state[ButtonSpecial];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-                                log(gamelog, "EntityHero: ActionSpecial: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+                                // log(gamelog, "EntityHero: ActionSpecial: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // dynamic_archetype->actionstate.actionstates.data[i] = ActionSpecial;
                             // actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionSpecial);
@@ -1248,7 +1247,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionDefense);
                                 dynamic_archetype->actionstate.actiondefensecooldown.data[i] = gpubuffer_buttons_max_state[ButtonDefense];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-                                log(gamelog, "EntityHero: ActionDefense: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+                                // log(gamelog, "EntityHero: ActionDefense: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
@@ -1259,7 +1258,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionDash);
                                 dynamic_archetype->actionstate.actiondashcooldown.data[i] = gpubuffer_buttons_max_state[ButtonDash];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-                                log(gamelog, "EntityHero: ActionDash: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+                                // log(gamelog, "EntityHero: ActionDash: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
@@ -1269,7 +1268,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionPower);
                                 dynamic_archetype->actionstate.actionpowercooldown.data[i] = gpubuffer_buttons_max_state[ButtonPower];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-                                log(gamelog, "EntityHero: ActionPower: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+                                sprite_archetype->is_active.data[i] = true;
+                                // log(gamelog, "EntityHero: ActionPower: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
@@ -1279,7 +1279,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionTrait);
                                 dynamic_archetype->actionstate.actiontraitcooldown.data[i] = gpubuffer_buttons_max_state[ButtonTrait];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-                                log(gamelog, "EntityHero: ActionTrait: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+                                // log(gamelog, "EntityHero: ActionTrait: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
@@ -1289,7 +1289,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionInteract);
                                 dynamic_archetype->actionstate.actioninteractcooldown.data[i] = 10.f;
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-                                log(gamelog, "EntityHero: ActionInteract: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+                                // log(gamelog, "EntityHero: ActionInteract: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
@@ -1299,7 +1299,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionUltimate);
                                 dynamic_archetype->actionstate.actionultimatecooldown.data[i] = gpubuffer_buttons_max_state[ButtonUltimate];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-                                log(gamelog, "EntityHero: ActionUltimate: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
+                                // log(gamelog, "EntityHero: ActionUltimate: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
                         } break;
@@ -1442,6 +1442,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
             dynamic_archetype->actionstate.actionactuated.data[i] = false;
             dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+            sprite_archetype->is_active.data[i] = false;
             // down_time = 1.f;
         }
         if ((dynamic_archetype->actionstate.actiontime.data[i] >= dynamic_archetype->actionstate.actionreset.data[i])) {
@@ -1812,34 +1813,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.specular"), light_dir_spc.x, light_dir_spc.y, light_dir_spc.z);
 
     void *memory_position = NULL;
-    memory_position = arenaGetPos(&memory->transient);
     Array_i32 frustum_cull_indices = Array_i32_reserve(&memory->transient, 1024);
-    for (i32 i = 0; i < static_archetype->entity_data.entity_length; ++i) {
-        if(frustum_sphere_test(static_archetype->gamestate.positions.data[i], static_archetype->gfxstate.bounding_radii.data[i], frustum_planes)) {
-            Array_i32_append(&memory->transient, &frustum_cull_indices, i);
-        }
-    }
-    // log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
-    // for (i32 i = 0; i < static_archetype->entity_data.entity_length; ++i) {
-    for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
-        i32 index = frustum_cull_indices.data[i];
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, static_archetype->gfxstate.textures.data[index]);
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_black]);
-        glUseProgram(static_archetype->gfxstate.shaderPrograms.data[index].id);
-        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
-        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
-        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
-        glUniform1f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.shininess"), 32.0f);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "model"), 1, GL_FALSE, &static_archetype->gfxstate.models.data[index].m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "view"), 1, GL_FALSE, &view.m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "proj"), 1, GL_FALSE, &proj.m00);
-        glBindVertexArray(static_archetype->gfxstate.vaos.data[index]);
-        glDrawElements(GL_TRIANGLES, static_archetype->gfxstate.idxcounts.data[index], GL_UNSIGNED_INT, 0);
-    }
-    frustum_cull_indices.length = frustum_cull_indices.border = 0;
-    arenaSetPos(&memory->transient, memory_position);
 
     memory_position = arenaGetPos(&memory->transient);
     frustum_cull_indices = Array_i32_reserve(&memory->transient, 1024);
@@ -1873,23 +1847,52 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     glDisable(GL_DEPTH_TEST);
     for (i32 i = 0; i < sprite_archetype->entity_data.entity_length; ++i) {
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, sprite_archetype->gui_buttons_state.textures.data[i]);
-        glUseProgram(ShaderDataArray[resource_shader_fx_sprite].id);
+        if (sprite_archetype->is_active.data[i]) {
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, sprite_archetype->gui_buttons_state.textures.data[i]);
+            glUseProgram(ShaderDataArray[resource_shader_fx_sprite].id);
 
-        glUniform4f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
-        // glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "uFrameIndex"), gameclocks.timeelapsed % 60);
-        static_local i32 frame_index = 0;
-        glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "uFrameIndex"), frame_index % cast(i32, gameclocks.framespersecond));
-        frame_index += 1;
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "model"), 1, GL_FALSE, &sprite_archetype->gui_buttons_state.models.data[i].m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "view"), 1, GL_FALSE, &view.m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "proj"), 1, GL_FALSE, &proj.m00);
+            glUniform4f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+            // sprite_archetype->frame_indices.data[i] = 0;
+            glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "uFrameIndex"), sprite_archetype->frame_indices.data[i] % 60);
+            sprite_archetype->frame_indices.data[i] += 1;
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "model"), 1, GL_FALSE, &sprite_archetype->gui_buttons_state.models.data[i].m00);
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "view"), 1, GL_FALSE, &view.m00);
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "proj"), 1, GL_FALSE, &proj.m00);
 
-        glBindVertexArray(MeshDataArray[resource_mesh_sprite].vao);
-        glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_sprite].indices_count, GL_UNSIGNED_INT, 0);
+            glBindVertexArray(MeshDataArray[resource_mesh_sprite].vao);
+            glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_sprite].indices_count, GL_UNSIGNED_INT, 0);
+        }
     }
     glEnable(GL_DEPTH_TEST);
+
+    memory_position = arenaGetPos(&memory->transient);
+    for (i32 i = 0; i < static_archetype->entity_data.entity_length; ++i) {
+        if(frustum_sphere_test(static_archetype->gamestate.positions.data[i], static_archetype->gfxstate.bounding_radii.data[i], frustum_planes)) {
+            Array_i32_append(&memory->transient, &frustum_cull_indices, i);
+        }
+    }
+    // log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
+    // for (i32 i = 0; i < static_archetype->entity_data.entity_length; ++i) {
+    for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
+        i32 index = frustum_cull_indices.data[i];
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, static_archetype->gfxstate.textures.data[index]);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_black]);
+        glUseProgram(static_archetype->gfxstate.shaderPrograms.data[index].id);
+        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "material.shininess"), 32.0f);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "model"), 1, GL_FALSE, &static_archetype->gfxstate.models.data[index].m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &static_archetype->gfxstate.shaderPrograms.data[index], "proj"), 1, GL_FALSE, &proj.m00);
+        glBindVertexArray(static_archetype->gfxstate.vaos.data[index]);
+        glDrawElements(GL_TRIANGLES, static_archetype->gfxstate.idxcounts.data[index], GL_UNSIGNED_INT, 0);
+    }
+    frustum_cull_indices.length = frustum_cull_indices.border = 0;
+    arenaSetPos(&memory->transient, memory_position);
 
     for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
         glActiveTexture(GL_TEXTURE0);

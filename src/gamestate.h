@@ -241,6 +241,8 @@ void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubu
 typedef struct SpriteArchetype SpriteArchetype;
 struct SpriteArchetype {
     GuiButtonsState gui_buttons_state;
+    Array_bool is_active;
+    Array_i32 frame_indices;
     EntityData entity_data;
 };
 SpriteArchetype *spriteArchetypeAlloc(Arena *arena, usize max_capacity);

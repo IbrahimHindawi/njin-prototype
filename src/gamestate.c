@@ -247,6 +247,8 @@ SpriteArchetype *spriteArchetypeAlloc(Arena *arena, usize max_capacity) {
     sprite_archetype->entity_data.entity_length = 0;
     sprite_archetype->entity_data.entity_border = max_capacity;
     sprite_archetype->gui_buttons_state = guibuttonsStateAlloc(arena, max_capacity);
+    sprite_archetype->is_active = Array_bool_reserve(arena, max_capacity);
+    sprite_archetype->frame_indices = Array_i32_reserve(arena, max_capacity);
     return sprite_archetype;
 }
 
