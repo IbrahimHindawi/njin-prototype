@@ -40,6 +40,10 @@ You wanna frontload your development so that things can become easier down the l
     - [ ] parametrize time instead of having the state machine control it implicitly
     - [ ] implement attack combos
     - [ ] rework cooldown data structure          
+    - [ ] lock rotation
+    - [ ] fix last hit anim bug
+    - [ ] slower enemy attacks
+    - [ ] shield bash stun
 - [ ] implement ashen knight
     - [ ] trait smoldering core   
         - [ ] generate ember every few seconds (needs ui)
@@ -63,3 +67,14 @@ You wanna frontload your development so that things can become easier down the l
     - [ ] sprite with animated texture
     - [ ] polygonal sweep
     - [ ] particle system
+- [ ] charcter
+    - [x] Idle
+    - [x] Run
+    - [x] ActionMain : Randomize(Sword Swipe/Sword Stab/Kick)
+    - [x] ActionSpecial : Impale
+    - [x] ActionDefense : Shield Bash
+    - [x] ActionDash : Dash
+    - [x] ActionPower : Slow Sword Overhead Slash
+    - [x] ActionTrait : Shout for Berzerk
+    - [ ] ActionUltimate : Firestorm
+    - [ ] ActionInteract : Grab
