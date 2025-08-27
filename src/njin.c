@@ -341,23 +341,22 @@ void damageApplyRadial(Arena *arena, DynamicArchetype *dynamic_archetype, i32 en
     Array_i32_destroy(arena, &entitiestodamage);
     arenaSetPos(arena, pos);
 }
-
 // action could come from stimulus or from `action` variable
 // action here gets reset to zero
 void damageProcessType(Arena *arena, DynamicArchetype *dynamic_archetype, i32 entityid, Action action) {
     switch (dynamic_archetype->actionstate.actionstatepayloads.data[entityid].actionstatefragments.data[action].damagetype) {
-        case DamagePierce:
+        case DamagePierce: {
             damageApplyPierce(arena, dynamic_archetype);
-        break;
-        case DamageCleave:
+        } break;
+        case DamageCleave: {
             damageApplyCleaved(arena, dynamic_archetype, entityid);
-        break;
-        case DamageRadial:
+        } break;
+        case DamageRadial: {
             damageApplyRadial(arena, dynamic_archetype, entityid);
-        break;
-        case DamageCount:
+        } break;
+        case DamageCount: {
             __debugbreak();
-        break;
+        } break;
         default:
             // printf("default: %d\n", dynamic_archetype->actionstate.actionstatepayloads.data[entityid].actionstatefragments.data[action].damagetype);
         break;
