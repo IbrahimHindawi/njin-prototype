@@ -34,6 +34,10 @@ You wanna frontload your development so that things can become easier down the l
 - Settings Menu
 - Pause Menu
 
+## TODO
+- [ ] Assets
+    - [ ] JSON load levels
+    - [ ] JSON load entity stats
 - [ ] Gameplay
     - [x] implement dodge root motion xform       
     - [ ] rework time representation to i32 vs f32
@@ -57,17 +61,20 @@ You wanna frontload your development so that things can become easier down the l
         - [ ] invincibility frames
     - [ ] ultimate cataclysm brand
         - [ ] aoe burn
+- [ ] audio
+    - [ ] implement OpenAL
 - [ ] ui
-    - [ ] ui code rework
-    - [ ] ui follow camera
     - [ ] ui project from camera
+    - [ ] ui layout engine
+    - [ ] ui instanced quad drawing
+    - [ ] ui follow camera
 - [ ] ai
     - [ ] add ai aggro
 - [ ] vfx
     - [ ] sprite with animated texture
     - [ ] polygonal sweep
     - [ ] particle system
-- [ ] charcter
+- [x] charcter
     - [x] Idle
     - [x] Run
     - [x] ActionMain : Randomize(Sword Swipe/Sword Stab/Kick)
@@ -76,5 +83,5 @@ You wanna frontload your development so that things can become easier down the l
     - [x] ActionDash : Dash
     - [x] ActionPower : Slow Sword Overhead Slash
     - [x] ActionTrait : Shout for Berzerk
-    - [ ] ActionUltimate : Firestorm
-    - [ ] ActionInteract : Grab
+    - [x] ActionUltimate : Firestorm
+    - [x] ActionInteract : Grab
