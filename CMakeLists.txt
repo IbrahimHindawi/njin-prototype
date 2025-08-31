@@ -60,8 +60,9 @@ set(SOURCE
     src/models/column.c
     src/models/ground.c
     src/models/square.c
-    src/models/sprite.c
     src/models/wall.c
+    src/models/sprite.c
+    src/models/slash.c
 )
 
 add_executable(${PROJECT_NAME}

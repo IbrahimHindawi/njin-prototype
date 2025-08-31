@@ -1,4 +1,25 @@
 # njinn
+## Resources
+Resource load:
+- textures -> stb image
+- meshes -> h2o
+- skelmesh -> assimp
+assets are added to enum accessed compiletime arrays
+```c
+slash_archetype->vaos.data[0] = MeshDataArray[resource_mesh_slash].vao;
+slash_archetype->idxcounts.data[0] = MeshDataArray[resource_mesh_slash].indices_count;
+slash_archetype->shaders.data[0] = ShaderDataArray[resource_shader_fx_slash];
+slash_archetype->textures.data[0] = TexDataArray[resource_tex_slash];
+```
+
+## Render Pipeline
+- load mesh
+- load tex
+- load shader
+- init
+- update matrix
+- render
+
 ## Entities
 Entities are integer indices into arrays.
 

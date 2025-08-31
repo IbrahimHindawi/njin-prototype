@@ -16,12 +16,13 @@
 // #include "models/crag.h"
 // #include "models/column.h"
 #include "models/angel.h"
-#include "models/sprite.h"
 #include "models/circle.h"
 #include "models/box.h"
 #include "models/square.h"
 #include "models/wall.h"
 #include "models/ground.h"
+#include "models/sprite.h"
+#include "models/slash.h"
 
 #define level_name "resources/level_01.csv"
 #define level_enemy_name "resources/level_enemy_01.csv"
@@ -56,6 +57,7 @@ enum ResourceMeshId {
     resource_mesh_angel,
     resource_mesh_squab,
     resource_mesh_sprite,
+    resource_mesh_slash,
     resource_mesh_triangle,
     resource_mesh_count
 };
@@ -107,6 +109,7 @@ static_global DynamicArchetype *dynamic_archetype = NULL;
 static_global GuiBarsArchetype *guibars_archetype = NULL;
 static_global GuiButtonsArchetype *guibuttons_archetype = NULL;
 static_global SpriteArchetype *sprite_archetype = NULL;
+static_global SlashArchetype *slash_archetype = NULL;
 
 // MVP perspective matrices
 mat4s view;
@@ -544,6 +547,7 @@ void resourceLoad(GameMemory *memory) {
     MeshDataArray[resource_mesh_ground] = MeshDataInitialize(ground);
     MeshDataArray[resource_mesh_angel] = MeshDataInitialize(angel);
     MeshDataArray[resource_mesh_sprite] = MeshDataInitialize(sprite);
+    MeshDataArray[resource_mesh_slash] = MeshDataInitialize(slash);
     // vec3s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
     visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f, .1f);
     MeshDataArray[resource_mesh_triangle] = (MeshData) {
@@ -590,9 +594,12 @@ void resourceLoad(GameMemory *memory) {
     textureProcess(&texture, "resources/button_Blink_29_icon.jpg", &TexDataArray[resource_gui_button_dash]);
     textureProcess(&texture, "resources/button_Degen_Aura_icon.jpg", &TexDataArray[resource_gui_button_interact]);
     textureProcess(&texture, "resources/button_Dark_Pact_icon.jpg", &TexDataArray[resource_tex_squabDiff]);
+    // textureProcess(&texture, "resources/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
     // textureProcess(&texture, "resources/fx_sprite_shockwave.png", &TexDataArray[resource_tex_fx_sprite_shockwave]);
     textureCook(&texture, "resources/fx_sprite_shockwave.png");
     textureLoadPNG(&texture, "resources/fx_sprite_shockwave.png", &TexDataArray[resource_tex_fx_sprite_shockwave]);
+    textureCook(&texture, "resources/lucie-travaux-alpha-texture.png");
+    textureLoadPNG(&texture, "resources/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
     printTimingEnd("textures");
 
     // load shaders
@@ -618,6 +625,9 @@ void resourceLoad(GameMemory *memory) {
     shaderCreate(&ShaderDataArray[resource_shader_fx_sprite].id, "resources/fx_sprite.vert.glsl", "resources/fx_sprite.frag.glsl");
     ShaderDataArray[resource_shader_fx_sprite].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_fx_sprite].name = "fx_sprite";
+    shaderCreate(&ShaderDataArray[resource_shader_fx_slash].id, "resources/fx_slash.vert.glsl", "resources/fx_slash.frag.glsl");
+    ShaderDataArray[resource_shader_fx_slash].uniforms = *Map_i32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_fx_slash].name = "fx_slash";
     // texture units config
     glUseProgram(ShaderDataArray[resource_shader_debug].id);
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_debug], "utexture"), 0);
@@ -772,6 +782,7 @@ void gamestateDynamicAllocate(Arena *arena) {
     guibars_archetype = guibarsArchetypeAlloc(arena, dynamic_archetype_alloc_max_capacity);
     guibuttons_archetype = guibuttonsArchetypeAlloc(arena, ButtonCount); // max button count
     sprite_archetype = spriteArchetypeAlloc(arena, 1);
+    slash_archetype = slashArchetypeAlloc(arena, 1);
 }
 
 void gamestateDynamicInitialize() {
@@ -792,8 +803,21 @@ void gamestateDynamicInitialize() {
 
     sprite_archetype->entity_data.entity_length = 0;
     entityDataAdd(&sprite_archetype->entity_data);
-    sprite_archetype->gui_buttons_state.textures.data[0] = TexDataArray[resource_tex_fx_sprite_shockwave];
-    sprite_archetype->gui_buttons_state.models.data[0] = glms_mat4_identity();
+    sprite_archetype->vaos.data[0] = MeshDataArray[resource_mesh_sprite].vao;
+    sprite_archetype->idxcounts.data[0] = MeshDataArray[resource_mesh_sprite].indices_count;
+    sprite_archetype->shaders.data[0] = ShaderDataArray[resource_shader_fx_sprite];
+    sprite_archetype->textures.data[0] = TexDataArray[resource_tex_fx_sprite_shockwave];
+    sprite_archetype->models.data[0] = glms_mat4_identity();
+
+    slash_archetype->entity_data.entity_length = 0;
+    entityDataAdd(&slash_archetype->entity_data);
+    slash_archetype->vaos.data[0] = MeshDataArray[resource_mesh_slash].vao;
+    slash_archetype->idxcounts.data[0] = MeshDataArray[resource_mesh_slash].indices_count;
+    slash_archetype->shaders.data[0] = ShaderDataArray[resource_shader_fx_slash];
+    // slash_archetype->textures.data[0] = TexDataArray[resource_tex_slash];
+    slash_archetype->textures.data[0] = TexDataArray[resource_tex_blue];
+    slash_archetype->models.data[0] = glms_mat4_identity();
+    slash_archetype->is_active.data[0] = true;
 
     // dynamic archetype entity id generate
     dynamic_archetype->entity_data.entity_length = 0;
@@ -1670,13 +1694,26 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // guibuttons_archetype->gui_buttons_state.models.data[ButtonInteract] = glms_translate(guibuttons_archetype->gui_buttons_state.models.data[ButtonInteract], (vec3s){-10.5f, -8.f, 0.f});
     for (i32 i = 0; i < sprite_archetype->entity_data.entity_length; ++i) {
         vec3s pos = dynamic_archetype->gamestate.positions.data[0];
-        sprite_archetype->gui_buttons_state.models.data[i] = glms_mat4_identity();
-        sprite_archetype->gui_buttons_state.models.data[i] = glms_translate(sprite_archetype->gui_buttons_state.models.data[i], pos);
-        sprite_archetype->gui_buttons_state.models.data[i] = glms_rotate_z(sprite_archetype->gui_buttons_state.models.data[i], glm_rad(0.f));
-        sprite_archetype->gui_buttons_state.models.data[i] = glms_rotate_y(sprite_archetype->gui_buttons_state.models.data[i], glm_rad(0.f));
-        sprite_archetype->gui_buttons_state.models.data[i] = glms_rotate_x(sprite_archetype->gui_buttons_state.models.data[i], glm_rad(-90.f));
+        sprite_archetype->models.data[i] = glms_mat4_identity();
+        sprite_archetype->models.data[i] = glms_translate(sprite_archetype->models.data[i], pos);
+        sprite_archetype->models.data[i] = glms_rotate_z(sprite_archetype->models.data[i], glm_rad(0.f));
+        sprite_archetype->models.data[i] = glms_rotate_y(sprite_archetype->models.data[i], glm_rad(0.f));
+        sprite_archetype->models.data[i] = glms_rotate_x(sprite_archetype->models.data[i], glm_rad(-90.f));
         f32 const sprite_scale = 3.f;
-        sprite_archetype->gui_buttons_state.models.data[i] = glms_scale(sprite_archetype->gui_buttons_state.models.data[i], (vec3s){sprite_scale, sprite_scale, sprite_scale});
+        sprite_archetype->models.data[i] = glms_scale(sprite_archetype->models.data[i], (vec3s){sprite_scale, sprite_scale, sprite_scale});
+    }
+    for (i32 i = 0; i < slash_archetype->entity_data.entity_length; ++i) {
+        vec3s pos = dynamic_archetype->gamestate.positions.data[0];
+        vec3s rot = dynamic_archetype->gamestate.rotations.data[0];
+        slash_archetype->models.data[i] = glms_mat4_identity();
+        slash_archetype->models.data[i] = glms_translate(slash_archetype->models.data[i], pos);
+        // note(ibrahim): rotations are stored in radians
+        slash_archetype->models.data[i] = glms_rotate_z(slash_archetype->models.data[i], rot.z);
+        slash_archetype->models.data[i] = glms_rotate_y(slash_archetype->models.data[i], rot.y);
+        slash_archetype->models.data[i] = glms_rotate_x(slash_archetype->models.data[i], rot.x);
+        log(gamelog, "{%f, %f, %f}", rot.x, rot.y, rot.z);
+        f32 const sprite_scale = 1.f;
+        slash_archetype->models.data[i] = glms_scale(slash_archetype->models.data[i], (vec3s){sprite_scale, sprite_scale, sprite_scale});
     }
 #ifdef DEBUGRENDER
     for (i32 i = 0; i < 1; ++i) {
@@ -1849,22 +1886,46 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     for (i32 i = 0; i < sprite_archetype->entity_data.entity_length; ++i) {
         if (sprite_archetype->is_active.data[i]) {
             glActiveTexture(GL_TEXTURE0);
-            glBindTexture(GL_TEXTURE_2D, sprite_archetype->gui_buttons_state.textures.data[i]);
-            glUseProgram(ShaderDataArray[resource_shader_fx_sprite].id);
+            glBindTexture(GL_TEXTURE_2D, sprite_archetype->textures.data[i]);
+            glUseProgram(sprite_archetype->shaders.data[i].id);
 
-            glUniform4f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
-            // sprite_archetype->frame_indices.data[i] = 0;
-            glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "uFrameIndex"), sprite_archetype->frame_indices.data[i] % 60);
+            glUniform4f(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+            glUniform1i(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "uFrameIndex"), sprite_archetype->frame_indices.data[i] % 60);
             sprite_archetype->frame_indices.data[i] += 1;
-            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "model"), 1, GL_FALSE, &sprite_archetype->gui_buttons_state.models.data[i].m00);
-            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "view"), 1, GL_FALSE, &view.m00);
-            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite], "proj"), 1, GL_FALSE, &proj.m00);
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "model"), 1, GL_FALSE, &sprite_archetype->models.data[i].m00);
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "proj"), 1, GL_FALSE, &proj.m00);
 
-            glBindVertexArray(MeshDataArray[resource_mesh_sprite].vao);
-            glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_sprite].indices_count, GL_UNSIGNED_INT, 0);
+            glBindVertexArray(sprite_archetype->vaos.data[i]);
+            glDrawElements(GL_TRIANGLES, sprite_archetype->idxcounts.data[i], GL_UNSIGNED_INT, 0);
         }
     }
     glEnable(GL_DEPTH_TEST);
+
+
+    glEnable(GL_BLEND);
+    glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    for (i32 i = 0; i < slash_archetype->entity_data.entity_length; ++i) {
+        if (slash_archetype->is_active.data[i]) {
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, slash_archetype->textures.data[i]);
+            glUseProgram(slash_archetype->shaders.data[i].id);
+
+            static float time_elapsed = 0.f;
+            glUniform4f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "Color"), 1.0f, 0.0f, 1.0f, 1.0f);
+            glUniform1f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "uTime"), time_elapsed);
+            // log(gamelog, "time elapsed: %f", (f32)gameclocks.timeelapsed);
+            time_elapsed += gameclocks.fixedtimestep;
+            // slash_archetype->frame_indices.data[i] += 1;
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "model"), 1, GL_FALSE, &slash_archetype->models.data[i].m00);
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "proj"), 1, GL_FALSE, &proj.m00);
+
+            glBindVertexArray(slash_archetype->vaos.data[i]);
+            glDrawElements(GL_TRIANGLES, slash_archetype->idxcounts.data[i], GL_UNSIGNED_INT, 0);
+        }
+    }
+    glDisable(GL_BLEND);
 
     memory_position = arenaGetPos(&memory->transient);
     for (i32 i = 0; i < static_archetype->entity_data.entity_length; ++i) {

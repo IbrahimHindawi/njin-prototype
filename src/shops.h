@@ -35,6 +35,7 @@ enum TexName {
     resource_tex_GanfaulHumanDiff,
     resource_tex_GanfaulSpec,
     resource_tex_squabDiff,
+    resource_tex_slash,
     resource_tex_fx_sprite_shockwave,
     resource_gui_button_trait,
     resource_gui_button_attack,
@@ -54,6 +55,7 @@ enum ShaderName {
     resource_shader_debug,
     resource_shader_action,
     resource_shader_fx_sprite,
+    resource_shader_fx_slash,
     resource_shader_light,
     resource_shader_skin,
     resource_shader_count 

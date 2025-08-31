@@ -2,6 +2,7 @@
 
 #include <Array.h>
 #include <cglm/struct.h>
+#include "Array_Mesh.h"
 #include "sops.h"
 #include <saha.h>
 #include "shops.h"
@@ -240,9 +241,25 @@ void guibuttonCopyDataToGPUBuffer(DynamicArchetype *dynamicarchetype, f32 *gpubu
 
 typedef struct SpriteArchetype SpriteArchetype;
 struct SpriteArchetype {
-    GuiButtonsState gui_buttons_state;
+    Array_mat4s models;
+    Array_u32 textures;
     Array_bool is_active;
     Array_i32 frame_indices;
+    Array_Shader shaders;
+    Array_u32 vaos;
+    Array_u32 idxcounts;
     EntityData entity_data;
 };
 SpriteArchetype *spriteArchetypeAlloc(Arena *arena, usize max_capacity);
+
+typedef struct SlashArchetype SlashArchetype;
+struct SlashArchetype {
+    Array_mat4s models;
+    Array_u32 textures;
+    Array_bool is_active;
+    Array_Shader shaders;
+    Array_u32 vaos;
+    Array_u32 idxcounts;
+    EntityData entity_data;
+};
+SlashArchetype *slashArchetypeAlloc(Arena *arena, usize max_capacity);

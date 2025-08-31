@@ -1,4 +1,5 @@
 #include "gamestate.h"
+#include "Array_Shader.h"
 #include "saha.h"
 #include <stdio.h>
 
@@ -246,9 +247,26 @@ SpriteArchetype *spriteArchetypeAlloc(Arena *arena, usize max_capacity) {
     SpriteArchetype *sprite_archetype = arenaPushStruct(arena, SpriteArchetype);
     sprite_archetype->entity_data.entity_length = 0;
     sprite_archetype->entity_data.entity_border = max_capacity;
-    sprite_archetype->gui_buttons_state = guibuttonsStateAlloc(arena, max_capacity);
+    sprite_archetype->models = Array_mat4s_reserve(arena, max_capacity);
+    sprite_archetype->textures = Array_u32_reserve(arena, max_capacity);
     sprite_archetype->is_active = Array_bool_reserve(arena, max_capacity);
     sprite_archetype->frame_indices = Array_i32_reserve(arena, max_capacity);
+    sprite_archetype->vaos = Array_u32_reserve(arena, max_capacity);
+    sprite_archetype->idxcounts = Array_u32_reserve(arena, max_capacity);
+    sprite_archetype->shaders = Array_Shader_reserve(arena, max_capacity);
+    return sprite_archetype;
+}
+
+SlashArchetype *slashArchetypeAlloc(Arena *arena, usize max_capacity) {
+    SlashArchetype *sprite_archetype = arenaPushStruct(arena, SlashArchetype);
+    sprite_archetype->entity_data.entity_length = 0;
+    sprite_archetype->entity_data.entity_border = max_capacity;
+    sprite_archetype->models = Array_mat4s_reserve(arena, max_capacity);
+    sprite_archetype->textures = Array_u32_reserve(arena, max_capacity);
+    sprite_archetype->is_active = Array_bool_reserve(arena, max_capacity);
+    sprite_archetype->shaders = Array_Shader_reserve(arena, max_capacity);
+    sprite_archetype->vaos = Array_u32_reserve(arena, max_capacity);
+    sprite_archetype->idxcounts = Array_u32_reserve(arena, max_capacity);
     return sprite_archetype;
 }
 
