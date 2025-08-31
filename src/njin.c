@@ -101,6 +101,7 @@ f32 down_time = 0.f;
 //---------------------------------------------------------------------------------------------------
 // global 
 //---------------------------------------------------------------------------------------------------
+static float time_elapsed = 0.f;
 // archetypes
 static_global StaticArchetype *static_archetype = NULL;
 static_global GroundArchetype *ground_archetype = NULL;
@@ -814,8 +815,7 @@ void gamestateDynamicInitialize() {
     slash_archetype->vaos.data[0] = MeshDataArray[resource_mesh_slash].vao;
     slash_archetype->idxcounts.data[0] = MeshDataArray[resource_mesh_slash].indices_count;
     slash_archetype->shaders.data[0] = ShaderDataArray[resource_shader_fx_slash];
-    // slash_archetype->textures.data[0] = TexDataArray[resource_tex_slash];
-    slash_archetype->textures.data[0] = TexDataArray[resource_tex_blue];
+    slash_archetype->textures.data[0] = TexDataArray[resource_tex_slash];
     slash_archetype->models.data[0] = glms_mat4_identity();
     slash_archetype->is_active.data[0] = true;
 
@@ -1243,6 +1243,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionMain);
                                 dynamic_archetype->actionstate.actionmaincooldown.data[i] = gpubuffer_buttons_max_state[ButtonAttack];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                time_elapsed =  0.f;
                                 // log(gamelog, "EntityHero: ActionMain: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                                 // note(ibrahim): speed = 0 in case action needs to stop pushing
                                 // dynamic_archetype->gamestate.speeds.data[i] = 0.f;
@@ -1902,18 +1903,23 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     }
     glEnable(GL_DEPTH_TEST);
 
-
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
+    glDepthMask(GL_FALSE);
     for (i32 i = 0; i < slash_archetype->entity_data.entity_length; ++i) {
         if (slash_archetype->is_active.data[i]) {
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, slash_archetype->textures.data[i]);
             glUseProgram(slash_archetype->shaders.data[i].id);
 
-            static float time_elapsed = 0.f;
+            static f32 anticipation_start = 0.1;
+            static f32 recovery_end = 0.45f;
+
             glUniform4f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "Color"), 1.0f, 0.0f, 1.0f, 1.0f);
+            glUniform1f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "uStartTime"), anticipation_start);
+            glUniform1f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "uEndTime"), recovery_end);
             glUniform1f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "uTime"), time_elapsed);
+
             // log(gamelog, "time elapsed: %f", (f32)gameclocks.timeelapsed);
             time_elapsed += gameclocks.fixedtimestep;
             // slash_archetype->frame_indices.data[i] += 1;
@@ -1925,6 +1931,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             glDrawElements(GL_TRIANGLES, slash_archetype->idxcounts.data[i], GL_UNSIGNED_INT, 0);
         }
     }
+    glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
 
     memory_position = arenaGetPos(&memory->transient);
