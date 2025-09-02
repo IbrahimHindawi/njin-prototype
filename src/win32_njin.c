@@ -3,7 +3,6 @@
 #define _CONSOLE
 
 #include <windows.h>
-#include <immintrin.h>
 #include <timeapi.h>
 #include <glad/glad.h>
 #include <xinput.h>
@@ -67,13 +66,10 @@
 
 #include "njin.h"
 #include "win32_njin.h"
-#include <cglm/struct.h>
 
-#include "BoneInfo.h"
 #include <Array.h>
 #include <Map.h>
 
-#define CORE_IMPL
 #include <core.h>
 
 #define STB_IMAGE_IMPLEMENTATION
