@@ -261,6 +261,7 @@ struct SlashArchetype {
     Array_u32 vaos;
     Array_u32 idxcounts;
     Array_vec2s frame_ranges;
+    Array_f32 frame_elapsed_times;
     EntityData entity_data;
 };
 SlashArchetype *slashArchetypeAlloc(Arena *arena, usize max_capacity);
