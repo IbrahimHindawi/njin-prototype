@@ -35,10 +35,19 @@ You wanna frontload your development so that things can become easier down the l
 - Pause Menu
 
 ## TODO
-- [ ] Assets
+- [ ] assets
+    - [ ] serialization
+- [ ] level Progression
+    - [ ] level loading/unloading
     - [ ] JSON load levels
     - [ ] JSON load entity stats
-- [ ] Gameplay
+- [ ] art
+    - [ ] characters
+    - [ ] environments
+- [ ] tools
+    - [ ] asset cooker
+    - [ ] level designer
+- [ ] gameplay
     - [x] implement dodge root motion xform       
     - [ ] rework time representation to i32 vs f32
     - [ ] parametrize time instead of having the state machine control it implicitly
@@ -48,6 +57,11 @@ You wanna frontload your development so that things can become easier down the l
     - [ ] fix last hit anim bug
     - [ ] slower enemy attacks
     - [ ] shield bash stun
+    - [ ] combat
+        - [x] area attacks
+        - [x] action system for attacks & spells
+    - [ ] stats
+    - [ ] items/gear/powerups
 - [ ] implement ashen knight
     - [ ] trait smoldering core   
         - [ ] generate ember every few seconds (needs ui)
@@ -68,8 +82,11 @@ You wanna frontload your development so that things can become easier down the l
     - [ ] ui layout engine
     - [ ] ui instanced quad drawing
     - [ ] ui follow camera
+    - [ ] menus
+    - [ ] hud
 - [ ] ai
     - [ ] add ai aggro
+    - [ ] path finding
 - [ ] vfx
     - [ ] sprite with animated texture
     - [ ] polygonal sweep
@@ -85,3 +102,22 @@ You wanna frontload your development so that things can become easier down the l
     - [x] ActionTrait : Shout for Berzerk
     - [x] ActionUltimate : Firestorm
     - [x] ActionInteract : Grab
+- [ ] engine
+    - [ ] timestep
+      - [ ] casey
+      - [ ] fix your timestep
+      - [ ] fleury
+    - [ ] input
+      - [ ] review what casey did
+      - [ ] remove axial lock on controller
+    - [ ] optimization
+      - [ ] CPU
+        - [ ] culling
+        - [ ] separate simulation steps from rendering steps
+        - [ ] damage and collisions are O(n2)
+          - [ ] spatial hash (gather process scatter)
+          - [ ] brute force multithreading
+      - [ ] GPU
+        - [ ] culling
+        - [ ] instancing
+        - [ ] animation system
