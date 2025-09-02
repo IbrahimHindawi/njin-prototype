@@ -106,10 +106,10 @@ f32 down_time = 0.f;
 //---------------------------------------------------------------------------------------------------
 // global 
 //---------------------------------------------------------------------------------------------------
-static float fx_shader_time_elapsed = 0.f;
-vec2s const slash_timing = {7.f, 28.f};
-vec2s const slashf_timing = {13.f, 20.f};
-vec2s const slashp_timing = {22.f, 36.f};
+static float fx_slash_time_elapsed = 0.f;
+vec2s const slash_timing = {7.f, 40.f};
+vec2s const slashf_timing = {13.f, 38.f};
+vec2s const slashp_timing = {22.f, 60.f};
 
 void setupAttackEffect(SlashArchetype const *slash_archetype, i32 const index, ResourceMeshId const resource_mesh_id, ResourceShaderId const resource_shader_id, ResourceTextureId const resource_texture_id, vec2s const frame_ranges) {
     slash_archetype->vaos.data[index] = MeshDataArray[resource_mesh_id].vao;
@@ -1266,7 +1266,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 dynamic_archetype->actionstate.actionmaincooldown.data[i] = gpubuffer_buttons_max_state[ButtonAttack];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
                                 setupAttackEffect(slash_archetype, 0, resource_mesh_slash, resource_shader_fx_slash, resource_tex_slash, slash_timing);
-                                fx_shader_time_elapsed =  0.f;
+                                fx_slash_time_elapsed =  0.f;
                                 // log(gamelog, "EntityHero: ActionMain: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                                 // note(ibrahim): speed = 0 in case action needs to stop pushing
                                 // dynamic_archetype->gamestate.speeds.data[i] = 0.f;
@@ -1294,7 +1294,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 dynamic_archetype->actionstate.actiondefensecooldown.data[i] = gpubuffer_buttons_max_state[ButtonDefense];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
                                 setupAttackEffect(slash_archetype, 0, resource_mesh_slashf, resource_shader_fx_slash, resource_tex_slash, slashf_timing);
-                                fx_shader_time_elapsed =  0.f;
+                                fx_slash_time_elapsed =  0.f;
                                 // log(gamelog, "EntityHero: ActionDefense: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
@@ -1317,7 +1317,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 dynamic_archetype->actionstate.actionpowercooldown.data[i] = gpubuffer_buttons_max_state[ButtonPower];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
                                 setupAttackEffect(slash_archetype, 0, resource_mesh_slashp, resource_shader_fx_slash, resource_tex_slash, slashp_timing);
-                                fx_shader_time_elapsed =  0.f;
+                                fx_slash_time_elapsed =  0.f;
                                 // log(gamelog, "EntityHero: ActionPower: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
@@ -1981,10 +1981,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             glUniform4f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "uColor"), 1.0f, 0.0f, 1.0f, 1.0f);
             glUniform1f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "uStartTime"), slash_archetype->frame_ranges.data[i].x * gameclocks.fixedtimestep);
             glUniform1f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "uEndTime"), slash_archetype->frame_ranges.data[i].y * gameclocks.fixedtimestep);
-            glUniform1f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "uTime"), fx_shader_time_elapsed);
+            glUniform1f(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "uTime"), fx_slash_time_elapsed);
 
             // log(gamelog, "time elapsed: %f", (f32)gameclocks.timeelapsed);
-            fx_shader_time_elapsed += gameclocks.fixedtimestep;
+            fx_slash_time_elapsed += gameclocks.fixedtimestep;
             // slash_archetype->frame_indices.data[i] += 1;
             glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "model"), 1, GL_FALSE, &slash_archetype->models.data[i].m00);
             glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &slash_archetype->shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
