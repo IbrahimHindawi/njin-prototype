@@ -15,7 +15,8 @@ struct njinTexture {
     i32 nchannels;
 };
 
-enum TexName {
+typedef enum ResourceTextureId ResourceTextureId;
+enum ResourceTextureId {
     resource_tex_CragColor,
     resource_tex_CragColor2,
     resource_tex_CragSpec,
@@ -49,7 +50,8 @@ enum TexName {
 };
 u32 TexDataArray[resource_tex_count];
 
-enum ShaderName {
+typedef enum ResourceShaderId ResourceShaderId;
+enum ResourceShaderId {
     resource_shader_unlit,
     resource_shader_gui,
     resource_shader_debug,

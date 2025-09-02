@@ -3,6 +3,8 @@
 in vec2 Coord;
 out vec4 FragColor;
 
+uniform vec4 uColor;
+
 uniform sampler2D utexture;
 uniform float uTime;       // current time
 uniform float uStartTime;  // effect start (after anticipation)
@@ -10,7 +12,7 @@ uniform float uEndTime;    // effect end (before recovery)
 
 void main() {
     // ---- Parameters ----
-    float speed    = 2.0;     // movement speed
+    float speed    = 1.0;     // movement speed
     float sigma    = 0.08;    // Gaussian width
     float hardness = 3.0;     // edge falloff control
 
@@ -32,5 +34,5 @@ void main() {
 
     // ---- Texture Sample & Output ----
     vec4 tex = texture(utexture, Coord);
-    FragColor = vec4(tex.rgb * vec3(0.0, 0.5, 2.0), tex.a * value);
+    FragColor = vec4(tex.rgb * vec3(uColor.r, uColor.g, uColor.b), tex.a * value);
 }

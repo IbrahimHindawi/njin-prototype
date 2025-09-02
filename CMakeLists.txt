@@ -40,6 +40,9 @@ include_directories(extern/cglm/include)
 # include_directories(extern/assimp/include)
 include_directories(extern/gl/include)
 
+# CMake doesn't re-run lol
+# file(GLOB MODEL_SOURCES "src/models/*.c")
+
 set(SOURCE 
     # src/sdl2_njin.c
     src/win32_njin.c
@@ -63,6 +66,8 @@ set(SOURCE
     src/models/wall.c
     src/models/sprite.c
     src/models/slash.c
+    src/models/slashf.c
+    src/models/slashp.c
 )
 
 add_executable(${PROJECT_NAME}
