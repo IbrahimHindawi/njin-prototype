@@ -267,6 +267,7 @@ SlashArchetype *slashArchetypeAlloc(Arena *arena, usize max_capacity) {
     sprite_archetype->shaders = Array_Shader_reserve(arena, max_capacity);
     sprite_archetype->vaos = Array_u32_reserve(arena, max_capacity);
     sprite_archetype->idxcounts = Array_u32_reserve(arena, max_capacity);
+    sprite_archetype->frame_ranges = Array_vec2s_reserve(arena, max_capacity);
     return sprite_archetype;
 }
 
