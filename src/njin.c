@@ -25,6 +25,8 @@
 #include "models/slash.h"
 #include "models/slashf.h"
 #include "models/slashp.h"
+#include "models/slasht.h"
+#include "models/slashu.h"
 
 #define level_name "resources/level_01.csv"
 #define level_enemy_name "resources/level_enemy_01.csv"
@@ -63,6 +65,8 @@ enum ResourceMeshId {
     resource_mesh_slash,
     resource_mesh_slashf,
     resource_mesh_slashp,
+    resource_mesh_slasht,
+    resource_mesh_slashu,
     resource_mesh_triangle,
     resource_mesh_count
 };
@@ -110,6 +114,8 @@ static float fx_slash_time_elapsed = 0.f;
 vec2s const slash_timing = {7.f, 40.f};
 vec2s const slashf_timing = {13.f, 38.f};
 vec2s const slashp_timing = {22.f, 60.f};
+vec2s const slasht_timing = {0.f, 60.f};
+vec2s const slashu_timing = {15.f, 75.f};
 
 void setupAttackEffect(SlashArchetype const *slash_archetype, i32 const index, ResourceMeshId const resource_mesh_id, ResourceShaderId const resource_shader_id, ResourceTextureId const resource_texture_id, vec2s const frame_ranges) {
     slash_archetype->vaos.data[index] = MeshDataArray[resource_mesh_id].vao;
@@ -570,6 +576,8 @@ void resourceLoad(GameMemory *memory) {
     MeshDataArray[resource_mesh_slash] = MeshDataInitialize(slash);
     MeshDataArray[resource_mesh_slashf] = MeshDataInitialize(slashf);
     MeshDataArray[resource_mesh_slashp] = MeshDataInitialize(slashp);
+    MeshDataArray[resource_mesh_slasht] = MeshDataInitialize(slasht);
+    MeshDataArray[resource_mesh_slashu] = MeshDataInitialize(slashu);
     // vec3s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
     visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f, .1f);
     MeshDataArray[resource_mesh_triangle] = (MeshData) {
@@ -1329,6 +1337,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 dynamic_archetype->actionstate.actiontraitcooldown.data[i] = gpubuffer_buttons_max_state[ButtonTrait];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
                                 sprite_archetype->is_active.data[i] = true;
+                                setupAttackEffect(slash_archetype, 0, resource_mesh_slasht, resource_shader_fx_slash, resource_tex_slash, slasht_timing);
+                                fx_slash_time_elapsed =  0.f;
                                 // log(gamelog, "EntityHero: ActionTrait: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
@@ -1349,6 +1359,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
                                 actionstateIntegrate(i, &dynamic_archetype->actionstate, ActionUltimate);
                                 dynamic_archetype->actionstate.actionultimatecooldown.data[i] = gpubuffer_buttons_max_state[ButtonUltimate];
                                 dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
+                                setupAttackEffect(slash_archetype, 0, resource_mesh_slashu, resource_shader_fx_slash, resource_tex_slash, slashu_timing);
+                                fx_slash_time_elapsed =  0.f;
                                 // log(gamelog, "EntityHero: ActionUltimate: %d proc", dynamic_archetype->actionstate.actionstates.data[EntityHero]);
                             }
                             // log("[%d]actionstate:actionsecondary", i);
@@ -1910,25 +1922,25 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     frustum_cull_indices.length = frustum_cull_indices.border = 0;
     arenaSetPos(&memory->transient, memory_position);
 
-    glDisable(GL_DEPTH_TEST);
-    for (i32 i = 0; i < sprite_archetype->entity_data.entity_length; ++i) {
-        if (sprite_archetype->is_active.data[i]) {
-            glActiveTexture(GL_TEXTURE0);
-            glBindTexture(GL_TEXTURE_2D, sprite_archetype->textures.data[i]);
-            glUseProgram(sprite_archetype->shaders.data[i].id);
+    //// glDisable(GL_DEPTH_TEST);
+    //// for (i32 i = 0; i < sprite_archetype->entity_data.entity_length; ++i) {
+    ////     if (sprite_archetype->is_active.data[i]) {
+    ////         glActiveTexture(GL_TEXTURE0);
+    ////         glBindTexture(GL_TEXTURE_2D, sprite_archetype->textures.data[i]);
+    ////         glUseProgram(sprite_archetype->shaders.data[i].id);
 
-            glUniform4f(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
-            glUniform1i(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "uFrameIndex"), sprite_archetype->frame_indices.data[i] % 60);
-            sprite_archetype->frame_indices.data[i] += 1;
-            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "model"), 1, GL_FALSE, &sprite_archetype->models.data[i].m00);
-            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
-            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "proj"), 1, GL_FALSE, &proj.m00);
+    ////         glUniform4f(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+    ////         glUniform1i(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "uFrameIndex"), sprite_archetype->frame_indices.data[i] % 60);
+    ////         sprite_archetype->frame_indices.data[i] += 1;
+    ////         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "model"), 1, GL_FALSE, &sprite_archetype->models.data[i].m00);
+    ////         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
+    ////         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &sprite_archetype->shaders.data[i], "proj"), 1, GL_FALSE, &proj.m00);
 
-            glBindVertexArray(sprite_archetype->vaos.data[i]);
-            glDrawElements(GL_TRIANGLES, sprite_archetype->idxcounts.data[i], GL_UNSIGNED_INT, 0);
-        }
-    }
-    glEnable(GL_DEPTH_TEST);
+    ////         glBindVertexArray(sprite_archetype->vaos.data[i]);
+    ////         glDrawElements(GL_TRIANGLES, sprite_archetype->idxcounts.data[i], GL_UNSIGNED_INT, 0);
+    ////     }
+    //// }
+    //// glEnable(GL_DEPTH_TEST);
 
     for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
         glActiveTexture(GL_TEXTURE0);

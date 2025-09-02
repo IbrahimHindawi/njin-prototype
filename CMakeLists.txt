@@ -68,6 +68,8 @@ set(SOURCE
     src/models/slash.c
     src/models/slashf.c
     src/models/slashp.c
+    src/models/slasht.c
+    src/models/slashu.c
 )
 
 add_executable(${PROJECT_NAME}
