@@ -1,20 +1,9 @@
 #pragma once
 
-#include "stb_image.h"
-
 #include <core.h>
-#include <saha.h>
-#include <stddef.h>
-
-#include <glad/glad.h>
-#include <cglm/struct.h>
-
 #include <bstrlib.h>
 
-#include "gamestate.h"
-#include "sops.h"
-#include "shops.h"
-#include "strops.h"
+#include "physics.h"
 #include "log.h"
 
 typedef struct GameClocks GameClocks;

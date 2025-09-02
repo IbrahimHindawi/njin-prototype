@@ -1,15 +1,9 @@
 #include "njin.h"
-#include "cglm/struct/cam.h"
-#include "cglm/struct/frustum.h"
-#include "cglm/struct/mat4.h"
-#include "cglm/struct/vec3.h"
-#include "core.h"
-#include "saha.h"
-#include "shops.h"
-#include "strops.h"
 
 #include "gamestate.h"
-#include "physics.h"
+#include "sops.h"
+#include "shops.h"
+#include "strops.h"
 
 // meshes
 // #include "models/pig.h"
