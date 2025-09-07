@@ -1,9 +1,9 @@
 #version 430 core
 
 out vec4 FragColor;
-in vec2 Coord;
+in vec3 Coord;
 
-uniform sampler2D utexture;
+uniform sampler2D uTexture;
 uniform vec4 Color;
 uniform int uFrameIndex;
 
@@ -24,8 +24,8 @@ vec2 getFrameUVOffset() {
 
 void main(void){
     vec2 uv_offset = getFrameUVOffset();
-    vec2 uv_final = Coord * uv_frame_size + uv_offset;
-    vec4 tex_color = texture(utexture, uv_final);
+    vec2 uv_final = vec2(Coord) * uv_frame_size + uv_offset;
+    vec4 tex_color = texture(uTexture, uv_final);
     if (tex_color.a < 0.8) {
         discard;
     }

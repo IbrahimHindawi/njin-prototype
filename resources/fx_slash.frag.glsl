@@ -1,11 +1,11 @@
 #version 430 core
 
-in vec2 Coord;
+in vec3 Coord;
 out vec4 FragColor;
 
 uniform vec4 uColor;
 
-uniform sampler2D utexture;
+uniform sampler2D uTexture;
 uniform float uTime;       // current time
 uniform float uStartTime;  // effect start (after anticipation)
 uniform float uEndTime;    // effect end (before recovery)
@@ -33,6 +33,6 @@ void main() {
     value *= fade;
 
     // ---- Texture Sample & Output ----
-    vec4 tex = texture(utexture, Coord);
+    vec4 tex = texture(uTexture, vec2(Coord));
     FragColor = vec4(tex.rgb * vec3(uColor.r, uColor.g, uColor.b), tex.a * value);
 }

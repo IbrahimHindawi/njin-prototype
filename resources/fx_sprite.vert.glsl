@@ -10,8 +10,7 @@ uniform mat4 view;
 uniform mat4 proj;
 
 void main(void){
-	gl_Position = proj * view * model * vec4(vec2(aPos), 0.0, 1.0);
-	// gl_Position = proj * model * vec4(vec2(aPos), 0.0, 1.0);
-	// gl_Position = model * vec4(vec2(aPos), 0.0, 1.0);
+	//  gl_Position = proj * view * model * vec4(vec2(aPos), 0.0, 1.0);
+	gl_Position = proj * view * model * vec4(aPos, 1.0);
     Coord = aCoord;
 }

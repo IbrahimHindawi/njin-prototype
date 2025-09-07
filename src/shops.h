@@ -27,6 +27,7 @@ enum ResourceTextureId {
     resource_tex_blue,
     resource_tex_checker,
     resource_tex_checkerfloor,
+    resource_tex_neo,
     resource_tex_checkerSpec,
     resource_tex_angel,
     resource_tex_angelSpec,
