@@ -14,7 +14,7 @@ const int max_bones = 200;
 const int MAX_BONE_INFLUENCE = 4;
 uniform mat4 finalBonesMatrices[max_bones];
 
-out vec3 Coord;
+out vec3 aCoord;
 out vec3 Normal;
 out vec3 FragPos;
 
@@ -34,7 +34,7 @@ void main() {
         vec3 localNormal = mat3(finalBonesMatrices[boneIds[i]]) * nor;
     }
 
-    Coord = tex;
+    aCoord = tex;
     FragPos = vec3(model * vec4(pos, 1.0f));
     Normal = mat3(transpose(inverse(model))) * nor;
 

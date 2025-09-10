@@ -1,0 +1,3699 @@
+Use -h to display available commands.
+
+haikal::codegen::initialize.
+haikal::main::cwd::C:\devel\njin
+haikal::main::docpath::C:\devel\njin/haikal.toml
+haikal::core::metapath::extern/haikal/src/meta_arena/
+haikal::main::cpath::src/win32_njin.c
+haikal::tag detected in main.c: '// haikal@Array:f32:p'
+haikal::tag detected in main.c: '// haikal@Array:u32:p'
+haikal::tag detected in main.c: '// haikal@Array:i32:p'
+haikal::tag detected in main.c: '// haikal@Array:i8:p'
+haikal::tag detected in main.c: '// haikal@Array:bool:p'
+haikal::tag detected in main.c: '// haikal@Map:u32:p'
+haikal::tag detected in main.c: '// haikal@Map:i32:p'
+haikal::tag detected in main.c: '// haikal@Array:State:e'
+haikal::tag detected in main.c: '// haikal@Array:Action:e'
+haikal::tag detected in main.c: '// haikal@Array:versors:u'
+haikal::tag detected in main.c: '// haikal@Array:mat4s:u'
+haikal::tag detected in main.c: '// haikal@Array:vec3s:u'
+haikal::tag detected in main.c: '// haikal@Array:vec2s:u'
+haikal::tag detected in main.c: '// haikal@Array:AssimpNodeData:s'
+haikal::tag detected in main.c: '// haikal@Array:KeyPosition:s'
+haikal::tag detected in main.c: '// haikal@Array:KeyRotation:s'
+haikal::tag detected in main.c: '// haikal@Array:KeyScale:s'
+haikal::tag detected in main.c: '// haikal@Array:Bone:s'
+haikal::tag detected in main.c: '// haikal@Array:Texture:s'
+haikal::tag detected in main.c: '// haikal@Array:Vertex:s'
+haikal::tag detected in main.c: '// haikal@Array:VertexSkin:s'
+haikal::tag detected in main.c: '// haikal@Array:Mesh:s'
+haikal::tag detected in main.c: '// haikal@Array:MeshSkin:s'
+haikal::tag detected in main.c: '// haikal@Array:ModelSkin:s'
+haikal::tag detected in main.c: '// haikal@Array:Animator:s'
+haikal::tag detected in main.c: '// haikal@Array:Shader:s'
+haikal::tag detected in main.c: '// haikal@Array:ActionStatePayload:s'
+haikal::tag detected in main.c: '// haikal@Array:ActionStateFragment:s'
+haikal::tag detected in main.c: '// haikal@Map:BoneInfo:s'
+haikal::tag detected in main.c: '// haikal@Map:Array_i32:s'
+haikal::CodeGen::Finalize.
+[1/7] Building C object CMakeFiles\njin.dir\src\shops.c.obj
+[2/7] Building C object CMakeFiles\njin.dir\src\sops.c.obj
+[3/7] Building C object CMakeFiles\njin.dir\src\gamestate.c.obj
+[4/7] Building C object CMakeFiles\njin.dir\src\physics.c.obj
+[5/7] Building C object CMakeFiles\njin.dir\src\njin.c.obj
+[6/7] Building C object CMakeFiles\njin.dir\src\win32_njin.c.obj
+[7/7] Linking C executable njin.exe
+njin::start
+x = 0
+created tid0
+tid[12148]: job started: data = 0 
+tid[12148]: job ended: data = 8192 
+x = 8192
+njin::initialized
+njin::OpenGL::Version: 4.3
+njin::OpenGL::Vendor: NVIDIA Corporation
+njin::OpenGL::Renderer: Quadro RTX 5000/PCIe/SSE2
+njin::OpenGL::Shading Language: 4.30 NVIDIA via Cg compiler
+njin::OpenGL::Debug Mode Enabled!
+njin::RefreshRate = 144
+njin::assimp::model->directory = 'C:/devel/njin/resources/anim'
+njin::Executed "charac.fbx" in: 0.062000 seconds.
+njin::assimp::model->directory = 'C:/devel/njin/resources/anim'
+njin::Executed "enemy.fbx" in: 0.047000 seconds.
+njin::Executed "animations" in: 1.391000 seconds.
+njin::Executed "meshes" in: 0.328000 seconds.
+njin::Executed "textures" in: 2.140000 seconds.
+njin::Executed "shaders" in: 0.000000 seconds.
+njin::Executed "build level" in: 0.000000 seconds.
+njin::Executed "config entities" in: 0.000000 seconds.
+[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 0.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 1.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 2.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 3.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.016000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 4.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 5.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 6.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 7.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 8.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.016000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 9.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 10.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 11.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 12.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 13.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 14.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 15.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 16.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 17.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.016000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 18.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 19.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 20.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 21.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 22.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 23.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 24.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 25.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 26.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 27.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 28.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13A[EntityHero]
+actionstimulus: 0
+actionstates: 0
+actioninflight: 0
+actionactuated: 0
+animationtime: 0.000000
+animationreset: 0.700000
+actiontime: 0.000000
+actionreset: 0.350000
+currentanimationtime: 29.000000
++-------------------------+
+njin::Executed "animatorUpdateAnimation" in: 0.000000 seconds.
+njin::Executed "brute force collisions" in: 0.000000 seconds.
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+---------------
+Debug message (1282):  GL_INVALID_OPERATION error generated. Wrong component type or count. 
+Source_API
+
+Type_Error
+
+Severity_high
+
+
+[13Anjin::shut down

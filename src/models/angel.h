@@ -1,5 +1,5 @@
 #include "core.h"
-extern const u32 angel_indices[81078];
+extern const u32 angel_indices[324516];
 
-extern const f32 angel_vertices[133371];
+extern const f32 angel_vertices[510390];
 

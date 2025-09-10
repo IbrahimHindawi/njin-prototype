@@ -61,6 +61,7 @@ enum ResourceShaderId {
     resource_shader_fx_slash,
     resource_shader_light,
     resource_shader_skin,
+    resource_shader_skinunlit,
     resource_shader_count 
 };
 typedef struct Shader Shader;
