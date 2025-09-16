@@ -102,6 +102,8 @@ static_internal void fatal_error(char *msg) {
     exit(EXIT_FAILURE);
 }
 
+static_global FramebufferPayload game_framebuffer_payload;
+
 //FILEOPS
 //---------------------------------------------------------------------------------------------------
 void platformReadFile(const char *file_path) {
@@ -577,6 +579,8 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
             // printf("njin::Screen Height = %ld\n", renderwindow.rect.bottom);
             renderwindow.rect.right = LOWORD(lParam);
             renderwindow.rect.bottom = HIWORD(lParam);
+            destroySceneFBO(&game_framebuffer_payload.fbo, &game_framebuffer_payload.color_tex, &game_framebuffer_payload.normal_tex, &game_framebuffer_payload.depth_tex);
+            createSceneFBO(&game_framebuffer_payload.fbo, &game_framebuffer_payload.color_tex, &game_framebuffer_payload.normal_tex, &game_framebuffer_payload.depth_tex, renderwindow.rect.right, renderwindow.rect.bottom);
             glViewport(0, 0, renderwindow.rect.right, renderwindow.rect.bottom);
             return 0;
         // break;
@@ -872,7 +876,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         time_previous_frame = GetTickCount64();
 
                         GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
-                        gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport, gamelog);
+                        gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport, gamelog, &game_framebuffer_payload);
                         SwapBuffers(hdc);
 
                         LARGE_INTEGER EndCounter;

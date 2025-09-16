@@ -22,6 +22,7 @@ enum ResourceTextureId {
     resource_tex_CragSpec,
     resource_tex_stone,
     resource_tex_white,
+    resource_tex_grey,
     resource_tex_black,
     resource_tex_blueish,
     resource_tex_blue,
@@ -30,6 +31,7 @@ enum ResourceTextureId {
     resource_tex_neo,
     resource_tex_checkerSpec,
     resource_tex_angel,
+    resource_tex_angel_alter,
     resource_tex_angelSpec,
     resource_tex_VampireDiff,
     resource_tex_VampireSpec,
@@ -53,6 +55,7 @@ u32 TexDataArray[resource_tex_count];
 
 typedef enum ResourceShaderId ResourceShaderId;
 enum ResourceShaderId {
+    resource_shader_fs_triangle,
     resource_shader_unlit,
     resource_shader_gui,
     resource_shader_debug,

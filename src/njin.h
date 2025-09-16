@@ -87,4 +87,16 @@ struct GameInput {
     GameControllerInput Controllers[5];
 };
 
-void gameUpdateAndRender(GameMemory *gamememory, GameClocks gameclocks, GameInput *gameinput, GameViewport gameviewport, Log *gamelog);
+typedef struct FramebufferPayload FramebufferPayload;
+struct FramebufferPayload {
+    GLuint fbo;
+    GLuint color_tex;
+    GLuint normal_tex;
+    GLuint depth_tex;
+    GLuint fsVAO;
+};
+
+void createSceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex, int W, int H);
+void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex);
+
+void gameUpdateAndRender(GameMemory *gamememory, GameClocks gameclocks, GameInput *gameinput, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload);

@@ -145,10 +145,10 @@ mat4s guimodel;
 
 // lightdata
 u32 light_vao;
-vec3s light_dir;
-vec3s light_dir_amb;
-vec3s light_dir_dif;
-vec3s light_dir_spc;
+vec3s light_sun;
+vec3s light_sun_amb;
+vec3s light_sun_dif;
+vec3s light_sun_spc;
 vec3s backgroundcolor;
 
 vec3s light_pt_pos0;
@@ -496,7 +496,7 @@ void gamestateStaticInitialize() {
                     static_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
                     static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
                     static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
-                    static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_neo];
+                    static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_angel_alter];
                     static_archetype->gfxstate.bounding_radii.data[entityid] = 2.f;
                 } else {
                     printf("njin::levelparse::unknown type found\n");
@@ -602,6 +602,7 @@ void resourceLoad(GameMemory *memory) {
     textureProcess(&texture, "resources/Ganfaul_specular_256.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
     textureProcess(&texture, "resources/stone_desat_128.jpg", &TexDataArray[resource_tex_stone]);
     textureProcess(&texture, "resources/white.jpg", &TexDataArray[resource_tex_white]);
+    textureProcess(&texture, "resources/grey.jpg", &TexDataArray[resource_tex_grey]);
     textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
     textureProcess(&texture, "resources/blueish.jpg", &TexDataArray[resource_tex_blueish]);
     textureProcess(&texture, "resources/blue.jpg", &TexDataArray[resource_tex_blue]);
@@ -619,6 +620,7 @@ void resourceLoad(GameMemory *memory) {
     textureProcess(&texture, "resources/button_Blink_29_icon.jpg", &TexDataArray[resource_gui_button_dash]);
     textureProcess(&texture, "resources/button_Degen_Aura_icon.jpg", &TexDataArray[resource_gui_button_interact]);
     textureProcess(&texture, "resources/button_Dark_Pact_icon.jpg", &TexDataArray[resource_tex_squabDiff]);
+    textureProcess(&texture, "resources/angel_diffuse_alter_1024.jpg", &TexDataArray[resource_tex_angel_alter]);
     // textureProcess(&texture, "resources/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
     // textureProcess(&texture, "resources/fx_sprite_shockwave.png", &TexDataArray[resource_tex_fx_sprite_shockwave]);
     textureCook(&texture, "resources/fx_sprite_shockwave.png");
@@ -629,7 +631,7 @@ void resourceLoad(GameMemory *memory) {
     textureLoadPNG(&texture, "resources/NeoColor.png", &TexDataArray[resource_tex_neo]);
     printTimingEnd("textures");
 
-    // load shaders
+    // $shaders
     printTimingStart();
     shaderCreate(&ShaderDataArray[resource_shader_gui].id, "resources/gui.vert.glsl", "resources/gui.frag.glsl");
     ShaderDataArray[resource_shader_gui].uniforms = *Map_i32_create(&memory->permanent);
@@ -655,6 +657,9 @@ void resourceLoad(GameMemory *memory) {
     shaderCreate(&ShaderDataArray[resource_shader_fx_slash].id, "resources/mesh.vert.glsl", "resources/fx_slash.frag.glsl");
     ShaderDataArray[resource_shader_fx_slash].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_fx_slash].name = "fx_slash";
+    shaderCreate(&ShaderDataArray[resource_shader_fs_triangle].id, "resources/fs_triangle.vert.glsl", "resources/sobel.frag.glsl");
+    ShaderDataArray[resource_shader_fs_triangle].uniforms = *Map_i32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_fs_triangle].name = "fs_triangle";
     // texture units config
     glUseProgram(ShaderDataArray[resource_shader_unlit].id);
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_unlit], "uTexture"), 0);
@@ -933,10 +938,11 @@ void gamestateDynamicInitialize() {
         printTimingEnd("config entities");
 
 
-        light_dir = (vec3s) {0.3f, -1.0f, -0.3f};
-        light_dir_amb = (vec3s) {0.7f, 0.9f, 1.0f}; light_dir_amb = glms_vec3_scale(light_dir_amb, 0.5f);
-        light_dir_dif = (vec3s) {1.0f, 0.9f, 0.6f}; light_dir_dif = glms_vec3_scale(light_dir_dif, 0.75f);
-        light_dir_spc = (vec3s) {0.0f, 0.0f, 0.0f}; light_dir_spc = glms_vec3_scale(light_dir_spc, 0.00f);
+        light_sun = (vec3s) {0.3f, -1.0f, -0.3f};
+        light_sun_amb = (vec3s) {0.6f, 0.6f, 0.6f}; light_sun_amb = glms_vec3_scale(light_sun_amb, 0.5f);
+        light_sun_dif = (vec3s) {1.0f, 1.0f, 1.0f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
+        // light_sun_dif = (vec3s) {1.0f, 0.9f, 0.6f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
+        light_sun_spc = (vec3s) {0.0f, 0.0f, 0.0f}; light_sun_spc = glms_vec3_scale(light_sun_spc, 0.00f);
 
         light_archetype->entity_data.entity_length = 0;
         light_pt_pos0 = (vec3s) {4.f, 3.f, 4.f};
@@ -999,7 +1005,51 @@ bool frustum_sphere_test(vec3s position, f32 radius, vec4s frustum_planes[6]) {
     return true;
 }
 
-void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport, Log *gamelog) {
+void createSceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex, int W, int H) {
+    glGenFramebuffers(1, fbo);
+    glBindFramebuffer(GL_FRAMEBUFFER, *fbo);
+
+    glGenTextures(1, colorTex);
+    glBindTexture(GL_TEXTURE_2D, *colorTex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, W, H, 0, GL_RGBA, GL_UNSIGNED_BYTE, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT0, GL_TEXTURE_2D, *colorTex, 0);
+
+    glGenTextures(1, normalTex);
+    glBindTexture(GL_TEXTURE_2D, *normalTex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB16F, W, H, 0, GL_RGB, GL_FLOAT, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_COLOR_ATTACHMENT1, GL_TEXTURE_2D, *normalTex, 0);
+
+    glGenTextures(1, depthTex);
+    glBindTexture(GL_TEXTURE_2D, *depthTex);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_DEPTH_COMPONENT32F, W, H, 0, GL_DEPTH_COMPONENT, GL_FLOAT, NULL);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glFramebufferTexture2D(GL_FRAMEBUFFER, GL_DEPTH_ATTACHMENT, GL_TEXTURE_2D, *depthTex, 0);
+
+    GLenum bufs[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+    glDrawBuffers(2, bufs);
+
+    if (glCheckFramebufferStatus(GL_FRAMEBUFFER) != GL_FRAMEBUFFER_COMPLETE) {
+        fprintf(stderr, "Scene FBO incomplete!\n");
+        __debugbreak();
+    }
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+}
+
+void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex) {
+    if (*colorTex) glDeleteTextures(1, colorTex);
+    if (*normalTex) glDeleteTextures(1, normalTex);
+    if (*depthTex) glDeleteTextures(1, depthTex);
+    if (*fbo) glDeleteFramebuffers(1, fbo);
+    *fbo = *colorTex = *normalTex = *depthTex = 0;
+}
+
+
+void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload) {
     //---------------------------------------------------------------------------------------------------
     // $init
     //---------------------------------------------------------------------------------------------------
@@ -1010,6 +1060,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         gamestateStaticInitialize();
         gamestateDynamicAllocate(&memory->permanent);
         gamestateDynamicInitialize();
+        createSceneFBO(&game_framebuffer_payload->fbo, &game_framebuffer_payload->color_tex, &game_framebuffer_payload->normal_tex, &game_framebuffer_payload->depth_tex, gameviewport.width, gameviewport.height);
+        glGenVertexArrays(1, &game_framebuffer_payload->fsVAO);
     }
     //--------------------------------------------------------------------------------------------------- 
     // $gameloop
@@ -1022,11 +1074,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     DWORD thread_id;
     // HANDLE thread_handle = CreateThread(0, 0, threadProc, param, 0, &thread_id);
     // CloseHandle(thread_handle);
-
-    // $camera
-    //---------------------------------------------------------------------------------------------------
-    proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
-    // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
 
     //--------------------------------------------------------------------------------------------------- 
     // $input
@@ -1644,11 +1691,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     // $camera
     //---------------------------------------------------------------------------------------------------
+    proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
+    // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
     view = glms_mat4_identity();
     mat4s cameramodel = glms_mat4_identity();
-    view = glms_translate(view, (vec3s){0.f, 0.f, -10.f});
+    view = glms_translate(view, (vec3s){0.f, 0.f, -30.f});
     view = glms_rotate(view, glm_rad(45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 1.f, 0.f});
+    view = glms_rotate(view, glm_rad(0.f), (vec3s){0.f, 0.f, 1.f});
     vec3s invpos = glms_vec3_scale(dynamic_archetype->gamestate.positions.data[EntityHero], -1.f);
     cameramodel = glms_translate(cameramodel, invpos);
     view = glms_mat4_mul(view, cameramodel);
@@ -1820,10 +1870,18 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //--------------------------------------------------------------------------------------------------- 
     // $render
     //--------------------------------------------------------------------------------------------------- 
-    glClearColor(backgroundcolor.x, backgroundcolor.y, backgroundcolor.z, 1.0f);
+    // glClearColor(backgroundcolor.x, backgroundcolor.y, backgroundcolor.z, 1.0f);
+    // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+    // glEnable(GL_DEPTH_TEST);
+    glBindFramebuffer(GL_FRAMEBUFFER, game_framebuffer_payload->fbo);
+    glViewport(0, 0, gameviewport.width, gameviewport.height);
+    glEnable(GL_DEPTH_TEST);
+    glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
-    glEnable(GL_DEPTH_TEST);
+    GLenum bufs[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+    glDrawBuffers(2, bufs);
+
     // ropsCheckError_();
     // light config
     glUseProgram(ShaderDataArray[resource_shader_light].id);
@@ -1855,10 +1913,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.direction"), light_dir.x, light_dir.y, light_dir.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.ambient"), light_dir_amb.x, light_dir_amb.y, light_dir_amb.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.diffuse"), light_dir_dif.x, light_dir_dif.y, light_dir_dif.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.specular"), light_dir_spc.x, light_dir_spc.y, light_dir_spc.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
 
     glUseProgram(ShaderDataArray[resource_shader_skin].id);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
@@ -1889,10 +1947,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.direction"), light_dir.x, light_dir.y, light_dir.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.ambient"), light_dir_amb.x, light_dir_amb.y, light_dir_amb.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.diffuse"), light_dir_dif.x, light_dir_dif.y, light_dir_dif.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.specular"), light_dir_spc.x, light_dir_spc.y, light_dir_spc.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
 
     void *memory_position = NULL;
     Array_i32 frustum_cull_indices;
@@ -2162,6 +2220,50 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     }
     glDisable(GL_BLEND);
 #endif
+
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+    glDisable(GL_DEPTH_TEST);
+    glUseProgram(ShaderDataArray[resource_shader_fs_triangle].id);
+
+    // Bind textures
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, game_framebuffer_payload->color_tex);
+    glUniform1i(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uColor"), 0);
+
+    glActiveTexture(GL_TEXTURE1);
+    glBindTexture(GL_TEXTURE_2D, game_framebuffer_payload->normal_tex);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    glUniform1i(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uNormal"), 1);
+
+    glActiveTexture(GL_TEXTURE2);
+    glBindTexture(GL_TEXTURE_2D, game_framebuffer_payload->depth_tex);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_NEAREST);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_NEAREST);
+    // glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_COMPARE_MODE, GL_NONE);
+    glUniform1i(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uDepth"), 2);
+
+    // Common uniforms
+    glUniform2f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uInvTexSize"), 1.f/(float)gameviewport.height, 1.f/(float)gameviewport.width);
+
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uNear"), .1f);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uFar"),  100.f);
+
+    // Edge tuning (reasonable defaults)
+    glUniform1i(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uDebug"), 0);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uStrength"), 1.0f);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uKernelScale"), 0.5f);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uThresholdLo"), 0.035f);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uThresholdHi"), 0.05f);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uNormalDotEps"), .05f);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uDepthEps"), .002f);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uLumaWeight"), 0.05f);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uNormalWeight"), 1.0f);
+    glUniform1f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uDepthWeight"), 1.3f);
+    glUniform3f(glGetUniformLocation(ShaderDataArray[resource_shader_fs_triangle].id, "uOutlineColor"), 0.0f, 0.0f, 0.0f);
+
+    glBindVertexArray(game_framebuffer_payload->fsVAO);
+    glDrawArrays(GL_TRIANGLES, 0, 3);
 
     glDisable(GL_DEPTH_TEST);
     for (i32 i = 0; i < guibars_archetype->entity_data.entity_length; ++i) {

@@ -78,7 +78,7 @@ add_executable(${PROJECT_NAME}
 
 # add_definitions(-DVSYNC)
 add_definitions(-DLOGTIMING)
-# add_definitions(-DCOOK)
+add_definitions(-DCOOK)
 add_definitions(-DLOG)
 # add_definitions(-DDEBUGRENDER)
 
