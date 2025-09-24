@@ -1,20 +1,16 @@
 #version 430 core
 
-struct Material { sampler2D diffusemap; sampler2D specularmap;
-                  vec3 ambient; vec3 diffuse; vec3 specular; float shininess; };
-
+struct Material { sampler2D diffusemap; sampler2D specularmap; vec3 ambient; vec3 diffuse; vec3 specular; float shininess; };
 struct Light     { vec3 position; vec3 ambient; vec3 diffuse; vec3 specular; };
 struct DirLight  { vec3 direction; vec3 ambient; vec3 diffuse; vec3 specular; };
-struct PointLight{
-    vec3 position; vec3 ambient; vec3 diffuse; vec3 specular;
-    float constant; float linear; float quadratic;
-};
+struct PointLight{ vec3 position; vec3 ambient; vec3 diffuse; vec3 specular; float constant; float linear; float quadratic; };
 
 #define point_lights_count 4
 
 // === MRT outputs ===
-layout(location = 0) out vec4 OutColor;   // goes to colorTex (RGBA8)
-layout(location = 1) out vec4 OutNormal;  // goes to normalTex (RGB16F), store encoded normal
+// layout(location = 0) out vec4 OutColor;   // goes to colorTex (RGBA8)
+// layout(location = 1) out vec4 OutNormal;  // goes to normalTex (RGB16F), store encoded normal
+out vec4 FragColor;
 
 // === Varyings ===
 in vec3 FragPosWS;
@@ -67,11 +63,12 @@ void main() {
         Result += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS);
 
     // === MRT writes ===
-    OutColor  = vec4(Result, 1.0);
+    // OutColor  = vec4(Result, 1.0);
+    FragColor = vec4(Result, 1.0);
 
     // Encode view-space normal into [0,1] for the normalTex
-    vec3 encVS = normalize(NormalVS) * 0.5 + 0.5;
-    OutNormal  = vec4(encVS, 1.0);
+    // vec3 encVS = normalize(NormalVS) * 0.5 + 0.5;
+    // OutNormal  = vec4(encVS, 1.0);
 }
 
 // === Directional Light ===

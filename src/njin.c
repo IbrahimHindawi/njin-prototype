@@ -594,7 +594,7 @@ void resourceLoad(GameMemory *memory) {
     // }
     printTimingEnd("meshes");
 
-    // load textures
+    // $textures(load)
     printTimingStart();
     njinTexture texture = {};
     textureProcess(&texture, "resources/enemy_diffuse_128.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
@@ -629,6 +629,8 @@ void resourceLoad(GameMemory *memory) {
     textureLoadPNG(&texture, "resources/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
     textureCook(&texture, "resources/NeoColor.png");
     textureLoadPNG(&texture, "resources/NeoColor.png", &TexDataArray[resource_tex_neo]);
+    textureCook(&texture, "resources/Guts.png");
+    textureLoadPNG(&texture, "resources/Guts.png", &TexDataArray[resource_tex_guts]);
     printTimingEnd("textures");
 
     // $shaders
@@ -642,10 +644,10 @@ void resourceLoad(GameMemory *memory) {
     shaderCreate(&ShaderDataArray[resource_shader_unlit].id, "resources/mesh.vert.glsl", "resources/unlit.frag.glsl");
     ShaderDataArray[resource_shader_unlit].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_unlit].name = "unlit";
-    shaderCreate(&ShaderDataArray[resource_shader_light].id, "resources/mesh.vert.glsl", "resources/toon.frag.glsl");
+    shaderCreate(&ShaderDataArray[resource_shader_light].id, "resources/mesh.vert.glsl", "resources/light.frag.glsl");
     ShaderDataArray[resource_shader_light].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_light].name = "light";
-    shaderCreate(&ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/toon.frag.glsl");
+    shaderCreate(&ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/light_mix.frag.glsl");
     ShaderDataArray[resource_shader_skin].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skin].name = "skin";
     shaderCreate(&ShaderDataArray[resource_shader_skinunlit].id, "resources/skin.vert.glsl", "resources/unlit.frag.glsl");
@@ -891,7 +893,7 @@ void gamestateDynamicInitialize() {
         dynamic_archetype->gfxskinstate.modelskins.data[EntityHero] = ModelSkinDataArray[resource_meshskin_g];
         dynamic_archetype->gfxskinstate.skinnedmeshid.data[EntityHero] = resource_meshskin_g;
         dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_light];
-        dynamic_archetype->gfxskinstate.textures.data[EntityHero] = TexDataArray[resource_tex_GanfaulHumanDiff];
+        dynamic_archetype->gfxskinstate.textures.data[EntityHero] = TexDataArray[resource_tex_guts];
 
         dynamic_archetype->attribstate.health.data[EntityHero] = 100.f;
         dynamic_archetype->attribstate.maxhealth.data[EntityHero] = 100.f;
@@ -1060,8 +1062,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         gamestateStaticInitialize();
         gamestateDynamicAllocate(&memory->permanent);
         gamestateDynamicInitialize();
+#ifdef MRT
         createSceneFBO(&game_framebuffer_payload->fbo, &game_framebuffer_payload->color_tex, &game_framebuffer_payload->normal_tex, &game_framebuffer_payload->depth_tex, gameviewport.width, gameviewport.height);
         glGenVertexArrays(1, &game_framebuffer_payload->fsVAO);
+#endif
     }
     //--------------------------------------------------------------------------------------------------- 
     // $gameloop
@@ -1695,7 +1699,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
     view = glms_mat4_identity();
     mat4s cameramodel = glms_mat4_identity();
-    view = glms_translate(view, (vec3s){0.f, 0.f, -30.f});
+    view = glms_translate(view, (vec3s){0.f, 0.f, -10.f});
     view = glms_rotate(view, glm_rad(45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 1.f, 0.f});
     view = glms_rotate(view, glm_rad(0.f), (vec3s){0.f, 0.f, 1.f});
@@ -1870,17 +1874,20 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //--------------------------------------------------------------------------------------------------- 
     // $render
     //--------------------------------------------------------------------------------------------------- 
-    // glClearColor(backgroundcolor.x, backgroundcolor.y, backgroundcolor.z, 1.0f);
-    // glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
-    // glEnable(GL_DEPTH_TEST);
+    glClearColor(backgroundcolor.x, backgroundcolor.y, backgroundcolor.z, 1.0f);
+    glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
+#ifdef MRT
     glBindFramebuffer(GL_FRAMEBUFFER, game_framebuffer_payload->fbo);
+#else
+    glBindFramebuffer(GL_FRAMEBUFFER, 0);
+#endif
     glViewport(0, 0, gameviewport.width, gameviewport.height);
     glEnable(GL_DEPTH_TEST);
     glClearColor(0.2f, 0.2f, 0.2f, 1.0f);
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     GLenum bufs[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
-    glDrawBuffers(2, bufs);
+    // glDrawBuffers(2, bufs);
 
     // ropsCheckError_();
     // light config
@@ -2054,6 +2061,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "viewpos"), cam_pos.x, cam_pos.y, cam_pos.z);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "proj"), 1, GL_FALSE, &proj.m00);
+        static f32 star_shader_time_variable = 0.f;
+        star_shader_time_variable += gameclocks.deltatime * .01f;
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "time"), star_shader_time_variable);
         for (i32 k = 0; k < transforms.length; k++) {
             itos(k, boneindexstringbuffer);
             bcatcstr(finalbonesmatricesaccessor, "finalBonesMatrices[");
@@ -2221,6 +2231,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glDisable(GL_BLEND);
 #endif
 
+#ifdef MRT
     glBindFramebuffer(GL_FRAMEBUFFER, 0);
     glDisable(GL_DEPTH_TEST);
     glUseProgram(ShaderDataArray[resource_shader_fs_triangle].id);
@@ -2264,6 +2275,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     glBindVertexArray(game_framebuffer_payload->fsVAO);
     glDrawArrays(GL_TRIANGLES, 0, 3);
+#endif
 
     glDisable(GL_DEPTH_TEST);
     for (i32 i = 0; i < guibars_archetype->entity_data.entity_length; ++i) {

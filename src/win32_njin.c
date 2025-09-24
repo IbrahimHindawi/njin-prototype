@@ -579,8 +579,10 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
             // printf("njin::Screen Height = %ld\n", renderwindow.rect.bottom);
             renderwindow.rect.right = LOWORD(lParam);
             renderwindow.rect.bottom = HIWORD(lParam);
+#ifdef MRT
             destroySceneFBO(&game_framebuffer_payload.fbo, &game_framebuffer_payload.color_tex, &game_framebuffer_payload.normal_tex, &game_framebuffer_payload.depth_tex);
             createSceneFBO(&game_framebuffer_payload.fbo, &game_framebuffer_payload.color_tex, &game_framebuffer_payload.normal_tex, &game_framebuffer_payload.depth_tex, renderwindow.rect.right, renderwindow.rect.bottom);
+#endif
             glViewport(0, 0, renderwindow.rect.right, renderwindow.rect.bottom);
             return 0;
         // break;
