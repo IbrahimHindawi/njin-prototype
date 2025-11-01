@@ -118,7 +118,7 @@ void setupAttackEffect(SlashArchetype const *slash_archetype, i32 const index, R
     slash_archetype->shaders.data[index] = ShaderDataArray[resource_shader_id];
     slash_archetype->textures.data[index] = TexDataArray[resource_texture_id];
     slash_archetype->models.data[index] = glms_mat4_identity();
-    slash_archetype->is_active.data[index] = true;
+    // slash_archetype->is_active.data[index] = true;
     slash_archetype->frame_ranges.data[index] = frame_ranges;
 }
 
@@ -844,8 +844,8 @@ void gamestateDynamicInitialize() {
     sprite_archetype->models.data[0] = glms_mat4_identity();
 
     slash_archetype->entity_data.entity_length = 0;
-    entityDataAdd(&slash_archetype->entity_data);
     for (i32 i = 0; i < dynamic_archetype->entity_data.entity_border; i++) {
+        entityDataAdd(&slash_archetype->entity_data);
         if (i == 0) {
             setupAttackEffect(slash_archetype, i, resource_mesh_slash, resource_shader_fx_slash, resource_tex_slash, slash_timing);
         } else {
@@ -1053,7 +1053,7 @@ void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* d
 
 void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload) {
     //---------------------------------------------------------------------------------------------------
-    // $init
+    // $initialize
     //---------------------------------------------------------------------------------------------------
     if (!memory->initialized) {
         memory->initialized = true;
@@ -1188,8 +1188,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
-    // f32 const enemy_aggro_radius = 1000.f;
-    f32 const enemy_aggro_radius = 1.f;
+    f32 const enemy_aggro_radius = 1000.f;
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < dynamic_archetype->entity_data.entity_length; ++i) {
@@ -1559,9 +1558,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
             dynamic_archetype->actionstate.actionactuated.data[i] = false;
             dynamic_archetype->actionstate.actionstimulus.data[i] = ActionNone;
-            sprite_archetype->is_active.data[i] = false;
+            // sprite_archetype->is_active.data[i] = false;
             // down_time = 1.f;
         }
+
+        f32 action_time = dynamic_archetype->actionstate.actiontime.data[i];
+		f32 action_reset = dynamic_archetype->actionstate.actionreset.data[i];
         if ((dynamic_archetype->actionstate.actiontime.data[i] >= dynamic_archetype->actionstate.actionreset.data[i])) {
             dynamic_archetype->actionstate.actiontime.data[i] = 0.f;
             // dynamic_archetype->actionstate.actionactuated.data[i] = false;

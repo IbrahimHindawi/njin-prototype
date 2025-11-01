@@ -108,3 +108,24 @@ endif()
 
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/resources ${CMAKE_CURRENT_BINARY_DIR}/resources)
 add_custom_command(TARGET ${PROJECT_NAME} POST_BUILD COMMAND ${CMAKE_COMMAND} -E copy_directory ${CMAKE_SOURCE_DIR}/assets/Guts/anim ${CMAKE_SOURCE_DIR}/resources)
+if (MSVC)
+    message(STATUS ">> Global /Od (no optimization) build mode enabled")
+
+    add_compile_options(
+        /Od            # disable all optimizations
+        /Ob0            # disable inlining
+        /Oy-            # keep frame pointer for better stack traces
+        /Zo             # enhanced debug line info
+        /Zi             # full PDB symbols
+        /RTC1           # runtime checks (stack, uninit vars)
+        /Zc:strictStrings
+        /d2SSAOptimizer-  # disable late SSA optimizer (keeps order stable)
+        /guard:cf-        # disable control flow guard
+    )
+
+    add_link_options(
+        /DEBUG
+        /INCREMENTAL:NO  # required for clean debugging
+    )
+endif()
+
