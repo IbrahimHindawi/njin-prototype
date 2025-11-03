@@ -1,4 +1,5 @@
 #include "sops.h"
+#include "assimp/cimport.h"
 
 #include <glad/glad.h>
 #include <bstrlib.h>
@@ -302,7 +303,11 @@ void meshSkinExtractIdAndWeight(Arena *arena, MeshSkin *mesh, struct aiMesh *aim
 }
 
 void modelSkinLoad(Arena *arena, ModelSkin *model, char *path) {
-    const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
+    // const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
+    struct aiPropertyStore *store = aiCreatePropertyStore();
+    aiSetImportPropertyInteger(store, AI_CONFIG_PP_LBW_MAX_WEIGHTS, max_bone_influence);
+    // const struct aiScene *scene = aiImportFile(animationpath, aiProcess_Triangulate | aiProcess_LimitBoneWeights);
+    const struct aiScene* scene = aiImportFileExWithProperties(path, aiProcess_Triangulate | aiProcess_LimitBoneWeights, NULL, store);
     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
         printf("njin::assimp::error::%s\n", aiGetErrorString());
         return;
@@ -464,8 +469,15 @@ mat4s boneInterpolateScale(Bone *bone, f32 animationtime) {
 // animation
 //---------------------------------------------------------------------------------------------------
 Animation animationInitialize(Arena *arena, ModelSkin *model, char const *animationpath) {
-    const struct aiScene *scene = aiImportFile(animationpath, aiProcess_Triangulate);
-    assert(scene && scene->mRootNode);
+    struct aiPropertyStore *store = aiCreatePropertyStore();
+    aiSetImportPropertyInteger(store, AI_CONFIG_PP_LBW_MAX_WEIGHTS, max_bone_influence);
+    // const struct aiScene *scene = aiImportFile(animationpath, aiProcess_Triangulate | aiProcess_LimitBoneWeights);
+    const struct aiScene* scene = aiImportFileExWithProperties( animationpath, aiProcess_LimitBoneWeights, NULL, store);
+    aiReleasePropertyStore(store);
+    if (!(scene && scene->mRootNode)) {
+        __debugbreak();
+    }
+    // assert(scene && scene->mRootNode);
     struct aiAnimation *aianim = scene->mAnimations[0];
     Animation result = {
         .duration = aianim->mDuration,

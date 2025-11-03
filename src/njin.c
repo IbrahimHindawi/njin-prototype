@@ -69,17 +69,28 @@ MeshData MeshDataArray[resource_mesh_count];
 
 enum ResourceMeshSkinId {
     resource_meshskin_g,
+    resource_meshskin_goat,
     resource_meshskin_d,
     resource_meshskin_count,
 };
 ModelSkin ModelSkinDataArray[resource_meshskin_count];
 
 enum ResourceAnimId {
+    // goat
+    resource_anim_goat_idle,
+    resource_anim_goat_run,
+    resource_anim_goat_main,
+    resource_anim_goat_shout,
+    resource_anim_goat_magic,
+    resource_anim_goat_trait,
+    resource_anim_goat_power,
+    resource_anim_goat_dash,
+    resource_anim_goat_interact,
+    resource_anim_goat_ultimate,
+    // enemy
     resource_anim_idle,
     resource_anim_run,
     resource_anim_main,
-    resource_anim_swipeslow,
-    resource_anim_powerslow,
     resource_anim_shout,
     resource_anim_magic,
     resource_anim_trait,
@@ -87,6 +98,8 @@ enum ResourceAnimId {
     resource_anim_dash,
     resource_anim_interact,
     resource_anim_ultimate,
+    resource_anim_swipeslow,
+    resource_anim_powerslow,
     resource_anim_count,
 };
 Animation AnimationDataArray[resource_anim_count];
@@ -515,45 +528,45 @@ void gamestateStaticInitialize() {
 
 void resourceLoad(GameMemory *memory) {
     // load skeletal meshes
-    printTimingStart();
-    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/charac.fbx");
-    printTimingEnd("charac.fbx");
-    printTimingStart();
-    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/enemy.fbx");
-    printTimingEnd("enemy.fbx");
-
-    // load animations
-    // MapIterator_BoneInfo itboneinfomap = MapIterator_BoneInfo_create(&importedmodelskin->meshes.data->boneinfomap);
-    // while (MapIterator_BoneInfo_next(&itboneinfomap)) {
-    //     printf("key = %s, id = %d,  val = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f}\n", itboneinfomap.key, itboneinfomap.val.id,
-    //         itboneinfomap.val.offset.m00, itboneinfomap.val.offset.m01, itboneinfomap.val.offset.m02, itboneinfomap.val.offset.m03, 
-    //         itboneinfomap.val.offset.m10, itboneinfomap.val.offset.m11, itboneinfomap.val.offset.m12, itboneinfomap.val.offset.m13, 
-    //         itboneinfomap.val.offset.m20, itboneinfomap.val.offset.m21, itboneinfomap.val.offset.m22, itboneinfomap.val.offset.m23, 
-    //         itboneinfomap.val.offset.m30, itboneinfomap.val.offset.m31, itboneinfomap.val.offset.m32, itboneinfomap.val.offset.m33);
-    // }
-    printTimingStart();
-    // BUG: the fragility of the animation system is starting to rear its ugly head...
+    // note(ibrahim): the fragility of the animation system is starting to rear its ugly head...
     // since we are using assimp, the logic doesn't really pick up all the bones in `meshSkinSetupRender()`
     // but the animation system does `animationInitialize()` picks up all the bones...
     // we'll just use that for now, which creates a dependency on actually having an animation per skinned mesh
     // we should completely re-implement the animation system in a custom format or debug the current one
     // setup GPU data
-    meshSkinSetupRender(&ModelSkinDataArray[0].meshes.data[0]);
-    meshSkinSetupRender(&ModelSkinDataArray[1].meshes.data[0]);
     // extract animation information with complete boneinfomap
-    AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/idle.fbx");
-    AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/run.fbx");
-    AnimationDataArray[resource_anim_main] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/swipe.fbx");
-    AnimationDataArray[resource_anim_swipeslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/swipeslow.fbx");
-    AnimationDataArray[resource_anim_powerslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/powerslow.fbx");
-    AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/bash.fbx");
-    AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/impale.fbx");
-    AnimationDataArray[resource_anim_trait] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/trait.fbx");
-    AnimationDataArray[resource_anim_power] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/power.fbx");
-    AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/dash.fbx");
-    AnimationDataArray[resource_anim_interact] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/interact.fbx");
-    AnimationDataArray[resource_anim_ultimate] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_g], "resources/anim/ulti.fbx");
-    printTimingEnd("animations");
+    printTimingStart();
+    // modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/anim/charac.fbx");
+    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/Goat.fbx");
+    meshSkinSetupRender(&ModelSkinDataArray[resource_meshskin_goat].meshes.data[0]);
+    AnimationDataArray[resource_anim_goat_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/idle.fbx");
+    AnimationDataArray[resource_anim_goat_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/run.fbx");
+    AnimationDataArray[resource_anim_goat_main] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/swipe.fbx");
+    AnimationDataArray[resource_anim_goat_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/bash.fbx");
+    AnimationDataArray[resource_anim_goat_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/impale.fbx");
+    AnimationDataArray[resource_anim_goat_trait] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/trait.fbx");
+    AnimationDataArray[resource_anim_goat_power] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/power.fbx");
+    AnimationDataArray[resource_anim_goat_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/dash.fbx");
+    AnimationDataArray[resource_anim_goat_interact] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/interact.fbx");
+    AnimationDataArray[resource_anim_goat_ultimate] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/ulti.fbx");
+    printTimingEnd("goat.fbx");
+    printTimingStart();
+    modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/enemy.fbx");
+    meshSkinSetupRender(&ModelSkinDataArray[resource_meshskin_d].meshes.data[0]);
+    AnimationDataArray[resource_anim_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/idle.fbx");
+    AnimationDataArray[resource_anim_run] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/run.fbx");
+    AnimationDataArray[resource_anim_main] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/swipe.fbx");
+    AnimationDataArray[resource_anim_shout] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/bash.fbx");
+    AnimationDataArray[resource_anim_magic] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/impale.fbx");
+    AnimationDataArray[resource_anim_trait] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/trait.fbx");
+    AnimationDataArray[resource_anim_power] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/power.fbx");
+    AnimationDataArray[resource_anim_dash] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/dash.fbx");
+    AnimationDataArray[resource_anim_interact] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/interact.fbx");
+    AnimationDataArray[resource_anim_ultimate] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/ulti.fbx");
+    AnimationDataArray[resource_anim_swipeslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/swipeslow.fbx");
+    AnimationDataArray[resource_anim_powerslow] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/powerslow.fbx");
+    printTimingEnd("enemy.fbx");
+
 
     // load static meshes
     printTimingStart();
@@ -650,6 +663,9 @@ void resourceLoad(GameMemory *memory) {
     shaderCreate(&ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/light_mix.frag.glsl");
     ShaderDataArray[resource_shader_skin].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skin].name = "skin";
+    // shaderCreate(&ShaderDataArray[resource_shader_skin_lambert].id, "resources/skin.vert.glsl", "resources/light_mix.frag.glsl");
+    // ShaderDataArray[resource_shader_skin_lambert].uniforms = *Map_i32_create(&memory->permanent);
+    // ShaderDataArray[resource_shader_skin_lambert].name = "skin";
     shaderCreate(&ShaderDataArray[resource_shader_skinunlit].id, "resources/skin.vert.glsl", "resources/unlit.frag.glsl");
     ShaderDataArray[resource_shader_skinunlit].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skinunlit].name = "skin";
@@ -691,7 +707,7 @@ void enemyInitializeEntities() {
         dynamic_archetype->gfxskinstate.modelskins.data[entity_index] = ModelSkinDataArray[resource_meshskin_d]; 
         dynamic_archetype->gfxskinstate.skinnedmeshid.data[entity_index] = resource_meshskin_d;
         dynamic_archetype->gfxskinstate.shaderPrograms.data[entity_index] = ShaderDataArray[resource_shader_light]; 
-        dynamic_archetype->gfxskinstate.textures.data[entity_index] = TexDataArray[resource_tex_GanfaulDiff]; 
+        dynamic_archetype->gfxskinstate.textures.data[entity_index] = TexDataArray[resource_tex_grey]; 
         dynamic_archetype->attribstate.health.data[entity_index] = 100.f; 
         dynamic_archetype->attribstate.maxhealth.data[entity_index] = 100.f; 
         dynamic_archetype->attribstate.damage.data[entity_index] = 10.f; 
@@ -811,7 +827,7 @@ void gamestateDynamicAllocate(Arena *arena) {
     }
     dynamic_archetype = dynamicArchetypeAlloc(arena, dynamic_archetype_alloc_max_capacity);
     for (i32 i = 0; i < dynamic_archetype->entity_data.entity_border; ++i) {
-        dynamic_archetype->actionstate.animators.data[i] = animatorInitialize(arena, &AnimationDataArray[resource_anim_idle]);
+        dynamic_archetype->actionstate.animators.data[i] = animatorInitialize(arena, &AnimationDataArray[resource_anim_goat_idle]);
     }
     guibars_archetype = guibarsArchetypeAlloc(arena, dynamic_archetype_alloc_max_capacity);
     guibuttons_archetype = guibuttonsArchetypeAlloc(arena, ButtonCount); // max button count
@@ -890,8 +906,8 @@ void gamestateDynamicInitialize() {
         dynamic_archetype->dbgstate.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_unlit];
         dynamic_archetype->dbgstate.textures.data[EntityHero] = TexDataArray[resource_tex_white];
 
-        dynamic_archetype->gfxskinstate.modelskins.data[EntityHero] = ModelSkinDataArray[resource_meshskin_g];
-        dynamic_archetype->gfxskinstate.skinnedmeshid.data[EntityHero] = resource_meshskin_g;
+        dynamic_archetype->gfxskinstate.modelskins.data[EntityHero] = ModelSkinDataArray[resource_meshskin_goat];
+        dynamic_archetype->gfxskinstate.skinnedmeshid.data[EntityHero] = resource_meshskin_goat;
         dynamic_archetype->gfxskinstate.shaderPrograms.data[EntityHero] = ShaderDataArray[resource_shader_light];
         dynamic_archetype->gfxskinstate.textures.data[EntityHero] = TexDataArray[resource_tex_guts];
 
@@ -913,87 +929,87 @@ void gamestateDynamicInitialize() {
         dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = false;
         dynamic_archetype->actionstate.actioninflight.data[EntityHero] = false;
         dynamic_archetype->actionstate.actiontime.data[EntityHero] = 0.f;
-        dynamic_archetype->actionstate.actionreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_main]) * .5f;
+        dynamic_archetype->actionstate.actionreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_goat_main]) * .5f;
         dynamic_archetype->actionstate.animationtime.data[EntityHero] = 0.f;
-        dynamic_archetype->actionstate.animationreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_main]);
+        dynamic_archetype->actionstate.animationreset.data[EntityHero] = animationGetFrames(&AnimationDataArray[resource_anim_goat_main]);
         dynamic_archetype->actionstate.canmove.data[EntityHero] = false;
         dynamic_archetype->actionstate.animstateinitialized.data[EntityHero] = StateIdle;
         dynamic_archetype->actionstate.animstates.data[EntityHero] = StateIdle;
-        // dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_idle]);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_main], false, false, DamageCleave);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_magic], false, false, DamageCleave);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_shout], false, false, DamageCleave);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_dash], false, false, DamageNone);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_power], false, false, DamageCleave);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_trait], false, false, DamageRadial);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_ultimate], false, false, DamageRadial);
-        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_interact], false, false, DamageNone);
+        // dynamic_archetype->actionstate.animators.data[EntityHero] = animatorInitialize(&memory->permanent, &AnimationDataArray[resource_anim_goat_idle]);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionMain] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_goat_main], false, false, DamageCleave);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionSpecial] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_goat_magic], false, false, DamageCleave);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDefense] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_goat_shout], false, false, DamageCleave);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionDash] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_goat_dash], false, false, DamageNone);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionPower] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_goat_power], false, false, DamageCleave);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionTrait] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_goat_trait], false, false, DamageRadial);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionUltimate] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_goat_ultimate], false, false, DamageRadial);
+        dynamic_archetype->actionstate.actionstatepayloads.data[EntityHero].actionstatefragments.data[ActionInteract] = actionstatefragmentInitialize(AnimationDataArray[resource_anim_goat_interact], false, false, DamageNone);
 
-        printTimingStart();
-        enemyInitializeEntities();
-        // enemyInitializePositionRectangular();
-        enemyInitializeEntitiesFromFile();
-        // cache initial positions
-        for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
-            dynamic_archetype_initial_positions[i] = dynamic_archetype->gamestate.positions.data[i];
-        }
-        printTimingEnd("config entities");
-
-
-        light_sun = (vec3s) {0.3f, -1.0f, -0.3f};
-        light_sun_amb = (vec3s) {0.6f, 0.6f, 0.6f}; light_sun_amb = glms_vec3_scale(light_sun_amb, 0.5f);
-        light_sun_dif = (vec3s) {1.0f, 1.0f, 1.0f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
-        // light_sun_dif = (vec3s) {1.0f, 0.9f, 0.6f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
-        light_sun_spc = (vec3s) {0.0f, 0.0f, 0.0f}; light_sun_spc = glms_vec3_scale(light_sun_spc, 0.00f);
-
-        light_archetype->entity_data.entity_length = 0;
-        light_pt_pos0 = (vec3s) {4.f, 3.f, 4.f};
-        EntityLights[0] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos0, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
-        light_pt_pos1 = (vec3s) {-4.f, 3.f, 4.f};
-        EntityLights[1] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos1, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
-        light_pt_pos2 = (vec3s) {1.f, 3.f, -1.f};
-        EntityLights[2] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos2, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
-        light_pt_pos3 = (vec3s) {-1.f, 3.f, -1.f};
-        EntityLights[3] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos3, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    printTimingStart();
+    enemyInitializeEntities();
+    // enemyInitializePositionRectangular();
+    enemyInitializeEntitiesFromFile();
+    // cache initial positions
+    for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
+        dynamic_archetype_initial_positions[i] = dynamic_archetype->gamestate.positions.data[i];
+    }
+    printTimingEnd("config entities");
 
 
-        for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
-            dynamic_archetype->gfxskinstate.models.data[i] = glms_mat4_identity();
-        }
-        for (i32 i = 0; i < static_archetype->entity_data.entity_length; ++i) {
-            static_archetype->gfxstate.models.data[i] = glms_mat4_identity();
-        }
-        for (i32 i = 0; i < guibars_archetype->entity_data.entity_length; ++i) {
-            guibars_archetype->guibarsstate.models.data[i] = glms_mat4_identity();
-        }
-        for (i32 i = 0; i < ButtonCount; ++i) {
-            guibuttons_archetype->gui_buttons_state.models.data[i] = glms_mat4_identity();
-        }
+    light_sun = (vec3s) {0.3f, -1.0f, -0.3f};
+    light_sun_amb = (vec3s) {0.6f, 0.6f, 0.6f}; light_sun_amb = glms_vec3_scale(light_sun_amb, 0.5f);
+    light_sun_dif = (vec3s) {1.0f, 1.0f, 1.0f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
+    // light_sun_dif = (vec3s) {1.0f, 0.9f, 0.6f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
+    light_sun_spc = (vec3s) {0.6f, 0.6f, 0.6f}; // light_sun_spc = glms_vec3_scale(light_sun_spc, 0.00f);
 
-        // MVP
-        view = glms_mat4_identity();
-        proj = glms_mat4_identity();
+    light_archetype->entity_data.entity_length = 0;
+    light_pt_pos0 = (vec3s) {4.f, 3.f, 4.f};
+    EntityLights[0] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos0, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    light_pt_pos1 = (vec3s) {-4.f, 3.f, 4.f};
+    EntityLights[1] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos1, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    light_pt_pos2 = (vec3s) {1.f, 3.f, -1.f};
+    EntityLights[2] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos2, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    light_pt_pos3 = (vec3s) {-1.f, 3.f, -1.f};
+    EntityLights[3] = gfxStateInit(&light_archetype->entity_data, &light_archetype->gfxstate, light_pt_pos3, (vec3s) {0.f, 0.f, 0.f}, (vec3s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
 
-        guiview = glms_mat4_identity();
-        guiproj = glms_mat4_identity();
-        guimodel = glms_mat4_identity();
 
-        guibars_archetype->entity_data.entity_length = dynamic_archetype->entity_data.entity_border;
+    for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
+        dynamic_archetype->gfxskinstate.models.data[i] = glms_mat4_identity();
+    }
+    for (i32 i = 0; i < static_archetype->entity_data.entity_length; ++i) {
+        static_archetype->gfxstate.models.data[i] = glms_mat4_identity();
+    }
+    for (i32 i = 0; i < guibars_archetype->entity_data.entity_length; ++i) {
+        guibars_archetype->guibarsstate.models.data[i] = glms_mat4_identity();
+    }
+    for (i32 i = 0; i < ButtonCount; ++i) {
+        guibuttons_archetype->gui_buttons_state.models.data[i] = glms_mat4_identity();
+    }
 
-        // gridUpdateEntities(dynamic_archetype, gridcellsize);
-        // MapIterator_Array_i32 griditerator = MapIterator_Array_i32_create(grid);
-        // while (MapIterator_Array_i32_next(&griditerator)) {
-        //     const char *name = griditerator.key;
-        //     i32 *data = griditerator.val.data;
-        //     u64 border = griditerator.val.border;
-        //     u64 id = griditerator.val.length;
-        //     printf("arr = %p, %llu, %llu\n", data, border, id);
-        // }
+    // MVP
+    view = glms_mat4_identity();
+    proj = glms_mat4_identity();
 
-        // printf("njin::dynamic_archetype.entity_length = %d\n", dynamic_archetype->entity_data.entity_length);
-        // printf("njin::static_archetype.entity_length = %d\n", static_archetype->entity_data.entity_length);
-        // printf("njin::states initialization::complete\n");
-        // puts("");
+    guiview = glms_mat4_identity();
+    guiproj = glms_mat4_identity();
+    guimodel = glms_mat4_identity();
+
+    guibars_archetype->entity_data.entity_length = dynamic_archetype->entity_data.entity_border;
+
+    // gridUpdateEntities(dynamic_archetype, gridcellsize);
+    // MapIterator_Array_i32 griditerator = MapIterator_Array_i32_create(grid);
+    // while (MapIterator_Array_i32_next(&griditerator)) {
+    //     const char *name = griditerator.key;
+    //     i32 *data = griditerator.val.data;
+    //     u64 border = griditerator.val.border;
+    //     u64 id = griditerator.val.length;
+    //     printf("arr = %p, %llu, %llu\n", data, border, id);
+    // }
+
+    // printf("njin::dynamic_archetype.entity_length = %d\n", dynamic_archetype->entity_data.entity_length);
+    // printf("njin::static_archetype.entity_length = %d\n", static_archetype->entity_data.entity_length);
+    // printf("njin::states initialization::complete\n");
+    // puts("");
 }
 
 bool frustum_sphere_test(vec3s position, f32 radius, vec4s frustum_planes[6]) {
@@ -1188,7 +1204,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
-    f32 const enemy_aggro_radius = 1000.f;
+    f32 const enemy_aggro_radius = 0.f;
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < dynamic_archetype->entity_data.entity_length; ++i) {
@@ -1293,8 +1309,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             case StateIdle: {
                 if (dynamic_archetype->actionstate.animstateinitialized.data[i] != StateIdle) {
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = StateIdle;
-                    dynamic_archetype->actionstate.animators.data[i].currentanimation = &AnimationDataArray[resource_anim_idle];
-                    dynamic_archetype->actionstate.animators.data[i].currentanimationtime = AnimationDataArray[resource_anim_idle].duration;
+                    dynamic_archetype->actionstate.animators.data[i].currentanimation = &AnimationDataArray[resource_anim_goat_idle];
+                    dynamic_archetype->actionstate.animators.data[i].currentanimationtime = AnimationDataArray[resource_anim_goat_idle].duration;
                 }
                 dynamic_archetype->actionstate.canmove.data[i] = true;
                 dynamic_archetype->actionstate.canrotate.data[i] = true;
@@ -1303,8 +1319,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             case StateRun: {
                 if (dynamic_archetype->actionstate.animstateinitialized.data[i] != StateRun) {
                     dynamic_archetype->actionstate.animstateinitialized.data[i] = StateRun;
-                    dynamic_archetype->actionstate.animators.data[i].currentanimation = &AnimationDataArray[resource_anim_run];
-                    dynamic_archetype->actionstate.animators.data[i].currentanimationtime = AnimationDataArray[resource_anim_run].duration;
+                    dynamic_archetype->actionstate.animators.data[i].currentanimation = &AnimationDataArray[resource_anim_goat_run];
+                    dynamic_archetype->actionstate.animators.data[i].currentanimationtime = AnimationDataArray[resource_anim_goat_run].duration;
                 }
                 dynamic_archetype->actionstate.canmove.data[i] = true;
                 dynamic_archetype->actionstate.canrotate.data[i] = true;
@@ -1897,28 +1913,28 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].ambient"), 0.05f, 0.05f, 0.05f);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].diffuse"), 0.0f, 0.0f, 0.0f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].specular"), 0.6f, 0.6f, 0.6f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].quadratic"), 0.032f);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].position"), light_pt_pos1.x, light_pt_pos1.y, light_pt_pos1.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].ambient"), 0.05f, 0.05f, 0.05f); 
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].specular"), 0.6f, 0.6f, 0.6f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].quadratic"), 0.032f);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].position"), light_pt_pos2.x, light_pt_pos2.y, light_pt_pos2.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].ambient"), 0.05f, 0.05f, 0.05f); 
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].specular"), 0.6f, 0.6f, 0.6f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].quadratic"), 0.032f);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].position"), light_pt_pos3.x, light_pt_pos3.y, light_pt_pos3.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].ambient"), 0.05f, 0.05f, 0.05f); 
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].specular"), 0.6f, 0.6f, 0.6f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].quadratic"), 0.032f);
@@ -1931,28 +1947,28 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].ambient"), 0.05f, 0.05f, 0.05f);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].diffuse"), 0.0f, 0.0f, 0.0f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].specular"), 0.6f, 0.6f, 0.6f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].quadratic"), 0.032f);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].position"), light_pt_pos1.x, light_pt_pos1.y, light_pt_pos1.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].ambient"), 0.05f, 0.05f, 0.05f); 
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].specular"), 0.6f, 0.6f, 0.6f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].quadratic"), 0.032f);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].position"), light_pt_pos2.x, light_pt_pos2.y, light_pt_pos2.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].ambient"), 0.05f, 0.05f, 0.05f); 
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].specular"), 0.6f, 0.6f, 0.6f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].quadratic"), 0.032f);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].position"), light_pt_pos3.x, light_pt_pos3.y, light_pt_pos3.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].ambient"), 0.05f, 0.05f, 0.05f); 
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].specular"), 0.6f, 0.6f, 0.6f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].constant"), 1.0f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].linear"), 0.09f);
     glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].quadratic"), 0.032f);

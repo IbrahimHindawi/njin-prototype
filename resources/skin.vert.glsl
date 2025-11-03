@@ -10,7 +10,7 @@ uniform mat4 proj;
 uniform mat4 view;
 uniform mat4 model;
 
-const int max_bones = 200;
+const int max_bones = 100;
 const int MAX_BONE_INFLUENCE = 4;
 uniform mat4 finalBonesMatrices[max_bones];
 

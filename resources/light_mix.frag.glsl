@@ -2,7 +2,7 @@
 
 // -------------------- Material & Lights --------------------
 struct Material {
-    sampler2D diffusemap;
+    sampler2D diffusemap;   // filtered for color (keep as-is)
     sampler2D specularmap;
     vec3 ambient;
     vec3 diffuse;
@@ -39,6 +39,10 @@ uniform float uMaskPower   = 1.0;
 uniform float uStarUVScale = 1.0;  
 uniform float uStarScroll  = 0.5;  
 uniform vec3  uStarTint    = vec3(1.0);
+
+// ---- Red-only mask controls ----
+uniform float uRedTol      = 0.02; // how strict "pure red" is
+uniform int   uMaskInflate = 0;    // expand mask by this many texels (0..2 usually)
 
 // ============================================================
 //                         STARFIELD
@@ -145,18 +149,63 @@ vec3 CalcPointLight(PointLight light, vec3 normal, vec3 viewdir, vec3 fragpos, v
 }
 
 // ============================================================
+//                     PURE-RED MASK (NO SEAMS)
+// ============================================================
+// Samples one texel at LOD 0 (no filtering). Computes pure-red flag.
+// Optionally inflates the mask by uMaskInflate texels to hide sub-pixel gaps.
+
+float isPureRed(vec3 c, float tol) {
+    // R high, G/B low; also require R >= max(G,B)+margin to resist compression bleed.
+    float redHigh  = step(1.0 - tol, c.r);
+    float gbLow    = step(max(c.g, c.b), tol);
+    float redAhead = step(max(c.g, c.b) + tol, c.r);
+    return redHigh * gbLow * redAhead;
+}
+
+float PureRedMaskNearest(vec2 uv, float tol, int inflateTexels, sampler2D tex) {
+    // Wrap to 0..1 in case
+    uv = fract(uv);
+
+    ivec2 size  = textureSize(tex, 0);
+    vec2  uvTex = uv * vec2(size);
+    ivec2 tc    = ivec2(clamp(floor(uvTex), ivec2(0), size - 1));
+
+    float m = 0.0;
+
+    // Neighborhood (inflation). 0 = just center; 1 = 8-neighbors; 2 = 24-neighbors (still light).
+    int r = clamp(inflateTexels, 0, 2);
+    for (int dy = -r; dy <= r; ++dy) {
+        for (int dx = -r; dx <= r; ++dx) {
+            ivec2 t = clamp(tc + ivec2(dx, dy), ivec2(0), size - 1);
+            vec3 c  = texelFetch(tex, t, 0).rgb; // unfiltered, LOD 0
+            m = max(m, isPureRed(c, tol));
+        }
+    }
+
+    // Optional analytic antialias around the threshold (helps if you turn inflate off):
+    // float redness = c.r - max(c.g, c.b);
+    // m = max(m, smoothstep(tol - fwidth(redness), tol + fwidth(redness), redness));
+
+    return m;
+}
+
+// ============================================================
 //                          MAIN
 // ============================================================
 void main() {
-    vec3 baseRGB  = texture(material.diffusemap,  Coord.xy).rgb;
-    vec3 specRGB  = texture(material.specularmap, Coord.xy).rgb;
+    vec2 uv = Coord.xy;
 
-    // Build a mask: white areas show lit base, black areas show starfield
-    float whiteMeasure = max(max(baseRGB.r, baseRGB.g), baseRGB.b);
-    float rawMask = 1.0 - whiteMeasure;  
-    float mask = pow(clamp(rawMask, 0.0, 1.0), uMaskPower);
+    // Filtered samples for actual shading (keep beautiful)
+    vec3 baseRGB  = texture(material.diffusemap,  uv).rgb;
+    vec3 specRGB  = texture(material.specularmap, uv).rgb;
 
-    vec3 stars = StarfieldUV(Coord.xy * 2.0);
+    // Unfiltered, robust mask from the same texture (no bilinear/mipmap bleeding)
+    float pureRedMask = PureRedMaskNearest(uv, uRedTol, uMaskInflate, material.diffusemap);
+
+    // Strength curve
+    float mask = pow(pureRedMask, uMaskPower);
+
+    vec3 stars = StarfieldUV(uv * 2.0);
 
     vec3 Nws = normalize(NormalWS);
     vec3 Vws = normalize(viewpos - FragPosWS);
@@ -168,6 +217,5 @@ void main() {
     }
 
     vec3 finalRGB = mix(lit, stars, mask);
-
-    FragColor  = vec4(finalRGB, 1.0);
+    FragColor = vec4(finalRGB, 1.0);
 }
