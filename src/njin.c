@@ -494,7 +494,7 @@ void gamestateStaticInitialize() {
                     static_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
                     static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
                     static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
-                    static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checker];
+                    static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone];
                     static_archetype->gfxstate.bounding_radii.data[entityid] = 3.f;
                 } else if (strcmp(name, "angel") == 0) {
                     i32 entityid = entityDataAdd(&static_archetype->entity_data);
@@ -619,7 +619,7 @@ void resourceLoad(GameMemory *memory) {
     textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
     textureProcess(&texture, "resources/blueish.jpg", &TexDataArray[resource_tex_blueish]);
     textureProcess(&texture, "resources/blue.jpg", &TexDataArray[resource_tex_blue]);
-    textureProcess(&texture, "resources/checkerfloor_mini.jpg", &TexDataArray[resource_tex_checkerfloor]);
+    textureProcess(&texture, "resources/precast_stone.jpg", &TexDataArray[resource_tex_checkerfloor]);
     textureProcess(&texture, "resources/checker.jpg", &TexDataArray[resource_tex_checker]);
     textureProcess(&texture, "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
     textureProcess(&texture, "resources/angel_diffuse_128.jpg", &TexDataArray[resource_tex_angel]);
@@ -707,7 +707,7 @@ void enemyInitializeEntities() {
         dynamic_archetype->gfxskinstate.modelskins.data[entity_index] = ModelSkinDataArray[resource_meshskin_d]; 
         dynamic_archetype->gfxskinstate.skinnedmeshid.data[entity_index] = resource_meshskin_d;
         dynamic_archetype->gfxskinstate.shaderPrograms.data[entity_index] = ShaderDataArray[resource_shader_light]; 
-        dynamic_archetype->gfxskinstate.textures.data[entity_index] = TexDataArray[resource_tex_grey]; 
+        dynamic_archetype->gfxskinstate.textures.data[entity_index] = TexDataArray[resource_tex_blueish]; 
         dynamic_archetype->attribstate.health.data[entity_index] = 100.f; 
         dynamic_archetype->attribstate.maxhealth.data[entity_index] = 100.f; 
         dynamic_archetype->attribstate.damage.data[entity_index] = 10.f; 
@@ -1204,7 +1204,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // dynamic_archetype->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
-    f32 const enemy_aggro_radius = 0.f;
+    f32 const enemy_aggro_radius = 1000.f;
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < dynamic_archetype->entity_data.entity_length; ++i) {
@@ -1717,7 +1717,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
     view = glms_mat4_identity();
     mat4s cameramodel = glms_mat4_identity();
-    view = glms_translate(view, (vec3s){0.f, 0.f, -30.f});
+    view = glms_translate(view, (vec3s){0.f, 0.f, -60.f});
     view = glms_rotate(view, glm_rad(45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 1.f, 0.f});
     view = glms_rotate(view, glm_rad(0.f), (vec3s){0.f, 0.f, 1.f});
@@ -1905,6 +1905,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glClear(GL_COLOR_BUFFER_BIT | GL_DEPTH_BUFFER_BIT);
 
     GLenum bufs[2] = { GL_COLOR_ATTACHMENT0, GL_COLOR_ATTACHMENT1 };
+    // glPolygonMode(GL_FRONT_AND_BACK, GL_LINE); // wireframe
     // glDrawBuffers(2, bufs);
 
     // ropsCheckError_();
@@ -1994,7 +1995,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, ground_archetype->gfxstate.textures.data[index]);
         glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerSpec]);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerfloor]);
         glUseProgram(ground_archetype->gfxstate.shaderPrograms.data[index].id);
         glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
         glUniform3f(shaderUniformGet(&memory->permanent, &ground_archetype->gfxstate.shaderPrograms.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
@@ -2183,17 +2184,17 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
 
-    for (i32 i = 0; i < light_archetype->entity_data.entity_length; ++i) {
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, light_archetype->gfxstate.textures.data[i]);
-        glUseProgram(light_archetype->gfxstate.shaderPrograms.data[i].id);
-        glUniform4f(shaderUniformGet(&memory->permanent, &light_archetype->gfxstate.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &light_archetype->gfxstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &light_archetype->gfxstate.models.data[i].m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &light_archetype->gfxstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
-        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &light_archetype->gfxstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
-        glBindVertexArray(light_archetype->gfxstate.vaos.data[i]);
-        glDrawElements(GL_TRIANGLES, light_archetype->gfxstate.idxcounts.data[i], GL_UNSIGNED_INT, 0);
-    }
+    // for (i32 i = 0; i < light_archetype->entity_data.entity_length; ++i) {
+    //     glActiveTexture(GL_TEXTURE0);
+    //     glBindTexture(GL_TEXTURE_2D, light_archetype->gfxstate.textures.data[i]);
+    //     glUseProgram(light_archetype->gfxstate.shaderPrograms.data[i].id);
+    //     glUniform4f(shaderUniformGet(&memory->permanent, &light_archetype->gfxstate.shaderPrograms.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
+    //     glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &light_archetype->gfxstate.shaderPrograms.data[i], "model"), 1, GL_FALSE, &light_archetype->gfxstate.models.data[i].m00);
+    //     glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &light_archetype->gfxstate.shaderPrograms.data[i], "view"), 1, GL_FALSE, &view.m00);
+    //     glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &light_archetype->gfxstate.shaderPrograms.data[i], "proj"), 1, GL_FALSE, &proj.m00);
+    //     glBindVertexArray(light_archetype->gfxstate.vaos.data[i]);
+    //     glDrawElements(GL_TRIANGLES, light_archetype->gfxstate.idxcounts.data[i], GL_UNSIGNED_INT, 0);
+    // }
 
 #ifdef DEBUGRENDER
     glDisable(GL_DEPTH_TEST);
