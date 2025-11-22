@@ -1717,7 +1717,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
     view = glms_mat4_identity();
     mat4s cameramodel = glms_mat4_identity();
-    view = glms_translate(view, (vec3s){0.f, 0.f, -60.f});
+    view = glms_translate(view, (vec3s){0.f, 0.f, -30.f});
     view = glms_rotate(view, glm_rad(45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 1.f, 0.f});
     view = glms_rotate(view, glm_rad(0.f), (vec3s){0.f, 0.f, 1.f});

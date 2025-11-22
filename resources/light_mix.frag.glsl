@@ -1,9 +1,23 @@
 #version 430 core
 
+// -------- sRGB <-> Linear helpers (IEC 61966-2-1) --------
+vec3 srgb_to_linear(vec3 c) {
+    bvec3 cutoff = lessThanEqual(c, vec3(0.04045));
+    vec3 low  = c / 12.92;
+    vec3 high = pow((c + 0.055) / 1.055, vec3(2.4));
+    return mix(high, low, vec3(cutoff));
+}
+vec3 linear_to_srgb(vec3 c) {
+    bvec3 cutoff = lessThanEqual(c, vec3(0.0031308));
+    vec3 low  = c * 12.92;
+    vec3 high = 1.055 * pow(max(c, vec3(0.0)), vec3(1.0/2.4)) - 0.055;
+    return clamp(mix(high, low, vec3(cutoff)), 0.0, 1.0);
+}
+
 // -------------------- Material & Lights --------------------
 struct Material {
-    sampler2D diffusemap;   // filtered for color (keep as-is)
-    sampler2D specularmap;
+    sampler2D diffusemap;   // color (authored in sRGB)
+    sampler2D specularmap;  // color/intensity (assume sRGB)
     vec3 ambient;
     vec3 diffuse;
     vec3 specular;
@@ -35,10 +49,10 @@ uniform vec3 viewpos;
 uniform float time = 0.0;
 
 // ---- Starfield controls ----
-uniform float uMaskPower   = 1.0;  
-uniform float uStarUVScale = 1.0;  
-uniform float uStarScroll  = 0.5;  
-uniform vec3  uStarTint    = vec3(1.0);
+uniform float uMaskPower   = 1.0;
+uniform float uStarUVScale = 1.0;
+uniform float uStarScroll  = 0.5;
+uniform vec3  uStarTint    = vec3(1.0);  // treat as linear
 
 // ---- Red-only mask controls ----
 uniform float uRedTol      = 0.02; // how strict "pure red" is
@@ -107,13 +121,13 @@ vec3 StarfieldUV(vec2 uvBase) {
         vec2 scrolled = vec2(uv.x, uv.y + time * uStarScroll);
         col += StarLayer(scrolled * scale) * (i + 0.1);
     }
-    return col * uStarTint;
+    return col * uStarTint; // stays linear
 }
 
 // ============================================================
 //                STANDARD BLINN-PHONG LIGHTING
 // ============================================================
-vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewdir, vec3 albedo, vec3 specmap) {
+vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewdir, vec3 albedo_lin, vec3 specmap_lin) {
     vec3 LightDir = normalize(-light.direction);
 
     float NdotL = max(dot(normal, LightDir), 0.0);
@@ -122,14 +136,14 @@ vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewdir, vec3 albedo, vec3 s
     float NdotH = max(dot(normal, H), 0.0);
     float Spec  = pow(NdotH, max(material.shininess, 1.0));
 
-    vec3 AmbientColor  = light.ambient  * albedo * material.ambient;
-    vec3 DiffuseColor  = light.diffuse  * NdotL  * albedo * material.diffuse;
-    vec3 SpecularColor = light.specular * Spec   * specmap * material.specular;
+    vec3 AmbientColor  = light.ambient  * albedo_lin * material.ambient;
+    vec3 DiffuseColor  = light.diffuse  * NdotL      * albedo_lin * material.diffuse;
+    vec3 SpecularColor = light.specular * Spec       * specmap_lin * material.specular;
 
     return AmbientColor + DiffuseColor + SpecularColor;
 }
 
-vec3 CalcPointLight(PointLight light, vec3 normal, vec3 viewdir, vec3 fragpos, vec3 albedo, vec3 specmap) {
+vec3 CalcPointLight(PointLight light, vec3 normal, vec3 viewdir, vec3 fragpos, vec3 albedo_lin, vec3 specmap_lin) {
     vec3 L = normalize(light.position - fragpos);
 
     float NdotL = max(dot(normal, L), 0.0);
@@ -141,9 +155,9 @@ vec3 CalcPointLight(PointLight light, vec3 normal, vec3 viewdir, vec3 fragpos, v
     float dist  = length(light.position - fragpos);
     float atten = 1.0 / (light.constant + light.linear * dist + light.quadratic * dist * dist);
 
-    vec3 AmbientColor  = light.ambient  * albedo * material.ambient * atten;
-    vec3 DiffuseColor  = light.diffuse  * NdotL  * albedo * material.diffuse * atten;
-    vec3 SpecularColor = light.specular * Spec   * specmap * material.specular * atten;
+    vec3 AmbientColor  = light.ambient  * albedo_lin * material.ambient * atten;
+    vec3 DiffuseColor  = light.diffuse  * NdotL      * albedo_lin * material.diffuse * atten;
+    vec3 SpecularColor = light.specular * Spec       * specmap_lin * material.specular * atten;
 
     return AmbientColor + DiffuseColor + SpecularColor;
 }
@@ -151,11 +165,10 @@ vec3 CalcPointLight(PointLight light, vec3 normal, vec3 viewdir, vec3 fragpos, v
 // ============================================================
 //                     PURE-RED MASK (NO SEAMS)
 // ============================================================
-// Samples one texel at LOD 0 (no filtering). Computes pure-red flag.
-// Optionally inflates the mask by uMaskInflate texels to hide sub-pixel gaps.
+// NOTE: This mask operates in *sRGB* space intentionally,
+// so your thresholds keep the same meaning with authored textures.
 
 float isPureRed(vec3 c, float tol) {
-    // R high, G/B low; also require R >= max(G,B)+margin to resist compression bleed.
     float redHigh  = step(1.0 - tol, c.r);
     float gbLow    = step(max(c.g, c.b), tol);
     float redAhead = step(max(c.g, c.b) + tol, c.r);
@@ -163,7 +176,6 @@ float isPureRed(vec3 c, float tol) {
 }
 
 float PureRedMaskNearest(vec2 uv, float tol, int inflateTexels, sampler2D tex) {
-    // Wrap to 0..1 in case
     uv = fract(uv);
 
     ivec2 size  = textureSize(tex, 0);
@@ -171,21 +183,14 @@ float PureRedMaskNearest(vec2 uv, float tol, int inflateTexels, sampler2D tex) {
     ivec2 tc    = ivec2(clamp(floor(uvTex), ivec2(0), size - 1));
 
     float m = 0.0;
-
-    // Neighborhood (inflation). 0 = just center; 1 = 8-neighbors; 2 = 24-neighbors (still light).
     int r = clamp(inflateTexels, 0, 2);
     for (int dy = -r; dy <= r; ++dy) {
         for (int dx = -r; dx <= r; ++dx) {
             ivec2 t = clamp(tc + ivec2(dx, dy), ivec2(0), size - 1);
-            vec3 c  = texelFetch(tex, t, 0).rgb; // unfiltered, LOD 0
+            vec3 c  = texelFetch(tex, t, 0).rgb; // keep as sRGB-coded values
             m = max(m, isPureRed(c, tol));
         }
     }
-
-    // Optional analytic antialias around the threshold (helps if you turn inflate off):
-    // float redness = c.r - max(c.g, c.b);
-    // m = max(m, smoothstep(tol - fwidth(redness), tol + fwidth(redness), redness));
-
     return m;
 }
 
@@ -195,27 +200,31 @@ float PureRedMaskNearest(vec2 uv, float tol, int inflateTexels, sampler2D tex) {
 void main() {
     vec2 uv = Coord.xy;
 
-    // Filtered samples for actual shading (keep beautiful)
-    vec3 baseRGB  = texture(material.diffusemap,  uv).rgb;
-    vec3 specRGB  = texture(material.specularmap, uv).rgb;
+    // Filtered samples for shading (decode sRGB -> linear)
+    vec3 base_srgb = texture(material.diffusemap,  uv).rgb;
+    vec3 spec_srgb = texture(material.specularmap, uv).rgb;
+    vec3 base_lin  = srgb_to_linear(base_srgb);
+    vec3 spec_lin  = srgb_to_linear(spec_srgb);
 
-    // Unfiltered, robust mask from the same texture (no bilinear/mipmap bleeding)
+    // Unfiltered pure red mask in sRGB space (stable thresholds)
     float pureRedMask = PureRedMaskNearest(uv, uRedTol, uMaskInflate, material.diffusemap);
-
-    // Strength curve
     float mask = pow(pureRedMask, uMaskPower);
 
-    vec3 stars = StarfieldUV(uv * 2.0);
+    // Starfield is procedural (already linear)
+    vec3 stars_lin = StarfieldUV(uv * 2.0);
 
     vec3 Nws = normalize(NormalWS);
     vec3 Vws = normalize(viewpos - FragPosWS);
 
-    vec3 lit = vec3(0.0);
-    lit += CalcDirLight(dirlight, Nws, Vws, baseRGB, specRGB);
+    vec3 lit_lin = vec3(0.0);
+    lit_lin += CalcDirLight(dirlight, Nws, Vws, base_lin, spec_lin);
     for (int i = 0; i < point_lights_count; ++i) {
-        lit += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS, baseRGB, specRGB);
+        lit_lin += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS, base_lin, spec_lin);
     }
 
-    vec3 finalRGB = mix(lit, stars, mask);
-    FragColor = vec4(finalRGB, 1.0);
+    // Mix in *linear* space
+    vec3 final_lin = mix(lit_lin, stars_lin, mask);
+
+    // Encode to sRGB for default framebuffer write
+    FragColor = vec4(linear_to_srgb(final_lin), 1.0);
 }
