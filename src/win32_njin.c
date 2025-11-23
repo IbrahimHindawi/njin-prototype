@@ -14,8 +14,13 @@
 // primitives
 //---------------------------------------------------------------------------------------------------
 // haikal@Array:f32:p
+// haikal@Array:u64:p
 // haikal@Array:u32:p
+// haikal@Array:u16:p
+// haikal@Array:u8:p
+// haikal@Array:i64:p
 // haikal@Array:i32:p
+// haikal@Array:i16:p
 // haikal@Array:i8:p
 // haikal@Array:bool:p
 // haikal@Map:u32:p
@@ -67,8 +72,16 @@
 #include "njin.h"
 #include "win32_njin.h"
 
+// haikal@Array:string8:s
+#include "string8.h"
+// haikal@Array:string8slice:s
+#include "string8slice.h"
+
 #include <Array.h>
 #include <Map.h>
+
+#include "string8_containers.h"
+#include "string8slice_containers.h"
 
 #include <core.h>
 

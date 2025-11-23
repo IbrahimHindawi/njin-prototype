@@ -44,6 +44,7 @@ include_directories(extern/gl/include)
 # file(GLOB MODEL_SOURCES "src/models/*.c")
 
 set(SOURCE 
+    # engine
     # src/sdl2_njin.c
     src/win32_njin.c
     src/njin.c
@@ -54,6 +55,12 @@ set(SOURCE
     src/strops.c
     src/primitives.c
     src/log.c
+    # string
+    src/string8.c
+    src/string8_containers.c
+    src/string8slice.c
+    src/string8slice_containers.c
+    # external
     extern/gl/glad.c
     extern/bstring/bstring/bstrlib.c
     # models
