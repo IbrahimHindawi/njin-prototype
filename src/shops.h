@@ -6,6 +6,7 @@
 #include <Map_i32.h>
 // #include <glad/gl.h>
 #include <glad/glad.h>
+#include "string8.h"
 
 typedef struct njinTexture njinTexture;
 struct njinTexture {
@@ -81,8 +82,9 @@ void shaderCompileCheck(u32 shader);
 void shaderLinkCheck(u32 shader);
 u32 shaderCompile(const char* shader_source, GLenum shader_type);
 u32 shaderLink(u32 vertex_shader, u32 fragment_shader);
-void shaderCreate(i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
+void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path, const char *include_dir);
 i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name);
+string8 glsl_preprocess(Arena *arena, const char *source, const char *include_dir);
 
 #ifdef COOK
 #define textureProcess(texture, assetpath, texdataarray) \

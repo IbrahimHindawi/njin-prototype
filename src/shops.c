@@ -1,5 +1,6 @@
 #include "shops.h"
 #include "Map_u32.h"
+#include "saha.h"
 #include "win32_njin.h"
 #include "stb_image.h"
 #include <stdio.h>
@@ -47,18 +48,99 @@ u32 shaderLink(u32 vertex_shader, u32 fragment_shader) {
     return shader_program;
 }
 
-void shaderCreate(i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path) {
-    platformReadFile(vertex_shader_path);
-    u32 vertex_shader = shaderCompile(fops_buffer, GL_VERTEX_SHADER);
-    // printf("%s", fops_buffer);
-    platformReadFile(fragment_shader_path);
-    u32 fragment_shader = shaderCompile(fops_buffer, GL_FRAGMENT_SHADER);
-    // printf("%s", fops_buffer);
-    // shader_program = shaderLink(vertex_shader, fragment_shader);
-    *out_shader_id = shaderLink(vertex_shader, fragment_shader);
-    glDeleteShader(vertex_shader);
-    glDeleteShader(fragment_shader);
-    return;
+
+void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vs_path, const char *fs_path, const char *include_dir) {
+    void *pos = arenaGetPos(arena);
+
+    // Vertex
+    platformReadFile(vs_path);
+    // string8 pre_v = glsl_preprocess(arena, fops_buffer, include_dir);
+    // u32 vs = shaderCompile((char*)pre_v.data, GL_VERTEX_SHADER);
+    u32 vs = shaderCompile(fops_buffer, GL_VERTEX_SHADER);
+
+    // Fragment
+    platformReadFile(fs_path);
+    // string8 pre_f = glsl_preprocess(arena, fops_buffer, include_dir);
+    // u32 fs = shaderCompile((char*)pre_f.data, GL_FRAGMENT_SHADER);
+    u32 fs = shaderCompile(fops_buffer, GL_FRAGMENT_SHADER);
+
+    // NOW we can rewind safely
+    arenaSetPos(arena, pos);
+
+    *out_shader_id = shaderLink(vs, fs);
+
+    glDeleteShader(vs);
+    glDeleteShader(fs);
+}
+
+string8 glsl_preprocess(Arena *arena, const char *source, const char *include_dir) {
+    string8 out = string8_reserve(arena, 1024);
+
+    const char *p = source;
+
+    while (*p) {
+
+        // Check for "#include"
+        if (strncmp(p, "#include", 8) == 0) {
+            p += 8;
+
+            // skip space/tabs
+            while (*p == ' ' || *p == '\t') p++;
+
+            if (*p == '\"') {
+                p++; // skip quote
+
+                const char *name_start = p;
+                while (*p && *p != '\"') p++;
+                const char *name_end = p;
+
+                u64 len = (u64)(name_end - name_start);
+
+                // extract file name
+                string8 filename = string8_copy_from_slice(arena, (u8*)name_start, len);
+
+                // build full path
+                string8 fullpath = string8_reserve(arena, len + strlen(include_dir) + 4);
+                string8_append_cstr(arena, &fullpath, include_dir);
+
+                // auto-slash only if needed
+                if (include_dir[0] && include_dir[strlen(include_dir) - 1] != '/')
+                    string8_append_byte(arena, &fullpath, '/');
+
+                string8_append_bytes(arena, &fullpath, filename.data, filename.length);
+                string8_append_byte(arena, &fullpath, '\0');
+
+                // read included file
+                string8 inc = string8_read_file(arena, (char*)fullpath.data);
+
+                if (!inc.data || inc.length == 0) {
+                    printf("ERROR: include file not found: %s\n", fullpath.data);
+                    __debugbreak();
+                }
+
+                // inject file contents AS-IS
+                string8_append_bytes(arena, &out, inc.data, inc.length);
+
+                // skip final quote
+                if (*p == '\"') p++;
+
+                // skip newline so the include line itself disappears
+                if (*p == '\n') p++;
+
+                continue;
+            }
+        }
+
+        // Normal character path
+        string8_append_byte(arena, &out, (u8)*p);
+        p++;
+    }
+
+    // null terminate
+    string8_append_byte(arena, &out, '\0');
+    out.length -= 1;
+
+    return out;
 }
 
 void textureCook(njinTexture *texture, char const *texturepath) { // char const *outbinpath, char const *outmetapath

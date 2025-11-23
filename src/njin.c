@@ -1,9 +1,13 @@
 #include "njin.h"
 
+#include "Array_string8.h"
 #include "cglm/struct/mat4.h"
 #include "gamestate.h"
+#include "saha.h"
 #include "sops.h"
 #include "shops.h"
+#include "string8.h"
+#include "string8slice.h"
 #include "strops.h"
 
 // meshes
@@ -22,6 +26,7 @@
 #include "models/slashp.h"
 #include "models/slasht.h"
 #include "models/slashu.h"
+#include <string.h>
 
 #define level_name "resources/level_01.csv"
 #define level_enemy_name "resources/level_enemy_01.csv"
@@ -172,8 +177,7 @@ vec3s light_pt_pos3;
 // models
 Model *importedmodel;
 
-bstring finalbonesmatricesaccessor;
-bstring emptystring;
+Array_string8 bone_uniforms;
 char boneindexstringbuffer[8];
 // ^interestingly, sprintf doesn't care about const-ness^
 
@@ -447,83 +451,66 @@ void gameStateStaticAllocate(Arena *arena) {
     light_archetype = lightArchetypeAlloc(arena, 4);
 }
 
-void gamestateStaticInitialize() {
+void gamestate_static_initialize(Arena *arena) {
     printTimingStart();
-    const char *filename = level_name;
-    FILE *fileinput;
-    struct bstrList *lines;
-    bstring buffer;
-    if (NULL != (fileinput = fopen(filename, "r"))) {
-        buffer = bread((bNread) fread, fileinput);
-        fclose(fileinput);
-        if (NULL != (lines = bsplit(buffer, '\n'))) {
-            for (i32 i = 0; i < lines->qty - 1; ++i) { // -1 coz extra line
-                // printf("line = %s\n", bdata(lines->entry[i]));
-                struct bstrList *linechunks = bsplit(lines->entry[i], ',');
-                // printf("\tlinechunk[0] = %s\n", bdata(linechunks->entry[0]));
-                // printf("\tlinechunk[1] = %s\n", bdata(linechunks->entry[1]));
-                // printf("\tlinechunk[2] = %s\n", bdata(linechunks->entry[2]));
-                // printf("\tlinechunk[3] = %s\n", bdata(linechunks->entry[3]));
-                char *endptr = "";
-                char *name = bdata(linechunks->entry[0]);
-                float x = strtof(bdata(linechunks->entry[1]), &endptr);
-                float y = strtof(bdata(linechunks->entry[2]), &endptr);
-                float z = strtof(bdata(linechunks->entry[3]), &endptr);
-                // printf("\tx = %f\n", x);
-                // printf("\ty = %f\n", y);
-                // printf("\tz = %f\n", z);
-                if (strcmp(name, "ground") == 0) {
-                    i32 entityid = entityDataAdd(&ground_archetype->entity_data); 
-                    // printf("entityid = %d\n", entityid);
-                    ground_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; 
-                    ground_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; 
-                    ground_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; 
-                    ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
-                    ground_archetype->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
-                    ground_archetype->gfxstate.bounding_radii.data[entityid] = 2.f;
-                } else if (strcmp(name, "wall") == 0) {
-                    i32 entityid = entityDataAdd(&static_archetype->entity_data);
-                    static_archetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
-                    static_archetype->gamestate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
-                    static_archetype->gamestate.speeds.data[entityid] = .0f;
-                    static_archetype->gamestate.shapes.data[entityid] = shape_box;
-                    static_archetype->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_square].vao;
-                    static_archetype->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_square].indices_count;
-                    static_archetype->dbgstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_unlit];
-                    static_archetype->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
-                    static_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
-                    static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
-                    static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
-                    static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone];
-                    static_archetype->gfxstate.bounding_radii.data[entityid] = 3.f;
-                } else if (strcmp(name, "angel") == 0) {
-                    i32 entityid = entityDataAdd(&static_archetype->entity_data);
-                    static_archetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
-                    static_archetype->gamestate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
-                    static_archetype->gamestate.speeds.data[entityid] = .0f;
-                    static_archetype->gamestate.shapes.data[entityid] = shape_circle;
-                    static_archetype->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_circle].vao;
-                    static_archetype->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_circle].indices_count;
-                    static_archetype->dbgstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_unlit];
-                    static_archetype->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
-                    static_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
-                    static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
-                    static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
-                    static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_angel_alter];
-                    static_archetype->gfxstate.bounding_radii.data[entityid] = 2.f;
-                } else {
-                    printf("njin::levelparse::unknown type found\n");
-                }
-                bstrListDestroy(linechunks);
-            }
+    void *pos = arenaGetPos(arena);
+    string8 text = string8_read_file(arena, level_name);
+    printf("file contents = \n%s\n", text.data);
+    Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
+    for (i32 i = 0; i < lines.length; i++) {
+        // printf("[%d]:", i);
+        // string8slice_print(lines.data[i]);
+        Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+        void *temp = arenaGetPos(arena);
+        char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+        f32 x = strtof(string8slice_to_cstr_temp(arena, chunk.data[1]), NULL);
+        f32 y = strtof(string8slice_to_cstr_temp(arena, chunk.data[2]), NULL);
+        f32 z = strtof(string8slice_to_cstr_temp(arena, chunk.data[3]), NULL);
+        arenaSetPos(arena, temp);
+        if (strcmp(name, "ground") == 0) {
+            i32 entityid = entityDataAdd(&ground_archetype->entity_data); 
+            // printf("entityid = %d\n", entityid);
+            ground_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; 
+            ground_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; 
+            ground_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light]; 
+            ground_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
+            ground_archetype->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
+            ground_archetype->gfxstate.bounding_radii.data[entityid] = 2.f;
+        } else if (strcmp(name, "wall") == 0) {
+            i32 entityid = entityDataAdd(&static_archetype->entity_data);
+            static_archetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
+            static_archetype->gamestate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
+            static_archetype->gamestate.speeds.data[entityid] = .0f;
+            static_archetype->gamestate.shapes.data[entityid] = shape_box;
+            static_archetype->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_square].vao;
+            static_archetype->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_square].indices_count;
+            static_archetype->dbgstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_unlit];
+            static_archetype->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
+            static_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
+            static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
+            static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
+            static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone];
+            static_archetype->gfxstate.bounding_radii.data[entityid] = 3.f;
+        } else if (strcmp(name, "angel") == 0) {
+            i32 entityid = entityDataAdd(&static_archetype->entity_data);
+            static_archetype->gamestate.positions.data[entityid] = (vec3s){x, y, z};
+            static_archetype->gamestate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
+            static_archetype->gamestate.speeds.data[entityid] = .0f;
+            static_archetype->gamestate.shapes.data[entityid] = shape_circle;
+            static_archetype->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_circle].vao;
+            static_archetype->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_circle].indices_count;
+            static_archetype->dbgstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_unlit];
+            static_archetype->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
+            static_archetype->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
+            static_archetype->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
+            static_archetype->gfxstate.shaderPrograms.data[entityid] = ShaderDataArray[resource_shader_light];
+            static_archetype->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_angel_alter];
+            static_archetype->gfxstate.bounding_radii.data[entityid] = 2.f;
         } else {
-            printf("njin::unable to split file from '\n'\n");
+            printf("njin::levelparse::unknown type found\n");
         }
-        bstrListDestroy(lines);
-    } else {
-        printf("njin::unable to read file %s \n", filename);
     }
-    printTimingEnd("build level");
+    arenaSetPos(arena, pos);
 }
 
 void resourceLoad(GameMemory *memory) {
@@ -537,6 +524,17 @@ void resourceLoad(GameMemory *memory) {
     // extract animation information with complete boneinfomap
     printTimingStart();
     // modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/anim/charac.fbx");
+    bone_uniforms = Array_string8_reserve(&memory->permanent, 100);
+    void *pos = arenaGetPos(&memory->permanent);
+    for (i32 i = 0; i < 100; i++) {
+        string8 s = string8_reserve(&memory->permanent, 32);
+        string8_append_cstr(&memory->permanent, &s, "finalBonesMatrices[");
+        char buf[16];
+        snprintf(buf, sizeof(buf), "%d", i);
+        string8_append_cstr(&memory->permanent, &s, buf);
+        string8_append_cstr(&memory->permanent, &s, "]");
+        Array_string8_append(&memory->permanent, &bone_uniforms, s);
+    }
     modelSkinLoad(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/Goat.fbx");
     meshSkinSetupRender(&ModelSkinDataArray[resource_meshskin_goat].meshes.data[0]);
     AnimationDataArray[resource_anim_goat_idle] = animationInitialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/idle.fbx");
@@ -648,34 +646,34 @@ void resourceLoad(GameMemory *memory) {
 
     // $shaders
     printTimingStart();
-    shaderCreate(&ShaderDataArray[resource_shader_gui].id, "resources/gui.vert.glsl", "resources/gui.frag.glsl");
+    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_gui].id, "resources/gui.vert.glsl", "resources/gui.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_gui].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_gui].name = "gui";
-    shaderCreate(&ShaderDataArray[resource_shader_action].id, "resources/gui.vert.glsl", "resources/action.frag.glsl");
+    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_action].id, "resources/gui.vert.glsl", "resources/action.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_action].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_action].name = "action";
-    shaderCreate(&ShaderDataArray[resource_shader_unlit].id, "resources/mesh.vert.glsl", "resources/unlit.frag.glsl");
+    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_unlit].id, "resources/mesh.vert.glsl", "resources/unlit.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_unlit].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_unlit].name = "unlit";
-    shaderCreate(&ShaderDataArray[resource_shader_light].id, "resources/mesh.vert.glsl", "resources/light.frag.glsl");
+    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_light].id, "resources/mesh.vert.glsl", "resources/light.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_light].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_light].name = "light";
-    shaderCreate(&ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/light_mix.frag.glsl");
+    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/light_mix.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_skin].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skin].name = "skin";
     // shaderCreate(&ShaderDataArray[resource_shader_skin_lambert].id, "resources/skin.vert.glsl", "resources/light_mix.frag.glsl");
     // ShaderDataArray[resource_shader_skin_lambert].uniforms = *Map_i32_create(&memory->permanent);
     // ShaderDataArray[resource_shader_skin_lambert].name = "skin";
-    shaderCreate(&ShaderDataArray[resource_shader_skinunlit].id, "resources/skin.vert.glsl", "resources/unlit.frag.glsl");
+    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_skinunlit].id, "resources/skin.vert.glsl", "resources/unlit.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_skinunlit].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skinunlit].name = "skin";
-    shaderCreate(&ShaderDataArray[resource_shader_fx_sprite].id, "resources/mesh.vert.glsl", "resources/fx_sprite.frag.glsl");
+    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite].id, "resources/mesh.vert.glsl", "resources/fx_sprite.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_fx_sprite].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_fx_sprite].name = "fx_sprite";
-    shaderCreate(&ShaderDataArray[resource_shader_fx_slash].id, "resources/mesh.vert.glsl", "resources/fx_slash.frag.glsl");
+    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_fx_slash].id, "resources/mesh.vert.glsl", "resources/fx_slash.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_fx_slash].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_fx_slash].name = "fx_slash";
-    shaderCreate(&ShaderDataArray[resource_shader_fs_triangle].id, "resources/fs_triangle.vert.glsl", "resources/sobel.frag.glsl");
+    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_fs_triangle].id, "resources/fs_triangle.vert.glsl", "resources/sobel.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_fs_triangle].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_fs_triangle].name = "fs_triangle";
     // texture units config
@@ -688,11 +686,6 @@ void resourceLoad(GameMemory *memory) {
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.diffusemap"), 0);
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.specularmap"), 1);
     printTimingEnd("shaders");
-
-    // skin geometry accessor allocation
-    finalbonesmatricesaccessor = bfromcstralloc(128, "");
-    emptystring = bfromcstr("");
-
 }
 
 void enemyInitializeEntities() {
@@ -1075,7 +1068,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         memory->initialized = true;
         resourceLoad(memory);
         gameStateStaticAllocate(&memory->permanent);
-        gamestateStaticInitialize();
+        gamestate_static_initialize(&memory->permanent);
         gamestateDynamicAllocate(&memory->permanent);
         gamestateDynamicInitialize();
 #ifdef MRT
@@ -2052,11 +2045,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skinunlit], "proj"), 1, GL_FALSE, &proj.m00);
         // for (i32 k = 0; k < transforms.length; k++) {
         //     itos(k, boneindexstringbuffer);
-        //     bcatcstr(finalbonesmatricesaccessor, "finalBonesMatrices[");
-        //     bcatcstr(finalbonesmatricesaccessor, boneindexstringbuffer);
-        //     bcatcstr(finalbonesmatricesaccessor, "]");
-        //     glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skinunlit], bdata(finalbonesmatricesaccessor)), 1, GL_FALSE, &transforms.data[k].m00);
-        //     bassign(finalbonesmatricesaccessor, emptystring);
+        //     bcatcstr(bone_uniforms, "finalBonesMatrices[");
+        //     bcatcstr(bone_uniforms, boneindexstringbuffer);
+        //     bcatcstr(bone_uniforms, "]");
+        //     glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skinunlit], bdata(bone_uniforms)), 1, GL_FALSE, &transforms.data[k].m00);
+        //     bassign(bone_uniforms, emptystring);
         // }
         // glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skinunlit], "model"), 1, GL_FALSE, &dynamic_archetype->gfxskinstate.models.data[i].m00);
         // glBindVertexArray(dynamic_archetype->gfxskinstate.modelskins.data[i].meshes.data[0].vao);
@@ -2084,12 +2077,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         star_shader_time_variable += gameclocks.deltatime * .01f;
         glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "time"), star_shader_time_variable);
         for (i32 k = 0; k < transforms.length; k++) {
-            itos(k, boneindexstringbuffer);
-            bcatcstr(finalbonesmatricesaccessor, "finalBonesMatrices[");
-            bcatcstr(finalbonesmatricesaccessor, boneindexstringbuffer);
-            bcatcstr(finalbonesmatricesaccessor, "]");
-            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], bdata(finalbonesmatricesaccessor)), 1, GL_FALSE, &transforms.data[k].m00);
-            bassign(finalbonesmatricesaccessor, emptystring);
+            glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], (char *)bone_uniforms.data[k].data), 1, GL_FALSE, &transforms.data[k].m00);
         }
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "model"), 1, GL_FALSE, &dynamic_archetype->gfxskinstate.models.data[i].m00);
         glBindVertexArray(dynamic_archetype->gfxskinstate.modelskins.data[i].meshes.data[0].vao);
