@@ -232,7 +232,7 @@ void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) 
     fread(texture->data, sizeof(u8), texture->width * texture->height * texture->nchannels, input);
     glGenTextures(1, textureid);
     glBindTexture(GL_TEXTURE_2D, *textureid);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGB, texture->width, texture->height, 0, GL_RGB, GL_UNSIGNED_BYTE, texture->data);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, texture->width, texture->height, 0, GL_RGB, GL_UNSIGNED_BYTE, texture->data);
     glGenerateMipmap(GL_TEXTURE_2D);
     fclose(input);
     free(texture->data);
@@ -276,7 +276,7 @@ void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *texturei
     fread(texture->data, sizeof(u8), texture->width * texture->height * texture->nchannels, input);
     glGenTextures(1, textureid);
     glBindTexture(GL_TEXTURE_2D, *textureid);
-    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA, texture->width, texture->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, texture->data);
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB_ALPHA, texture->width, texture->height, 0, GL_RGBA, GL_UNSIGNED_BYTE, texture->data);
     glGenerateMipmap(GL_TEXTURE_2D);
     fclose(input);
     free(texture->data);

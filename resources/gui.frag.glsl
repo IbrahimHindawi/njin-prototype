@@ -1,5 +1,7 @@
 #version 430 core
 
+#include "gamma.glsl"
+
 out vec4 FragColor;
 in vec2 Coord;
 
@@ -7,10 +9,23 @@ uniform sampler2D uTexture;
 uniform vec4 Color;
 uniform float normalized_health;
 
-void main(void){
-    // vec3 healthbarcolor = mix(vec3(1.0, 0.0, 0.0), vec3(0.0, 1.0, 0.0), normalized_health);
-    vec3 healthbarcolor = vec3(1.0, 0.0, 0.0);
-    vec3 bgcolor = vec3(0.1 , 0.1, 0.1);
-    float healthbarmask = float(normalized_health > Coord.x);
-    FragColor = vec4(mix(bgcolor, vec3(Color), healthbarmask) * vec3(texture(uTexture, Coord)), 1.0);
+void main(void) {
+    vec3 bgcolor_srgb  = vec3(0.1, 0.1, 0.1);
+    vec3 color_srgb    = Color.rgb;
+    vec3 tex_lin       = texture(uTexture, Coord).rgb;   // already linear (GL_SRGB)
+    
+    float mask = float(normalized_health > Coord.x);
+
+    // Convert UI colors to linear
+    vec3 bg_lin   = srgb_to_linear(bgcolor_srgb);
+    vec3 col_lin  = srgb_to_linear(color_srgb);
+
+    // Mix in linear space
+    vec3 mix_lin   = mix(bg_lin, col_lin, mask);
+
+    // Multiply by texture (still linear)
+    vec3 final_lin = mix_lin * tex_lin;
+
+    // Encode to sRGB for framebuffer
+    FragColor = vec4(linear_to_srgb(final_lin), Color.a);
 }

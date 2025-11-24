@@ -199,6 +199,8 @@ void main() {
 
     // Mix in *linear* space
     vec3 final_lin = mix(linear_to_srgb(lit_lin), stars_lin, mask);
+    // vec3 final_lin = mix(lit_lin, linear_to_srgb(stars_lin), mask);
+    // vec3 final_lin = mix(lit_lin, stars_lin, mask);
 
     // Encode to sRGB for default framebuffer write
     // FragColor = vec4(linear_to_srgb(final_lin), 1.0);
