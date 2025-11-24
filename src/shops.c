@@ -54,15 +54,15 @@ void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vs_path, const c
 
     // Vertex
     platformReadFile(vs_path);
-    // string8 pre_v = glsl_preprocess(arena, fops_buffer, include_dir);
-    // u32 vs = shaderCompile((char*)pre_v.data, GL_VERTEX_SHADER);
-    u32 vs = shaderCompile(fops_buffer, GL_VERTEX_SHADER);
+    string8 pre_v = glsl_preprocess(arena, fops_buffer, include_dir);
+    u32 vs = shaderCompile((char*)pre_v.data, GL_VERTEX_SHADER);
+    // u32 vs = shaderCompile(fops_buffer, GL_VERTEX_SHADER);
 
     // Fragment
     platformReadFile(fs_path);
-    // string8 pre_f = glsl_preprocess(arena, fops_buffer, include_dir);
-    // u32 fs = shaderCompile((char*)pre_f.data, GL_FRAGMENT_SHADER);
-    u32 fs = shaderCompile(fops_buffer, GL_FRAGMENT_SHADER);
+    string8 pre_f = glsl_preprocess(arena, fops_buffer, include_dir);
+    u32 fs = shaderCompile((char*)pre_f.data, GL_FRAGMENT_SHADER);
+    // u32 fs = shaderCompile(fops_buffer, GL_FRAGMENT_SHADER);
 
     // NOW we can rewind safely
     arenaSetPos(arena, pos);

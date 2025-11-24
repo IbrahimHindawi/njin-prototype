@@ -646,34 +646,34 @@ void resourceLoad(GameMemory *memory) {
 
     // $shaders
     printTimingStart();
-    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_gui].id, "resources/gui.vert.glsl", "resources/gui.frag.glsl", "./resources/");
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_gui].id, "resources/gui.vert.glsl", "resources/gui.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_gui].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_gui].name = "gui";
-    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_action].id, "resources/gui.vert.glsl", "resources/action.frag.glsl", "./resources/");
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_action].id, "resources/gui.vert.glsl", "resources/action.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_action].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_action].name = "action";
-    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_unlit].id, "resources/mesh.vert.glsl", "resources/unlit.frag.glsl", "./resources/");
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_unlit].id, "resources/mesh.vert.glsl", "resources/unlit.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_unlit].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_unlit].name = "unlit";
-    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_light].id, "resources/mesh.vert.glsl", "resources/light.frag.glsl", "./resources/");
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_light].id, "resources/mesh.vert.glsl", "resources/light.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_light].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_light].name = "light";
-    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/light_mix.frag.glsl", "./resources/");
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_skin].id, "resources/skin.vert.glsl", "resources/light_mix.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_skin].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skin].name = "skin";
     // shaderCreate(&ShaderDataArray[resource_shader_skin_lambert].id, "resources/skin.vert.glsl", "resources/light_mix.frag.glsl");
     // ShaderDataArray[resource_shader_skin_lambert].uniforms = *Map_i32_create(&memory->permanent);
     // ShaderDataArray[resource_shader_skin_lambert].name = "skin";
-    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_skinunlit].id, "resources/skin.vert.glsl", "resources/unlit.frag.glsl", "./resources/");
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_skinunlit].id, "resources/skin.vert.glsl", "resources/unlit.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_skinunlit].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skinunlit].name = "skin";
-    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_fx_sprite].id, "resources/mesh.vert.glsl", "resources/fx_sprite.frag.glsl", "./resources/");
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_fx_sprite].id, "resources/mesh.vert.glsl", "resources/fx_sprite.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_fx_sprite].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_fx_sprite].name = "fx_sprite";
-    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_fx_slash].id, "resources/mesh.vert.glsl", "resources/fx_slash.frag.glsl", "./resources/");
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_fx_slash].id, "resources/mesh.vert.glsl", "resources/fx_slash.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_fx_slash].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_fx_slash].name = "fx_slash";
-    shaderCreate(&memory->permanent, &ShaderDataArray[resource_shader_fs_triangle].id, "resources/fs_triangle.vert.glsl", "resources/sobel.frag.glsl", "./resources/");
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_fs_triangle].id, "resources/fs_triangle.vert.glsl", "resources/sobel.frag.glsl", "./resources/");
     ShaderDataArray[resource_shader_fs_triangle].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_fs_triangle].name = "fs_triangle";
     // texture units config
