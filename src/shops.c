@@ -10,41 +10,43 @@
 //---------------------------------------------------------------------------------------------------
 // shops
 //---------------------------------------------------------------------------------------------------
-void shaderCompileCheck(u32 shader) {
+void shaderCompileCheck(u32 shader, const char *shader_source) {
     int success;
     char info_log[512];
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
     if (!success) {
+        printf("shader name: %s\n", shader_source);
         glGetShaderInfoLog(shader, 512, NULL, info_log);
         printf("shader compile error:\n%s", info_log);
     }
 }
 
-void shaderLinkCheck(u32 shader) {
+void shaderLinkCheck(u32 shader, const char *shader_source) {
     int success;
     char info_log[512];
     glGetProgramiv(shader, GL_LINK_STATUS, &success);
     if (!success) {
+        printf("shader name: %s\n", shader_source);
         glGetProgramInfoLog(shader, 512, NULL, info_log);
-        printf("shader compile error:\n%s", info_log);
+        printf("shader link error:\n%s", info_log);
     }
     return;
 }
 
-u32 shaderCompile(const char* shader_source, GLenum shader_type) {
+u32 shaderCompile(const char* shader_source, GLenum shader_type, const char *shader_path) {
     u32 shader = glCreateShader(shader_type);
     glShaderSource(shader, 1, &shader_source, NULL);
     glCompileShader(shader);
-    shaderCompileCheck(shader);
+    shaderCompileCheck(shader, shader_path);
     return shader;
 }
 
-u32 shaderLink(u32 vertex_shader, u32 fragment_shader) {
+u32 shaderLink(u32 vertex_shader, u32 fragment_shader, const char *shader_path) {
     u32 shader_program = glCreateProgram();
     glAttachShader(shader_program, vertex_shader);
     glAttachShader(shader_program, fragment_shader);
     glLinkProgram(shader_program);
-    shaderLinkCheck(shader_program);
+    shaderLinkCheck(shader_program, shader_path);
     return shader_program;
 }
 
@@ -55,19 +57,19 @@ void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vs_path, const c
     // Vertex
     platformReadFile(vs_path);
     string8 pre_v = glsl_preprocess(arena, fops_buffer, include_dir);
-    u32 vs = shaderCompile((char*)pre_v.data, GL_VERTEX_SHADER);
+    u32 vs = shaderCompile((char*)pre_v.data, GL_VERTEX_SHADER, vs_path);
     // u32 vs = shaderCompile(fops_buffer, GL_VERTEX_SHADER);
 
     // Fragment
     platformReadFile(fs_path);
     string8 pre_f = glsl_preprocess(arena, fops_buffer, include_dir);
-    u32 fs = shaderCompile((char*)pre_f.data, GL_FRAGMENT_SHADER);
+    u32 fs = shaderCompile((char*)pre_f.data, GL_FRAGMENT_SHADER, fs_path);
     // u32 fs = shaderCompile(fops_buffer, GL_FRAGMENT_SHADER);
 
     // NOW we can rewind safely
     arenaSetPos(arena, pos);
 
-    *out_shader_id = shaderLink(vs, fs);
+    *out_shader_id = shaderLink(vs, fs, vs_path);
 
     glDeleteShader(vs);
     glDeleteShader(fs);

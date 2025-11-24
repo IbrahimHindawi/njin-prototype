@@ -455,7 +455,7 @@ void gamestate_static_initialize(Arena *arena) {
     printTimingStart();
     void *pos = arenaGetPos(arena);
     string8 text = string8_read_file(arena, level_name);
-    printf("file contents = \n%s\n", text.data);
+    // printf("file contents = \n%s\n", text.data);
     Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
     for (i32 i = 0; i < lines.length; i++) {
         // printf("[%d]:", i);
@@ -950,8 +950,8 @@ void gamestateDynamicInitialize() {
 
 
     light_sun = (vec3s) {0.3f, -1.0f, -0.3f};
-    light_sun_amb = (vec3s) {0.6f, 0.6f, 0.6f}; light_sun_amb = glms_vec3_scale(light_sun_amb, 0.5f);
-    light_sun_dif = (vec3s) {1.0f, 1.0f, 1.0f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
+    light_sun_amb = (vec3s) {0.4f, 0.4f, 0.4f}; light_sun_amb = glms_vec3_scale(light_sun_amb, 0.5f);
+    light_sun_dif = (vec3s) {0.6f, 0.6f, 0.6f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
     // light_sun_dif = (vec3s) {1.0f, 0.9f, 0.6f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
     light_sun_spc = (vec3s) {0.6f, 0.6f, 0.6f}; // light_sun_spc = glms_vec3_scale(light_sun_spc, 0.00f);
 

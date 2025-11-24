@@ -1,36 +1,9 @@
 #version 430 core
 
-// -------- sRGB <-> Linear helpers (IEC 61966-2-1) --------
-vec3 srgb_to_linear(vec3 c) {
-    bvec3 cutoff = lessThanEqual(c, vec3(0.04045));
-    vec3 low  = c / 12.92;
-    vec3 high = pow((c + 0.055) / 1.055, vec3(2.4));
-    return mix(high, low, vec3(cutoff));
-}
-vec3 linear_to_srgb(vec3 c) {
-    bvec3 cutoff = lessThanEqual(c, vec3(0.0031308));
-    vec3 low  = c * 12.92;
-    vec3 high = 1.055 * pow(max(c, vec3(0.0)), vec3(1.0/2.4)) - 0.055;
-    return clamp(mix(high, low, vec3(cutoff)), 0.0, 1.0);
-}
-
-// -------------------- Material & Lights --------------------
-struct Material {
-    sampler2D diffusemap;   // color (authored in sRGB)
-    sampler2D specularmap;  // color/intensity (assume sRGB)
-    vec3 ambient;
-    vec3 diffuse;
-    vec3 specular;
-    float shininess;
-};
-
-struct DirLight  { vec3 direction; vec3 ambient; vec3 diffuse; vec3 specular; };
-struct PointLight{
-    vec3 position; vec3 ambient; vec3 diffuse; vec3 specular;
-    float constant; float linear; float quadratic;
-};
-
 #define point_lights_count 4
+
+#include "gamma.glsl"
+#include "lighting.types.glsl"
 
 out vec4 FragColor;
 
@@ -57,6 +30,8 @@ uniform vec3  uStarTint    = vec3(1.0);  // treat as linear
 // ---- Red-only mask controls ----
 uniform float uRedTol      = 0.02; // how strict "pure red" is
 uniform int   uMaskInflate = 0;    // expand mask by this many texels (0..2 usually)
+
+#include "lighting.glsl"
 
 // ============================================================
 //                         STARFIELD
@@ -223,8 +198,9 @@ void main() {
     }
 
     // Mix in *linear* space
-    vec3 final_lin = mix(lit_lin, stars_lin, mask);
+    vec3 final_lin = mix(linear_to_srgb(lit_lin), stars_lin, mask);
 
     // Encode to sRGB for default framebuffer write
-    FragColor = vec4(linear_to_srgb(final_lin), 1.0);
+    // FragColor = vec4(linear_to_srgb(final_lin), 1.0);
+    FragColor = vec4(final_lin, 1.0);
 }
