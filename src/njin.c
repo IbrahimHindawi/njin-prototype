@@ -26,7 +26,6 @@
 #include "models/slashp.h"
 #include "models/slasht.h"
 #include "models/slashu.h"
-#include <string.h>
 
 #define level_name "resources/level_01.csv"
 #define level_enemy_name "resources/level_enemy_01.csv"
