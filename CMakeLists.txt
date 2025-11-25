@@ -79,7 +79,11 @@ set(SOURCE
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE})
-target_precompile_headers(njin PRIVATE <cglm/struct.h>)
+target_precompile_headers(njin PRIVATE
+    <cglm/struct.h>
+    <Windows.h>
+    <glad/glad.h>
+)
 add_definitions(-DLOGTIMING)
 
 # ---------------------------
