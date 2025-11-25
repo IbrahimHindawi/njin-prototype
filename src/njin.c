@@ -1,7 +1,6 @@
 #include "njin.h"
 
 #include "Array_string8.h"
-#include "cglm/struct/mat4.h"
 #include "gamestate.h"
 #include "saha.h"
 #include "sops.h"
