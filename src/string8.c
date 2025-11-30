@@ -8,7 +8,7 @@ static void string8_terminate(string8 *s) {
 
 string8 string8_reserve(Arena *arena, u64 capacity) {
     string8 s;
-    s.data = arenaPushArray(arena, u8, capacity);
+    s.data = arenaPushArrayZero(arena, u8, capacity);
     s.length = 0;
     s.capacity = capacity;
     s.data[0] = 0;
@@ -32,7 +32,7 @@ string8 string8_copy_from_slice(Arena *arena, u8 *data, u64 length) {
 }
 
 char *string8_to_cstr_temp(Arena *arena, string8 s) {
-    char *out = arenaPushArray(arena, char, s.length + 1);
+    char *out = arenaPushArrayZero(arena, char, s.length + 1);
     memcpy(out, s.data, s.length);
     out[s.length] = 0;
     return out;
@@ -92,7 +92,7 @@ string8 string8_read_file(Arena *arena, const char *filename) {
         return (string8){0};
     }
 
-    u8 *data = arenaPushArray(arena, u8, size + 1);
+    u8 *data = arenaPushArrayZero(arena, u8, size + 1);
     fread(data, 1, size, f);
     fclose(f);
 

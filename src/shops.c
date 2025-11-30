@@ -56,13 +56,13 @@ void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vs_path, const c
 
     // Vertex
     platformReadFile(vs_path);
-    string8 pre_v = glsl_preprocess(arena, fops_buffer, include_dir);
+    string8 pre_v = shader_preprocess(arena, fops_buffer, include_dir);
     u32 vs = shaderCompile((char*)pre_v.data, GL_VERTEX_SHADER, vs_path);
     // u32 vs = shaderCompile(fops_buffer, GL_VERTEX_SHADER);
 
     // Fragment
     platformReadFile(fs_path);
-    string8 pre_f = glsl_preprocess(arena, fops_buffer, include_dir);
+    string8 pre_f = shader_preprocess(arena, fops_buffer, include_dir);
     u32 fs = shaderCompile((char*)pre_f.data, GL_FRAGMENT_SHADER, fs_path);
     // u32 fs = shaderCompile(fops_buffer, GL_FRAGMENT_SHADER);
 
@@ -75,7 +75,7 @@ void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vs_path, const c
     glDeleteShader(fs);
 }
 
-string8 glsl_preprocess(Arena *arena, const char *source, const char *include_dir) {
+string8 shader_preprocess(Arena *arena, const char *source, const char *include_dir) {
     string8 out = string8_reserve(arena, 1024);
 
     const char *p = source;

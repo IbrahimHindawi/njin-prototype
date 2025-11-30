@@ -32,7 +32,7 @@ bool string8slice_equals_cstr(string8slice s, const char *cstr) {
 }
 
 char *string8slice_to_cstr_temp(Arena *arena, string8slice s) {
-    char *out = arenaPushArray(arena, char, s.length + 1);
+    char *out = arenaPushArrayZero(arena, char, s.length + 1);
     memcpy(out, s.data, s.length);
     out[s.length] = 0;
     return out;

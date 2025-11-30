@@ -84,7 +84,7 @@ u32 shaderCompile(const char* shader_source, GLenum shader_type, const char *sha
 u32 shaderLink(u32 vertex_shader, u32 fragment_shader, const char *shader_source);
 void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path, const char *include_dir);
 i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name);
-string8 glsl_preprocess(Arena *arena, const char *source, const char *include_dir);
+string8 shader_preprocess(Arena *arena, const char *source, const char *include_dir);
 
 #ifdef COOK
 #define textureProcess(texture, assetpath, texdataarray) \

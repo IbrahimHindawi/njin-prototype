@@ -412,41 +412,43 @@ DWORD WINAPI threadProc(LPVOID lpParameter) {
 }
 
 void gameStateStaticAllocate(Arena *arena) {
+    printTimingStart();
+
+    void *pos = arenaGetPos(arena);
+
+    // Read file into arena
+    string8 text = string8_read_file(arena, level_name);
+    Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
+
     i32 static_archetype_alloc_max_capacity = 0;
     i32 ground_archetype_alloc_max_capacity = 0;
-    // ...
-    const char *filename = level_name;
-    FILE *fileinput;
-    struct bstrList *lines;
-    bstring buffer;
-    if(NULL != (fileinput = fopen(filename, "r"))) {
-        buffer = bread((bNread) fread, fileinput);
-        fclose(fileinput);
-        if(NULL != (lines = bsplit(buffer, '\n'))) {
-            for(i32 i = 0; i < lines->qty - 1; ++i) {
-                struct bstrList *linechunks = bsplit(lines->entry[i], ',');
-                char *name = bdata(linechunks->entry[0]);
-                if(strcmp(name, "ground") == 0) {
-                    ground_archetype_alloc_max_capacity += 1;
-                } else if (strcmp(name, "angel") == 0) {
-                    static_archetype_alloc_max_capacity += 1;
-                } else if (strcmp(name, "wall") == 0) {
-                    static_archetype_alloc_max_capacity += 1;
-                } else {
-                    printf("njin::levelparse::unknown type found\n");
-                }
-                bstrListDestroy(linechunks);
-            }
-            bstrListDestroy(lines);
+
+    for (i32 i = 0; i < lines.length; i++) {
+        // Split "name,x,y,z"
+        Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+
+        // Temporary convert first chunk to cstr to check type
+        void *temp = arenaGetPos(arena);
+        char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+
+        if (strcmp(name, "ground") == 0) {
+            ground_archetype_alloc_max_capacity += 1;
+        } else if (strcmp(name, "angel") == 0 ||
+                   strcmp(name, "wall")  == 0) {
+            static_archetype_alloc_max_capacity += 1;
         } else {
-            printf("njin::unable to split file from '\n'\n");
+            printf("njin::levelparse::unknown type found\n");
         }
-    } else {
-        printf("njin::unable to read file %s \n", filename);
+
+        arenaSetPos(arena, temp);
     }
+
+    arenaSetPos(arena, pos);
+
+    // Allocate archetypes using exact required capacities
     static_archetype = staticArchetypeAlloc(arena, static_archetype_alloc_max_capacity);
     ground_archetype = groundArchetypeAlloc(arena, ground_archetype_alloc_max_capacity);
-    light_archetype = lightArchetypeAlloc(arena, 4);
+    light_archetype  = lightArchetypeAlloc(arena, 4);  // still fixed for now
 }
 
 void gamestate_static_initialize(Arena *arena) {
@@ -725,51 +727,49 @@ void enemyInitializeEntities() {
     }
 }
 
-void enemyInitializeEntitiesFromFile() {
-    // printTimingStart();
-    const char *filename = level_enemy_name;
-    FILE *fileinput;
-    struct bstrList *lines;
-    bstring buffer;
-    if (NULL != (fileinput = fopen(filename, "r"))) {
-        buffer = bread((bNread) fread, fileinput);
-        fclose(fileinput);
-        if (NULL != (lines = bsplit(buffer, '\n'))) {
-            for (i32 i = 0; i < lines->qty - 1; ++i) { // -1 coz extra line
-                // printf("line = %s\n", bdata(lines->entry[i]));
-                struct bstrList *linechunks = bsplit(lines->entry[i], ',');
-                // printf("\tlinechunk[0] = %s\n", bdata(linechunks->entry[0]));
-                // printf("\tlinechunk[1] = %s\n", bdata(linechunks->entry[1]));
-                // printf("\tlinechunk[2] = %s\n", bdata(linechunks->entry[2]));
-                // printf("\tlinechunk[3] = %s\n", bdata(linechunks->entry[3]));
-                char *endptr = "";
-                char *name = bdata(linechunks->entry[0]);
-                float x = strtof(bdata(linechunks->entry[1]), &endptr);
-                float y = strtof(bdata(linechunks->entry[2]), &endptr);
-                float z = strtof(bdata(linechunks->entry[3]), &endptr);
-                i32 g = atoi(bdata(linechunks->entry[4]));
-                // printf("\tx = %f\n", x);
-                // printf("\ty = %f\n", y);
-                // printf("\tz = %f\n", z);
-                if (strcmp(name, "enemy") == 0) {
-                    // i32 entityid = entityDataAdd(&ground_archetype->entity_data); 
-                    dynamic_archetype->gamestate.positions.data[i+1] = (vec3s){x, y, z};
-                    // printf("entityid = %d\n", entityid);
-                } else if (strcmp(name, "wall") == 0) {
-                } else if (strcmp(name, "angel") == 0) {
-                } else {
-                    printf("njin::levelenemyparse::unknown type found\n");
-                }
-                bstrListDestroy(linechunks);
-            }
-        } else {
-            printf("njin::unable to split file from '\n'\n");
+void enemyInitializeEntitiesFromFile(GameMemory *memory) {
+    void *pos = arenaGetPos(&memory->transient);
+
+    string8 text = string8_read_file(&memory->transient, level_enemy_name);
+    Array_string8slice lines = string8slice_split_from_string8(&memory->transient, text, '\n');
+
+    for (i32 i = 0; i < lines.length - 1; i++) {
+        // Temp arena for cstr conversions
+        void *temp = arenaGetPos(&memory->transient);
+
+        // Split "enemy,x,y,z,g"
+        Array_string8slice chunk = string8slice_split(&memory->transient, lines.data[i], ',');
+
+        char *name = string8slice_to_cstr_temp(&memory->transient, chunk.data[0]);
+        char *xstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[1]);
+        char *ystr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[2]);
+        char *zstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[3]);
+        char *gstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[4]);
+
+        float x = strtof(xstr, NULL);
+        float y = strtof(ystr, NULL);
+        float z = strtof(zstr, NULL);
+        i32   g = atoi(gstr);
+
+        arenaSetPos(&memory->transient, temp);
+
+        // ---- ENTITY PARSE ----
+        if (strcmp(name, "enemy") == 0) {
+            // NOTE: you were using i+1 before; is that deliberate?
+            dynamic_archetype->gamestate.positions.data[i + 1] = (vec3s){x, y, z};
         }
-        bstrListDestroy(lines);
-    } else {
-        printf("njin::unable to read file %s \n", filename);
+        else if (strcmp(name, "wall") == 0) {
+            // nothing for now
+        }
+        else if (strcmp(name, "angel") == 0) {
+            // nothing for now
+        }
+        else {
+            printf("njin::levelenemyparse::unknown type found: %s\n", name);
+        }
     }
-    // printTimingEnd("build level");
+
+    arenaSetPos(&memory->transient, pos);
 }
 
 void enemyInitializePositionRectangular() {
@@ -785,48 +785,51 @@ void enemyInitializePositionRectangular() {
 }
 
 void gamestateDynamicAllocate(Arena *arena) {
+    void *pos = arenaGetPos(arena);
+
     i32 dynamic_archetype_alloc_max_capacity = 0;
-    // ...
-    const char *filename = level_enemy_name;
-    FILE *fileinput;
-    struct bstrList *lines;
-    bstring buffer;
-    if (NULL != (fileinput = fopen(filename, "r"))) {
-        buffer = bread((bNread) fread, fileinput);
-        fclose(fileinput);
-        if (NULL != (lines = bsplit(buffer, '\n'))) {
-            for (i32 i = 0; i < lines->qty - 1; ++i) {
-                struct bstrList *linechunks = bsplit(lines->entry[i], ',');
-                char *name = bdata(linechunks->entry[0]);
-                if (strcmp(name, "enemy") == 0) {
-                    dynamic_archetype_alloc_max_capacity += 1;
-                } else if (strcmp(name, "enemytype0") == 0) { // unused
-                    dynamic_archetype_alloc_max_capacity += 1;
-                } else if (strcmp(name, "enemytype1") == 0) { // unused
-                    dynamic_archetype_alloc_max_capacity += 1;
-                } else {
-                    printf("njin::levelparse::unknown type found\n");
-                }
-                bstrListDestroy(linechunks);
-            }
-            bstrListDestroy(lines);
+
+    // ---- READ ENEMY FILE ----
+    string8 text = string8_read_file(arena, level_enemy_name);
+    Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
+
+    for (i32 i = 0; i < lines.length; i++) {
+
+        Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+
+        void *temp = arenaGetPos(arena);
+        char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+
+        if (strcmp(name, "enemy") == 0 ||
+            strcmp(name, "enemytype0") == 0 ||   // unused but allowed
+            strcmp(name, "enemytype1") == 0)     // unused but allowed
+        {
+            dynamic_archetype_alloc_max_capacity += 1;
         } else {
-            printf("njin::unable to split file from '\n'\n");
+            printf("njin::levelparse::unknown type found: %s\n", name);
         }
-    } else {
-        printf("njin::unable to read file %s \n", filename);
+
+        arenaSetPos(arena, temp);
     }
+
+    // ---- CLEAN TEMP ----
+    arenaSetPos(arena, pos);
+
+    // ---- ALLOCATE ARCHETYPES ----
     dynamic_archetype = dynamicArchetypeAlloc(arena, dynamic_archetype_alloc_max_capacity);
+
     for (i32 i = 0; i < dynamic_archetype->entity_data.entity_border; ++i) {
-        dynamic_archetype->actionstate.animators.data[i] = animatorInitialize(arena, &AnimationDataArray[resource_anim_goat_idle]);
+        dynamic_archetype->actionstate.animators.data[i] =
+            animatorInitialize(arena, &AnimationDataArray[resource_anim_goat_idle]);
     }
-    guibars_archetype = guibarsArchetypeAlloc(arena, dynamic_archetype_alloc_max_capacity);
-    guibuttons_archetype = guibuttonsArchetypeAlloc(arena, ButtonCount); // max button count
-    sprite_archetype = spriteArchetypeAlloc(arena, 1);
-    slash_archetype = slashArchetypeAlloc(arena, dynamic_archetype_alloc_max_capacity);
+
+    guibars_archetype    = guibarsArchetypeAlloc(arena, dynamic_archetype_alloc_max_capacity);
+    guibuttons_archetype = guibuttonsArchetypeAlloc(arena, ButtonCount);
+    sprite_archetype     = spriteArchetypeAlloc(arena, 1);
+    slash_archetype      = slashArchetypeAlloc(arena, dynamic_archetype_alloc_max_capacity);
 }
 
-void gamestateDynamicInitialize() {
+void gamestateDynamicInitialize(GameMemory *memory) {
     backgroundcolor = (vec3s) {.x = 0.f, .y = 0.f, .z = 0.f};
 
     guibuttons_archetype->entity_data.entity_length = 0;
@@ -939,7 +942,7 @@ void gamestateDynamicInitialize() {
     printTimingStart();
     enemyInitializeEntities();
     // enemyInitializePositionRectangular();
-    enemyInitializeEntitiesFromFile();
+    enemyInitializeEntitiesFromFile(memory);
     // cache initial positions
     for (i32 i = 0; i < dynamic_archetype->entity_data.entity_length; ++i) {
         dynamic_archetype_initial_positions[i] = dynamic_archetype->gamestate.positions.data[i];
@@ -949,7 +952,7 @@ void gamestateDynamicInitialize() {
 
     light_sun = (vec3s) {0.3f, -1.0f, -0.3f};
     light_sun_amb = (vec3s) {0.4f, 0.4f, 0.4f}; light_sun_amb = glms_vec3_scale(light_sun_amb, 0.5f);
-    light_sun_dif = (vec3s) {0.6f, 0.6f, 0.6f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
+    light_sun_dif = (vec3s) {0.8f, 0.8f, 0.8f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
     // light_sun_dif = (vec3s) {1.0f, 0.9f, 0.6f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.75f);
     light_sun_spc = (vec3s) {0.6f, 0.6f, 0.6f}; // light_sun_spc = glms_vec3_scale(light_sun_spc, 0.00f);
 
@@ -1068,7 +1071,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         gameStateStaticAllocate(&memory->permanent);
         gamestate_static_initialize(&memory->permanent);
         gamestateDynamicAllocate(&memory->permanent);
-        gamestateDynamicInitialize();
+        gamestateDynamicInitialize(memory);
 #ifdef MRT
         createSceneFBO(&game_framebuffer_payload->fbo, &game_framebuffer_payload->color_tex, &game_framebuffer_payload->normal_tex, &game_framebuffer_payload->depth_tex, gameviewport.width, gameviewport.height);
         glGenVertexArrays(1, &game_framebuffer_payload->fsVAO);
@@ -1151,7 +1154,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = ActionSpecial;
     } 
     if (AllInputControllersKeyBoolTest(Back)) {
-        gamestateDynamicInitialize();
+        gamestateDynamicInitialize(memory);
     }
     if (AllInputControllersKeyAnalogueTest(LeftTrigger)) {
         dynamic_archetype->actionstate.actionstimulus.data[EntityHero] = ActionInteract;

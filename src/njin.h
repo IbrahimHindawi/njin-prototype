@@ -1,7 +1,6 @@
 #pragma once
 
 #include <core.h>
-#include <bstrlib.h>
 #include "string8.h"
 #include "string8_containers.h"
 #include "string8slice.h"
