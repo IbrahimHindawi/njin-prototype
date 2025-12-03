@@ -150,7 +150,11 @@ void textureCook(njinTexture *texture, char const *texturepath) { // char const 
     stbi_set_flip_vertically_on_load(true);
     texture->data = stbi_load(texturepath, &texture->width, &texture->height, &texture->nchannels, 0);
     if(!texture->data) {
-        printf("unable to cook texture: %s\n", texturepath);
+        printf("unable to load texture: %s\n", texturepath);
+    }
+    if (texture->nchannels != 4) {
+        printf("texture must have 4 channels: %s\n", texturepath);
+        DebugBreak();
     }
     // no need to alloc so much! maybe make this a global pointer
     // and make sure to allocate before processing all textures...
