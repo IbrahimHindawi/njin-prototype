@@ -89,10 +89,10 @@ string8 shader_preprocess(Arena *arena, const char *source, const char *include_
 #ifdef COOK
 #define textureProcess(texture, assetpath, texdataarray) \
     textureCook((texture), (assetpath)); \
-    textureLoad((texture), (assetpath), (texdataarray));
+    textureLoadPNG((texture), (assetpath), (texdataarray));
 #else
 #define textureProcess(texture, assetpath, texdataarray) \
-    textureLoad((texture), (assetpath), (texdataarray));
+    textureLoadPNG((texture), (assetpath), (texdataarray));
 #endif
 void textureCook(njinTexture *texture, char const *texturepath);
 void textureCreate(u32 *texture, char *texture_path);

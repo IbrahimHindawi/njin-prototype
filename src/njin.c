@@ -608,40 +608,34 @@ void resource_load(GameMemory *memory) {
     // $textures(load)
     printTimingStart();
     njinTexture texture = {};
-    textureProcess(&texture, "resources/enemy_diffuse_128.jpg", &TexDataArray[resource_tex_GanfaulDiff]);
-    textureProcess(&texture, "resources/hero_diffuse_128.jpg", &TexDataArray[resource_tex_GanfaulHumanDiff]);
-    textureProcess(&texture, "resources/Ganfaul_specular_256.jpg", &TexDataArray[resource_tex_GanfaulSpec]);
-    textureProcess(&texture, "resources/stone_desat_128.jpg", &TexDataArray[resource_tex_stone]);
-    textureProcess(&texture, "resources/white.jpg", &TexDataArray[resource_tex_white]);
-    textureProcess(&texture, "resources/grey.jpg", &TexDataArray[resource_tex_grey]);
-    textureProcess(&texture, "resources/black.jpg", &TexDataArray[resource_tex_black]);
-    textureProcess(&texture, "resources/blueish.jpg", &TexDataArray[resource_tex_blueish]);
-    textureProcess(&texture, "resources/blue.jpg", &TexDataArray[resource_tex_blue]);
-    textureProcess(&texture, "resources/precast_stone.jpg", &TexDataArray[resource_tex_checkerfloor]);
-    textureProcess(&texture, "resources/checker.jpg", &TexDataArray[resource_tex_checker]);
-    textureProcess(&texture, "resources/checkerfloorSpec.jpg", &TexDataArray[resource_tex_checkerSpec]);
-    textureProcess(&texture, "resources/angel_diffuse_128.jpg", &TexDataArray[resource_tex_angel]);
-    textureProcess(&texture, "resources/angel_specular_128.jpg", &TexDataArray[resource_tex_angelSpec]);
-    textureProcess(&texture, "resources/button_trait.jpg", &TexDataArray[resource_gui_button_trait]);
-    textureProcess(&texture, "resources/button_attack.jpg", &TexDataArray[resource_gui_button_attack]);
-    textureProcess(&texture, "resources/button_power.jpg", &TexDataArray[resource_gui_button_power]);
-    textureProcess(&texture, "resources/button_special.jpg", &TexDataArray[resource_gui_button_special]);
-    textureProcess(&texture, "resources/button_defense.jpg", &TexDataArray[resource_gui_button_defense]);
-    textureProcess(&texture, "resources/button_ultimate.jpg", &TexDataArray[resource_gui_button_ultimate]);
-    textureProcess(&texture, "resources/button_Blink_29_icon.jpg", &TexDataArray[resource_gui_button_dash]);
-    textureProcess(&texture, "resources/button_Degen_Aura_icon.jpg", &TexDataArray[resource_gui_button_interact]);
-    textureProcess(&texture, "resources/button_Dark_Pact_icon.jpg", &TexDataArray[resource_tex_squabDiff]);
-    textureProcess(&texture, "resources/angel_diffuse_alter_1024.jpg", &TexDataArray[resource_tex_angel_alter]);
-    // textureProcess(&texture, "resources/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
-    // textureProcess(&texture, "resources/fx_sprite_shockwave.png", &TexDataArray[resource_tex_fx_sprite_shockwave]);
-    textureCook(&texture, "resources/fx_sprite_shockwave.png");
-    textureLoadPNG(&texture, "resources/fx_sprite_shockwave.png", &TexDataArray[resource_tex_fx_sprite_shockwave]);
-    textureCook(&texture, "resources/lucie-travaux-alpha-texture.png");
-    textureLoadPNG(&texture, "resources/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
-    textureCook(&texture, "resources/NeoColor.png");
-    textureLoadPNG(&texture, "resources/NeoColor.png", &TexDataArray[resource_tex_neo]);
-    textureCook(&texture, "resources/Guts.png");
-    textureLoadPNG(&texture, "resources/Guts.png", &TexDataArray[resource_tex_guts]);
+    textureProcess(&texture, "resources/textures/enemy_diffuse_128.png", &TexDataArray[resource_tex_GanfaulDiff]);
+    textureProcess(&texture, "resources/textures/hero_diffuse_128.png", &TexDataArray[resource_tex_GanfaulHumanDiff]);
+    textureProcess(&texture, "resources/textures/Ganfaul_specular_256.png", &TexDataArray[resource_tex_GanfaulSpec]);
+    textureProcess(&texture, "resources/textures/stone_desat_128.png", &TexDataArray[resource_tex_stone]);
+    textureProcess(&texture, "resources/textures/white.png", &TexDataArray[resource_tex_white]);
+    textureProcess(&texture, "resources/textures/grey.png", &TexDataArray[resource_tex_grey]);
+    textureProcess(&texture, "resources/textures/black.png", &TexDataArray[resource_tex_black]);
+    textureProcess(&texture, "resources/textures/blueish.png", &TexDataArray[resource_tex_blueish]);
+    textureProcess(&texture, "resources/textures/blue.png", &TexDataArray[resource_tex_blue]);
+    textureProcess(&texture, "resources/textures/precast_stone.png", &TexDataArray[resource_tex_checkerfloor]);
+    textureProcess(&texture, "resources/textures/checker.png", &TexDataArray[resource_tex_checker]);
+    textureProcess(&texture, "resources/textures/checkerfloorSpec.png", &TexDataArray[resource_tex_checkerSpec]);
+    textureProcess(&texture, "resources/textures/angel_diffuse_128.png", &TexDataArray[resource_tex_angel]);
+    textureProcess(&texture, "resources/textures/angel_specular_128.png", &TexDataArray[resource_tex_angelSpec]);
+    textureProcess(&texture, "resources/textures/button_trait.png", &TexDataArray[resource_gui_button_trait]);
+    textureProcess(&texture, "resources/textures/button_attack.png", &TexDataArray[resource_gui_button_attack]);
+    textureProcess(&texture, "resources/textures/button_power.png", &TexDataArray[resource_gui_button_power]);
+    textureProcess(&texture, "resources/textures/button_special.png", &TexDataArray[resource_gui_button_special]);
+    textureProcess(&texture, "resources/textures/button_defense.png", &TexDataArray[resource_gui_button_defense]);
+    textureProcess(&texture, "resources/textures/button_ultimate.png", &TexDataArray[resource_gui_button_ultimate]);
+    textureProcess(&texture, "resources/textures/button_Blink_29_icon.png", &TexDataArray[resource_gui_button_dash]);
+    textureProcess(&texture, "resources/textures/button_Degen_Aura_icon.png", &TexDataArray[resource_gui_button_interact]);
+    textureProcess(&texture, "resources/textures/button_Dark_Pact_icon.png", &TexDataArray[resource_tex_squabDiff]);
+    textureProcess(&texture, "resources/textures/angel_diffuse_alter_1024.png", &TexDataArray[resource_tex_angel_alter]);
+    textureProcess(&texture, "resources/textures/fx_sprite_shockwave.png", &TexDataArray[resource_tex_fx_sprite_shockwave]);
+    textureProcess(&texture, "resources/textures/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
+    textureProcess(&texture, "resources/textures/NeoColor.png", &TexDataArray[resource_tex_neo]);
+    textureProcess(&texture, "resources/textures/Guts.png", &TexDataArray[resource_tex_guts]);
     printTimingEnd("textures");
 
     // $shaders
@@ -951,7 +945,7 @@ void gamestate_dynamic_initialize(GameMemory *memory) {
 
 
     light_sun = (vec3s) {0.3f, -1.0f, -0.3f};
-    light_sun_dif = (vec3s) {1.0f, 0.9f, 0.6}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.3f);
+    light_sun_dif = (vec3s) {1.0f, 0.9f, 0.6}; light_sun_dif = glms_vec3_scale(light_sun_dif, 1.0f);
     light_sun_amb = (vec3s) {0.0f, 0.745, 1.0f}; light_sun_amb = glms_vec3_scale(light_sun_amb, 0.1f);
     light_sun_spc = (vec3s) {1.0f, 1.0f, 1.0f}; light_sun_spc = glms_vec3_scale(light_sun_spc, 1.0f);
 
