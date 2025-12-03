@@ -27,6 +27,7 @@ enum ResourceTextureId {
     resource_tex_black,
     resource_tex_blueish,
     resource_tex_blue,
+    resource_tex_red,
     resource_tex_checker,
     resource_tex_checkerfloor,
     resource_tex_neo,
@@ -66,6 +67,7 @@ enum ResourceShaderId {
     resource_shader_fx_slash,
     resource_shader_light,
     resource_shader_skin,
+    resource_shader_skin_enemy,
     resource_shader_skin_lambert,
     resource_shader_skinunlit,
     resource_shader_count 

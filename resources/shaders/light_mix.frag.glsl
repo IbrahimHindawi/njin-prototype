@@ -100,44 +100,6 @@ vec3 StarfieldUV(vec2 uvBase) {
 }
 
 // ============================================================
-//                STANDARD BLINN-PHONG LIGHTING
-// ============================================================
-vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewdir, vec3 albedo_lin, vec3 specmap_lin) {
-    vec3 LightDir = normalize(-light.direction);
-
-    float NdotL = max(dot(normal, LightDir), 0.0);
-
-    vec3  H     = normalize(LightDir + viewdir);
-    float NdotH = max(dot(normal, H), 0.0);
-    float Spec  = pow(NdotH, max(material.shininess, 1.0));
-
-    vec3 AmbientColor  = light.ambient  * albedo_lin * material.ambient;
-    vec3 DiffuseColor  = light.diffuse  * NdotL      * albedo_lin * material.diffuse;
-    vec3 SpecularColor = light.specular * Spec       * specmap_lin * material.specular;
-
-    return AmbientColor + DiffuseColor + SpecularColor;
-}
-
-vec3 CalcPointLight(PointLight light, vec3 normal, vec3 viewdir, vec3 fragpos, vec3 albedo_lin, vec3 specmap_lin) {
-    vec3 L = normalize(light.position - fragpos);
-
-    float NdotL = max(dot(normal, L), 0.0);
-
-    vec3  H     = normalize(L + viewdir);
-    float NdotH = max(dot(normal, H), 0.0);
-    float Spec  = pow(NdotH, max(material.shininess, 1.0));
-
-    float dist  = length(light.position - fragpos);
-    float atten = 1.0 / (light.constant + light.linear * dist + light.quadratic * dist * dist);
-
-    vec3 AmbientColor  = light.ambient  * albedo_lin * material.ambient * atten;
-    vec3 DiffuseColor  = light.diffuse  * NdotL      * albedo_lin * material.diffuse * atten;
-    vec3 SpecularColor = light.specular * Spec       * specmap_lin * material.specular * atten;
-
-    return AmbientColor + DiffuseColor + SpecularColor;
-}
-
-// ============================================================
 //                     PURE-RED MASK (NO SEAMS)
 // ============================================================
 // NOTE: This mask operates in *sRGB* space intentionally,
@@ -192,9 +154,9 @@ void main() {
     vec3 Vws = normalize(viewpos - FragPosWS);
 
     vec3 lit_lin = vec3(0.0);
-    lit_lin += CalcDirLight(dirlight, Nws, Vws, base_lin, spec_lin);
+    lit_lin += CalcDirLight(dirlight, Nws, Vws);
     for (int i = 0; i < point_lights_count; ++i) {
-        lit_lin += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS, base_lin, spec_lin);
+        lit_lin += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS);
     }
 
     // Mix in *linear* space

@@ -617,6 +617,7 @@ void resource_load(GameMemory *memory) {
     textureProcess(&texture, "resources/textures/black.png", &TexDataArray[resource_tex_black]);
     textureProcess(&texture, "resources/textures/blueish.png", &TexDataArray[resource_tex_blueish]);
     textureProcess(&texture, "resources/textures/blue.png", &TexDataArray[resource_tex_blue]);
+    textureProcess(&texture, "resources/textures/red.png", &TexDataArray[resource_tex_red]);
     textureProcess(&texture, "resources/textures/precast_stone.png", &TexDataArray[resource_tex_checkerfloor]);
     textureProcess(&texture, "resources/textures/checker.png", &TexDataArray[resource_tex_checker]);
     textureProcess(&texture, "resources/textures/checkerfloorSpec.png", &TexDataArray[resource_tex_checkerSpec]);
@@ -655,6 +656,9 @@ void resource_load(GameMemory *memory) {
     shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_skin].id, "resources/shaders/skin.vert.glsl", "resources/shaders/light_mix.frag.glsl");
     ShaderDataArray[resource_shader_skin].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skin].name = "skin";
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_skin_enemy].id, "resources/shaders/skin.vert.glsl", "resources/shaders/light_mix_enemy.frag.glsl");
+    ShaderDataArray[resource_shader_skin_enemy].uniforms = *Map_i32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_skin_enemy].name = "skin_enemy";
     shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_skinunlit].id, "resources/shaders/skin.vert.glsl", "resources/shaders/unlit.frag.glsl");
     ShaderDataArray[resource_shader_skinunlit].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skinunlit].name = "skin_unlit";
@@ -676,6 +680,9 @@ void resource_load(GameMemory *memory) {
     glUseProgram(ShaderDataArray[resource_shader_skin].id);
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.diffusemap"), 0);
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.specularmap"), 1);
+    glUseProgram(ShaderDataArray[resource_shader_skin_enemy].id);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin_enemy], "material.diffusemap"), 0);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin_enemy], "material.specularmap"), 1);
     printTimingEnd("shaders");
 }
 
@@ -687,11 +694,11 @@ void enemy_initialize_entities() {
         archetype_dynamic->dbgstate.vaos.data[entity_index] = MeshDataArray[resource_mesh_circle].vao;
         archetype_dynamic->dbgstate.idxcounts.data[entity_index] = MeshDataArray[resource_mesh_circle].indices_count;
         archetype_dynamic->dbgstate.shaders.data[entity_index] = ShaderDataArray[resource_shader_unlit]; 
-        archetype_dynamic->dbgstate.textures.data[entity_index] = TexDataArray[resource_tex_white]; 
+        archetype_dynamic->dbgstate.textures.data[entity_index] = TexDataArray[resource_tex_red]; 
         archetype_dynamic->gfxskinstate.modelskins.data[entity_index] = ModelSkinDataArray[resource_meshskin_d]; 
         archetype_dynamic->gfxskinstate.skinnedmeshid.data[entity_index] = resource_meshskin_d;
-        archetype_dynamic->gfxskinstate.shaders.data[entity_index] = ShaderDataArray[resource_shader_skin]; 
-        archetype_dynamic->gfxskinstate.textures.data[entity_index] = TexDataArray[resource_tex_white]; 
+        archetype_dynamic->gfxskinstate.shaders.data[entity_index] = ShaderDataArray[resource_shader_skin_enemy]; 
+        archetype_dynamic->gfxskinstate.textures.data[entity_index] = TexDataArray[resource_tex_red]; 
         archetype_dynamic->attribstate.health.data[entity_index] = 100.f; 
         archetype_dynamic->attribstate.maxhealth.data[entity_index] = 100.f; 
         archetype_dynamic->attribstate.damage.data[entity_index] = 10.f; 
