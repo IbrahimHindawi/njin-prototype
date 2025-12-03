@@ -82,7 +82,7 @@ void shaderCompileCheck(u32 shader, const char *shader_source);
 void shaderLinkCheck(u32 shader, const char *shader_source);
 u32 shaderCompile(const char* shader_source, GLenum shader_type, const char *shader_path);
 u32 shaderLink(u32 vertex_shader, u32 fragment_shader, const char *shader_source);
-void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path, const char *include_dir);
+void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
 i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name);
 string8 shader_preprocess(Arena *arena, const char *source, const char *include_dir);
 

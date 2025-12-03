@@ -40,7 +40,7 @@ struct GfxState {
     // Array_vec3s colors;
     Array_u32 vaos;
     Array_u32 idxcounts;
-    Array_Shader shaderPrograms;
+    Array_Shader shaders;
     Array_u32 textures;
 };
 GfxState gfxStateAlloc(Arena *arena, usize max_capacity);
@@ -53,7 +53,7 @@ struct GfxSkinState {
     Array_vec3s positions;
     Array_vec3s rotations;
     Array_vec3s scales;
-    Array_Shader shaderPrograms;
+    Array_Shader shaders;
     Array_u32 textures;
     Array_u32 skinnedmeshid;
 };
@@ -166,7 +166,7 @@ struct DebugState {
     Array_mat4s models;
     Array_u32 vaos;
     Array_u32 idxcounts;
-    Array_Shader shaderPrograms;
+    Array_Shader shaders;
     Array_u32 textures;
 };
 DebugState debugStateAlloc(Arena *arena, usize max_capacity);

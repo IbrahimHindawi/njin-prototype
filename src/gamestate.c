@@ -46,7 +46,7 @@ GfxState gfxStateAlloc(Arena *arena, usize max_capacity) {
         .bounding_radii = Array_f32_reserve(arena, max_capacity),
         .vaos = Array_u32_reserve(arena, max_capacity),
         .idxcounts = Array_u32_reserve(arena, max_capacity),
-        .shaderPrograms = Array_Shader_reserve(arena, max_capacity),
+        .shaders = Array_Shader_reserve(arena, max_capacity),
         .textures = Array_u32_reserve(arena, max_capacity),
     };
     return gfxstate;
@@ -56,7 +56,7 @@ i32 gfxStateInit(EntityData *entity_data, GfxState *gfxstate, vec3s pos, vec3s r
     i32 entityid = entityDataAdd(entity_data);
     gfxstate->vaos.data[entityid] = MeshDataArray[mesh].vao;
     gfxstate->idxcounts.data[entityid] = MeshDataArray[mesh].indices_count;
-    gfxstate->shaderPrograms.data[entityid] = ShaderDataArray[shader];
+    gfxstate->shaders.data[entityid] = ShaderDataArray[shader];
     gfxstate->textures.data[entityid] = TexDataArray[tex];
     gfxstate->positions.data[entityid] = pos; 
     gfxstate->rotations.data[entityid] = rot; 
@@ -73,7 +73,7 @@ GfxSkinState gfxSkinStateAlloc(Arena *arena, usize max_capacity) {
         .positions = Array_vec3s_reserve(arena, max_capacity),
         .rotations = Array_vec3s_reserve(arena, max_capacity),
         .scales = Array_vec3s_reserve(arena, max_capacity),
-        .shaderPrograms = Array_Shader_reserve(arena, max_capacity),
+        .shaders = Array_Shader_reserve(arena, max_capacity),
         .textures = Array_u32_reserve(arena, max_capacity),
         .skinnedmeshid = Array_u32_reserve(arena, max_capacity),
     };
@@ -160,7 +160,7 @@ DebugState debugStateAlloc(Arena *arena, usize max_capacity) {
         .models = Array_mat4s_reserve(arena, max_capacity),
         .vaos = Array_u32_reserve(arena, max_capacity),
         .idxcounts = Array_u32_reserve(arena, max_capacity),
-        .shaderPrograms = Array_Shader_reserve(arena, max_capacity),
+        .shaders = Array_Shader_reserve(arena, max_capacity),
         .textures = Array_u32_reserve(arena, max_capacity),
     };
     return debugstate;

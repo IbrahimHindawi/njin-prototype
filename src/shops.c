@@ -51,7 +51,8 @@ u32 shaderLink(u32 vertex_shader, u32 fragment_shader, const char *shader_path) 
 }
 
 
-void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vs_path, const char *fs_path, const char *include_dir) {
+void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vs_path, const char *fs_path) {
+    const char *include_dir = "./resources/shaders/";
     void *pos = arenaGetPos(arena);
 
     // Vertex
