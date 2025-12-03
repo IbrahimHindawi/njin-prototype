@@ -1,43 +1,48 @@
-vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewdir);
-vec3 CalcPointLight(PointLight light, vec3 normal, vec3 viewdir, vec3 fragpos);
-
 vec3 CalcDirLight(DirLight light, vec3 normal, vec3 viewdir) {
-    vec3 LightDir = normalize(-light.direction);
+    normal = normalize(normal);
+    viewdir = normalize(viewdir);
 
-    vec3 albedo  = texture(material.diffusemap, Coord.xy).rgb;
+    vec3 albedo = texture(material.diffusemap, Coord.xy).rgb;
     vec3 specmap = texture(material.specularmap, Coord.xy).rgb;
 
-    float NdotL  = max(dot(normal, LightDir), 0.0);
+    vec3 L = normalize(-light.direction);
+    float NdotL = max(dot(normal, L), 0.0);
 
-    vec3  H      = normalize(LightDir + viewdir);
-    float NdotH  = max(dot(normal, H), 0.0);
-    float Spec   = pow(NdotH, max(material.shininess, 1.0));
+    vec3 H = normalize(normalize(L) + viewdir);
+    float NdotH = max(dot(normal, H), 0.0);
 
-    vec3 AmbientColor  = light.ambient  * albedo * material.ambient;
-    vec3 DiffuseColor  = light.diffuse  * NdotL  * albedo * material.diffuse;
-    vec3 SpecularColor = light.specular * Spec   * specmap * material.specular;
+    float Spec = pow(NdotH, material.shininess * 0.5);
 
-    return AmbientColor + DiffuseColor + SpecularColor;
+    vec3 Ambient = light.ambient * albedo * material.ambient;
+    vec3 Diffuse = light.diffuse * NdotL * albedo * material.diffuse;
+
+    vec3 Specular = light.specular * Spec * specmap * material.specular;
+
+    return Ambient + Diffuse + Specular;
 }
 
 vec3 CalcPointLight(PointLight light, vec3 normal, vec3 viewdir, vec3 fragpos) {
-    vec3 albedo  = texture(material.diffusemap, Coord.xy).rgb;
+    normal = normalize(normal);
+    viewdir = normalize(viewdir);
+
+    vec3 albedo = texture(material.diffusemap, Coord.xy).rgb;
     vec3 specmap = texture(material.specularmap, Coord.xy).rgb;
 
-    vec3 L       = normalize(light.position - fragpos);
+    vec3 L = normalize(light.position - fragpos);
+    float NdotL = max(dot(normal, L), 0.0);
 
-    float NdotL  = max(dot(normal, L), 0.0);
+    vec3 H = normalize(normalize(L) + viewdir);
+    float NdotH = max(dot(normal, H), 0.0);
 
-    vec3  H      = normalize(L + viewdir);
-    float NdotH  = max(dot(normal, H), 0.0);
-    float Spec   = pow(NdotH, max(material.shininess, 1.0));
+    float Spec = pow(NdotH, material.shininess * 0.5);
 
-    float dist   = length(light.position - fragpos);
-    float atten  = 1.0 / (light.constant + light.linear * dist + light.quadratic * dist * dist);
+    float dist = length(light.position - fragpos);
+    float atten = 1.0 / (light.constant + light.linear * dist + light.quadratic * dist * dist);
 
-    vec3 AmbientColor  = light.ambient  * albedo * material.ambient * atten;
-    vec3 DiffuseColor  = light.diffuse  * NdotL  * albedo * material.diffuse * atten;
-    vec3 SpecularColor = light.specular * Spec   * specmap * material.specular * atten;
+    vec3 Ambient = light.ambient * albedo * material.ambient * atten;
+    vec3 Diffuse = light.diffuse * NdotL * albedo * material.diffuse * atten;
 
-    return AmbientColor + DiffuseColor + SpecularColor;
+    vec3 Specular = light.specular * Spec * specmap * material.specular * atten;
+
+    return Ambient + Diffuse + Specular;
 }
