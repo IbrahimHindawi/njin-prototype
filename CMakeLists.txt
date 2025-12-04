@@ -86,7 +86,7 @@ target_precompile_headers(njin PRIVATE
 )
 # add_definitions(-DVSYNC)
 # add_definitions(-DLOGTIMING)
-# add_definitions(-DCOOK)
+add_definitions(-DCOOK)
 # add_definitions(-DLOG)
 # add_definitions(-DDEBUGRENDER)
 # add_definitions(-DMRT)dd_definitions(-DLOGTIMING)

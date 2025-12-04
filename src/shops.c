@@ -148,7 +148,7 @@ string8 shader_preprocess(Arena *arena, const char *source, const char *include_
 
 void textureCook(njinTexture *texture, char const *texturepath) { // char const *outbinpath, char const *outmetapath
     stbi_set_flip_vertically_on_load(true);
-    texture->data = stbi_load(texturepath, &texture->width, &texture->height, &texture->nchannels, 0);
+    texture->data = stbi_load(texturepath, &texture->width, &texture->height, &texture->nchannels, 4);
     if(!texture->data) {
         printf("unable to load texture: %s\n", texturepath);
     }

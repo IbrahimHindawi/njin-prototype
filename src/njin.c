@@ -485,9 +485,9 @@ void gamestate_static_initialize(Arena *arena) {
             archetype_ground->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_column].vao; 
             archetype_ground->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_column].indices_count; 
             archetype_ground->gfxstate.shaders.data[entityid] = ShaderDataArray[resource_shader_light]; 
-            archetype_ground->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
+            archetype_ground->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone]; 
             archetype_ground->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
-            archetype_ground->gfxstate.bounding_radii.data[entityid] = 2.f;
+            archetype_ground->gfxstate.bounding_radii.data[entityid] = 4.f;
         } else if (strcmp(name, "wall") == 0) {
             i32 entityid = entityDataAdd(&archetype_static->entity_data);
             archetype_static->gamestate.positions.data[entityid] = (vec3s){x, y, z};
@@ -502,7 +502,7 @@ void gamestate_static_initialize(Arena *arena) {
             archetype_static->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
             archetype_static->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
             archetype_static->gfxstate.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
-            archetype_static->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor];
+            archetype_static->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone];
             archetype_static->gfxstate.bounding_radii.data[entityid] = 3.f;
         } else if (strcmp(name, "angel") == 0) {
             i32 entityid = entityDataAdd(&archetype_static->entity_data);
@@ -1999,7 +1999,8 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, archetype_ground->gfxstate.textures.data[index]);
         glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerfloor]);
+        // glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerfloor]);
+        glBindTexture(GL_TEXTURE_2D, archetype_ground->gfxstate.textures.data[index]);
         glUseProgram(archetype_ground->gfxstate.shaders.data[index].id);
         glUniform3f(shaderUniformGet(&memory->permanent, &archetype_ground->gfxstate.shaders.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
         glUniform3f(shaderUniformGet(&memory->permanent, &archetype_ground->gfxstate.shaders.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
