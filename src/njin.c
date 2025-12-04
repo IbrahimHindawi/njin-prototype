@@ -15,6 +15,7 @@
 // #include "models/column.h"
 #include "models/angel.h"
 #include "models/circle.h"
+#include "models/column.h"
 #include "models/box.h"
 #include "models/square.h"
 #include "models/wall.h"
@@ -431,10 +432,9 @@ void gameStateStaticAllocate(Arena *arena) {
         void *temp = arenaGetPos(arena);
         char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
 
-        if (strcmp(name, "ground") == 0) {
+        if (strcmp(name, "ground") == 0 || strcmp(name, "column") == 0) {
             archetype_ground_alloc_max_capacity += 1;
-        } else if (strcmp(name, "angel") == 0 ||
-                   strcmp(name, "wall")  == 0) {
+        } else if (strcmp(name, "angel") == 0 || strcmp(name, "wall")  == 0) {
             archetype_static_alloc_max_capacity += 1;
         } else {
             printf("njin::levelparse::unknown type found\n");
@@ -457,7 +457,7 @@ void gamestate_static_initialize(Arena *arena) {
     string8 text = string8_read_file(arena, level_name);
     // printf("file contents = \n%s\n", text.data);
     Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
-    for (i32 i = 0; i < lines.length; i++) {
+    for (i32 i = 0; i < lines.length - 1; i++) {
         // printf("[%d]:", i);
         // string8slice_print(lines.data[i]);
         Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
@@ -466,6 +466,9 @@ void gamestate_static_initialize(Arena *arena) {
         f32 x = strtof(string8slice_to_cstr_temp(arena, chunk.data[1]), NULL);
         f32 y = strtof(string8slice_to_cstr_temp(arena, chunk.data[2]), NULL);
         f32 z = strtof(string8slice_to_cstr_temp(arena, chunk.data[3]), NULL);
+        f32 rx = strtof(string8slice_to_cstr_temp(arena, chunk.data[4]), NULL);
+        f32 ry = strtof(string8slice_to_cstr_temp(arena, chunk.data[5]), NULL);
+        f32 rz = strtof(string8slice_to_cstr_temp(arena, chunk.data[6]), NULL);
         arenaSetPos(arena, temp);
         if (strcmp(name, "ground") == 0) {
             i32 entityid = entityDataAdd(&archetype_ground->entity_data); 
@@ -476,9 +479,19 @@ void gamestate_static_initialize(Arena *arena) {
             archetype_ground->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
             archetype_ground->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
             archetype_ground->gfxstate.bounding_radii.data[entityid] = 2.f;
+        } else if (strcmp(name, "column") == 0) {
+            i32 entityid = entityDataAdd(&archetype_ground->entity_data); 
+            // printf("entityid = %d\n", entityid);
+            archetype_ground->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_column].vao; 
+            archetype_ground->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_column].indices_count; 
+            archetype_ground->gfxstate.shaders.data[entityid] = ShaderDataArray[resource_shader_light]; 
+            archetype_ground->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
+            archetype_ground->gfxstate.positions.data[entityid] = (vec3s){x, y, z}; 
+            archetype_ground->gfxstate.bounding_radii.data[entityid] = 2.f;
         } else if (strcmp(name, "wall") == 0) {
             i32 entityid = entityDataAdd(&archetype_static->entity_data);
             archetype_static->gamestate.positions.data[entityid] = (vec3s){x, y, z};
+            archetype_static->gamestate.rotations.data[entityid] = (vec3s){rx, ry, rz};
             archetype_static->gamestate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
             archetype_static->gamestate.speeds.data[entityid] = .0f;
             archetype_static->gamestate.shapes.data[entityid] = shape_box;
@@ -504,7 +517,7 @@ void gamestate_static_initialize(Arena *arena) {
             archetype_static->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
             archetype_static->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
             archetype_static->gfxstate.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
-            archetype_static->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_angel_alter];
+            archetype_static->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor];
             archetype_static->gfxstate.bounding_radii.data[entityid] = 2.f;
         } else {
             printf("njin::levelparse::unknown type found\n");
@@ -571,7 +584,7 @@ void resource_load(GameMemory *memory) {
     // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
     // MeshDataArray[resource_mesh_pig] = MeshDataInitialize(pig);
     // MeshDataArray[resource_mesh_crag] = MeshDataInitialize(crag);
-    // MeshDataArray[resource_mesh_column] = MeshDataInitialize(column);
+    MeshDataArray[resource_mesh_column] = MeshDataInitialize(column);
     MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
     MeshDataArray[resource_mesh_box] = MeshDataInitialize(box);
     MeshDataArray[resource_mesh_square] = MeshDataInitialize(square);
@@ -694,7 +707,7 @@ void enemy_initialize_entities() {
         archetype_dynamic->dbgstate.vaos.data[entity_index] = MeshDataArray[resource_mesh_circle].vao;
         archetype_dynamic->dbgstate.idxcounts.data[entity_index] = MeshDataArray[resource_mesh_circle].indices_count;
         archetype_dynamic->dbgstate.shaders.data[entity_index] = ShaderDataArray[resource_shader_unlit]; 
-        archetype_dynamic->dbgstate.textures.data[entity_index] = TexDataArray[resource_tex_red]; 
+        archetype_dynamic->dbgstate.textures.data[entity_index] = TexDataArray[resource_tex_white]; 
         archetype_dynamic->gfxskinstate.modelskins.data[entity_index] = ModelSkinDataArray[resource_meshskin_d]; 
         archetype_dynamic->gfxskinstate.skinnedmeshid.data[entity_index] = resource_meshskin_d;
         archetype_dynamic->gfxskinstate.shaders.data[entity_index] = ShaderDataArray[resource_shader_skin_enemy]; 
@@ -1195,7 +1208,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // archetype_dynamic->gamestate.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // archetype_dynamic->gamestate.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // archetype_dynamic->gamestate.rotations.data[EntityEnemy0].z = glm_rad(val);
-    f32 const enemy_aggro_radius = 1000.f;
+    f32 const enemy_aggro_radius = 1.f;
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < archetype_dynamic->entity_data.entity_length; ++i) {
@@ -1853,9 +1866,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     for (i32 i = 0; i < archetype_static->entity_data.entity_length; ++i) {
         archetype_static->gfxstate.models.data[i] = glms_mat4_identity();
         archetype_static->gfxstate.models.data[i] = glms_translate(archetype_static->gfxstate.models.data[i], archetype_static->gamestate.positions.data[i]);
-        // archetype_static->gfxstate.models.data[i] = glms_rotate_x(archetype_static->gfxstate.models.data[i], archetype_static->gamestate.rotations.data[i].x);
-        // archetype_static->gfxstate.models.data[i] = glms_rotate_y(archetype_static->gfxstate.models.data[i], archetype_static->gamestate.rotations.data[i].y);
-        // archetype_static->gfxstate.models.data[i] = glms_rotate_z(archetype_static->gfxstate.models.data[i], archetype_static->gamestate.rotations.data[i].z);
+        archetype_static->gfxstate.models.data[i] = glms_rotate_x(archetype_static->gfxstate.models.data[i], archetype_static->gamestate.rotations.data[i].x);
+        archetype_static->gfxstate.models.data[i] = glms_rotate_y(archetype_static->gfxstate.models.data[i], archetype_static->gamestate.rotations.data[i].y);
+        archetype_static->gfxstate.models.data[i] = glms_rotate_z(archetype_static->gfxstate.models.data[i], archetype_static->gamestate.rotations.data[i].z);
         archetype_static->gfxstate.models.data[i] = glms_scale(archetype_static->gfxstate.models.data[i], archetype_static->gamestate.scales.data[i]);
         archetype_static->dbgstate.models.data[i] = archetype_static->gfxstate.models.data[i];
         // archetype_static->gfxstate.models.data[i] = archetype_static->gamestate.models.data[i];

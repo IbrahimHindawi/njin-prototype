@@ -72,7 +72,7 @@ vec3 StarLayer(vec2 uv) {
     vec3 V = normalize(viewpos - FragPosWS);
     float ndotv = max(dot(N, V), 0.0);
     float f = pow(1.0 - ndotv, 2.0) * 2.0;
-    vec3 fresnel = vec3(f, 0.0, 0.0) * 4.0; // red fresnel
+    vec3 fresnel = vec3(f, 0.0, f) * 4.0; // red fresnel
 
     // ----- you can keep or ignore star logic below -----
     vec2 gv = fract(uv) - 0.5;
