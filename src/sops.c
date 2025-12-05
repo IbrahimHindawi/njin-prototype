@@ -61,6 +61,12 @@ void MeshVAOGen(MeshData *mesh_data) {
     // nor
     glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 6));
     glEnableVertexAttribArray(2);  
+
+    int size_after = 0;
+    glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size_after);
+    printf("EBO after VAO creation = %d\n", size_after);
+
+    glBindVertexArray(0);
     return;
 }
 
@@ -89,13 +95,103 @@ void MeshVAOGenPos(MeshData *mesh_data) {
     return;
 }
 
-MeshData MeshDataInitialize_(const f32 *vertices, u32 vertices_count, const u32 *indices, u32 indices_count) {
+// MeshData MeshDataInitialize_(const f32 *vertices, u32 vertices_count, const u32 *indices, u32 indices_count) {
+//     MeshData result = {0};
+//     result.vertices = vertices;
+//     result.vertices_count = vertices_count;
+//     result.indices = indices;
+//     result.indices_count = indices_count;
+//     MeshVAOGen(&result);
+//     return result;
+// }
+
+MeshData MeshDataInitialize(const char *path) {
     MeshData result = {0};
-    result.vertices = vertices;
-    result.vertices_count = vertices_count;
-    result.indices = indices;
-    result.indices_count = indices_count;
+
+    const struct aiScene *scene = aiImportFile(
+        path,
+        aiProcess_Triangulate |
+        aiProcess_JoinIdenticalVertices |
+        aiProcess_GenNormals |
+        aiProcess_CalcTangentSpace |
+        aiProcess_ImproveCacheLocality
+    );
+
+    if (!scene || scene->mNumMeshes == 0) {
+        printf("FBX load FAILED: %s\n", path);
+        DebugBreak();
+    }
+
+    // -------------------------------------------------------
+    // DEBUG: PRINT ALL MESHES IN THE FBX FILE
+    // -------------------------------------------------------
+    printf("FBX Meshes in %s:\n", path);
+    for (int i = 0; i < scene->mNumMeshes; i++) {
+        printf("  Mesh %d: vertices=%u faces=%u\n", i, scene->mMeshes[i]->mNumVertices, scene->mMeshes[i]->mNumFaces);
+    }
+    // -------------------------------------------------------
+
+    const struct aiMesh *mesh = scene->mMeshes[0];
+
+    u32 vert_count = mesh->mNumVertices;
+    u32 index_count = mesh->mNumFaces * 3;
+
+    // pos(3) + uv(3) + normal(3) = 9 floats
+    u32 floats_per_vertex = 9;
+
+    f32 *verts = malloc(sizeof(f32) * vert_count * floats_per_vertex);
+    u32 *inds  = malloc(sizeof(u32) * index_count);
+
+    u32 v = 0;
+
+    for (u32 i = 0; i < vert_count; i++) {
+
+        // ---- POS ----
+        verts[v++] = mesh->mVertices[i].x;
+        verts[v++] = mesh->mVertices[i].y;
+        verts[v++] = mesh->mVertices[i].z;
+
+        // ---- UV (vec3) ----
+        if (mesh->mTextureCoords[0]) {
+            verts[v++] = mesh->mTextureCoords[0][i].x;
+            verts[v++] = mesh->mTextureCoords[0][i].y;
+            verts[v++] = 0.0f; // keep vec3 uv
+        } else {
+            verts[v++] = 0.0f;
+            verts[v++] = 0.0f;
+            verts[v++] = 0.0f;
+        }
+
+        // ---- NORMAL ----
+        if (mesh->mNormals) {
+            verts[v++] = mesh->mNormals[i].x;
+            verts[v++] = mesh->mNormals[i].y;
+            verts[v++] = mesh->mNormals[i].z;
+        } else {
+            verts[v++] = 0.0f;
+            verts[v++] = 1.0f;
+            verts[v++] = 0.0f;
+        }
+    }
+
+    // ---- INDICES ----
+    u32 ii = 0;
+    for (u32 f = 0; f < mesh->mNumFaces; f++) {
+        const struct aiFace *face = &mesh->mFaces[f];
+        inds[ii++] = face->mIndices[0];
+        inds[ii++] = face->mIndices[1];
+        inds[ii++] = face->mIndices[2];
+    }
+
+    result.vertices = verts;
+    result.vertices_count = vert_count * floats_per_vertex;
+    result.indices = inds;
+    result.indices_count = index_count;
+
     MeshVAOGen(&result);
+
+    aiReleaseImport(scene);
+
     return result;
 }
 

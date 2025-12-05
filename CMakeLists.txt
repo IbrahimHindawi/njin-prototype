@@ -63,19 +63,19 @@ set(SOURCE
     extern/gl/glad.c
     extern/bstring/bstring/bstrlib.c
 
-    src/models/angel.c
-    src/models/box.c
-    src/models/circle.c
-    src/models/column.c
-    src/models/ground.c
-    src/models/square.c
-    src/models/wall.c
-    src/models/sprite.c
-    src/models/slash.c
-    src/models/slashf.c
-    src/models/slashp.c
-    src/models/slasht.c
-    src/models/slashu.c
+    # src/models/angel.c
+    # src/models/box.c
+    # src/models/circle.c
+    # src/models/column.c
+    # src/models/ground.c
+    # src/models/square.c
+    # src/models/wall.c
+    # src/models/sprite.c
+    # src/models/slash.c
+    # src/models/slashf.c
+    # src/models/slashp.c
+    # src/models/slasht.c
+    # src/models/slashu.c
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE})
@@ -86,7 +86,7 @@ target_precompile_headers(njin PRIVATE
 )
 # add_definitions(-DVSYNC)
 # add_definitions(-DLOGTIMING)
-add_definitions(-DCOOK)
+# add_definitions(-DCOOK)
 # add_definitions(-DLOG)
 # add_definitions(-DDEBUGRENDER)
 # add_definitions(-DMRT)dd_definitions(-DLOGTIMING)

@@ -13,19 +13,19 @@
 // #include "models/pig.h"
 // #include "models/crag.h"
 // #include "models/column.h"
-#include "models/angel.h"
-#include "models/circle.h"
-#include "models/column.h"
-#include "models/box.h"
-#include "models/square.h"
-#include "models/wall.h"
-#include "models/ground.h"
-#include "models/sprite.h"
-#include "models/slash.h"
-#include "models/slashf.h"
-#include "models/slashp.h"
-#include "models/slasht.h"
-#include "models/slashu.h"
+// #include "models/angel.h"
+// #include "models/circle.h"
+// #include "models/column.h"
+// #include "models/box.h"
+// #include "models/square.h"
+// #include "models/wall.h"
+// #include "models/ground.h"
+// #include "models/sprite.h"
+// #include "models/slash.h"
+// #include "models/slashf.h"
+// #include "models/slashp.h"
+// #include "models/slasht.h"
+// #include "models/slashu.h"
 
 #define level_name "resources/level_01.csv"
 #define level_enemy_name "resources/level_enemy_01.csv"
@@ -584,19 +584,19 @@ void resource_load(GameMemory *memory) {
     // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
     // MeshDataArray[resource_mesh_pig] = MeshDataInitialize(pig);
     // MeshDataArray[resource_mesh_crag] = MeshDataInitialize(crag);
-    MeshDataArray[resource_mesh_column] = MeshDataInitialize(column);
-    MeshDataArray[resource_mesh_circle] = MeshDataInitialize(circle);
-    MeshDataArray[resource_mesh_box] = MeshDataInitialize(box);
-    MeshDataArray[resource_mesh_square] = MeshDataInitialize(square);
-    MeshDataArray[resource_mesh_wall] = MeshDataInitialize(wall);
-    MeshDataArray[resource_mesh_ground] = MeshDataInitialize(ground);
-    MeshDataArray[resource_mesh_angel] = MeshDataInitialize(angel);
-    MeshDataArray[resource_mesh_sprite] = MeshDataInitialize(sprite);
-    MeshDataArray[resource_mesh_slash] = MeshDataInitialize(slash);
-    MeshDataArray[resource_mesh_slashf] = MeshDataInitialize(slashf);
-    MeshDataArray[resource_mesh_slashp] = MeshDataInitialize(slashp);
-    MeshDataArray[resource_mesh_slasht] = MeshDataInitialize(slasht);
-    MeshDataArray[resource_mesh_slashu] = MeshDataInitialize(slashu);
+    MeshDataArray[resource_mesh_column] = MeshDataInitialize("resources/meshes/column.fbx");
+    MeshDataArray[resource_mesh_circle] = MeshDataInitialize("resources/meshes/circle.fbx");
+    MeshDataArray[resource_mesh_box] = MeshDataInitialize("resources/meshes/box.fbx");
+    MeshDataArray[resource_mesh_square] = MeshDataInitialize("resources/meshes/square.fbx");
+    MeshDataArray[resource_mesh_wall] = MeshDataInitialize("resources/meshes/wall.fbx");
+    MeshDataArray[resource_mesh_ground] = MeshDataInitialize("resources/meshes/ground.fbx");
+    MeshDataArray[resource_mesh_angel] = MeshDataInitialize("resources/meshes/angel.fbx");
+    MeshDataArray[resource_mesh_sprite] = MeshDataInitialize("resources/meshes/sprite.fbx");
+    MeshDataArray[resource_mesh_slash] = MeshDataInitialize("resources/meshes/slash.fbx");
+    MeshDataArray[resource_mesh_slashf] = MeshDataInitialize("resources/meshes/slashf.fbx");
+    MeshDataArray[resource_mesh_slashp] = MeshDataInitialize("resources/meshes/slashp.fbx");
+    MeshDataArray[resource_mesh_slasht] = MeshDataInitialize("resources/meshes/slasht.fbx");
+    MeshDataArray[resource_mesh_slashu] = MeshDataInitialize("resources/meshes/slashu.fbx");
     // vec3s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
     visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f, .1f);
     MeshDataArray[resource_mesh_triangle] = (MeshData) {
@@ -2089,7 +2089,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         static f32 star_shader_time_variable = 0.f;
         star_shader_time_variable += gameclocks.deltatime * .01f;
         glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "time"), star_shader_time_variable);
-        for (i32 k = 0; k < transforms.length; k++) {
+        for (i32 k = 0; k < transforms.length - 1; k++) {
             glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], (char *)bone_uniforms.data[k].data), 1, GL_FALSE, &transforms.data[k].m00);
         }
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "model"), 1, GL_FALSE, &archetype_dynamic->gfxskinstate.models.data[i].m00);
@@ -2148,6 +2148,30 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_static->gfxstate.shaders.data[index], "view"), 1, GL_FALSE, &view.m00);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_static->gfxstate.shaders.data[index], "proj"), 1, GL_FALSE, &proj.m00);
         glBindVertexArray(archetype_static->gfxstate.vaos.data[index]);
+        //// // GLDEBUG
+        //// // ---
+        //// int ebo_size = 0;
+        //// glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &ebo_size);
+        //// printf("EBO size = %d\n", ebo_size);
+        //// // ---
+        //// int stride = 0;
+        //// glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &stride);
+        //// printf("stride = %d\n", stride);
+        //// // ---
+        //// for (int a = 0; a < 3; ++a) {
+        ////     int enabled = 0;
+        ////     glGetVertexAttribiv(a, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &enabled);
+        ////     printf("attrib %d enabled = %d\n", a, enabled);
+        //// }
+        //// // ---
+        //// int type0 = 0;
+        //// glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_TYPE, &type0);
+        //// printf("type0 = %d (GL_FLOAT=%d)\n", type0, GL_FLOAT);
+        //// // ---
+        //// int ebo = 0;
+        //// glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &ebo);
+        //// printf("EBO binding = %d\n", ebo);
+        //// // ---
         glDrawElements(GL_TRIANGLES, archetype_static->gfxstate.idxcounts.data[index], GL_UNSIGNED_INT, 0);
     }
     frustum_cull_indices.length = frustum_cull_indices.border = 0;
@@ -2185,6 +2209,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     }
     glDepthMask(GL_TRUE);
     glDisable(GL_BLEND);
+    glBindVertexArray(0);
 
     // for (i32 i = 0; i < archetype_light->entity_data.entity_length; ++i) {
     //     glActiveTexture(GL_TEXTURE0);

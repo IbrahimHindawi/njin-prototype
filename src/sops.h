@@ -31,9 +31,10 @@ struct MeshData {
 
 // h2o
 void MeshVAOGen(MeshData *mesh_data);
-#define MeshDataInitialize(meshname) MeshDataInitialize_(meshname##_vertices, sizeofarray(meshname##_vertices), meshname##_indices, sizeofarray(meshname##_indices))
-MeshData MeshDataInitialize_(const f32 *vertices, u32 vertices_count, const u32 *indices, u32 indices_count);
+// #define MeshDataInitialize(meshname) MeshDataInitialize_(meshname##_vertices, sizeofarray(meshname##_vertices), meshname##_indices, sizeofarray(meshname##_indices))
+// MeshData MeshDataInitialize_(const f32 *vertices, u32 vertices_count, const u32 *indices, u32 indices_count);
 void MeshVAOGenPos(MeshData *mesh_data);
+MeshData MeshDataInitialize(const char *path);
 
 //---------------------------------------------------------------------------------------------------
 // assimp model
