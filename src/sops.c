@@ -62,9 +62,9 @@ void MeshVAOGen(MeshData *mesh_data) {
     glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, 9 * sizeof(f32), (void*)(sizeof(f32) * 6));
     glEnableVertexAttribArray(2);  
 
-    int size_after = 0;
-    glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size_after);
-    printf("EBO after VAO creation = %d\n", size_after);
+    // int size_after = 0;
+    // glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &size_after);
+    // printf("EBO after VAO creation = %d\n", size_after);
 
     glBindVertexArray(0);
     return;
@@ -122,14 +122,10 @@ MeshData MeshDataInitialize(const char *path) {
         DebugBreak();
     }
 
-    // -------------------------------------------------------
-    // DEBUG: PRINT ALL MESHES IN THE FBX FILE
-    // -------------------------------------------------------
-    printf("FBX Meshes in %s:\n", path);
-    for (int i = 0; i < scene->mNumMeshes; i++) {
-        printf("  Mesh %d: vertices=%u faces=%u\n", i, scene->mMeshes[i]->mNumVertices, scene->mMeshes[i]->mNumFaces);
-    }
-    // -------------------------------------------------------
+    // printf("FBX Meshes in %s:\n", path);
+    // for (int i = 0; i < scene->mNumMeshes; i++) {
+    //     printf("  Mesh %d: vertices=%u faces=%u\n", i, scene->mMeshes[i]->mNumVertices, scene->mMeshes[i]->mNumFaces);
+    // }
 
     const struct aiMesh *mesh = scene->mMeshes[0];
 
