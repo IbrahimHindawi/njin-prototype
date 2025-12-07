@@ -1,6 +1,8 @@
 #version 430 core
+#define point_lights_count 4
 
 #include "gamma.glsl"
+#include "lighting.types.glsl"
 
 in vec3 FragPosWS;
 in vec3 Coord;
@@ -16,25 +18,40 @@ uniform float uTiling0 = 10.0;
 uniform float uTiling1 = 10.0;
 uniform float uTiling2 = 10.0;
 
+uniform Material material;
+uniform DirLight dirlight;
+uniform PointLight pointlights[point_lights_count];
+uniform vec3 viewpos;
+
+#include "lighting.glsl"
+
 out vec4 FragColor;
 
-void main() {
+void main()
+{
     vec2 uv = Coord.xy;
 
-    vec2 uv0 = uv * uTiling0;
-    vec2 uv1 = uv * uTiling1;
-    vec2 uv2 = uv * uTiling2;
+    // Albedo textures (these are LINEAR because of GL_SRGB8_ALPHA8)
+    vec3 t0 = texture(uTex0, uv * uTiling0).rgb;
+    vec3 t1 = texture(uTex1, uv * uTiling1).rgb;
+    vec3 t2 = texture(uTex2, uv * uTiling2).rgb;
 
-    // mask MUST be uploaded as GL_RGBA8 (NOT sRGB)
-    vec4 mask = texture(uMask, uv);
+    vec3 w = texture(uMask, uv).rgb; // mask is linear
 
-    // textures uploaded as GL_SRGB8_ALPHA8 -> sampler returns linear
-    vec3 t0 = texture(uTex0, uv0).rgb;
-    vec3 t1 = texture(uTex1, uv1).rgb;
-    vec3 t2 = texture(uTex2, uv2).rgb;
+    // DO NOT normalize mask → it darkens result
+    vec3 albedo = t0 * w.r + t1 * w.g + t2 * w.b;
 
-    vec3 col = t0 * mask.r + t1 * mask.g + t2 * mask.b;
+    // Normal + view vector
+    vec3 Nws = normalize(NormalWS);
+    vec3 Vws = normalize(viewpos - FragPosWS);
 
-    vec3 final = linear_to_srgb(col);
-    FragColor = vec4(final, 1.0);
+    // Compute lighting (WITHOUT albedo applied)
+    vec3 lighting = CalcDirLight(dirlight, Nws, Vws);
+    for (int i = 0; i < point_lights_count; i++)
+        lighting += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS);
+
+    // Apply albedo AFTER lighting
+    vec3 shaded = albedo * lighting;
+
+    FragColor = vec4(linear_to_srgb(shaded), 1.0);
 }
