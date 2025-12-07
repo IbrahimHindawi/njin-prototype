@@ -993,8 +993,9 @@ void gamestate_dynamic_initialize(GameMemory *memory) {
 
 
     light_sun = (vec3s) {0.3f, -1.0f, -0.3f};
-    light_sun_dif = (vec3s) {1.0f, 0.9f, 0.6}; light_sun_dif = glms_vec3_scale(light_sun_dif, 1.0f);
-    light_sun_amb = (vec3s) {0.0f, 0.745, 1.0f}; light_sun_amb = glms_vec3_scale(light_sun_amb, 0.1f);
+    // light_sun_dif = (vec3s) {1.0f, 0.9f, 0.6}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.7f);
+    light_sun_dif = (vec3s) {0.65f, 0.75f, 1.0f}; light_sun_dif = glms_vec3_scale(light_sun_dif, 1.0f);
+    light_sun_amb = (vec3s) {0.24f, 0.17f, 0.30f}; light_sun_amb = glms_vec3_scale(light_sun_amb, 1.0f);
     light_sun_spc = (vec3s) {1.0f, 1.0f, 1.0f}; light_sun_spc = glms_vec3_scale(light_sun_spc, 1.0f);
 
     archetype_light->entity_data.entity_length = 0;
@@ -2217,9 +2218,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             glBindTexture(GL_TEXTURE_2D, archetype_slash->textures.data[i]);
             // log(gamelog, "ranges{%f, %f}", archetype_slash->frame_ranges.data[i].x, archetype_slash->frame_ranges.data[i].y);
             if (i == 0) {
-                glUniform4f(shaderUniformGet(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 1.0f, 0.5f, 1.0f, 1.0f);
+                glUniform4f(shaderUniformGet(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 0.0f, 0.5f, 1.0f, 1.0f);
             } else {
-                glUniform4f(shaderUniformGet(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 1.0f, 1.0f, 0.5f, 1.0f);
+                glUniform4f(shaderUniformGet(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 1.0f, 0.0f, 1.0f, 1.0f);
             }
             glUniform1f(shaderUniformGet(&memory->permanent, &archetype_slash->shaders.data[i], "uStartTime"), archetype_slash->frame_ranges.data[i].x * gameclocks.fixedtimestep);
             glUniform1f(shaderUniformGet(&memory->permanent, &archetype_slash->shaders.data[i], "uEndTime"), archetype_slash->frame_ranges.data[i].y * gameclocks.fixedtimestep);
