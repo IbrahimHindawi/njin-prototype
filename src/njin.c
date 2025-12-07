@@ -412,7 +412,7 @@ DWORD WINAPI threadProc(LPVOID lpParameter) {
     return 0;
 }
 
-void gameStateStaticAllocate(Arena *arena) {
+void gamestate_static_allocate(Arena *arena) {
     printTimingStart();
 
     void *pos = arenaGetPos(arena);
@@ -1078,7 +1078,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     if (!memory->initialized) {
         memory->initialized = true;
         resource_load(memory);
-        gameStateStaticAllocate(&memory->permanent);
+        gamestate_static_allocate(&memory->permanent);
         gamestate_static_initialize(&memory->permanent);
         gamestate_dynamic_allocate(&memory->permanent);
         gamestate_dynamic_initialize(memory);
