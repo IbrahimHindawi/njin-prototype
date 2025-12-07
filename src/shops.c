@@ -238,6 +238,8 @@ void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) 
     glGenTextures(1, textureid);
     glBindTexture(GL_TEXTURE_2D, *textureid);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, texture->width, texture->height, 0, GL_RGB, GL_UNSIGNED_BYTE, texture->data);
+    GLenum err = glGetError(); if (err != GL_NO_ERROR) { printf("Texture upload FAILED: %s (0x%x)\n", texturepath, err); }
+    if (!textureValidate(texturepath)) { printf("FATAL: Texture upload failed: %s\n", texturepath); }
     glGenerateMipmap(GL_TEXTURE_2D);
     fclose(input);
     free(texture->data);
@@ -268,10 +270,44 @@ void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *texturei
     // Otherwise use:
     // GL_RGBA8
     glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8_ALPHA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    GLenum err = glGetError(); if (err != GL_NO_ERROR) { printf("Texture upload FAILED: %s (0x%x)\n", texturepath, err); }
+    if (!textureValidate(texturepath)) { printf("FATAL: Texture upload failed: %s\n", texturepath); }
 
     glGenerateMipmap(GL_TEXTURE_2D);
 
     // Basic sampler params — tweak if needed
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
+    glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
+
+    stbi_image_free(pixels);
+}
+
+void textureLoadPNGmask(njinTexture *texture, char const *texturepath, u32 *textureid) {
+    stbi_set_flip_vertically_on_load(true);
+
+    int w, h, n;
+    unsigned char *pixels = stbi_load(texturepath, &w, &h, &n, 4);
+    if (!pixels) {
+        printf("Failed to load texture: %s\n", texturepath);
+        return;
+    }
+
+    texture->width = w;
+    texture->height = h;
+    texture->nchannels = 4; // force RGBA
+
+    glGenTextures(1, textureid);
+    glBindTexture(GL_TEXTURE_2D, *textureid);
+
+    // MASKS MUST BE LINEAR
+    glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
+    GLenum err = glGetError(); if (err != GL_NO_ERROR) { printf("Texture upload FAILED: %s (0x%x)\n", texturepath, err); }
+    if (!textureValidate(texturepath)) { printf("FATAL: Texture upload failed: %s\n", texturepath); }
+
+    glGenerateMipmap(GL_TEXTURE_2D);
+
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_S, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_WRAP_T, GL_REPEAT);
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MIN_FILTER, GL_LINEAR_MIPMAP_LINEAR);
@@ -348,4 +384,33 @@ void textureCreate(u32 *textureid, char *texturepath) {
     }
     stbi_image_free(data);
     return;
+}
+
+bool textureValidate(char const *texturepath) {
+    GLint w = 0;
+    GLint h = 0;
+    GLint internal = 0;
+    GLint red = 0;
+
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_WIDTH,  &w);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_HEIGHT, &h);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_INTERNAL_FORMAT, &internal);
+    glGetTexLevelParameteriv(GL_TEXTURE_2D, 0, GL_TEXTURE_RED_SIZE, &red);
+
+    if (w == 0 || h == 0) {
+        printf("TEXTURE ERROR: %s → GPU failed to allocate storage\n", texturepath);
+        return false;
+    }
+
+    if (internal == 0) {
+        printf("TEXTURE ERROR: %s → invalid internal format on GPU\n", texturepath);
+        return false;
+    }
+
+    if (red == 0) {
+        printf("TEXTURE ERROR: %s → red channel missing (possible driver fallback texture)\n", texturepath);
+        return false;
+    }
+
+    return true;
 }

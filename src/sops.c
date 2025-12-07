@@ -111,8 +111,8 @@ MeshData MeshDataInitialize(const char *path) {
     const struct aiScene *scene = aiImportFile(
         path,
         aiProcess_Triangulate |
-        aiProcess_JoinIdenticalVertices |
         aiProcess_GenNormals |
+        aiProcess_JoinIdenticalVertices |
         aiProcess_CalcTangentSpace |
         aiProcess_ImproveCacheLocality
     );
@@ -128,6 +128,16 @@ MeshData MeshDataInitialize(const char *path) {
     // }
 
     const struct aiMesh *mesh = scene->mMeshes[0];
+    bool has_uv  = (mesh->mTextureCoords[0] != NULL);
+    bool has_norm = (mesh->mNormals != NULL);
+
+    if (!has_uv) {
+        printf("WARNING: Mesh %s has NO UVs! Setting UVs to 0.\n", path);
+    }
+
+    if (!has_norm) {
+        printf("WARNING: Mesh %s has NO normals! Forcing (0,1,0).\n", path);
+    }
 
     u32 vert_count = mesh->mNumVertices;
     u32 index_count = mesh->mNumFaces * 3;

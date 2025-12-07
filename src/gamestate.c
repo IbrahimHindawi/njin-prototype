@@ -26,7 +26,6 @@ i32 entityDataAdd(EntityData *entity_data) {
 //-------------------------------------------------------------------------
 // components
 //-------------------------------------------------------------------------
-// attrib
 AttribState attribStateAlloc(Arena *arena, usize max_capacity) {
     return (AttribState) {
         .health = Array_f32_reserve(arena, max_capacity),
@@ -36,7 +35,6 @@ AttribState attribStateAlloc(Arena *arena, usize max_capacity) {
     };
 }
 
-// gfx
 GfxState gfxStateAlloc(Arena *arena, usize max_capacity) {
     GfxState gfxstate = {
         .models = Array_mat4s_reserve(arena, max_capacity),
@@ -48,6 +46,24 @@ GfxState gfxStateAlloc(Arena *arena, usize max_capacity) {
         .idxcounts = Array_u32_reserve(arena, max_capacity),
         .shaders = Array_Shader_reserve(arena, max_capacity),
         .textures = Array_u32_reserve(arena, max_capacity),
+    };
+    return gfxstate;
+}
+
+GfxLandscapeState gfxLandscapeStateAlloc(Arena *arena, usize max_capacity) {
+    GfxLandscapeState gfxstate = {
+        .models = Array_mat4s_reserve(arena, max_capacity),
+        .positions = Array_vec3s_reserve(arena, max_capacity),
+        .rotations = Array_vec3s_reserve(arena, max_capacity),
+        .scales = Array_vec3s_reserve(arena, max_capacity),
+        .bounding_radii = Array_f32_reserve(arena, max_capacity),
+        .vaos = Array_u32_reserve(arena, max_capacity),
+        .idxcounts = Array_u32_reserve(arena, max_capacity),
+        .shaders = Array_Shader_reserve(arena, max_capacity),
+        .textures_0 = Array_u32_reserve(arena, max_capacity),
+        .textures_1 = Array_u32_reserve(arena, max_capacity),
+        .textures_2 = Array_u32_reserve(arena, max_capacity),
+        .textures_mask = Array_u32_reserve(arena, max_capacity),
     };
     return gfxstate;
 }
@@ -65,7 +81,6 @@ i32 gfxStateInit(EntityData *entity_data, GfxState *gfxstate, vec3s pos, vec3s r
     return entityid;
 }
 
-// gfxskin
 GfxSkinState gfxSkinStateAlloc(Arena *arena, usize max_capacity) {
     GfxSkinState gfxskinstate = {
         .modelskins = Array_ModelSkin_reserve(arena, max_capacity),
@@ -184,7 +199,6 @@ GuiButtonsState guibuttonsStateAlloc(Arena *arena, usize max_capacity) {
 //-------------------------------------------------------------------------
 // archetypes
 //-------------------------------------------------------------------------
-// groundarchetype
 GroundArchetype *groundArchetypeAlloc(Arena *arena, usize max_capacity) {
     GroundArchetype *ground_archetype = arenaPushStruct(arena, GroundArchetype);
     ground_archetype->entity_data.entity_length = 0;
@@ -193,7 +207,14 @@ GroundArchetype *groundArchetypeAlloc(Arena *arena, usize max_capacity) {
     return ground_archetype;
 }
 
-// lightarchetype
+LandscapeArchetype *landscapeArchetypeAlloc(Arena *arena, usize max_capacity) {
+    LandscapeArchetype *landscape_archetype = arenaPushStruct(arena, LandscapeArchetype);
+    landscape_archetype->entity_data.entity_length = 0;
+    landscape_archetype->entity_data.entity_border = max_capacity;
+    landscape_archetype->gfxstate = gfxLandscapeStateAlloc(arena, max_capacity);
+    return landscape_archetype;
+}
+
 LightArchetype *lightArchetypeAlloc(Arena *arena, usize max_capacity) {
     LightArchetype *light_archetype = arenaPushStruct(arena, LightArchetype);
     light_archetype->entity_data.entity_length = 0;

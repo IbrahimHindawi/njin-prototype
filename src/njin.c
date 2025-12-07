@@ -66,6 +66,7 @@ enum ResourceMeshId {
     resource_mesh_slashp,
     resource_mesh_slasht,
     resource_mesh_slashu,
+    resource_mesh_landscape,
     resource_mesh_triangle,
     resource_mesh_count
 };
@@ -141,6 +142,7 @@ void setupAttackEffect(SlashArchetype const *archetype_slash, i32 const index, R
 
 // archetypes
 static_global StaticArchetype *archetype_static = NULL;
+static_global LandscapeArchetype *archetype_landscape = NULL;
 static_global GroundArchetype *archetype_ground = NULL;
 static_global LightArchetype *archetype_light = NULL;
 static_global DynamicArchetype *archetype_dynamic = NULL;
@@ -423,6 +425,7 @@ void gamestate_static_allocate(Arena *arena) {
 
     i32 archetype_static_alloc_max_capacity = 0;
     i32 archetype_ground_alloc_max_capacity = 0;
+    i32 archetype_landscape_alloc_max_capacity = 0;
 
     for (i32 i = 0; i < lines.length; i++) {
         // Split "name,x,y,z"
@@ -436,6 +439,8 @@ void gamestate_static_allocate(Arena *arena) {
             archetype_ground_alloc_max_capacity += 1;
         } else if (strcmp(name, "angel") == 0 || strcmp(name, "wall")  == 0) {
             archetype_static_alloc_max_capacity += 1;
+        } else if (strcmp(name, "landscape") == 0) {
+            archetype_landscape_alloc_max_capacity += 1;
         } else {
             printf("njin::levelparse::unknown type found\n");
         }
@@ -449,6 +454,7 @@ void gamestate_static_allocate(Arena *arena) {
     archetype_static = staticArchetypeAlloc(arena, archetype_static_alloc_max_capacity);
     archetype_ground = groundArchetypeAlloc(arena, archetype_ground_alloc_max_capacity);
     archetype_light  = lightArchetypeAlloc(arena, 4);  // still fixed for now
+    archetype_landscape = landscapeArchetypeAlloc(arena, archetype_landscape_alloc_max_capacity);
 }
 
 void gamestate_static_initialize(Arena *arena) {
@@ -504,6 +510,19 @@ void gamestate_static_initialize(Arena *arena) {
             archetype_static->gfxstate.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
             archetype_static->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone];
             archetype_static->gfxstate.bounding_radii.data[entityid] = 3.f;
+        } else if (strcmp(name, "landscape") == 0) {
+            i32 entityid = entityDataAdd(&archetype_landscape->entity_data);
+            archetype_landscape->gfxstate.positions.data[entityid] = (vec3s){x, y, z};
+            archetype_landscape->gfxstate.rotations.data[entityid] = (vec3s){rx, ry, rz};
+            archetype_landscape->gfxstate.scales.data[entityid] = (vec3s){1.f, 1.f, 1.f};
+            archetype_landscape->gfxstate.bounding_radii.data[entityid] = 100.f;
+            archetype_landscape->gfxstate.shaders.data[entityid] = ShaderDataArray[resource_shader_landscape];
+            archetype_landscape->gfxstate.textures_0.data[entityid] = TexDataArray[resource_tex_checkerfloor];
+            archetype_landscape->gfxstate.textures_1.data[entityid] = TexDataArray[resource_tex_stone];
+            archetype_landscape->gfxstate.textures_2.data[entityid] = TexDataArray[resource_tex_stone];
+            archetype_landscape->gfxstate.textures_mask.data[entityid] = TexDataArray[resource_tex_landscape_mask];
+            archetype_landscape->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_landscape].indices_count;
+            archetype_landscape->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_landscape].vao;
         } else if (strcmp(name, "angel") == 0) {
             i32 entityid = entityDataAdd(&archetype_static->entity_data);
             archetype_static->gamestate.positions.data[entityid] = (vec3s){x, y, z};
@@ -517,7 +536,7 @@ void gamestate_static_initialize(Arena *arena) {
             archetype_static->gfxstate.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
             archetype_static->gfxstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
             archetype_static->gfxstate.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
-            archetype_static->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor];
+            archetype_static->gfxstate.textures.data[entityid] = TexDataArray[resource_tex_stone];
             archetype_static->gfxstate.bounding_radii.data[entityid] = 2.f;
         } else {
             printf("njin::levelparse::unknown type found\n");
@@ -597,6 +616,7 @@ void resource_load(GameMemory *memory) {
     MeshDataArray[resource_mesh_slashp] = MeshDataInitialize("resources/meshes/slashp.fbx");
     MeshDataArray[resource_mesh_slasht] = MeshDataInitialize("resources/meshes/slasht.fbx");
     MeshDataArray[resource_mesh_slashu] = MeshDataInitialize("resources/meshes/slashu.fbx");
+    MeshDataArray[resource_mesh_landscape] = MeshDataInitialize("resources/meshes/landscape.fbx");
     // vec3s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
     visibilitytriangle3 = buildVisibilityTriangle3(3.f, 3.f, .1f);
     MeshDataArray[resource_mesh_triangle] = (MeshData) {
@@ -650,6 +670,7 @@ void resource_load(GameMemory *memory) {
     textureProcess(&texture, "resources/textures/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
     textureProcess(&texture, "resources/textures/NeoColor.png", &TexDataArray[resource_tex_neo]);
     textureProcess(&texture, "resources/textures/Guts.png", &TexDataArray[resource_tex_guts]);
+    textureLoadPNGmask(&texture, "resources/textures/mask.png", &TexDataArray[resource_tex_landscape_mask]);
     printTimingEnd("textures");
 
     // $shaders
@@ -684,6 +705,9 @@ void resource_load(GameMemory *memory) {
     shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_fs_triangle].id, "resources/shaders/fs_triangle.vert.glsl", "resources/shaders/sobel.frag.glsl");
     ShaderDataArray[resource_shader_fs_triangle].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_fs_triangle].name = "fs_triangle";
+    shaderCreate(&memory->transient, &ShaderDataArray[resource_shader_landscape].id, "resources/shaders/mesh.vert.glsl", "resources/shaders/splat.frag.glsl");
+    ShaderDataArray[resource_shader_landscape].uniforms = *Map_i32_create(&memory->permanent);
+    ShaderDataArray[resource_shader_landscape].name = "landscape";
     // texture units config
     glUseProgram(ShaderDataArray[resource_shader_unlit].id);
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_unlit], "uTexture"), 0);
@@ -696,6 +720,13 @@ void resource_load(GameMemory *memory) {
     glUseProgram(ShaderDataArray[resource_shader_skin_enemy].id);
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin_enemy], "material.diffusemap"), 0);
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin_enemy], "material.specularmap"), 1);
+    glUseProgram(ShaderDataArray[resource_shader_landscape].id);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "uTex0"), 0);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "uTex1"), 1);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "uTex2"), 2);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "uMask"), 3);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "material.diffusemap"), 4);
+    glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "material.specularmap"), 5);
     printTimingEnd("shaders");
 }
 
@@ -1883,6 +1914,16 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         // archetype_ground->dbgstate.models.data[i] = archetype_ground->gfxstate.models.data[i];
         // archetype_ground->gfxstate.models.data[i] = archetype_ground->gfxstate.models.data[i];
     }
+    for (i32 i = 0; i < archetype_landscape->entity_data.entity_length; ++i) {
+        archetype_landscape->gfxstate.models.data[i] = glms_mat4_identity();
+        archetype_landscape->gfxstate.models.data[i] = glms_translate(archetype_landscape->gfxstate.models.data[i], archetype_landscape->gfxstate.positions.data[i]);
+        // archetype_landscape->gfxstate.models.data[i] = glms_rotate_x(archetype_landscape->gfxstate.models.data[i], archetype_landscape->gfxstate.rotations.data[i].x);
+        // archetype_landscape->gfxstate.models.data[i] = glms_rotate_y(archetype_landscape->gfxstate.models.data[i], archetype_landscape->gfxstate.rotations.data[i].y);
+        // archetype_landscape->gfxstate.models.data[i] = glms_rotate_z(archetype_landscape->gfxstate.models.data[i], archetype_landscape->gfxstate.rotations.data[i].z);
+        // archetype_landscape->gfxstate.models.data[i] = glms_scale(archetype_landscape->gfxstate.models.data[i], archetype_landscape->gfxstate.scales.data[i]);
+        // archetype_landscape->dbgstate.models.data[i] = archetype_landscape->gfxstate.models.data[i];
+        // archetype_landscape->gfxstate.models.data[i] = archetype_landscape->gfxstate.models.data[i];
+    }
     for (i32 i = 0; i < archetype_light->entity_data.entity_length; ++i) {
         archetype_light->gfxstate.models.data[i] = glms_mat4_identity();
         // log("light archetype pos = %f, %f, %f", archetype_light->gfxstate.positions.data[i].x, archetype_light->gfxstate.positions.data[i].y, archetype_light->gfxstate.positions.data[i].z);
@@ -1982,6 +2023,40 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
     glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
 
+    glUseProgram(ShaderDataArray[resource_shader_landscape].id);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].ambient"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].diffuse"), 0.0f, 0.0f, 0.0f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].constant"), 1.0f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].linear"), 0.09f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].quadratic"), 0.032f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].position"), light_pt_pos1.x, light_pt_pos1.y, light_pt_pos1.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].ambient"), 0.0f, 0.0f, 0.0f); 
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].diffuse"), 0.0f, 0.0f, 0.0f); 
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].constant"), 1.0f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].linear"), 0.09f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].quadratic"), 0.032f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].position"), light_pt_pos2.x, light_pt_pos2.y, light_pt_pos2.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].ambient"), 0.0f, 0.0f, 0.0f); 
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].diffuse"), 0.0f, 0.0f, 0.0f); 
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].constant"), 1.0f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].linear"), 0.09f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].quadratic"), 0.032f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].position"), light_pt_pos3.x, light_pt_pos3.y, light_pt_pos3.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].ambient"), 0.0f, 0.0f, 0.0f); 
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].diffuse"), 0.0f, 0.0f, 0.0f); 
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].specular"), 0.0f, 0.0f, 0.0f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].constant"), 1.0f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].linear"), 0.09f);
+    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].quadratic"), 0.032f);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
+    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
+
     void *memory_position = NULL;
     Array_i32 frustum_cull_indices;
     memory_position = arenaGetPos(&memory->transient);
@@ -1996,12 +2071,12 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // for (i32 i = 0; i < archetype_ground->entity_data.entity_length; ++i) {
     for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
         i32 index = frustum_cull_indices.data[i];
+        glUseProgram(archetype_ground->gfxstate.shaders.data[index].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, archetype_ground->gfxstate.textures.data[index]);
         glActiveTexture(GL_TEXTURE1);
         // glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerfloor]);
         glBindTexture(GL_TEXTURE_2D, archetype_ground->gfxstate.textures.data[index]);
-        glUseProgram(archetype_ground->gfxstate.shaders.data[index].id);
         glUniform3f(shaderUniformGet(&memory->permanent, &archetype_ground->gfxstate.shaders.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
         glUniform3f(shaderUniformGet(&memory->permanent, &archetype_ground->gfxstate.shaders.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
         glUniform3f(shaderUniformGet(&memory->permanent, &archetype_ground->gfxstate.shaders.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
@@ -2016,13 +2091,52 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     frustum_cull_indices.length = frustum_cull_indices.border = 0;
     arenaSetPos(&memory->transient, memory_position);
 
+    for (i32 i = 0; i < archetype_landscape->entity_data.entity_length; ++i) {
+        glUseProgram(archetype_landscape->gfxstate.shaders.data[i].id);
+        glActiveTexture(GL_TEXTURE0);
+        glBindTexture(GL_TEXTURE_2D, archetype_landscape->gfxstate.textures_0.data[i]);
+        glActiveTexture(GL_TEXTURE1);
+        glBindTexture(GL_TEXTURE_2D, archetype_landscape->gfxstate.textures_1.data[i]);
+        glActiveTexture(GL_TEXTURE2);
+        glBindTexture(GL_TEXTURE_2D, archetype_landscape->gfxstate.textures_2.data[i]);
+        glActiveTexture(GL_TEXTURE3);
+        glBindTexture(GL_TEXTURE_2D, archetype_landscape->gfxstate.textures_mask.data[i]);
+        glActiveTexture(GL_TEXTURE4);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
+        glActiveTexture(GL_TEXTURE5);
+        glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
+        glUniform3f(shaderUniformGet(&memory->permanent, &archetype_landscape->gfxstate.shaders.data[i], "material.ambient"), 0.7f, 0.9f, 1.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &archetype_landscape->gfxstate.shaders.data[i], "material.diffuse"), 1.0f, 1.0f, 1.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &archetype_landscape->gfxstate.shaders.data[i], "material.specular"), 1.0f, 1.0f, 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &archetype_landscape->gfxstate.shaders.data[i], "material.shininess"), 32.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &archetype_landscape->gfxstate.shaders.data[i], "viewpos"), cam_pos.x, cam_pos.y, cam_pos.z);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_landscape->gfxstate.shaders.data[i], "model"), 1, GL_FALSE, &archetype_landscape->gfxstate.models.data[i].m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_landscape->gfxstate.shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
+        glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_landscape->gfxstate.shaders.data[i], "proj"), 1, GL_FALSE, &proj.m00);
+        // glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_landscape->gfxstate.shaders.data[i], "uTiling0"), 1, GL_FALSE, &proj.m00);
+        glBindVertexArray(archetype_landscape->gfxstate.vaos.data[i]);
+        glDrawElements(GL_TRIANGLES, archetype_landscape->gfxstate.idxcounts.data[i], GL_UNSIGNED_INT, 0);
+    }
+    // printf("LANDSCAPE ENTITY COUNT: %d\n", archetype_landscape->entity_data.entity_length);
+    // for (i32 i = 0; i < archetype_landscape->entity_data.entity_length; ++i) {
+    //     printf("L%d: vao=%u idx=%u tex0=%u tex1=%u tex2=%u mask=%u\n",
+    //         i,
+    //         archetype_landscape->gfxstate.vaos.data[i],
+    //         archetype_landscape->gfxstate.idxcounts.data[i],
+    //         archetype_landscape->gfxstate.textures_0.data[i],
+    //         archetype_landscape->gfxstate.textures_1.data[i],
+    //         archetype_landscape->gfxstate.textures_2.data[i],
+    //         archetype_landscape->gfxstate.textures_mask.data[i]
+    //     );
+    // }
+
     for (i32 i = 0; i < archetype_dynamic->entity_data.entity_length; ++i) {
         Array_mat4s transforms = archetype_dynamic->actionstate.animators.data[i].finalbonematrices;
+        glUseProgram(archetype_dynamic->gfxskinstate.shaders.data[i].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, archetype_dynamic->gfxskinstate.textures.data[i]);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, archetype_dynamic->gfxskinstate.textures.data[i]);
-        glUseProgram(archetype_dynamic->gfxskinstate.shaders.data[i].id);
         glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.ambient"), 0.7f, 0.9f, 1.0f);
         glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.diffuse"), 1.0f, 1.0f, 1.0f);
         glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "material.specular"), 1.0f, 1.0f, 1.0f);
@@ -2051,11 +2165,11 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // for (i32 i = 0; i < archetype_static->entity_data.entity_length; ++i) {
     for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
         i32 index = frustum_cull_indices.data[i];
+        glUseProgram(archetype_static->gfxstate.shaders.data[index].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, archetype_static->gfxstate.textures.data[index]);
         glActiveTexture(GL_TEXTURE1);
         glBindTexture(GL_TEXTURE_2D, archetype_static->gfxstate.textures.data[index]);
-        glUseProgram(archetype_static->gfxstate.shaders.data[index].id);
         glUniform3f(shaderUniformGet(&memory->permanent, &archetype_static->gfxstate.shaders.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
         glUniform3f(shaderUniformGet(&memory->permanent, &archetype_static->gfxstate.shaders.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
         glUniform3f(shaderUniformGet(&memory->permanent, &archetype_static->gfxstate.shaders.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
@@ -2098,9 +2212,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glDepthMask(GL_FALSE);
     for (i32 i = 0; i < archetype_slash->entity_data.entity_border; ++i) {
         // if (archetype_slash->is_active.data[i]) {
+            glUseProgram(archetype_slash->shaders.data[i].id);
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, archetype_slash->textures.data[i]);
-            glUseProgram(archetype_slash->shaders.data[i].id);
             // log(gamelog, "ranges{%f, %f}", archetype_slash->frame_ranges.data[i].x, archetype_slash->frame_ranges.data[i].y);
             if (i == 0) {
                 glUniform4f(shaderUniformGet(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 1.0f, 0.5f, 1.0f, 1.0f);
@@ -2125,9 +2239,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glBindVertexArray(0);
 
     // for (i32 i = 0; i < archetype_light->entity_data.entity_length; ++i) {
+    //     glUseProgram(archetype_light->gfxstate.shaders.data[i].id);
     //     glActiveTexture(GL_TEXTURE0);
     //     glBindTexture(GL_TEXTURE_2D, archetype_light->gfxstate.textures.data[i]);
-    //     glUseProgram(archetype_light->gfxstate.shaders.data[i].id);
     //     glUniform4f(shaderUniformGet(&memory->permanent, &archetype_light->gfxstate.shaders.data[i], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
     //     glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_light->gfxstate.shaders.data[i], "model"), 1, GL_FALSE, &archetype_light->gfxstate.models.data[i].m00);
     //     glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_light->gfxstate.shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
@@ -2139,9 +2253,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 #ifdef DEBUGRENDER
     glDisable(GL_DEPTH_TEST);
     for (i32 i = 0; i < archetype_dynamic->entity_data.entity_length; ++i) {
+        glUseProgram(archetype_dynamic->dbgstate.shaders.data[i].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, archetype_dynamic->dbgstate.textures.data[i]);
-        glUseProgram(archetype_dynamic->dbgstate.shaders.data[i].id);
         glUniform4f(shaderUniformGet(&memory->permanent, &archetype_dynamic->dbgstate.shaders.data[i], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
         // glUniform4f(shaderUniformGet(&memory->permanent, &archetype_dynamic->dbgstate.shaders.data[i], "ColorNonExistent"), 0.0f, 1.0f, 0.0f, 1.0f);
         // ropsCheckError_();
@@ -2152,9 +2266,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glDrawElements(GL_TRIANGLES, archetype_dynamic->dbgstate.idxcounts.data[i], GL_UNSIGNED_INT, 0);
     }
     for (i32 i = 0; i < archetype_static->entity_data.entity_length; ++i) {
+        glUseProgram(archetype_static->dbgstate.shaders.data[i].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, archetype_static->dbgstate.textures.data[i]);
-        glUseProgram(archetype_static->dbgstate.shaders.data[i].id);
         glUniform4f(shaderUniformGet(&memory->permanent, &archetype_static->dbgstate.shaders.data[i], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_static->dbgstate.shaders.data[i], "model"), 1, GL_FALSE, &archetype_static->dbgstate.models.data[i].m00);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_static->dbgstate.shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
@@ -2163,9 +2277,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glDrawElements(GL_TRIANGLES, archetype_static->dbgstate.idxcounts.data[i], GL_UNSIGNED_INT, 0);
     }
     for (i32 i = 0; i < 3; ++i) {
+        glUseProgram(archetype_static->dbgstate.shaders.data[i].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, archetype_static->dbgstate.textures.data[i]);
-        glUseProgram(archetype_static->dbgstate.shaders.data[i].id);
         glUniform4f(shaderUniformGet(&memory->permanent, &archetype_static->dbgstate.shaders.data[i], "Color"), 1.0f, 0.0f, 1.0f, 1.0f);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_static->dbgstate.shaders.data[i], "model"), 1, GL_FALSE, &tptsmodl[i].m00);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_static->dbgstate.shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
@@ -2177,9 +2291,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);  
     for (i32 i = 0; i < 1; ++i) {
+        glUseProgram(ShaderDataArray[resource_shader_unlit].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
-        glUseProgram(ShaderDataArray[resource_shader_unlit].id);
         glUniform4f(shaderUniformGet(&memory->permanent, &archetype_static->dbgstate.shaders.data[i], "Color"), 1.0f, 0.0f, 1.0f, 0.3f);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_static->dbgstate.shaders.data[i], "model"), 1, GL_FALSE, &tmodel.m00);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &archetype_static->dbgstate.shaders.data[i], "view"), 1, GL_FALSE, &view.m00);
@@ -2238,9 +2352,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     glDisable(GL_DEPTH_TEST);
     for (i32 i = 0; i < archetype_guibars->entity_data.entity_length; ++i) {
+        glUseProgram(ShaderDataArray[resource_shader_gui].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
-        glUseProgram(ShaderDataArray[resource_shader_gui].id);
         glUniform4f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_gui], "Color"), 1.0f, 0.0f, 0.0f, 1.0f);
         f32 hpscale = archetype_dynamic->attribstate.health.data[i] / archetype_dynamic->attribstate.maxhealth.data[i];
         glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_gui], "normalized_health"), hpscale);
@@ -2253,9 +2367,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 
     guibuttonCopyDataToGPUBuffer(archetype_dynamic, gpubuffer_buttons_state, ButtonCount);
     for (i32 i = 0; i < ButtonCount; ++i) {
+        glUseProgram(ShaderDataArray[resource_shader_action].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, archetype_guibuttons->gui_buttons_state.textures.data[i]);
-        glUseProgram(ShaderDataArray[resource_shader_action].id);
         glUniform4f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "Color"), 1.0f, 1.0f, 1.0f, 1.0f);
         glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "normalized_value"), gpubuffer_buttons_state[i] / gpubuffer_buttons_max_state[i]);
         glUniformMatrix4fv(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_action], "model"), 1, GL_FALSE, &archetype_guibuttons->gui_buttons_state.models.data[i].m00);

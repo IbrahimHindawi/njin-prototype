@@ -32,6 +32,7 @@ enum ResourceTextureId {
     resource_tex_checkerfloor,
     resource_tex_neo,
     resource_tex_guts,
+    resource_tex_landscape_mask,
     resource_tex_checkerSpec,
     resource_tex_angel,
     resource_tex_angel_alter,
@@ -59,6 +60,7 @@ u32 TexDataArray[resource_tex_count];
 typedef enum ResourceShaderId ResourceShaderId;
 enum ResourceShaderId {
     resource_shader_fs_triangle,
+    resource_shader_landscape,
     resource_shader_unlit,
     resource_shader_gui,
     resource_shader_debug,
@@ -100,3 +102,5 @@ void textureCook(njinTexture *texture, char const *texturepath);
 void textureCreate(u32 *texture, char *texture_path);
 void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid);
 void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *textureid);
+void textureLoadPNGmask(njinTexture *texture, char const *texturepath, u32 *textureid);
+bool textureValidate(char const *texturepath);

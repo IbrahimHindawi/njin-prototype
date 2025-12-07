@@ -46,6 +46,24 @@ struct GfxState {
 GfxState gfxStateAlloc(Arena *arena, usize max_capacity);
 i32 gfxStateInit(EntityData *entity_data, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex);
 
+typedef struct GfxLandscapeState GfxLandscapeState;
+struct GfxLandscapeState {
+    Array_mat4s models;
+    Array_vec3s positions;
+    Array_vec3s rotations;
+    Array_vec3s scales;
+    Array_f32 bounding_radii;
+    // Array_vec3s colors;
+    Array_u32 vaos;
+    Array_u32 idxcounts;
+    Array_Shader shaders;
+    Array_u32 textures_0;
+    Array_u32 textures_1;
+    Array_u32 textures_2;
+    Array_u32 textures_mask;
+};
+GfxLandscapeState gfxLandscapeStateAlloc(Arena *arena, usize max_capacity);
+
 typedef struct GfxSkinState GfxSkinState;
 struct GfxSkinState {
     Array_ModelSkin modelskins;
@@ -194,6 +212,13 @@ struct GroundArchetype {
     EntityData entity_data;
 };
 GroundArchetype *groundArchetypeAlloc(Arena *arena, usize max_capacity);
+
+typedef struct LandscapeArchetype LandscapeArchetype;
+struct LandscapeArchetype {
+    GfxLandscapeState gfxstate;
+    EntityData entity_data;
+};
+LandscapeArchetype *landscapeArchetypeAlloc(Arena *arena, usize max_capacity);
 
 typedef struct LightArchetype LightArchetype;
 struct LightArchetype {
