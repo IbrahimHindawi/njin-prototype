@@ -336,11 +336,11 @@ static_internal int initOpenGL(HWND window_handle, HDC hdc) {
     const int attribList[] = {
         WGL_CONTEXT_MAJOR_VERSION_ARB, 4,
         WGL_CONTEXT_MINOR_VERSION_ARB, 3,
-#ifdef DEBUGRENDER
+#ifdef DEBUGRENDERCALLBACK
         WGL_CONTEXT_FLAGS_ARB, WGL_CONTEXT_DEBUG_BIT_ARB,
 #endif
         WGL_CONTEXT_PROFILE_MASK_ARB,
-        WGL_CONTEXT_COREPROFILE_BIT_ARB, 0, 
+        WGL_CONTEXT_COREPROFILE_BIT_ARB, 0
     };
     
     HGLRC hglrc = wglCreateContextAttribsARB(hdc, 0, attribList);
@@ -390,6 +390,7 @@ static_internal int initOpenGL(HWND window_handle, HDC hdc) {
         glDebugMessageCallback(glDebugOutput, NULL);
         glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
     }
+    // glDebugMessageInsert(GL_DEBUG_SOURCE_APPLICATION, GL_DEBUG_TYPE_ERROR, 1337, GL_DEBUG_SEVERITY_HIGH, -1, "RAX TEST CALLBACK ***** SHOULD PRINT *****");
     return 0;
 }
 
