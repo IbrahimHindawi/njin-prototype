@@ -121,7 +121,7 @@ Action last_stimulus = ActionNone;
 f32 down_time = 0.f;
 
 //---------------------------------------------------------------------------------------------------
-// global 
+// $globals
 //---------------------------------------------------------------------------------------------------
 vec2s const slash_timing = {7.f, 40.f};
 vec2s const slashf_timing = {13.f, 38.f};
@@ -154,8 +154,15 @@ static_global SlashArchetype *archetype_slash = NULL;
 // MVP perspective matrices
 mat4s view;
 mat4s proj;
-mat4s model;
 vec4s frustum_planes[6];
+
+#define uniform_mvp_binding 0
+typedef struct uniform_mvp uniform_mvp;
+struct uniform_mvp {
+    mat4s model;
+    mat4s view;
+    mat4s proj;
+};
 
 // MVP orthographic matrices
 mat4s guiview;
@@ -546,7 +553,7 @@ void gamestate_static_initialize(Arena *arena) {
 }
 
 void resource_load(GameMemory *memory) {
-    // load skeletal meshes
+    // $skeletal_meshes
     // note(ibrahim): the fragility of the animation system is starting to rear its ugly head...
     // since we are using assimp, the logic doesn't really pick up all the bones in `meshSkinSetupRender()`
     // but the animation system does `animationInitialize()` picks up all the bones...
@@ -598,7 +605,7 @@ void resource_load(GameMemory *memory) {
     printTimingEnd("enemy.fbx");
 
 
-    // load static meshes
+    // $static_meshes
     printTimingStart();
     // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
     // MeshDataArray[resource_mesh_pig] = MeshDataInitialize(pig);
@@ -638,7 +645,7 @@ void resource_load(GameMemory *memory) {
     // }
     printTimingEnd("meshes");
 
-    // $textures(load)
+    // $textures
     printTimingStart();
     njinTexture texture = {};
     textureProcess(&texture, "resources/textures/enemy_diffuse_128.png", &TexDataArray[resource_tex_GanfaulDiff]);
@@ -728,6 +735,7 @@ void resource_load(GameMemory *memory) {
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "material.diffusemap"), 4);
     glUniform1i(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "material.specularmap"), 5);
     printTimingEnd("shaders");
+
 }
 
 void enemy_initialize_entities() {
@@ -1118,6 +1126,109 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         createSceneFBO(&game_framebuffer_payload->fbo, &game_framebuffer_payload->color_tex, &game_framebuffer_payload->normal_tex, &game_framebuffer_payload->depth_tex, gameviewport.width, gameviewport.height);
         glGenVertexArrays(1, &game_framebuffer_payload->fsVAO);
 #endif
+        // $light_config
+        glUseProgram(ShaderDataArray[resource_shader_light].id);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].ambient"), 0.0f, 0.0f, 0.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].diffuse"), 0.0f, 0.0f, 0.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].position"), light_pt_pos1.x, light_pt_pos1.y, light_pt_pos1.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].ambient"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].diffuse"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].position"), light_pt_pos2.x, light_pt_pos2.y, light_pt_pos2.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].ambient"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].diffuse"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].position"), light_pt_pos3.x, light_pt_pos3.y, light_pt_pos3.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].ambient"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].diffuse"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
+
+        glUseProgram(ShaderDataArray[resource_shader_skin].id);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].ambient"), 0.0f, 0.0f, 0.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].diffuse"), 0.0f, 0.0f, 0.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].position"), light_pt_pos1.x, light_pt_pos1.y, light_pt_pos1.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].ambient"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].diffuse"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].position"), light_pt_pos2.x, light_pt_pos2.y, light_pt_pos2.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].ambient"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].diffuse"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].position"), light_pt_pos3.x, light_pt_pos3.y, light_pt_pos3.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].ambient"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].diffuse"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
+
+        glUseProgram(ShaderDataArray[resource_shader_landscape].id);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].ambient"), 0.0f, 0.0f, 0.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].diffuse"), 0.0f, 0.0f, 0.0f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].position"), light_pt_pos1.x, light_pt_pos1.y, light_pt_pos1.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].ambient"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].diffuse"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].position"), light_pt_pos2.x, light_pt_pos2.y, light_pt_pos2.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].ambient"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].diffuse"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].position"), light_pt_pos3.x, light_pt_pos3.y, light_pt_pos3.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].ambient"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].diffuse"), 0.0f, 0.0f, 0.0f); 
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].specular"), 0.0f, 0.0f, 0.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].constant"), 1.0f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].linear"), 0.09f);
+        glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].quadratic"), 0.032f);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
+        glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
+
     }
     //--------------------------------------------------------------------------------------------------- 
     // $gameloop
@@ -1955,109 +2066,6 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // glDrawBuffers(2, bufs);
 
     // ropsCheckError_();
-    // light config
-    glUseProgram(ShaderDataArray[resource_shader_light].id);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].ambient"), 0.0f, 0.0f, 0.0f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].diffuse"), 0.0f, 0.0f, 0.0f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[0].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].position"), light_pt_pos1.x, light_pt_pos1.y, light_pt_pos1.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].ambient"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[1].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].position"), light_pt_pos2.x, light_pt_pos2.y, light_pt_pos2.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].ambient"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[2].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].position"), light_pt_pos3.x, light_pt_pos3.y, light_pt_pos3.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].ambient"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
-
-    glUseProgram(ShaderDataArray[resource_shader_skin].id);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].ambient"), 0.0f, 0.0f, 0.0f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].diffuse"), 0.0f, 0.0f, 0.0f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[0].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].position"), light_pt_pos1.x, light_pt_pos1.y, light_pt_pos1.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].ambient"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[1].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].position"), light_pt_pos2.x, light_pt_pos2.y, light_pt_pos2.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].ambient"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[2].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].position"), light_pt_pos3.x, light_pt_pos3.y, light_pt_pos3.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].ambient"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
-
-    glUseProgram(ShaderDataArray[resource_shader_landscape].id);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].position"), light_pt_pos0.x, light_pt_pos0.y, light_pt_pos0.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].ambient"), 0.0f, 0.0f, 0.0f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].diffuse"), 0.0f, 0.0f, 0.0f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[0].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].position"), light_pt_pos1.x, light_pt_pos1.y, light_pt_pos1.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].ambient"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[1].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].position"), light_pt_pos2.x, light_pt_pos2.y, light_pt_pos2.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].ambient"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[2].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].position"), light_pt_pos3.x, light_pt_pos3.y, light_pt_pos3.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].ambient"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].diffuse"), 0.0f, 0.0f, 0.0f); 
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].specular"), 0.0f, 0.0f, 0.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].constant"), 1.0f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].linear"), 0.09f);
-    glUniform1f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].quadratic"), 0.032f);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
-    glUniform3f(shaderUniformGet(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
-
     void *memory_position = NULL;
     Array_i32 frustum_cull_indices;
     memory_position = arenaGetPos(&memory->transient);
