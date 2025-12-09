@@ -360,9 +360,12 @@ void textureLoadPNGmask(njinTexture *texture, char const *texturepath, u32 *text
 ////     bdestroy(texturepathmut);
 //// }
 
+// static u64 iter = 0;
 i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name) {
     i32 *uniform_id = Map_i32_get(arena, &shader->uniforms, uniform_name);
     if (!uniform_id) {
+        // iter += 1;
+        // printf("[%llu]:id missing\n", iter);
         i32 location = glGetUniformLocation(shader->id, uniform_name);
         Map_i32_set(arena, &shader->uniforms, uniform_name, location);
         uniform_id = Map_i32_get(arena, &shader->uniforms, uniform_name);
