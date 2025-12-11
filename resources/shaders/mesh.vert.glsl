@@ -9,23 +9,21 @@ out vec3 FragPosWS;   // world-space position (for your existing lighting)
 out vec3 NormalWS;    // world-space normal (for your existing lighting)
 out vec3 NormalVS;    // view-space normal (for outline buffer)
 
-uniform mat4 model;
-uniform mat4 view;
-uniform mat4 proj;
+#include "mvp.uniform.glsl"
 
 void main() {
     // Positions
-    vec4 worldPos = model * vec4(aPos, 1.0);
+    vec4 worldPos = uniform_mvp.model * vec4(aPos, 1.0);
     FragPosWS = worldPos.xyz;
-    gl_Position = proj * view * worldPos;
+    gl_Position = uniform_mvp.proj * uniform_mvp.view * worldPos;
 
     // UVs
     Coord = aCoord;
 
     // Normals
     // World-space normal for your current lighting:
-    NormalWS = normalize(mat3(transpose(inverse(model))) * aNormal);
+    NormalWS = normalize(mat3(transpose(inverse(uniform_mvp.model))) * aNormal);
 
     // View-space normal for the normal MRT (more stable for screen-space edges):
-    NormalVS = normalize(mat3(transpose(inverse(view * model))) * aNormal);
+    NormalVS = normalize(mat3(transpose(inverse(uniform_mvp.view * uniform_mvp.model))) * aNormal);
 }

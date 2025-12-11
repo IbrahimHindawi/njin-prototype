@@ -5,12 +5,10 @@ layout(location = 1) in vec2 aCoord;
 
 out vec2 Coord;
 
-uniform mat4 model;
-uniform mat4 view;
-uniform mat4 proj;
+#include "mvp.uniform.glsl"
 
 void main(void){
-	//  gl_Position = proj * view * model * vec4(vec2(aPos), 0.0, 1.0);
-	gl_Position = proj * view * model * vec4(aPos, 1.0);
+	//  gl_Position = uniform_mvp.proj * uniform_mvp.view * uniform_mvp.model * vec4(vec2(aPos), 0.0, 1.0);
+	gl_Position = uniform_mvp.proj * uniform_mvp.view * uniform_mvp.model * vec4(aPos, 1.0);
     Coord = aCoord;
 }

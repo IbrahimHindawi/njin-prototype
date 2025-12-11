@@ -82,12 +82,31 @@ struct Shader {
 };
 Shader ShaderDataArray[resource_shader_count];
 
-void shaderCompileCheck(u32 shader, const char *shader_source);
-void shaderLinkCheck(u32 shader, const char *shader_source);
-u32 shaderCompile(const char* shader_source, GLenum shader_type, const char *shader_path);
-u32 shaderLink(u32 vertex_shader, u32 fragment_shader, const char *shader_source);
-void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
-i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name);
+#define uniform_mvp_binding 0
+typedef struct uniform_mvp uniform_mvp;
+struct uniform_mvp {
+    mat4s model;
+    mat4s view;
+    mat4s proj;
+};
+GLuint ubo_mvp;
+void uniform_mvp_bind(GLuint ubo_mvp, mat4s model, mat4s view, mat4s proj);
+
+#define uniform_bones_binding 1
+typedef struct uniform_bones uniform_bones;
+struct uniform_bones {
+    mat4s bones[100];
+};
+GLuint ubo_bones;
+void uniform_bones_bind(GLuint ubo_bones, const mat4s *bone_mats, i32 bone_count);
+
+void shader_compile_check(u32 shader, const char *shader_source);
+void shader_link_check(u32 shader, const char *shader_source);
+u32 shader_compile(const char* shader_source, GLenum shader_type, const char *shader_path);
+u32 shader_link(u32 vertex_shader, u32 fragment_shader, const char *shader_source);
+void shader_link_ubos(GLuint program);
+void shader_create(Arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
+i32 shader_uniform_get(Arena *arena, Shader *shader, const char *uniform_name);
 string8 shader_preprocess(Arena *arena, const char *source, const char *include_dir);
 
 #ifdef COOK

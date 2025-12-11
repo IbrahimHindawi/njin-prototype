@@ -10,7 +10,7 @@
 //---------------------------------------------------------------------------------------------------
 // shops
 //---------------------------------------------------------------------------------------------------
-void shaderCompileCheck(u32 shader, const char *shader_source) {
+void shader_compile_check(u32 shader, const char *shader_source) {
     int success;
     char info_log[512];
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
@@ -21,7 +21,7 @@ void shaderCompileCheck(u32 shader, const char *shader_source) {
     }
 }
 
-void shaderLinkCheck(u32 shader, const char *shader_source) {
+void shader_link_check(u32 shader, const char *shader_source) {
     int success;
     char info_log[512];
     glGetProgramiv(shader, GL_LINK_STATUS, &success);
@@ -33,44 +33,59 @@ void shaderLinkCheck(u32 shader, const char *shader_source) {
     return;
 }
 
-u32 shaderCompile(const char* shader_source, GLenum shader_type, const char *shader_path) {
+u32 shader_compile(const char* shader_source, GLenum shader_type, const char *shader_path) {
     u32 shader = glCreateShader(shader_type);
     glShaderSource(shader, 1, &shader_source, NULL);
     glCompileShader(shader);
-    shaderCompileCheck(shader, shader_path);
+    shader_compile_check(shader, shader_path);
     return shader;
 }
 
-u32 shaderLink(u32 vertex_shader, u32 fragment_shader, const char *shader_path) {
+u32 shader_link(u32 vertex_shader, u32 fragment_shader, const char *shader_path) {
     u32 shader_program = glCreateProgram();
     glAttachShader(shader_program, vertex_shader);
     glAttachShader(shader_program, fragment_shader);
     glLinkProgram(shader_program);
-    shaderLinkCheck(shader_program, shader_path);
+    shader_link_check(shader_program, shader_path);
+    shader_link_ubos(shader_program);
     return shader_program;
 }
 
+void shader_link_ubos(GLuint program) {
+    {
+        GLuint idx = glGetUniformBlockIndex(program, "MVP");
+        if (idx != GL_INVALID_INDEX) {
+            glUniformBlockBinding(program, idx, uniform_mvp_binding);
+        }
+    }
+    {
+        GLuint idx = glGetUniformBlockIndex(program, "Bones");
+        if (idx != GL_INVALID_INDEX) {
+            glUniformBlockBinding(program, idx, uniform_bones_binding);
+        }
+    }
+}
 
-void shaderCreate(Arena *arena, i32 *out_shader_id, const char *vs_path, const char *fs_path) {
+void shader_create(Arena *arena, i32 *out_shader_id, const char *vs_path, const char *fs_path) {
     const char *include_dir = "./resources/shaders/";
     void *pos = arenaGetPos(arena);
 
     // Vertex
     platformReadFile(vs_path);
     string8 pre_v = shader_preprocess(arena, fops_buffer, include_dir);
-    u32 vs = shaderCompile((char*)pre_v.data, GL_VERTEX_SHADER, vs_path);
-    // u32 vs = shaderCompile(fops_buffer, GL_VERTEX_SHADER);
+    u32 vs = shader_compile((char*)pre_v.data, GL_VERTEX_SHADER, vs_path);
+    // u32 vs = shader_compile(fops_buffer, GL_VERTEX_SHADER);
 
     // Fragment
     platformReadFile(fs_path);
     string8 pre_f = shader_preprocess(arena, fops_buffer, include_dir);
-    u32 fs = shaderCompile((char*)pre_f.data, GL_FRAGMENT_SHADER, fs_path);
-    // u32 fs = shaderCompile(fops_buffer, GL_FRAGMENT_SHADER);
+    u32 fs = shader_compile((char*)pre_f.data, GL_FRAGMENT_SHADER, fs_path);
+    // u32 fs = shader_compile(fops_buffer, GL_FRAGMENT_SHADER);
 
     // NOW we can rewind safely
     arenaSetPos(arena, pos);
 
-    *out_shader_id = shaderLink(vs, fs, vs_path);
+    *out_shader_id = shader_link(vs, fs, vs_path);
 
     glDeleteShader(vs);
     glDeleteShader(fs);
@@ -361,7 +376,7 @@ void textureLoadPNGmask(njinTexture *texture, char const *texturepath, u32 *text
 //// }
 
 // static u64 iter = 0;
-i32 shaderUniformGet(Arena *arena, Shader *shader, const char *uniform_name) {
+i32 shader_uniform_get(Arena *arena, Shader *shader, const char *uniform_name) {
     i32 *uniform_id = Map_i32_get(arena, &shader->uniforms, uniform_name);
     if (!uniform_id) {
         // iter += 1;
@@ -416,4 +431,24 @@ bool textureValidate(char const *texturepath) {
     }
 
     return true;
+}
+
+void uniform_mvp_bind(GLuint ubo_mvp, mat4s model, mat4s view, mat4s proj) {
+    glBindBuffer(GL_UNIFORM_BUFFER, ubo_mvp);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(uniform_mvp),
+        &(uniform_mvp){
+            .model = model,
+            .view  = view,
+            .proj  = proj,
+        }
+    );
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
+}
+
+void uniform_bones_bind(GLuint ubo_bones, const mat4s *bone_mats, i32 bone_count) {
+    if (bone_count > 100) bone_count = 100;
+
+    glBindBuffer(GL_UNIFORM_BUFFER, ubo_bones);
+    glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(mat4s) * bone_count, bone_mats);
+    glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }
