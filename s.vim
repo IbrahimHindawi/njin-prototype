@@ -13,42 +13,43 @@ if &shortmess =~ 'A'
 else
   set shortmess=aoO
 endif
-badd +1081 src/njin.c
-badd +319 src/shops.c
+badd +162 src/njin.c
+badd +362 src/shops.c
 badd +1 ~/AppData/Local/nvim/init.lua
-badd +4 src/njin.h
-badd +897 src/win32_njin.c
-badd +95 src/string8.c
+badd +16 src/njin.h
+badd +340 src/win32_njin.c
+badd +97 src/string8.c
 badd +35 src/string8slice.c
-badd +83 src/shops.h
+badd +105 src/shops.h
 badd +1 resources/light.frag.glsl
 badd +1 C:/devel/njin/resources/gamma.glsl
 badd +1 resources/unlit.frag.glsl
 badd +11 resources/lighting.glsl
-badd +39 CMakeLists.txt
+badd +92 CMakeLists.txt
 badd +1 C:/devel/njin/resources/lighting.types.glsl
 badd +1 resources/gui.frag.glsl
 badd +1 resources/action.frag.glsl
 badd +1 resources/light_mix.frag.glsl
 badd +11 scripts/build.bat
 badd +19 src/strops.c
-badd +118 C:/devel/njin/extern/haikal/src/meta_arena/gen/saha.h
+badd +185 C:/devel/njin/extern/haikal/src/meta_arena/gen/saha.h
 badd +43 C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/VC/Tools/MSVC/14.40.33807/include/vcruntime_string.h
-badd +659 src/sops.c
-badd +1 resources/shaders/light.frag.glsl
-badd +32 resources/shaders/lighting.types.glsl
-badd +15 resources/shaders/gamma.glsl
+badd +113 src/sops.c
+badd +31 resources/shaders/light.frag.glsl
+badd +1 resources/shaders/lighting.types.glsl
+badd +1 resources/shaders/gamma.glsl
 badd +2 resources/shaders/mesh.vert.glsl
-badd +1 resources/shaders/splat.frag.glsl
+badd +17 resources/shaders/splat.frag.glsl
+badd +65 src/gamestate.h
+badd +214 src/gamestate.c
+badd +1 src/sops.h
+badd +1 resources/shaders/lighting.glsl
+badd +1 C:/devel/njin/extern/haikal/src/meta_arena/Map_TYPE.h
+badd +28 C:/devel/njin/extern/haikal/src/meta_arena/Map_TYPE.c
+badd +0 neo-tree\ filesystem\ [2]
 argglobal
 %argdel
 set stal=2
-tabnew +setlocal\ bufhidden=wipe
-tabnew +setlocal\ bufhidden=wipe
-tabnew +setlocal\ bufhidden=wipe
-tabnew +setlocal\ bufhidden=wipe
-tabnew +setlocal\ bufhidden=wipe
-tabnew +setlocal\ bufhidden=wipe
 tabnew +setlocal\ bufhidden=wipe
 tabnew +setlocal\ bufhidden=wipe
 tabrewind
@@ -69,60 +70,28 @@ sil! 29,30fold
 sil! 36,41fold
 sil! 47,78fold
 sil! 82,85fold
-sil! 98,101fold
-sil! 97,102fold
-sil! 109,115fold
-sil! 118,121fold
-sil! 108,122fold
-sil! 132,134fold
-sil! 130,136fold
-sil! 141,143fold
-sil! 139,145fold
-sil! 150,152fold
-sil! 148,153fold
+sil! 99,102fold
+sil! 98,103fold
+sil! 110,116fold
+sil! 119,122fold
+sil! 109,123fold
+sil! 133,135fold
+sil! 131,137fold
+sil! 142,144fold
+sil! 140,146fold
+sil! 151,153fold
+sil! 149,154fold
 let &fdl = &fdl
-let s:l = 39 - ((0 * winheight(0) + 19) / 38)
+let s:l = 92 - ((15 * winheight(0) + 17) / 35)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 39
+keepjumps 92
 normal! 0
-tabnext
-edit src/njin.h
-argglobal
-balt src/njin.c
-setlocal foldmethod=manual
-setlocal foldexpr=0
-setlocal foldmarker={{{,}}}
-setlocal foldignore=#
-setlocal foldlevel=99
-setlocal foldminlines=1
-setlocal foldnestmax=20
-setlocal foldenable
-silent! normal! zE
-sil! 13,17fold
-sil! 21,23fold
-sil! 26,28fold
-sil! 30,33fold
-sil! 36,38fold
-sil! 43,45fold
-sil! 57,71fold
-sil! 55,72fold
-sil! 49,73fold
-sil! 77,83fold
-sil! 87,90fold
-sil! 94,99fold
-let &fdl = &fdl
-let s:l = 4 - ((2 * winheight(0) + 19) / 38)
-if s:l < 1 | let s:l = 1 | endif
-keepjumps exe s:l
-normal! zt
-keepjumps 4
-normal! 03|
 tabnext
 edit src/njin.c
 argglobal
-balt src/sops.c
+balt src/njin.h
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -130,576 +99,343 @@ setlocal foldignore=#
 setlocal foldlevel=99
 setlocal foldminlines=1
 setlocal foldnestmax=20
-setlocal foldenable
+setlocal nofoldenable
 silent! normal! zE
 sil! 12,28fold
 sil! 34,43fold
 sil! 48,50fold
-sil! 52,70fold
-sil! 74,78fold
-sil! 82,107fold
-sil! 111,113fold
-sil! 122,124fold
-sil! 132,139fold
-sil! 194,196fold
-sil! 199,211fold
-sil! 215,216fold
-sil! 213,217fold
-sil! 223,226fold
-sil! 221,227fold
-sil! 240,241fold
-sil! 244,248fold
-sil! 250,251fold
-sil! 233,255fold
-sil! 231,256fold
-sil! 269,272fold
-sil! 265,273fold
-sil! 264,274fold
-sil! 259,275fold
-sil! 279,280fold
-sil! 282,283fold
-sil! 278,285fold
-sil! 289,291fold
-sil! 299,304fold
-sil! 305,306fold
-sil! 311,312fold
-sil! 307,312fold
-sil! 298,313fold
-sil! 297,314fold
-sil! 296,315fold
-sil! 294,316fold
-sil! 320,325fold
-sil! 340,341fold
-sil! 339,342fold
-sil! 338,343fold
-sil! 350,351fold
-sil! 349,352fold
-sil! 347,353fold
-sil! 319,356fold
-sil! 365,366fold
-sil! 364,367fold
-sil! 363,368fold
-sil! 375,377fold
-sil! 373,378fold
-sil! 371,379fold
-sil! 359,382fold
-sil! 384,385fold
-sil! 388,389fold
-sil! 391,392fold
-sil! 394,395fold
+sil! 52,71fold
+sil! 75,79fold
+sil! 83,108fold
+sil! 112,114fold
+sil! 123,125fold
+sil! 133,140fold
+sil! 203,205fold
+sil! 208,220fold
+sil! 224,225fold
+sil! 222,226fold
+sil! 232,235fold
+sil! 230,236fold
+sil! 249,250fold
+sil! 253,257fold
+sil! 259,260fold
+sil! 242,264fold
+sil! 240,265fold
+sil! 278,281fold
+sil! 274,282fold
+sil! 273,283fold
+sil! 268,284fold
+sil! 288,289fold
+sil! 291,292fold
+sil! 287,294fold
+sil! 298,300fold
+sil! 308,313fold
+sil! 314,315fold
+sil! 320,321fold
+sil! 316,321fold
+sil! 307,322fold
+sil! 306,323fold
+sil! 305,324fold
+sil! 303,325fold
+sil! 329,334fold
+sil! 349,350fold
+sil! 348,351fold
+sil! 347,352fold
+sil! 359,360fold
+sil! 358,361fold
+sil! 356,362fold
+sil! 328,365fold
+sil! 374,375fold
+sil! 373,376fold
+sil! 372,377fold
+sil! 384,386fold
+sil! 382,387fold
+sil! 380,388fold
+sil! 368,391fold
+sil! 393,394fold
 sil! 397,398fold
-sil! 387,402fold
-sil! 386,403fold
-sil! 408,410fold
-sil! 406,412fold
-sil! 435,436fold
-sil! 437,438fold
-sil! 439,440fold
-sil! 427,443fold
-sil! 415,451fold
-sil! 461,462fold
-sil! 473,481fold
-sil! 482,490fold
-sil! 491,506fold
-sil! 507,521fold
-sil! 522,523fold
-sil! 460,524fold
-sil! 454,526fold
-sil! 530,537fold
-sil! 542,549fold
-sil! 584,586fold
-sil! 602,606fold
-sil! 609,618fold
-sil! 529,699fold
-sil! 703,737fold
-sil! 702,738fold
-sil! 768,770fold
-sil! 772,773fold
-sil! 775,776fold
-sil! 778,779fold
-sil! 747,780fold
-sil! 741,783fold
-sil! 792,793fold
-sil! 789,794fold
-sil! 786,795fold
+sil! 400,401fold
+sil! 403,404fold
+sil! 406,407fold
+sil! 396,411fold
+sil! 395,412fold
+sil! 417,419fold
+sil! 415,421fold
+sil! 445,446fold
+sil! 447,448fold
+sil! 449,450fold
+sil! 451,452fold
+sil! 437,455fold
+sil! 424,464fold
+sil! 474,475fold
+sil! 486,494fold
+sil! 495,503fold
+sil! 504,519fold
+sil! 520,532fold
+sil! 533,547fold
+sil! 548,549fold
+sil! 473,550fold
+sil! 467,552fold
+sil! 556,563fold
+sil! 568,575fold
+sil! 610,612fold
+sil! 629,633fold
+sil! 636,645fold
+sil! 555,737fold
+sil! 742,776fold
+sil! 741,777fold
+sil! 807,809fold
+sil! 811,812fold
 sil! 814,815fold
 sil! 817,818fold
-sil! 819,820fold
-sil! 807,823fold
-sil! 832,834fold
-sil! 798,840fold
-sil! 855,856fold
-sil! 870,871fold
-sil! 872,873fold
-sil! 868,874fold
-sil! 883,884fold
-sil! 897,899fold
-sil! 902,903fold
-sil! 958,959fold
-sil! 980,981fold
-sil! 983,984fold
-sil! 986,987fold
-sil! 989,990fold
-sil! 1003,1011fold
-sil! 1013,1016fold
-sil! 843,1016fold
-sil! 1023,1024fold
-sil! 1020,1025fold
-sil! 1019,1027fold
-sil! 1058,1060fold
-sil! 1030,1062fold
-sil! 1065,1070fold
-sil! 1075,1077fold
-sil! 1078,1088fold
-sil! 1090,1096fold
-sil! 1099,1100fold
-sil! 1102,1105fold
-sil! 1117,1118fold
-sil! 1111,1120fold
-sil! 1110,1121fold
-sil! 1124,1125fold
-sil! 1127,1128fold
-sil! 1130,1131fold
-sil! 1133,1134fold
-sil! 1136,1137fold
-sil! 1141,1142fold
-sil! 1144,1145fold
-sil! 1148,1149fold
-sil! 1151,1152fold
-sil! 1154,1155fold
-sil! 1157,1158fold
-sil! 1160,1161fold
-sil! 1163,1164fold
-sil! 1166,1167fold
-sil! 1169,1170fold
-sil! 1172,1173fold
-sil! 1179,1181fold
-sil! 1176,1181fold
-sil! 1185,1187fold
-sil! 1188,1189fold
-sil! 1193,1210fold
-sil! 1222,1223fold
-sil! 1224,1225fold
-sil! 1219,1226fold
-sil! 1229,1230fold
-sil! 1231,1233fold
-sil! 1227,1234fold
-sil! 1214,1235fold
-sil! 1240,1244fold
-sil! 1249,1251fold
-sil! 1253,1255fold
-sil! 1257,1258fold
-sil! 1261,1263fold
-sil! 1260,1264fold
-sil! 1267,1269fold
-sil! 1266,1270fold
-sil! 1273,1275fold
-sil! 1272,1276fold
-sil! 1279,1281fold
-sil! 1278,1282fold
-sil! 1285,1287fold
-sil! 1284,1288fold
-sil! 1291,1293fold
-sil! 1290,1294fold
-sil! 1297,1299fold
-sil! 1296,1300fold
-sil! 1303,1305fold
-sil! 1302,1306fold
-sil! 1259,1309fold
-sil! 1314,1317fold
-sil! 1313,1321fold
-sil! 1324,1327fold
-sil! 1323,1331fold
-sil! 1343,1344fold
-sil! 1345,1346fold
-sil! 1350,1352fold
-sil! 1338,1352fold
-sil! 1354,1356fold
-sil! 1337,1356fold
-sil! 1359,1364fold
-sil! 1366,1368fold
-sil! 1358,1368fold
-sil! 1371,1378fold
-sil! 1370,1380fold
-sil! 1383,1389fold
-sil! 1382,1391fold
-sil! 1394,1401fold
-sil! 1393,1403fold
-sil! 1406,1414fold
-sil! 1405,1416fold
-sil! 1419,1424fold
-sil! 1418,1426fold
-sil! 1429,1436fold
-sil! 1428,1438fold
-sil! 1442,1444fold
-sil! 1440,1444fold
-sil! 1336,1447fold
-sil! 1334,1448fold
-sil! 1450,1451fold
-sil! 1333,1453fold
-sil! 1312,1456fold
-sil! 1245,1457fold
-sil! 1472,1479fold
-sil! 1485,1489fold
-sil! 1491,1495fold
-sil! 1497,1501fold
-sil! 1503,1507fold
-sil! 1509,1513fold
-sil! 1515,1519fold
-sil! 1521,1525fold
-sil! 1527,1531fold
-sil! 1533,1534fold
-sil! 1482,1535fold
-sil! 1481,1536fold
-sil! 1538,1547fold
-sil! 1548,1556fold
-sil! 1559,1560fold
-sil! 1562,1563fold
-sil! 1561,1564fold
-sil! 1567,1570fold
-sil! 1572,1573fold
-sil! 1581,1582fold
-sil! 1575,1582fold
-sil! 1587,1589fold
-sil! 1574,1590fold
-sil! 1594,1599fold
-sil! 1602,1603fold
-sil! 1600,1604fold
-sil! 1607,1608fold
-sil! 1612,1614fold
-sil! 1610,1616fold
-sil! 1618,1619fold
-sil! 1609,1622fold
-sil! 1625,1626fold
-sil! 1627,1632fold
-sil! 1634,1639fold
-sil! 1643,1644fold
-sil! 1648,1652fold
-sil! 1654,1655fold
-sil! 1659,1660fold
-sil! 1658,1661fold
-sil! 1657,1662fold
-sil! 1670,1671fold
-sil! 1669,1672fold
-sil! 1668,1673fold
-sil! 1680,1690fold
-sil! 1698,1700fold
-sil! 1697,1701fold
-sil! 1696,1702fold
-sil! 1695,1703fold
-sil! 1709,1715fold
-sil! 1718,1719fold
-sil! 1735,1736fold
-sil! 1741,1742fold
-sil! 1750,1752fold
-sil! 1740,1752fold
-sil! 1755,1760fold
-sil! 1764,1766fold
-sil! 1768,1769fold
-sil! 1770,1777fold
-sil! 1779,1789fold
-sil! 1792,1793fold
-sil! 1791,1802fold
-sil! 1804,1807fold
-sil! 1809,1816fold
-sil! 1817,1825fold
-sil! 1827,1837fold
-sil! 1840,1846fold
-sil! 1848,1854fold
-sil! 1857,1865fold
-sil! 1866,1874fold
-sil! 1879,1884fold
-sil! 1876,1884fold
-sil! 1886,1893fold
-sil! 1896,1898fold
-sil! 1908,1909fold
-sil! 1912,1913fold
-sil! 1915,1916fold
-sil! 1991,1992fold
-sil! 1990,1993fold
-sil! 1995,1996fold
-sil! 1997,2014fold
-sil! 2036,2037fold
-sil! 2019,2041fold
-sil! 2046,2047fold
-sil! 2045,2048fold
-sil! 2050,2051fold
-sil! 2067,2090fold
-sil! 2052,2091fold
-sil! 2105,2106fold
-sil! 2107,2108fold
-sil! 2099,2121fold
-sil! 2127,2137fold
-sil! 2146,2147fold
-sil! 2141,2152fold
-sil! 2154,2163fold
-sil! 2165,2174fold
-sil! 2179,2188fold
-sil! 2205,2206fold
-sil! 2211,2213fold
-sil! 2240,2251fold
-sil! 2255,2266fold
-sil! 1074,2270fold
-let &fdl = &fdl
-1074
-sil! normal! zo
-let s:l = 1081 - ((18 * winheight(0) + 19) / 38)
-if s:l < 1 | let s:l = 1 | endif
-keepjumps exe s:l
-normal! zt
-keepjumps 1081
-normal! 09|
-tabnext
-edit src/win32_njin.c
-argglobal
-balt src/strops.c
-setlocal foldmethod=manual
-setlocal foldexpr=0
-setlocal foldmarker={{{,}}}
-setlocal foldignore=#
-setlocal foldlevel=99
-setlocal foldminlines=1
-setlocal foldnestmax=20
-setlocal foldenable
-silent! normal! zE
-sil! 11,59fold
-sil! 63,67fold
-sil! 92,93fold
-sil! 91,94fold
-sil! 103,105fold
-sil! 113,115fold
-sil! 120,121fold
-sil! 126,127fold
-sil! 137,138fold
-sil! 139,140fold
-sil! 135,141fold
-sil! 122,143fold
-sil! 146,150fold
-sil! 154,155fold
-sil! 153,156fold
-sil! 159,161fold
-sil! 174,175fold
-sil! 176,179fold
-sil! 172,180fold
-sil! 169,182fold
-sil! 183,184fold
-sil! 167,185fold
-sil! 186,187fold
-sil! 164,189fold
-sil! 197,198fold
-sil! 195,201fold
-sil! 202,203fold
-sil! 192,205fold
-sil! 208,209fold
-sil! 224,226fold
-sil! 222,227fold
-sil! 230,232fold
-sil! 251,253fold
-sil! 258,265fold
-sil! 256,267fold
-sil! 254,269fold
-sil! 282,288fold
-sil! 292,301fold
-sil! 305,309fold
-sil! 273,311fold
-sil! 336,343fold
-sil! 351,352fold
-sil! 353,354fold
-sil! 371,372fold
-sil! 374,375fold
-sil! 376,377fold
-sil! 373,378fold
-sil! 368,379fold
-sil! 380,381fold
-sil! 386,391fold
-sil! 316,393fold
-sil! 396,397fold
-sil! 398,400fold
-sil! 403,406fold
-sil! 409,411fold
-sil! 414,416fold
-sil! 422,424fold
-sil! 420,425fold
-sil! 431,432fold
-sil! 434,435fold
-sil! 428,437fold
-sil! 449,450fold
-sil! 448,454fold
-sil! 455,458fold
-sil! 440,460fold
-sil! 467,468fold
-sil! 479,481fold
-sil! 484,491fold
-sil! 482,491fold
-sil! 492,494fold
-sil! 495,497fold
-sil! 498,500fold
-sil! 501,503fold
-sil! 504,506fold
-sil! 507,509fold
-sil! 510,512fold
-sil! 513,515fold
-sil! 516,518fold
-sil! 519,521fold
-sil! 522,524fold
-sil! 525,527fold
-sil! 528,530fold
-sil! 533,534fold
-sil! 531,536fold
-sil! 539,541fold
-sil! 543,544fold
-sil! 542,545fold
-sil! 478,546fold
-sil! 474,547fold
-sil! 549,551fold
-sil! 466,552fold
-sil! 465,553fold
-sil! 463,554fold
-sil! 557,582fold
-sil! 585,588fold
-sil! 593,595fold
-sil! 607,610fold
-sil! 613,621fold
-sil! 624,625fold
-sil! 591,632fold
-sil! 584,634fold
-sil! 643,645fold
-sil! 638,649fold
-sil! 696,700fold
-sil! 702,703fold
-sil! 711,713fold
-sil! 734,737fold
-sil! 746,748fold
-sil! 753,755fold
-sil! 768,769fold
-sil! 778,779fold
-sil! 785,786fold
-sil! 803,804fold
-sil! 819,822fold
-sil! 840,841fold
-sil! 811,841fold
-sil! 842,844fold
-sil! 806,845fold
-sil! 852,854fold
+sil! 786,819fold
+sil! 780,822fold
+sil! 831,832fold
+sil! 828,833fold
+sil! 825,834fold
+sil! 853,854fold
 sil! 856,857fold
-sil! 859,860fold
-sil! 862,869fold
-sil! 878,880fold
-sil! 882,888fold
-sil! 889,890fold
-sil! 904,905fold
-sil! 914,943fold
-sil! 945,970fold
-sil! 848,971fold
-sil! 777,972fold
-sil! 776,974fold
-sil! 975,977fold
-sil! 728,978fold
-sil! 979,981fold
-sil! 721,982fold
-sil! 983,985fold
-sil! 661,987fold
+sil! 858,859fold
+sil! 846,862fold
+sil! 871,873fold
+sil! 837,879fold
+sil! 894,895fold
+sil! 909,910fold
+sil! 911,912fold
+sil! 907,913fold
+sil! 922,923fold
+sil! 936,938fold
+sil! 941,942fold
+sil! 997,998fold
+sil! 1020,1021fold
+sil! 1023,1024fold
+sil! 1026,1027fold
+sil! 1029,1030fold
+sil! 1043,1051fold
+sil! 1053,1056fold
+sil! 882,1056fold
+sil! 1063,1064fold
+sil! 1060,1065fold
+sil! 1059,1067fold
+sil! 1098,1100fold
+sil! 1070,1102fold
+sil! 1105,1110fold
+sil! 1115,1117fold
+sil! 1118,1128fold
+sil! 1233,1239fold
+sil! 1242,1243fold
+sil! 1245,1248fold
+sil! 1260,1261fold
+sil! 1254,1263fold
+sil! 1253,1264fold
+sil! 1267,1268fold
+sil! 1270,1271fold
+sil! 1273,1274fold
+sil! 1276,1277fold
+sil! 1279,1280fold
+sil! 1284,1285fold
+sil! 1287,1288fold
+sil! 1291,1292fold
+sil! 1294,1295fold
+sil! 1297,1298fold
+sil! 1300,1301fold
+sil! 1303,1304fold
+sil! 1306,1307fold
+sil! 1309,1310fold
+sil! 1312,1313fold
+sil! 1315,1316fold
+sil! 1322,1324fold
+sil! 1319,1324fold
+sil! 1328,1330fold
+sil! 1331,1332fold
+sil! 1336,1353fold
+sil! 1365,1366fold
+sil! 1367,1368fold
+sil! 1362,1369fold
+sil! 1372,1373fold
+sil! 1374,1376fold
+sil! 1370,1377fold
+sil! 1357,1378fold
+sil! 1383,1387fold
+sil! 1392,1394fold
+sil! 1396,1398fold
+sil! 1400,1401fold
+sil! 1404,1406fold
+sil! 1403,1407fold
+sil! 1410,1412fold
+sil! 1409,1413fold
+sil! 1416,1418fold
+sil! 1415,1419fold
+sil! 1422,1424fold
+sil! 1421,1425fold
+sil! 1428,1430fold
+sil! 1427,1431fold
+sil! 1434,1436fold
+sil! 1433,1437fold
+sil! 1440,1442fold
+sil! 1439,1443fold
+sil! 1446,1448fold
+sil! 1445,1449fold
+sil! 1402,1452fold
+sil! 1457,1460fold
+sil! 1456,1464fold
+sil! 1467,1470fold
+sil! 1466,1474fold
+sil! 1486,1487fold
+sil! 1488,1489fold
+sil! 1493,1495fold
+sil! 1481,1495fold
+sil! 1497,1499fold
+sil! 1480,1499fold
+sil! 1502,1507fold
+sil! 1509,1511fold
+sil! 1501,1511fold
+sil! 1514,1521fold
+sil! 1513,1523fold
+sil! 1526,1532fold
+sil! 1525,1534fold
+sil! 1537,1544fold
+sil! 1536,1546fold
+sil! 1549,1557fold
+sil! 1548,1559fold
+sil! 1562,1567fold
+sil! 1561,1569fold
+sil! 1572,1579fold
+sil! 1571,1581fold
+sil! 1585,1587fold
+sil! 1583,1587fold
+sil! 1479,1590fold
+sil! 1477,1591fold
+sil! 1593,1594fold
+sil! 1476,1596fold
+sil! 1455,1599fold
+sil! 1388,1600fold
+sil! 1615,1622fold
+sil! 1628,1632fold
+sil! 1634,1638fold
+sil! 1640,1644fold
+sil! 1646,1650fold
+sil! 1652,1656fold
+sil! 1658,1662fold
+sil! 1664,1668fold
+sil! 1670,1674fold
+sil! 1676,1677fold
+sil! 1625,1678fold
+sil! 1624,1679fold
+sil! 1681,1690fold
+sil! 1691,1699fold
+sil! 1702,1703fold
+sil! 1705,1706fold
+sil! 1704,1707fold
+sil! 1710,1713fold
+sil! 1715,1716fold
+sil! 1724,1725fold
+sil! 1718,1725fold
+sil! 1730,1732fold
+sil! 1717,1733fold
+sil! 1737,1742fold
+sil! 1745,1746fold
+sil! 1743,1747fold
+sil! 1750,1751fold
+sil! 1755,1757fold
+sil! 1753,1759fold
+sil! 1761,1762fold
+sil! 1752,1765fold
+sil! 1768,1769fold
+sil! 1770,1775fold
+sil! 1777,1782fold
+sil! 1786,1787fold
+sil! 1791,1795fold
+sil! 1797,1798fold
+sil! 1802,1803fold
+sil! 1801,1804fold
+sil! 1800,1805fold
+sil! 1813,1814fold
+sil! 1812,1815fold
+sil! 1811,1816fold
+sil! 1823,1833fold
+sil! 1841,1843fold
+sil! 1840,1844fold
+sil! 1839,1845fold
+sil! 1838,1846fold
+sil! 1852,1858fold
+sil! 1861,1862fold
+sil! 1878,1879fold
+sil! 1884,1885fold
+sil! 1893,1895fold
+sil! 1883,1895fold
+sil! 1898,1903fold
+sil! 1907,1909fold
+sil! 1911,1912fold
+sil! 1913,1920fold
+sil! 1922,1932fold
+sil! 1935,1936fold
+sil! 1934,1945fold
+sil! 1947,1950fold
+sil! 1952,1959fold
+sil! 1960,1968fold
+sil! 1970,1980fold
+sil! 1983,1989fold
+sil! 1991,1997fold
+sil! 2000,2008fold
+sil! 2009,2017fold
+sil! 2022,2027fold
+sil! 2019,2027fold
+sil! 2032,2037fold
+sil! 2029,2037fold
+sil! 2039,2046fold
+sil! 2049,2051fold
+sil! 2061,2062fold
+sil! 2065,2066fold
+sil! 2068,2068fold
+sil! 2075,2076fold
+sil! 2074,2077fold
+sil! 2079,2080fold
+sil! 2081,2098fold
+sil! 2103,2127fold
+sil! 2129,2140fold
+sil! 2159,2160fold
+sil! 2142,2164fold
+sil! 2169,2170fold
+sil! 2168,2171fold
+sil! 2173,2174fold
+sil! 2190,2213fold
+sil! 2175,2214fold
+sil! 2228,2229fold
+sil! 2230,2231fold
+sil! 2222,2244fold
+sil! 2250,2260fold
+sil! 2269,2270fold
+sil! 2264,2275fold
+sil! 2277,2286fold
+sil! 2288,2297fold
+sil! 2302,2311fold
+sil! 2328,2329fold
+sil! 2334,2336fold
+sil! 2363,2374fold
+sil! 2378,2389fold
+sil! 1114,2393fold
 let &fdl = &fdl
-let s:l = 897 - ((18 * winheight(0) + 19) / 38)
+555
+sil! normal! zo
+1114
+sil! normal! zo
+2142
+sil! normal! zo
+2175
+sil! normal! zo
+2222
+sil! normal! zo
+2264
+sil! normal! zo
+let s:l = 162 - ((18 * winheight(0) + 17) / 35)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 897
-normal! 025|
+keepjumps 162
+normal! 05|
 tabnext
-edit src/shops.c
-argglobal
-balt ~/AppData/Local/nvim/init.lua
-setlocal foldmethod=manual
-setlocal foldexpr=0
-setlocal foldmarker={{{,}}}
-setlocal foldignore=#
-setlocal foldlevel=99
-setlocal foldminlines=1
-setlocal foldnestmax=20
-setlocal foldenable
-silent! normal! zE
-sil! 10,12fold
-sil! 17,20fold
-sil! 13,21fold
-sil! 28,31fold
-sil! 24,33fold
-sil! 36,41fold
-sil! 44,50fold
-sil! 54,76fold
-sil! 119,121fold
-sil! 93,133fold
-sil! 87,134fold
-sil! 84,139fold
-sil! 79,146fold
-sil! 152,153fold
-sil! 155,157fold
-sil! 159,161fold
-sil! 166,167fold
-sil! 165,168fold
-sil! 170,171fold
-sil! 180,181fold
-sil! 182,183fold
-sil! 193,194fold
-sil! 149,201fold
-sil! 209,210fold
-sil! 208,211fold
-sil! 213,214fold
-sil! 233,234fold
-sil! 204,245fold
-sil! 253,255fold
-sil! 265,269fold
-sil! 248,280fold
-sil! 283,325fold
-sil! 329,332fold
-sil! 327,334fold
-sil! 345,347fold
-sil! 337,350fold
-let &fdl = &fdl
-let s:l = 319 - ((34 * winheight(0) + 19) / 38)
-if s:l < 1 | let s:l = 1 | endif
-keepjumps exe s:l
-normal! zt
-keepjumps 319
-normal! 041|
-tabnext
-edit src/string8.c
-argglobal
-balt src/string8slice.c
-setlocal foldmethod=manual
-setlocal foldexpr=0
-setlocal foldmarker={{{,}}}
-setlocal foldignore=#
-setlocal foldlevel=99
-setlocal foldminlines=1
-setlocal foldnestmax=20
-setlocal foldenable
-silent! normal! zE
-sil! 5,6fold
-sil! 9,15fold
-sil! 18,23fold
-sil! 26,31fold
-sil! 34,38fold
-sil! 47,48fold
-sil! 41,52fold
-sil! 55,61fold
-sil! 64,70fold
-sil! 73,74fold
-sil! 77,79fold
-sil! 90,92fold
-sil! 82,105fold
-sil! 108,110fold
-sil! 113,116fold
-sil! 119,120fold
-let &fdl = &fdl
-let s:l = 97 - ((20 * winheight(0) + 19) / 38)
-if s:l < 1 | let s:l = 1 | endif
-keepjumps exe s:l
-normal! zt
-keepjumps 97
-normal! 014|
-tabnext
-edit resources/shaders/gamma.glsl
+edit resources/shaders/lighting.glsl
 let s:save_splitbelow = &splitbelow
 let s:save_splitright = &splitright
 set splitbelow splitright
@@ -708,10 +444,6 @@ vsplit
 wincmd _ | wincmd |
 vsplit
 2wincmd h
-wincmd _ | wincmd |
-split
-1wincmd k
-wincmd w
 wincmd w
 wincmd w
 let &splitbelow = s:save_splitbelow
@@ -723,12 +455,9 @@ set winminheight=0
 set winheight=1
 set winminwidth=0
 set winwidth=1
-exe '1resize ' . ((&lines * 19 + 20) / 41)
-exe 'vert 1resize ' . ((&columns * 84 + 127) / 254)
-exe '2resize ' . ((&lines * 18 + 20) / 41)
-exe 'vert 2resize ' . ((&columns * 84 + 127) / 254)
-exe 'vert 3resize ' . ((&columns * 84 + 127) / 254)
-exe 'vert 4resize ' . ((&columns * 84 + 127) / 254)
+exe 'vert 1resize ' . ((&columns * 76 + 115) / 230)
+exe 'vert 2resize ' . ((&columns * 76 + 115) / 230)
+exe 'vert 3resize ' . ((&columns * 76 + 115) / 230)
 argglobal
 balt resources/shaders/lighting.types.glsl
 setlocal foldmethod=manual
@@ -740,37 +469,10 @@ setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
 silent! normal! zE
-sil! 2,6fold
-sil! 9,13fold
+sil! 1,21fold
+sil! 24,47fold
 let &fdl = &fdl
-let s:l = 1 - ((0 * winheight(0) + 9) / 19)
-if s:l < 1 | let s:l = 1 | endif
-keepjumps exe s:l
-normal! zt
-keepjumps 1
-normal! 0
-wincmd w
-argglobal
-if bufexists(fnamemodify("resources/shaders/lighting.types.glsl", ":p")) | buffer resources/shaders/lighting.types.glsl | else | edit resources/shaders/lighting.types.glsl | endif
-if &buftype ==# 'terminal'
-  silent file resources/shaders/lighting.types.glsl
-endif
-balt resources/shaders/light.frag.glsl
-setlocal foldmethod=manual
-setlocal foldexpr=0
-setlocal foldmarker={{{,}}}
-setlocal foldignore=#
-setlocal foldlevel=99
-setlocal foldminlines=1
-setlocal foldnestmax=20
-setlocal foldenable
-silent! normal! zE
-sil! 1,7fold
-sil! 10,14fold
-sil! 17,21fold
-sil! 24,31fold
-let &fdl = &fdl
-let s:l = 1 - ((0 * winheight(0) + 9) / 18)
+let s:l = 1 - ((0 * winheight(0) + 17) / 35)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
@@ -782,6 +484,7 @@ if bufexists(fnamemodify("resources/shaders/splat.frag.glsl", ":p")) | buffer re
 if &buftype ==# 'terminal'
   silent file resources/shaders/splat.frag.glsl
 endif
+balt resources/shaders/gamma.glsl
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -791,15 +494,15 @@ setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
 silent! normal! zE
-sil! 36,39fold
-sil! 21,42fold
+sil! 50,51fold
+sil! 31,56fold
 let &fdl = &fdl
-let s:l = 28 - ((22 * winheight(0) + 19) / 38)
+let s:l = 24 - ((15 * winheight(0) + 17) / 35)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 28
-normal! 05|
+keepjumps 24
+normal! 0
 wincmd w
 argglobal
 if bufexists(fnamemodify("resources/shaders/light.frag.glsl", ":p")) | buffer resources/shaders/light.frag.glsl | else | edit resources/shaders/light.frag.glsl | endif
@@ -819,87 +522,17 @@ silent! normal! zE
 sil! 28,29fold
 sil! 23,30fold
 let &fdl = &fdl
-let s:l = 1 - ((0 * winheight(0) + 19) / 38)
+let s:l = 1 - ((0 * winheight(0) + 17) / 35)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
 keepjumps 1
 normal! 0
 wincmd w
-exe '1resize ' . ((&lines * 19 + 20) / 41)
-exe 'vert 1resize ' . ((&columns * 84 + 127) / 254)
-exe '2resize ' . ((&lines * 18 + 20) / 41)
-exe 'vert 2resize ' . ((&columns * 84 + 127) / 254)
-exe 'vert 3resize ' . ((&columns * 84 + 127) / 254)
-exe 'vert 4resize ' . ((&columns * 84 + 127) / 254)
-tabnext
-edit scripts/build.bat
-argglobal
-balt resources/action.frag.glsl
-setlocal foldmethod=manual
-setlocal foldexpr=0
-setlocal foldmarker={{{,}}}
-setlocal foldignore=#
-setlocal foldlevel=99
-setlocal foldminlines=1
-setlocal foldnestmax=20
-setlocal foldenable
-silent! normal! zE
-let &fdl = &fdl
-let s:l = 11 - ((6 * winheight(0) + 19) / 38)
-if s:l < 1 | let s:l = 1 | endif
-keepjumps exe s:l
-normal! zt
-keepjumps 11
-normal! 020|
-tabnext
-edit C:/devel/njin/extern/haikal/src/meta_arena/gen/saha.h
-argglobal
-balt src/njin.c
-setlocal foldmethod=manual
-setlocal foldexpr=0
-setlocal foldmarker={{{,}}}
-setlocal foldignore=#
-setlocal foldlevel=99
-setlocal foldminlines=1
-setlocal foldnestmax=20
-setlocal foldenable
-silent! normal! zE
-sil! 14,20fold
-sil! 45,46fold
-sil! 62,63fold
-sil! 61,64fold
-sil! 49,66fold
-sil! 72,73fold
-sil! 69,80fold
-sil! 84,87fold
-sil! 97,99fold
-sil! 105,108fold
-sil! 111,115fold
-sil! 118,121fold
-sil! 100,124fold
-sil! 127,129fold
-sil! 130,132fold
-sil! 135,137fold
-sil! 83,147fold
-sil! 150,153fold
-sil! 156,160fold
-sil! 164,169fold
-sil! 163,172fold
-sil! 175,176fold
-sil! 179,181fold
-sil! 184,188fold
-sil! 197,199fold
-sil! 196,201fold
-sil! 193,203fold
-let &fdl = &fdl
-let s:l = 118 - ((20 * winheight(0) + 19) / 38)
-if s:l < 1 | let s:l = 1 | endif
-keepjumps exe s:l
-normal! zt
-keepjumps 118
-normal! 08|
-tabnext 3
+exe 'vert 1resize ' . ((&columns * 76 + 115) / 230)
+exe 'vert 2resize ' . ((&columns * 76 + 115) / 230)
+exe 'vert 3resize ' . ((&columns * 76 + 115) / 230)
+tabnext 2
 set stal=1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf
@@ -907,6 +540,8 @@ endif
 unlet! s:wipebuf
 set winheight=1 winwidth=20
 let &shortmess = s:shortmess_save
+let &winminheight = s:save_winminheight
+let &winminwidth = s:save_winminwidth
 let s:sx = expand("<sfile>:p:r")."x.vim"
 if filereadable(s:sx)
   exe "source " . fnameescape(s:sx)
