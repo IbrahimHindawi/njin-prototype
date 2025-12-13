@@ -33,27 +33,27 @@ AttribState attribStateAlloc(Arena *arena, usize max_capacity);
 typedef struct GfxState GfxState;
 struct GfxState {
     Array_mat4s models;
-    Array_vec3s positions;
-    Array_vec3s rotations;
-    Array_vec3s scales;
+    Array_vec4s positions;
+    Array_vec4s rotations;
+    Array_vec4s scales;
     Array_f32 bounding_radii;
-    // Array_vec3s colors;
+    // Array_vec4s colors;
     Array_u32 vaos;
     Array_u32 idxcounts;
     Array_Shader shaders;
     Array_u32 textures;
 };
 GfxState gfxStateAlloc(Arena *arena, usize max_capacity);
-i32 gfxStateInit(EntityData *entity_data, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex);
+i32 gfxStateInit(EntityData *entity_data, GfxState *gfxstate, vec4s pos, vec4s rot, vec4s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex);
 
 typedef struct GfxLandscapeState GfxLandscapeState;
 struct GfxLandscapeState {
     Array_mat4s models;
-    Array_vec3s positions;
-    Array_vec3s rotations;
-    Array_vec3s scales;
+    Array_vec4s positions;
+    Array_vec4s rotations;
+    Array_vec4s scales;
     Array_f32 bounding_radii;
-    // Array_vec3s colors;
+    // Array_vec4s colors;
     Array_u32 vaos;
     Array_u32 idxcounts;
     Array_Shader shaders;
@@ -68,9 +68,9 @@ typedef struct GfxSkinState GfxSkinState;
 struct GfxSkinState {
     Array_ModelSkin modelskins;
     Array_mat4s models;
-    Array_vec3s positions;
-    Array_vec3s rotations;
-    Array_vec3s scales;
+    Array_vec4s positions;
+    Array_vec4s rotations;
+    Array_vec4s scales;
     Array_Shader shaders;
     Array_u32 textures;
     Array_u32 skinnedmeshid;
@@ -79,10 +79,10 @@ GfxSkinState gfxSkinStateAlloc(Arena *arena, usize max_capacity);
 
 typedef struct GameState GameState;
 struct GameState {
-    Array_vec3s positions;
-    Array_vec3s velocities;
-    Array_vec3s rotations;
-    Array_vec3s scales;
+    Array_vec4s positions;
+    Array_vec4s velocities;
+    Array_vec4s rotations;
+    Array_vec4s scales;
     Array_f32 speeds;
     Array_u32 shapes;
 };
@@ -90,7 +90,7 @@ GameState gameStateAlloc(Arena *arena, usize max_capacity);
 
 // structdef(InputState) {
 //     Array_bool attack;
-//     Array_vec3s movement;
+//     Array_vec4s movement;
 // };
 
 typedef enum Action Action;

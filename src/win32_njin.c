@@ -36,6 +36,7 @@
 // haikal@Array:versors:u
 // haikal@Array:mat4s:u
 // haikal@Array:vec3s:u
+// haikal@Array:vec4s:u
 // haikal@Array:vec2s:u
 //---------------------------------------------------------------------------------------------------
 // structs

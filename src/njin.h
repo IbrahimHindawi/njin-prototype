@@ -2,9 +2,6 @@
 
 #include <core.h>
 #include "string8.h"
-#include "string8_containers.h"
-#include "string8slice.h"
-#include "string8slice_containers.h"
 
 #include "physics.h"
 #include "log.h"

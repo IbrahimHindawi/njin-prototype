@@ -38,9 +38,9 @@ AttribState attribStateAlloc(Arena *arena, usize max_capacity) {
 GfxState gfxStateAlloc(Arena *arena, usize max_capacity) {
     GfxState gfxstate = {
         .models = Array_mat4s_reserve(arena, max_capacity),
-        .positions = Array_vec3s_reserve(arena, max_capacity),
-        .rotations = Array_vec3s_reserve(arena, max_capacity),
-        .scales = Array_vec3s_reserve(arena, max_capacity),
+        .positions = Array_vec4s_reserve(arena, max_capacity),
+        .rotations = Array_vec4s_reserve(arena, max_capacity),
+        .scales = Array_vec4s_reserve(arena, max_capacity),
         .bounding_radii = Array_f32_reserve(arena, max_capacity),
         .vaos = Array_u32_reserve(arena, max_capacity),
         .idxcounts = Array_u32_reserve(arena, max_capacity),
@@ -53,9 +53,9 @@ GfxState gfxStateAlloc(Arena *arena, usize max_capacity) {
 GfxLandscapeState gfxLandscapeStateAlloc(Arena *arena, usize max_capacity) {
     GfxLandscapeState gfxstate = {
         .models = Array_mat4s_reserve(arena, max_capacity),
-        .positions = Array_vec3s_reserve(arena, max_capacity),
-        .rotations = Array_vec3s_reserve(arena, max_capacity),
-        .scales = Array_vec3s_reserve(arena, max_capacity),
+        .positions = Array_vec4s_reserve(arena, max_capacity),
+        .rotations = Array_vec4s_reserve(arena, max_capacity),
+        .scales = Array_vec4s_reserve(arena, max_capacity),
         .bounding_radii = Array_f32_reserve(arena, max_capacity),
         .vaos = Array_u32_reserve(arena, max_capacity),
         .idxcounts = Array_u32_reserve(arena, max_capacity),
@@ -68,7 +68,7 @@ GfxLandscapeState gfxLandscapeStateAlloc(Arena *arena, usize max_capacity) {
     return gfxstate;
 }
 
-i32 gfxStateInit(EntityData *entity_data, GfxState *gfxstate, vec3s pos, vec3s rot, vec3s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex) {
+i32 gfxStateInit(EntityData *entity_data, GfxState *gfxstate, vec4s pos, vec4s rot, vec4s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex) {
     i32 entityid = entityDataAdd(entity_data);
     gfxstate->vaos.data[entityid] = MeshDataArray[mesh].vao;
     gfxstate->idxcounts.data[entityid] = MeshDataArray[mesh].indices_count;
@@ -85,9 +85,9 @@ GfxSkinState gfxSkinStateAlloc(Arena *arena, usize max_capacity) {
     GfxSkinState gfxskinstate = {
         .modelskins = Array_ModelSkin_reserve(arena, max_capacity),
         .models = Array_mat4s_reserve(arena, max_capacity),
-        .positions = Array_vec3s_reserve(arena, max_capacity),
-        .rotations = Array_vec3s_reserve(arena, max_capacity),
-        .scales = Array_vec3s_reserve(arena, max_capacity),
+        .positions = Array_vec4s_reserve(arena, max_capacity),
+        .rotations = Array_vec4s_reserve(arena, max_capacity),
+        .scales = Array_vec4s_reserve(arena, max_capacity),
         .shaders = Array_Shader_reserve(arena, max_capacity),
         .textures = Array_u32_reserve(arena, max_capacity),
         .skinnedmeshid = Array_u32_reserve(arena, max_capacity),
@@ -98,10 +98,10 @@ GfxSkinState gfxSkinStateAlloc(Arena *arena, usize max_capacity) {
 // game
 GameState gameStateAlloc(Arena *arena, usize max_capacity) {
     GameState gamestate = {
-        .positions = Array_vec3s_reserve(arena, max_capacity), 
-        .velocities = Array_vec3s_reserve(arena, max_capacity), 
-        .rotations = Array_vec3s_reserve(arena, max_capacity),
-        .scales = Array_vec3s_reserve(arena, max_capacity),
+        .positions = Array_vec4s_reserve(arena, max_capacity), 
+        .velocities = Array_vec4s_reserve(arena, max_capacity), 
+        .rotations = Array_vec4s_reserve(arena, max_capacity),
+        .scales = Array_vec4s_reserve(arena, max_capacity),
         .speeds = Array_f32_reserve(arena, max_capacity),
         .shapes = Array_u32_reserve(arena, max_capacity),
     };
