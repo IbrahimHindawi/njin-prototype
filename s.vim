@@ -13,19 +13,19 @@ if &shortmess =~ 'A'
 else
   set shortmess=aoO
 endif
-badd +162 src/njin.c
-badd +362 src/shops.c
+badd +1000 src/njin.c
+badd +90 src/shops.c
 badd +1 ~/AppData/Local/nvim/init.lua
-badd +16 src/njin.h
-badd +340 src/win32_njin.c
+badd +1 src/njin.h
+badd +991 src/win32_njin.c
 badd +97 src/string8.c
 badd +35 src/string8slice.c
-badd +105 src/shops.h
+badd +1 src/shops.h
 badd +1 resources/light.frag.glsl
 badd +1 C:/devel/njin/resources/gamma.glsl
 badd +1 resources/unlit.frag.glsl
 badd +11 resources/lighting.glsl
-badd +92 CMakeLists.txt
+badd +52 CMakeLists.txt
 badd +1 C:/devel/njin/resources/lighting.types.glsl
 badd +1 resources/gui.frag.glsl
 badd +1 resources/action.frag.glsl
@@ -34,22 +34,38 @@ badd +11 scripts/build.bat
 badd +19 src/strops.c
 badd +185 C:/devel/njin/extern/haikal/src/meta_arena/gen/saha.h
 badd +43 C:/Program\ Files/Microsoft\ Visual\ Studio/2022/Community/VC/Tools/MSVC/14.40.33807/include/vcruntime_string.h
-badd +113 src/sops.c
-badd +31 resources/shaders/light.frag.glsl
+badd +678 src/sops.c
+badd +1 resources/shaders/light.frag.glsl
 badd +1 resources/shaders/lighting.types.glsl
 badd +1 resources/shaders/gamma.glsl
 badd +2 resources/shaders/mesh.vert.glsl
-badd +17 resources/shaders/splat.frag.glsl
-badd +65 src/gamestate.h
-badd +214 src/gamestate.c
-badd +1 src/sops.h
+badd +24 resources/shaders/splat.frag.glsl
+badd +1 src/gamestate.h
+badd +1 src/gamestate.c
+badd +18 src/sops.h
 badd +1 resources/shaders/lighting.glsl
 badd +1 C:/devel/njin/extern/haikal/src/meta_arena/Map_TYPE.h
 badd +28 C:/devel/njin/extern/haikal/src/meta_arena/Map_TYPE.c
-badd +0 neo-tree\ filesystem\ [2]
+badd +40 src/physics.h
+badd +325 src/physics.c
+badd +1 neo-tree\ filesystem\ [2]
+badd +217 src/gops.h
+badd +154 src/gops.c
+badd +1 src/phops.c
+badd +1 src/phops.h
+badd +8 C:/devel/njin/extern/haikal/src/meta_arena/gen/Array_Texture.h
+badd +1 health://
+badd +22 C:/devel/njin/build/compile_commands.json
+badd +3 C:/devel/njin/src/BoneInfo.h
+badd +8 C:/devel/njin/extern/haikal/src/meta_arena/gen/Array_gops_action_component_payload.h
+badd +1 C:/devel/njin/extern/haikal/src/meta_arena/gen/Array.c
 argglobal
 %argdel
 set stal=2
+tabnew +setlocal\ bufhidden=wipe
+tabnew +setlocal\ bufhidden=wipe
+tabnew +setlocal\ bufhidden=wipe
+tabnew +setlocal\ bufhidden=wipe
 tabnew +setlocal\ bufhidden=wipe
 tabnew +setlocal\ bufhidden=wipe
 tabrewind
@@ -82,16 +98,230 @@ sil! 140,146fold
 sil! 151,153fold
 sil! 149,154fold
 let &fdl = &fdl
-let s:l = 92 - ((15 * winheight(0) + 17) / 35)
+let s:l = 52 - ((0 * winheight(0) + 25) / 51)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 92
-normal! 0
+keepjumps 52
+normal! 013|
 tabnext
-edit src/njin.c
+edit src/win32_njin.c
 argglobal
-balt src/njin.h
+balt C:/devel/njin/extern/haikal/src/meta_arena/gen/Array.c
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=99
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+sil! 11,60fold
+sil! 64,68fold
+sil! 93,94fold
+sil! 92,95fold
+sil! 104,106fold
+sil! 114,116fold
+sil! 121,122fold
+sil! 127,128fold
+sil! 138,139fold
+sil! 140,141fold
+sil! 136,142fold
+sil! 123,144fold
+sil! 147,151fold
+sil! 155,156fold
+sil! 154,157fold
+sil! 160,162fold
+sil! 175,176fold
+sil! 177,180fold
+sil! 173,181fold
+sil! 170,183fold
+sil! 184,185fold
+sil! 168,186fold
+sil! 187,188fold
+sil! 165,190fold
+sil! 198,199fold
+sil! 196,202fold
+sil! 203,204fold
+sil! 193,206fold
+sil! 209,210fold
+sil! 225,227fold
+sil! 223,228fold
+sil! 231,233fold
+sil! 252,254fold
+sil! 259,266fold
+sil! 257,268fold
+sil! 255,270fold
+sil! 283,289fold
+sil! 293,302fold
+sil! 306,310fold
+sil! 274,312fold
+sil! 337,344fold
+sil! 352,353fold
+sil! 354,355fold
+sil! 372,373fold
+sil! 375,376fold
+sil! 377,378fold
+sil! 374,379fold
+sil! 369,380fold
+sil! 381,382fold
+sil! 387,392fold
+sil! 317,395fold
+sil! 398,399fold
+sil! 400,402fold
+sil! 405,408fold
+sil! 411,413fold
+sil! 416,418fold
+sil! 424,426fold
+sil! 422,427fold
+sil! 433,434fold
+sil! 436,437fold
+sil! 430,439fold
+sil! 451,452fold
+sil! 450,456fold
+sil! 457,460fold
+sil! 442,462fold
+sil! 469,470fold
+sil! 481,483fold
+sil! 486,493fold
+sil! 484,493fold
+sil! 494,496fold
+sil! 497,499fold
+sil! 500,502fold
+sil! 503,505fold
+sil! 506,508fold
+sil! 509,511fold
+sil! 512,514fold
+sil! 515,517fold
+sil! 518,520fold
+sil! 521,523fold
+sil! 524,526fold
+sil! 527,529fold
+sil! 530,532fold
+sil! 535,536fold
+sil! 533,538fold
+sil! 541,543fold
+sil! 545,546fold
+sil! 544,547fold
+sil! 480,548fold
+sil! 476,549fold
+sil! 551,553fold
+sil! 468,554fold
+sil! 467,555fold
+sil! 465,556fold
+sil! 559,584fold
+sil! 587,590fold
+sil! 595,597fold
+sil! 609,612fold
+sil! 615,623fold
+sil! 626,627fold
+sil! 593,634fold
+sil! 586,636fold
+sil! 645,647fold
+sil! 640,651fold
+sil! 698,702fold
+sil! 704,705fold
+sil! 713,715fold
+sil! 736,739fold
+sil! 748,750fold
+sil! 755,757fold
+sil! 770,771fold
+sil! 780,781fold
+sil! 787,788fold
+sil! 805,806fold
+sil! 821,824fold
+sil! 842,843fold
+sil! 813,843fold
+sil! 844,846fold
+sil! 808,847fold
+sil! 854,856fold
+sil! 858,859fold
+sil! 861,862fold
+sil! 864,871fold
+sil! 880,882fold
+sil! 884,890fold
+sil! 891,892fold
+sil! 906,907fold
+sil! 916,945fold
+sil! 947,972fold
+sil! 850,973fold
+sil! 779,974fold
+sil! 778,976fold
+sil! 977,979fold
+sil! 730,980fold
+sil! 981,983fold
+sil! 723,984fold
+sil! 985,987fold
+sil! 663,989fold
+let &fdl = &fdl
+165
+sil! normal! zo
+193
+sil! normal! zo
+let s:l = 991 - ((49 * winheight(0) + 25) / 51)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 991
+normal! 011|
+tabnext
+edit src/njin.h
+let s:save_splitbelow = &splitbelow
+let s:save_splitright = &splitright
+set splitbelow splitright
+wincmd _ | wincmd |
+vsplit
+1wincmd h
+wincmd w
+let &splitbelow = s:save_splitbelow
+let &splitright = s:save_splitright
+wincmd t
+let s:save_winminheight = &winminheight
+let s:save_winminwidth = &winminwidth
+set winminheight=0
+set winheight=1
+set winminwidth=0
+set winwidth=1
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
+argglobal
+balt src/njin.c
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=99
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+sil! 10,14fold
+sil! 18,20fold
+sil! 23,25fold
+sil! 27,30fold
+sil! 33,35fold
+sil! 40,42fold
+sil! 54,68fold
+sil! 52,69fold
+sil! 46,70fold
+sil! 74,80fold
+sil! 84,87fold
+sil! 91,96fold
+let &fdl = &fdl
+let s:l = 6 - ((5 * winheight(0) + 25) / 51)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 6
+normal! 010|
+wincmd w
+argglobal
+if bufexists(fnamemodify("src/njin.c", ":p")) | buffer src/njin.c | else | edit src/njin.c | endif
+if &buftype ==# 'terminal'
+  silent file src/njin.c
+endif
+balt src/gops.c
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -428,23 +658,23 @@ sil! normal! zo
 sil! normal! zo
 2264
 sil! normal! zo
-let s:l = 162 - ((18 * winheight(0) + 17) / 35)
+let s:l = 1000 - ((25 * winheight(0) + 25) / 51)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
-keepjumps 162
-normal! 05|
+keepjumps 1000
+normal! 09|
+wincmd w
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
 tabnext
-edit resources/shaders/lighting.glsl
+edit src/shops.h
 let s:save_splitbelow = &splitbelow
 let s:save_splitright = &splitright
 set splitbelow splitright
 wincmd _ | wincmd |
 vsplit
-wincmd _ | wincmd |
-vsplit
-2wincmd h
-wincmd w
+1wincmd h
 wincmd w
 let &splitbelow = s:save_splitbelow
 let &splitright = s:save_splitright
@@ -455,11 +685,10 @@ set winminheight=0
 set winheight=1
 set winminwidth=0
 set winwidth=1
-exe 'vert 1resize ' . ((&columns * 76 + 115) / 230)
-exe 'vert 2resize ' . ((&columns * 76 + 115) / 230)
-exe 'vert 3resize ' . ((&columns * 76 + 115) / 230)
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
 argglobal
-balt resources/shaders/lighting.types.glsl
+balt src/sops.h
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -469,10 +698,465 @@ setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
 silent! normal! zE
-sil! 1,21fold
-sil! 24,47fold
+sil! 12,16fold
+sil! 20,56fold
+sil! 61,75fold
+sil! 78,81fold
+sil! 87,90fold
+sil! 97,98fold
 let &fdl = &fdl
-let s:l = 1 - ((0 * winheight(0) + 17) / 35)
+let s:l = 120 - ((45 * winheight(0) + 25) / 51)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 120
+normal! 0
+wincmd w
+argglobal
+if bufexists(fnamemodify("src/shops.c", ":p")) | buffer src/shops.c | else | edit src/shops.c | endif
+if &buftype ==# 'terminal'
+  silent file src/shops.c
+endif
+balt src/sops.c
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=99
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+sil! 10,12fold
+sil! 17,20fold
+sil! 13,21fold
+sil! 28,31fold
+sil! 24,33fold
+sil! 36,41fold
+sil! 44,51fold
+sil! 57,58fold
+sil! 55,59fold
+sil! 63,64fold
+sil! 61,65fold
+sil! 54,66fold
+sil! 69,91fold
+sil! 134,136fold
+sil! 108,148fold
+sil! 102,149fold
+sil! 99,154fold
+sil! 94,161fold
+sil! 167,168fold
+sil! 170,172fold
+sil! 174,176fold
+sil! 181,182fold
+sil! 180,183fold
+sil! 185,186fold
+sil! 195,196fold
+sil! 197,198fold
+sil! 208,209fold
+sil! 164,216fold
+sil! 224,225fold
+sil! 223,226fold
+sil! 228,229fold
+sil! 248,249fold
+sil! 219,262fold
+sil! 270,272fold
+sil! 282,286fold
+sil! 265,299fold
+sil! 307,309fold
+sil! 302,331fold
+sil! 334,376fold
+sil! 382,383fold
+sil! 381,386fold
+sil! 379,388fold
+sil! 399,401fold
+sil! 391,404fold
+sil! 418,420fold
+sil! 423,425fold
+sil! 428,430fold
+sil! 407,433fold
+sil! 439,442fold
+sil! 438,443fold
+sil! 436,445fold
+sil! 448,453fold
+let &fdl = &fdl
+let s:l = 17 - ((16 * winheight(0) + 25) / 51)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 17
+normal! 010|
+wincmd w
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
+tabnext
+edit src/gops.h
+let s:save_splitbelow = &splitbelow
+let s:save_splitright = &splitright
+set splitbelow splitright
+wincmd _ | wincmd |
+vsplit
+1wincmd h
+wincmd w
+let &splitbelow = s:save_splitbelow
+let &splitright = s:save_splitright
+wincmd t
+let s:save_winminheight = &winminheight
+let s:save_winminwidth = &winminwidth
+set winminheight=0
+set winheight=1
+set winminwidth=0
+set winwidth=1
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
+argglobal
+balt C:/devel/njin/extern/haikal/src/meta_arena/gen/Array_gops_action_component_payload.h
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=99
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+sil! 11,13fold
+sil! 15,17fold
+sil! 21,23fold
+sil! 25,29fold
+sil! 34,44fold
+sil! 50,63fold
+sil! 68,76fold
+sil! 81,87fold
+sil! 91,94fold
+sil! 97,107fold
+sil! 111,115fold
+sil! 119,124fold
+sil! 132,133fold
+sil! 128,136fold
+sil! 140,141fold
+sil! 143,144fold
+sil! 148,177fold
+sil! 183,188fold
+sil! 193,195fold
+sil! 200,202fold
+sil! 206,208fold
+sil! 210,212fold
+sil! 217,219fold
+sil! 224,226fold
+sil! 231,235fold
+sil! 240,248fold
+sil! 253,255fold
+sil! 260,262fold
+sil! 268,276fold
+sil! 281,290fold
+let &fdl = &fdl
+let s:l = 217 - ((25 * winheight(0) + 25) / 51)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 217
+normal! 05|
+wincmd w
+argglobal
+if bufexists(fnamemodify("src/gops.c", ":p")) | buffer src/gops.c | else | edit src/gops.c | endif
+if &buftype ==# 'terminal'
+  silent file src/gops.c
+endif
+balt src/gops.h
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=99
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+sil! 8,10fold
+sil! 13,15fold
+sil! 19,20fold
+sil! 21,23fold
+sil! 16,25fold
+sil! 28,30fold
+sil! 32,36fold
+sil! 31,37fold
+sil! 41,50fold
+sil! 40,52fold
+sil! 56,68fold
+sil! 55,70fold
+sil! 73,83fold
+sil! 87,95fold
+sil! 86,97fold
+sil! 102,108fold
+sil! 101,110fold
+sil! 115,121fold
+sil! 114,123fold
+sil! 128,156fold
+sil! 159,160fold
+sil! 127,162fold
+sil! 165,171fold
+sil! 176,181fold
+sil! 175,183fold
+sil! 187,189fold
+sil! 186,191fold
+sil! 195,197fold
+sil! 194,199fold
+sil! 201,203fold
+sil! 204,209fold
+sil! 212,217fold
+sil! 220,225fold
+sil! 229,236fold
+sil! 240,249fold
+sil! 253,258fold
+sil! 262,267fold
+sil! 270,281fold
+sil! 284,296fold
+sil! 299,309fold
+let &fdl = &fdl
+let s:l = 154 - ((32 * winheight(0) + 25) / 51)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 154
+normal! 05|
+wincmd w
+2wincmd w
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
+tabnext
+edit src/sops.h
+let s:save_splitbelow = &splitbelow
+let s:save_splitright = &splitright
+set splitbelow splitright
+wincmd _ | wincmd |
+vsplit
+1wincmd h
+wincmd w
+let &splitbelow = s:save_splitbelow
+let &splitright = s:save_splitright
+wincmd t
+let s:save_winminheight = &winminheight
+let s:save_winminwidth = &winminwidth
+set winminheight=0
+set winheight=1
+set winminwidth=0
+set winwidth=1
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
+argglobal
+balt C:/devel/njin/src/BoneInfo.h
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=99
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+sil! 2,3fold
+sil! 19,21fold
+sil! 24,29fold
+sil! 34,35fold
+sil! 39,41fold
+sil! 43,46fold
+sil! 51,53fold
+sil! 56,66fold
+sil! 68,74fold
+sil! 76,78fold
+sil! 86,87fold
+sil! 82,89fold
+sil! 97,105fold
+sil! 112,114fold
+sil! 119,121fold
+sil! 123,125fold
+sil! 129,131fold
+sil! 135,137fold
+sil! 141,150fold
+sil! 162,164fold
+sil! 166,171fold
+sil! 180,184fold
+let &fdl = &fdl
+let s:l = 18 - ((17 * winheight(0) + 25) / 51)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 18
+normal! 0
+wincmd w
+argglobal
+if bufexists(fnamemodify("src/sops.c", ":p")) | buffer src/sops.c | else | edit src/sops.c | endif
+if &buftype ==# 'terminal'
+  silent file src/sops.c
+endif
+balt src/sops.h
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=99
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+sil! 8,10fold
+sil! 12,15fold
+sil! 11,16fold
+sil! 20,24fold
+sil! 19,25fold
+sil! 29,33fold
+sil! 28,34fold
+sil! 65,67fold
+sil! 37,70fold
+sil! 73,95fold
+sil! 98,106fold
+sil! 111,117fold
+sil! 120,122fold
+sil! 125,128fold
+sil! 134,135fold
+sil! 138,139fold
+sil! 161,164fold
+sil! 165,168fold
+sil! 172,175fold
+sil! 176,179fold
+sil! 153,180fold
+sil! 185,189fold
+sil! 108,201fold
+sil! 204,251fold
+sil! 253,278fold
+sil! 280,282fold
+sil! 284,286fold
+sil! 283,287fold
+sil! 292,295fold
+sil! 291,296fold
+sil! 290,297fold
+sil! 300,334fold
+sil! 339,343fold
+sil! 338,346fold
+sil! 350,351fold
+sil! 348,352fold
+sil! 355,356fold
+sil! 365,367fold
+sil! 360,367fold
+sil! 337,369fold
+sil! 376,383fold
+sil! 384,386fold
+sil! 392,397fold
+sil! 399,402fold
+sil! 373,402fold
+sil! 372,404fold
+sil! 413,415fold
+sil! 407,423fold
+sil! 427,432fold
+sil! 434,435fold
+sil! 426,436fold
+sil! 439,441fold
+sil! 443,446fold
+sil! 453,455fold
+sil! 449,457fold
+sil! 463,465fold
+sil! 460,467fold
+sil! 473,475fold
+sil! 470,477fold
+sil! 442,479fold
+sil! 482,490fold
+sil! 494,495fold
+sil! 498,500fold
+sil! 496,501fold
+sil! 493,504fold
+sil! 509,510fold
+sil! 508,511fold
+sil! 507,514fold
+sil! 519,520fold
+sil! 518,521fold
+sil! 517,524fold
+sil! 527,532fold
+sil! 536,537fold
+sil! 535,543fold
+sil! 547,549fold
+sil! 546,556fold
+sil! 560,561fold
+sil! 559,567fold
+sil! 570,572fold
+sil! 579,580fold
+sil! 584,587fold
+sil! 573,592fold
+sil! 598,599fold
+sil! 596,600fold
+sil! 595,602fold
+sil! 622,624fold
+sil! 618,624fold
+sil! 629,631fold
+sil! 628,632fold
+sil! 614,633fold
+sil! 608,636fold
+sil! 605,637fold
+sil! 646,649fold
+sil! 640,650fold
+sil! 653,655fold
+sil! 657,660fold
+sil! 664,665fold
+sil! 662,665fold
+sil! 656,667fold
+sil! 672,673fold
+sil! 675,679fold
+sil! 681,691fold
+sil! 670,691fold
+sil! 694,696fold
+sil! 704,706fold
+sil! 712,717fold
+sil! 719,722fold
+sil! 724,725fold
+sil! 699,726fold
+sil! 729,730fold
+let &fdl = &fdl
+670
+sil! normal! zo
+let s:l = 679 - ((21 * winheight(0) + 25) / 51)
+if s:l < 1 | let s:l = 1 | endif
+keepjumps exe s:l
+normal! zt
+keepjumps 679
+normal! 079|
+wincmd w
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
+tabnext
+edit src/phops.h
+let s:save_splitbelow = &splitbelow
+let s:save_splitright = &splitright
+set splitbelow splitright
+wincmd _ | wincmd |
+vsplit
+1wincmd h
+wincmd w
+let &splitbelow = s:save_splitbelow
+let &splitright = s:save_splitright
+wincmd t
+let s:save_winminheight = &winminheight
+let s:save_winminwidth = &winminwidth
+set winminheight=0
+set winheight=1
+set winminwidth=0
+set winwidth=1
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
+argglobal
+setlocal foldmethod=manual
+setlocal foldexpr=0
+setlocal foldmarker={{{,}}}
+setlocal foldignore=#
+setlocal foldlevel=99
+setlocal foldminlines=1
+setlocal foldnestmax=20
+setlocal foldenable
+silent! normal! zE
+sil! 6,9fold
+sil! 13,16fold
+sil! 20,23fold
+let &fdl = &fdl
+let s:l = 1 - ((0 * winheight(0) + 25) / 51)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
@@ -480,11 +1164,11 @@ keepjumps 1
 normal! 0
 wincmd w
 argglobal
-if bufexists(fnamemodify("resources/shaders/splat.frag.glsl", ":p")) | buffer resources/shaders/splat.frag.glsl | else | edit resources/shaders/splat.frag.glsl | endif
+if bufexists(fnamemodify("src/phops.c", ":p")) | buffer src/phops.c | else | edit src/phops.c | endif
 if &buftype ==# 'terminal'
-  silent file resources/shaders/splat.frag.glsl
+  silent file src/phops.c
 endif
-balt resources/shaders/gamma.glsl
+balt src/phops.h
 setlocal foldmethod=manual
 setlocal foldexpr=0
 setlocal foldmarker={{{,}}}
@@ -494,45 +1178,81 @@ setlocal foldminlines=1
 setlocal foldnestmax=20
 setlocal foldenable
 silent! normal! zE
-sil! 50,51fold
-sil! 31,56fold
+sil! 16,26fold
+sil! 27,29fold
+sil! 3,30fold
+sil! 51,52fold
+sil! 46,59fold
+sil! 60,62fold
+sil! 33,63fold
+sil! 66,67fold
+sil! 81,82fold
+sil! 83,84fold
+sil! 86,87fold
+sil! 88,89fold
+sil! 104,105fold
+sil! 108,109fold
+sil! 110,111fold
+sil! 112,113fold
+sil! 114,115fold
+sil! 116,119fold
+sil! 123,124fold
+sil! 98,126fold
+sil! 127,129fold
+sil! 71,130fold
+sil! 134,135fold
+sil! 153,154fold
+sil! 156,157fold
+sil! 159,160fold
+sil! 162,166fold
+sil! 149,166fold
+sil! 167,169fold
+sil! 133,170fold
+sil! 182,183fold
+sil! 184,185fold
+sil! 187,188fold
+sil! 189,190fold
+sil! 205,207fold
+sil! 211,212fold
+sil! 215,217fold
+sil! 218,220fold
+sil! 221,225fold
+sil! 227,240fold
+sil! 243,244fold
+sil! 202,246fold
+sil! 247,249fold
+sil! 173,250fold
+sil! 258,259fold
+sil! 256,259fold
+sil! 260,261fold
+sil! 262,263fold
+sil! 253,264fold
+sil! 282,283fold
+sil! 268,283fold
+sil! 293,294fold
+sil! 296,297fold
+sil! 286,297fold
+sil! 301,307fold
+sil! 300,308fold
+sil! 312,321fold
+sil! 311,322fold
+sil! 326,338fold
+sil! 325,339fold
+sil! 354,356fold
+sil! 358,360fold
+sil! 361,363fold
+sil! 343,364fold
 let &fdl = &fdl
-let s:l = 24 - ((15 * winheight(0) + 17) / 35)
-if s:l < 1 | let s:l = 1 | endif
-keepjumps exe s:l
-normal! zt
-keepjumps 24
-normal! 0
-wincmd w
-argglobal
-if bufexists(fnamemodify("resources/shaders/light.frag.glsl", ":p")) | buffer resources/shaders/light.frag.glsl | else | edit resources/shaders/light.frag.glsl | endif
-if &buftype ==# 'terminal'
-  silent file resources/shaders/light.frag.glsl
-endif
-balt resources/light_mix.frag.glsl
-setlocal foldmethod=manual
-setlocal foldexpr=0
-setlocal foldmarker={{{,}}}
-setlocal foldignore=#
-setlocal foldlevel=99
-setlocal foldminlines=1
-setlocal foldnestmax=20
-setlocal foldenable
-silent! normal! zE
-sil! 28,29fold
-sil! 23,30fold
-let &fdl = &fdl
-let s:l = 1 - ((0 * winheight(0) + 17) / 35)
+let s:l = 1 - ((0 * winheight(0) + 25) / 51)
 if s:l < 1 | let s:l = 1 | endif
 keepjumps exe s:l
 normal! zt
 keepjumps 1
 normal! 0
 wincmd w
-exe 'vert 1resize ' . ((&columns * 76 + 115) / 230)
-exe 'vert 2resize ' . ((&columns * 76 + 115) / 230)
-exe 'vert 3resize ' . ((&columns * 76 + 115) / 230)
-tabnext 2
+exe 'vert 1resize ' . ((&columns * 159 + 159) / 318)
+exe 'vert 2resize ' . ((&columns * 158 + 159) / 318)
+tabnext 5
 set stal=1
 if exists('s:wipebuf') && len(win_findbuf(s:wipebuf)) == 0 && getbufvar(s:wipebuf, '&buftype') isnot# 'terminal'
   silent exe 'bwipe ' . s:wipebuf

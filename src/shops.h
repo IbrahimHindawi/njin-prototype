@@ -74,13 +74,13 @@ enum ResourceShaderId {
     resource_shader_skinunlit,
     resource_shader_count 
 };
-typedef struct Shader Shader;
-struct Shader {
+typedef struct shops_shader shops_shader;
+struct shops_shader {
     Map_i32 uniforms;
     const char *name;
     i32 id;
 };
-Shader ShaderDataArray[resource_shader_count];
+shops_shader ShaderDataArray[resource_shader_count];
 
 #define uniform_mvp_binding 0
 typedef struct uniform_mvp uniform_mvp;
@@ -90,7 +90,7 @@ struct uniform_mvp {
     mat4s proj;
 };
 GLuint ubo_mvp;
-void uniform_mvp_bind(GLuint ubo_mvp, mat4s model, mat4s view, mat4s proj);
+void shops_uniform_mvp_bind(GLuint ubo_mvp, mat4s model, mat4s view, mat4s proj);
 
 #define uniform_bones_binding 1
 typedef struct uniform_bones uniform_bones;
@@ -98,28 +98,28 @@ struct uniform_bones {
     mat4s bones[100];
 };
 GLuint ubo_bones;
-void uniform_bones_bind(GLuint ubo_bones, const mat4s *bone_mats, i32 bone_count);
+void shops_uniform_bones_bind(GLuint ubo_bones, const mat4s *bone_mats, i32 bone_count);
 
-void shader_compile_check(u32 shader, const char *shader_source);
-void shader_link_check(u32 shader, const char *shader_source);
-u32 shader_compile(const char* shader_source, GLenum shader_type, const char *shader_path);
-u32 shader_link(u32 vertex_shader, u32 fragment_shader, const char *shader_source);
-void shader_link_ubos(GLuint program);
-void shader_create(Arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
-i32 shader_uniform_get(Arena *arena, Shader *shader, const char *uniform_name);
-string8 shader_preprocess(Arena *arena, const char *source, const char *include_dir);
+void shops_shader_compile_check(u32 shader, const char *shader_source);
+void shops_shader_link_check(u32 shader, const char *shader_source);
+u32 shops_shader_compile(const char* shader_source, GLenum shader_type, const char *shader_path);
+u32 shops_shader_link(u32 vertex_shader, u32 fragment_shader, const char *shader_source);
+void shops_shader_link_ubos(GLuint program);
+void shops_shader_create(Arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
+i32 shops_shader_uniform_get(Arena *arena, shops_shader *shader, const char *uniform_name);
+string8 shops_shader_preprocess(Arena *arena, const char *source, const char *include_dir);
 
 #ifdef COOK
-#define textureProcess(texture, assetpath, texdataarray) \
-    textureCook((texture), (assetpath)); \
-    textureLoadPNG((texture), (assetpath), (texdataarray));
+#define shops_texture_process(texture, assetpath, texdataarray) \
+    shops_texture_cook((texture), (assetpath)); \
+    shops_texture_load_png((texture), (assetpath), (texdataarray));
 #else
-#define textureProcess(texture, assetpath, texdataarray) \
-    textureLoadPNG((texture), (assetpath), (texdataarray));
+#define shops_texture_process(texture, assetpath, texdataarray) \
+    shops_texture_load_png((texture), (assetpath), (texdataarray));
 #endif
-void textureCook(njinTexture *texture, char const *texturepath);
-void textureCreate(u32 *texture, char *texture_path);
-void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid);
-void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *textureid);
-void textureLoadPNGmask(njinTexture *texture, char const *texturepath, u32 *textureid);
-bool textureValidate(char const *texturepath);
+void shops_texture_cook(njinTexture *texture, char const *texturepath);
+void shops_texture_create(u32 *texture, char *texture_path);
+void shops_texture_load(njinTexture *texture, char const *texturepath, u32 *textureid);
+void shops_texture_load_png(njinTexture *texture, char const *texturepath, u32 *textureid);
+void shops_texture_load_png_mask(njinTexture *texture, char const *texturepath, u32 *textureid);
+bool shops_texture_validate(char const *texturepath);

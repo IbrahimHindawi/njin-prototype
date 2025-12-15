@@ -3,7 +3,7 @@
 #include <core.h>
 #include "string8.h"
 
-#include "physics.h"
+#include "phops.h"
 #include "log.h"
 
 typedef struct GameClocks GameClocks;

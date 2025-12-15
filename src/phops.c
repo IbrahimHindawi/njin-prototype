@@ -1,6 +1,6 @@
-#include "physics.h"
+#include "phops.h"
 
-void collideCircles(GameState *gamestate, i32 entity_a, i32 entity_b) {
+void phops_collide_circles(gops_game_component *gamestate, i32 entity_a, i32 entity_b) {
     // collisions
     f32 r0 = gamestate->scales.data[entity_a].x;
     vec4s p0 = gamestate->positions.data[entity_a];
@@ -30,7 +30,7 @@ void collideCircles(GameState *gamestate, i32 entity_a, i32 entity_b) {
     }
 }
 
-void collide_circles_single(GameState *gamestate, i32 entity_a, i32 entity_b) {
+void phops_collide_circles_single(gops_game_component *gamestate, i32 entity_a, i32 entity_b) {
     // collisions
     f32 r0 = gamestate->scales.data[entity_a].x;
     vec4s p0 = gamestate->positions.data[entity_a];
@@ -63,12 +63,12 @@ void collide_circles_single(GameState *gamestate, i32 entity_a, i32 entity_b) {
     }
 }
 
-void collideBoxesSystem(GameState *gamestate, i32 entity_a, i32 entity_b) {
+void phops_collideBoxesSystem(gops_game_component *gamestate, i32 entity_a, i32 entity_b) {
     // AABB
 }
 
 // a = circle, b = box
-void collide_circles_boxes_single(GameState *gamestate, i32 entity_a, i32 entity_b) {
+void phops_collide_circles_boxes_single(gops_game_component *gamestate, i32 entity_a, i32 entity_b) {
     // printf("CB\n");
     f32 cx = gamestate->positions.data[entity_a].x;
     f32 cy = gamestate->positions.data[entity_a].y;
@@ -130,7 +130,7 @@ void collide_circles_boxes_single(GameState *gamestate, i32 entity_a, i32 entity
     }
 }
 
-void collideCirclesSystem(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 entity_b) {
+void phops_collideCirclesSystem(gops_game_component *gamestate_a, i32 entity_a, gops_game_component *gamestate_b, i32 entity_b) {
     // collisions
     // component0
     f32 r0 = gamestate_a->scales.data[entity_a].x;
@@ -170,7 +170,7 @@ void collideCirclesSystem(GameState *gamestate_a, i32 entity_a, GameState *games
     }
 }
 
-void collideCircleBoxesSystem(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 entity_b) {
+void phops_collideCircleBoxesSystem(gops_game_component *gamestate_a, i32 entity_a, gops_game_component *gamestate_b, i32 entity_b) {
     f32 cx = gamestate_a->positions.data[entity_a].x;
     f32 cy = gamestate_a->positions.data[entity_a].z;
     f32 testx = cx;
@@ -250,22 +250,22 @@ void collideCircleBoxesSystem(GameState *gamestate_a, i32 entity_a, GameState *g
     }
 }
 
-void collide(GameState *gamestate_a, i32 entity_a, GameState *gamestate_b, i32 entity_b) {
+void phops_collide(gops_game_component *gamestate_a, i32 entity_a, gops_game_component *gamestate_b, i32 entity_b) {
     u32 shape_a = gamestate_a->shapes.data[entity_a];
     u32 shape_b = gamestate_b->shapes.data[entity_b];
     if (shape_a == shape_circle && shape_b == shape_circle) {
-        collideCirclesSystem(gamestate_a, entity_a, gamestate_b, entity_b);
+        phops_collideCirclesSystem(gamestate_a, entity_a, gamestate_b, entity_b);
     // } else if (shape_a == shape_box && shape_b == shape_box) {
         // collideBoxesSystem(gamestate, entity_a, entity_b);
     } else if (shape_a == shape_circle && shape_b == shape_box) {
-        collideCircleBoxesSystem(gamestate_a, entity_a, gamestate_b, entity_b);
+        phops_collideCircleBoxesSystem(gamestate_a, entity_a, gamestate_b, entity_b);
     } else if (shape_a == shape_box && shape_b == shape_circle) {
-        // collideCircleBoxesSystem(gamestate_b, entity_b, gamestate_a, entity_a);
+        // phops_collideCircleBoxesSystem(gamestate_b, entity_b, gamestate_a, entity_a);
     }
 }
 
 // is a facing b?
-bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range) {
+bool phops_is_facing(gops_game_component *gamestate, i32 entity_a, i32 entity_b, f32 range) {
     vec4s heropos = gamestate->positions.data[entity_a];
     // log("hero {%f, %f, %f}", heropos.x, heropos.y, heropos.z);
     vec4s enemypos = gamestate->positions.data[entity_b];
@@ -283,7 +283,7 @@ bool isFacing(GameState *gamestate, i32 entity_a, i32 entity_b, f32 range) {
     // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
 }
 
-bool isInsideRadius(GameState *gamestate, i32 entity_a, i32 entity_b, f32 radius) {
+bool phops_is_inside_radius(gops_game_component *gamestate, i32 entity_a, i32 entity_b, f32 radius) {
     vec4s heropos = gamestate->positions.data[entity_a];
     // log("hero {%f, %f, %f}", heropos.x, heropos.y, heropos.z);
     vec4s enemypos = gamestate->positions.data[entity_b];
@@ -297,8 +297,8 @@ bool isInsideRadius(GameState *gamestate, i32 entity_a, i32 entity_b, f32 radius
     // printf("enemy health = %f\n", gamestate->health.data[entity_b]);
 }
 
-Triangle3 buildVisibilityTriangle3(f32 depth, f32 width, f32 height) {
-    return (Triangle3) {
+phops_tri3 phops_triangle3_build(f32 depth, f32 width, f32 height) {
+    return (phops_tri3) {
         .p1.x = width,
         .p1.y = height,
         .p1.z = depth,
@@ -308,8 +308,8 @@ Triangle3 buildVisibilityTriangle3(f32 depth, f32 width, f32 height) {
     };
 }
 
-Triangle4 buildVisibilityTriangle4(f32 depth, f32 width, f32 height) {
-    return (Triangle4) {
+phops_tri4 phops_triangle4_build(f32 depth, f32 width, f32 height) {
+    return (phops_tri4) {
         .p0.w = 1.f,
         .p1.x = width,
         .p1.y = height,
@@ -322,8 +322,8 @@ Triangle4 buildVisibilityTriangle4(f32 depth, f32 width, f32 height) {
     };
 }
 
-Triangle4 buildVisibilityTriangle4FromTriangle3(Triangle3 triangle) {
-    return (Triangle4) {
+phops_tri4 phops_triangle4_build_from_triangle3(phops_tri3 triangle) {
+    return (phops_tri4) {
         .p0.x = triangle.p0.x,
         .p0.y = triangle.p0.y,
         .p0.z = triangle.p0.z,
@@ -340,7 +340,7 @@ Triangle4 buildVisibilityTriangle4FromTriangle3(Triangle3 triangle) {
 }
 
 // is a facing b?
-bool isInsideTriangle(GameState *gamestate, i32 entity_a, i32 entity_b, Triangle4 triangle) {
+bool phops_is_inside_triangle(gops_game_component *gamestate, i32 entity_a, i32 entity_b, phops_tri4 triangle) {
     vec4s enemypos = gamestate->positions.data[entity_b];
     vec4s tp0 = triangle.p0;
     vec4s tp1 = triangle.p1;

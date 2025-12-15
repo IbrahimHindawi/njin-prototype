@@ -10,7 +10,7 @@
 //---------------------------------------------------------------------------------------------------
 // shops
 //---------------------------------------------------------------------------------------------------
-void shader_compile_check(u32 shader, const char *shader_source) {
+void shops_shader_compile_check(u32 shader, const char *shader_source) {
     int success;
     char info_log[512];
     glGetShaderiv(shader, GL_COMPILE_STATUS, &success);
@@ -21,7 +21,7 @@ void shader_compile_check(u32 shader, const char *shader_source) {
     }
 }
 
-void shader_link_check(u32 shader, const char *shader_source) {
+void shops_shader_link_check(u32 shader, const char *shader_source) {
     int success;
     char info_log[512];
     glGetProgramiv(shader, GL_LINK_STATUS, &success);
@@ -33,25 +33,25 @@ void shader_link_check(u32 shader, const char *shader_source) {
     return;
 }
 
-u32 shader_compile(const char* shader_source, GLenum shader_type, const char *shader_path) {
+u32 shops_shader_compile(const char* shader_source, GLenum shader_type, const char *shader_path) {
     u32 shader = glCreateShader(shader_type);
     glShaderSource(shader, 1, &shader_source, NULL);
     glCompileShader(shader);
-    shader_compile_check(shader, shader_path);
+    shops_shader_compile_check(shader, shader_path);
     return shader;
 }
 
-u32 shader_link(u32 vertex_shader, u32 fragment_shader, const char *shader_path) {
+u32 shops_shader_link(u32 vertex_shader, u32 fragment_shader, const char *shader_path) {
     u32 shader_program = glCreateProgram();
     glAttachShader(shader_program, vertex_shader);
     glAttachShader(shader_program, fragment_shader);
     glLinkProgram(shader_program);
-    shader_link_check(shader_program, shader_path);
-    shader_link_ubos(shader_program);
+    shops_shader_link_check(shader_program, shader_path);
+    shops_shader_link_ubos(shader_program);
     return shader_program;
 }
 
-void shader_link_ubos(GLuint program) {
+void shops_shader_link_ubos(GLuint program) {
     {
         GLuint idx = glGetUniformBlockIndex(program, "MVP");
         if (idx != GL_INVALID_INDEX) {
@@ -66,32 +66,32 @@ void shader_link_ubos(GLuint program) {
     }
 }
 
-void shader_create(Arena *arena, i32 *out_shader_id, const char *vs_path, const char *fs_path) {
+void shops_shader_create(Arena *arena, i32 *out_shader_id, const char *vs_path, const char *fs_path) {
     const char *include_dir = "./resources/shaders/";
     void *pos = arenaGetPos(arena);
 
     // Vertex
     platformReadFile(vs_path);
-    string8 pre_v = shader_preprocess(arena, fops_buffer, include_dir);
-    u32 vs = shader_compile((char*)pre_v.data, GL_VERTEX_SHADER, vs_path);
+    string8 pre_v = shops_shader_preprocess(arena, fops_buffer, include_dir);
+    u32 vs = shops_shader_compile((char*)pre_v.data, GL_VERTEX_SHADER, vs_path);
     // u32 vs = shader_compile(fops_buffer, GL_VERTEX_SHADER);
 
     // Fragment
     platformReadFile(fs_path);
-    string8 pre_f = shader_preprocess(arena, fops_buffer, include_dir);
-    u32 fs = shader_compile((char*)pre_f.data, GL_FRAGMENT_SHADER, fs_path);
+    string8 pre_f = shops_shader_preprocess(arena, fops_buffer, include_dir);
+    u32 fs = shops_shader_compile((char*)pre_f.data, GL_FRAGMENT_SHADER, fs_path);
     // u32 fs = shader_compile(fops_buffer, GL_FRAGMENT_SHADER);
 
     // NOW we can rewind safely
     arenaSetPos(arena, pos);
 
-    *out_shader_id = shader_link(vs, fs, vs_path);
+    *out_shader_id = shops_shader_link(vs, fs, vs_path);
 
     glDeleteShader(vs);
     glDeleteShader(fs);
 }
 
-string8 shader_preprocess(Arena *arena, const char *source, const char *include_dir) {
+string8 shops_shader_preprocess(Arena *arena, const char *source, const char *include_dir) {
     string8 out = string8_reserve(arena, 1024);
 
     const char *p = source;
@@ -161,7 +161,7 @@ string8 shader_preprocess(Arena *arena, const char *source, const char *include_
     return out;
 }
 
-void textureCook(njinTexture *texture, char const *texturepath) { // char const *outbinpath, char const *outmetapath
+void shops_texture_cook(njinTexture *texture, char const *texturepath) { // char const *outbinpath, char const *outmetapath
     stbi_set_flip_vertically_on_load(true);
     texture->data = stbi_load(texturepath, &texture->width, &texture->height, &texture->nchannels, 0);
     if(!texture->data) {
@@ -216,7 +216,7 @@ void textureCook(njinTexture *texture, char const *texturepath) { // char const 
     stbi_image_free(texture->data);
 }
 
-void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) {
+void shops_texture_load(njinTexture *texture, char const *texturepath, u32 *textureid) {
     bstring texturepathmut = bfromcstr(texturepath);
     // printf("bdata = %s\n", bdata(texturepathmut));
     i32 dotpos = BSTR_ERR;
@@ -254,7 +254,7 @@ void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) 
     glBindTexture(GL_TEXTURE_2D, *textureid);
     glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8, texture->width, texture->height, 0, GL_RGB, GL_UNSIGNED_BYTE, texture->data);
     GLenum err = glGetError(); if (err != GL_NO_ERROR) { printf("Texture upload FAILED: %s (0x%x)\n", texturepath, err); }
-    if (!textureValidate(texturepath)) { printf("FATAL: Texture upload failed: %s\n", texturepath); }
+    if (!shops_texture_validate(texturepath)) { printf("FATAL: Texture upload failed: %s\n", texturepath); }
     glGenerateMipmap(GL_TEXTURE_2D);
     fclose(input);
     free(texture->data);
@@ -262,7 +262,7 @@ void textureLoad(njinTexture *texture, char const *texturepath, u32 *textureid) 
     bdestroy(texturepathmut);
 }
 
-void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *textureid) {
+void shops_texture_load_png(njinTexture *texture, char const *texturepath, u32 *textureid) {
     stbi_set_flip_vertically_on_load(true);
 
     int w, h, n;
@@ -286,7 +286,7 @@ void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *texturei
     // GL_RGBA8
     glTexImage2D(GL_TEXTURE_2D, 0, GL_SRGB8_ALPHA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
     GLenum err = glGetError(); if (err != GL_NO_ERROR) { printf("Texture upload FAILED: %s (0x%x)\n", texturepath, err); }
-    if (!textureValidate(texturepath)) { printf("FATAL: Texture upload failed: %s\n", texturepath); }
+    if (!shops_texture_validate(texturepath)) { printf("FATAL: Texture upload failed: %s\n", texturepath); }
 
     glGenerateMipmap(GL_TEXTURE_2D);
 
@@ -299,7 +299,7 @@ void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *texturei
     stbi_image_free(pixels);
 }
 
-void textureLoadPNGmask(njinTexture *texture, char const *texturepath, u32 *textureid) {
+void shops_texture_load_png_mask(njinTexture *texture, char const *texturepath, u32 *textureid) {
     stbi_set_flip_vertically_on_load(true);
 
     int w, h, n;
@@ -319,7 +319,7 @@ void textureLoadPNGmask(njinTexture *texture, char const *texturepath, u32 *text
     // MASKS MUST BE LINEAR
     glTexImage2D(GL_TEXTURE_2D, 0, GL_RGBA8, w, h, 0, GL_RGBA, GL_UNSIGNED_BYTE, pixels);
     GLenum err = glGetError(); if (err != GL_NO_ERROR) { printf("Texture upload FAILED: %s (0x%x)\n", texturepath, err); }
-    if (!textureValidate(texturepath)) { printf("FATAL: Texture upload failed: %s\n", texturepath); }
+    if (!shops_texture_validate(texturepath)) { printf("FATAL: Texture upload failed: %s\n", texturepath); }
 
     glGenerateMipmap(GL_TEXTURE_2D);
 
@@ -331,7 +331,7 @@ void textureLoadPNGmask(njinTexture *texture, char const *texturepath, u32 *text
     stbi_image_free(pixels);
 }
 
-//// void textureLoadPNG(njinTexture *texture, char const *texturepath, u32 *textureid) {
+//// void shops_texture_load_png(njinTexture *texture, char const *texturepath, u32 *textureid) {
 ////     bstring texturepathmut = bfromcstr(texturepath);
 ////     // printf("bdata = %s\n", bdata(texturepathmut));
 ////     i32 dotpos = BSTR_ERR;
@@ -376,7 +376,7 @@ void textureLoadPNGmask(njinTexture *texture, char const *texturepath, u32 *text
 //// }
 
 // static u64 iter = 0;
-i32 shader_uniform_get(Arena *arena, Shader *shader, const char *uniform_name) {
+i32 shops_shader_uniform_get(Arena *arena, shops_shader *shader, const char *uniform_name) {
     i32 *uniform_id = Map_i32_get(arena, &shader->uniforms, uniform_name);
     if (!uniform_id) {
         // iter += 1;
@@ -388,7 +388,7 @@ i32 shader_uniform_get(Arena *arena, Shader *shader, const char *uniform_name) {
     return *uniform_id;
 }
 
-void textureCreate(u32 *textureid, char *texturepath) {
+void shops_texture_create(u32 *textureid, char *texturepath) {
     i32 width;
     i32 height;
     i32 nchannels;
@@ -404,7 +404,7 @@ void textureCreate(u32 *textureid, char *texturepath) {
     return;
 }
 
-bool textureValidate(char const *texturepath) {
+bool shops_texture_validate(char const *texturepath) {
     GLint w = 0;
     GLint h = 0;
     GLint internal = 0;
@@ -433,7 +433,7 @@ bool textureValidate(char const *texturepath) {
     return true;
 }
 
-void uniform_mvp_bind(GLuint ubo_mvp, mat4s model, mat4s view, mat4s proj) {
+void shops_uniform_mvp_bind(GLuint ubo_mvp, mat4s model, mat4s view, mat4s proj) {
     glBindBuffer(GL_UNIFORM_BUFFER, ubo_mvp);
     glBufferSubData(GL_UNIFORM_BUFFER, 0, sizeof(uniform_mvp),
         &(uniform_mvp){
@@ -445,7 +445,7 @@ void uniform_mvp_bind(GLuint ubo_mvp, mat4s model, mat4s view, mat4s proj) {
     glBindBuffer(GL_UNIFORM_BUFFER, 0);
 }
 
-void uniform_bones_bind(GLuint ubo_bones, const mat4s *bone_mats, i32 bone_count) {
+void shops_uniform_bones_bind(GLuint ubo_bones, const mat4s *bone_mats, i32 bone_count) {
     if (bone_count > 100) bone_count = 100;
 
     glBindBuffer(GL_UNIFORM_BUFFER, ubo_bones);

@@ -34,7 +34,7 @@ mat4s ai2glm_mat4s(struct aiMatrix4x4 in) {
     };
 }
 
-void MeshVAOGen(MeshData *mesh_data) {
+void sops_mesh_vao_gen(sops_mesh *mesh_data) {
     u32 vbo = 0;
     u32 ebo = 0;
 
@@ -70,7 +70,7 @@ void MeshVAOGen(MeshData *mesh_data) {
     return;
 }
 
-void MeshVAOGenPos(MeshData *mesh_data) {
+void sops_mesh_vao_gen_pos(sops_mesh *mesh_data) {
     u32 vbo = 0;
     u32 ebo = 0;
 
@@ -95,8 +95,8 @@ void MeshVAOGenPos(MeshData *mesh_data) {
     return;
 }
 
-// MeshData MeshDataInitialize_(const f32 *vertices, u32 vertices_count, const u32 *indices, u32 indices_count) {
-//     MeshData result = {0};
+// sops_mesh MeshDataInitialize_(const f32 *vertices, u32 vertices_count, const u32 *indices, u32 indices_count) {
+//     sops_mesh result = {0};
 //     result.vertices = vertices;
 //     result.vertices_count = vertices_count;
 //     result.indices = indices;
@@ -105,8 +105,8 @@ void MeshVAOGenPos(MeshData *mesh_data) {
 //     return result;
 // }
 
-MeshData MeshDataInitialize(const char *path) {
-    MeshData result = {0};
+sops_mesh sops_mesh_initialize(const char *path) {
+    sops_mesh result = {0};
 
     const struct aiScene *scene = aiImportFile(
         path,
@@ -194,7 +194,7 @@ MeshData MeshDataInitialize(const char *path) {
     result.indices = inds;
     result.indices_count = index_count;
 
-    MeshVAOGen(&result);
+    sops_mesh_vao_gen(&result);
 
     aiReleaseImport(scene);
 
@@ -204,90 +204,90 @@ MeshData MeshDataInitialize(const char *path) {
 //---------------------------------------------------------------------------------------------------
 // assimpmodel
 //---------------------------------------------------------------------------------------------------
-void meshSetupRender(Mesh *mesh) {
-    glGenVertexArrays(1, &mesh->vao);
-    glGenBuffers(1, &mesh->vbo);
-    glGenBuffers(1, &mesh->ebo);
+// void meshSetupRender(Mesh *mesh) {
+//     glGenVertexArrays(1, &mesh->vao);
+//     glGenBuffers(1, &mesh->vbo);
+//     glGenBuffers(1, &mesh->ebo);
+// 
+//     glBindVertexArray(mesh->vao);
+// 
+//     glBindBuffer(GL_ARRAY_BUFFER, mesh->vbo);
+//     glBufferData(GL_ARRAY_BUFFER, mesh->vertices.length * sizeof(sops_vertex), mesh->vertices.data, GL_STATIC_DRAW);
+// 
+//     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh->ebo);
+//     glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh->indices.length * sizeof(u32), mesh->indices.data, GL_STATIC_DRAW);
+// 
+//     // pos
+//     glEnableVertexAttribArray(0);  
+//     glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(sops_vertex), (void*)0);
+// 
+//     // tex
+//     glEnableVertexAttribArray(1);  
+//     glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(sops_vertex), (void*)(offsetof(sops_vertex, tex)));
+// 
+//     // nor
+//     glEnableVertexAttribArray(2);  
+//     glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(sops_vertex), (void*)(offsetof(sops_vertex, nor)));
+// 
+//     glBindVertexArray(0);
+//     return;
+// }
+// 
+// void meshProcess(Arena *arena, Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+//     for (u32 i = 0; i < aimesh->mNumVertices; i++) {
+//         sops_vertex vertex = {
+//             .pos = ai2glm_vec3s(aimesh->mVertices[i]),
+//             .nor = ai2glm_vec3s(aimesh->mNormals[i]),
+//             .tex = ai2glm_vec3s(aimesh->mTextureCoords[0][i]),
+//         };
+//         Array_sops_vertex_append(arena, &mesh->vertices, vertex);
+//     }
+//     for (u32 i = 0; i < aimesh->mNumFaces; i++) {
+//         struct aiFace aiface = aimesh->mFaces[i];
+//         for (u32 j = 0; j < aiface.mNumIndices; j++) {
+//             Array_u32_append(arena, &mesh->indices, aiface.mIndices[j]);
+//         }
+//     }
+// }
 
-    glBindVertexArray(mesh->vao);
-
-    glBindBuffer(GL_ARRAY_BUFFER, mesh->vbo);
-    glBufferData(GL_ARRAY_BUFFER, mesh->vertices.length * sizeof(Vertex), mesh->vertices.data, GL_STATIC_DRAW);
-
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh->ebo);
-    glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh->indices.length * sizeof(u32), mesh->indices.data, GL_STATIC_DRAW);
-
-    // pos
-    glEnableVertexAttribArray(0);  
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)0);
-
-    // tex
-    glEnableVertexAttribArray(1);  
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(offsetof(Vertex, tex)));
-
-    // nor
-    glEnableVertexAttribArray(2);  
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(Vertex), (void*)(offsetof(Vertex, nor)));
-
-    glBindVertexArray(0);
-    return;
-}
-
-void meshProcess(Arena *arena, Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
-    for (u32 i = 0; i < aimesh->mNumVertices; i++) {
-        Vertex vertex = {
-            .pos = ai2glm_vec3s(aimesh->mVertices[i]),
-            .nor = ai2glm_vec3s(aimesh->mNormals[i]),
-            .tex = ai2glm_vec3s(aimesh->mTextureCoords[0][i]),
-        };
-        Array_Vertex_append(arena, &mesh->vertices, vertex);
-    }
-    for (u32 i = 0; i < aimesh->mNumFaces; i++) {
-        struct aiFace aiface = aimesh->mFaces[i];
-        for (u32 j = 0; j < aiface.mNumIndices; j++) {
-            Array_u32_append(arena, &mesh->indices, aiface.mIndices[j]);
-        }
-    }
-}
-
-void modelProcessNode(Arena *arena, Model *model, struct aiNode *node, const struct aiScene *scene) {
-    for (u32 i = 0; i < node->mNumMeshes; i++) {
-        struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
-        Mesh mesh = {0};
-        meshProcess(arena, &mesh, aimesh, scene);
-        Array_Mesh_append(arena, &model->meshes, mesh);
-    }
-    for (u32 i = 0; i < node->mNumChildren; i++) {
-        modelProcessNode(arena, model, node->mChildren[i], scene);
-    }
-}
-
-void modelLoad(Arena *arena, Model *model, char *path) {
-    const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
-    if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
-        printf("njin::assimp::error::%s\n", aiGetErrorString());
-        return;
-    }
-    bstring result = cstr2bstr("C:/devel/njin/");
-    int pathlastslashpos = binstrr(cstr2bstr(path), cstr2bstr(path)->slen, cstr2bstr("/"));
-    bconcat(result, bmidstr(cstr2bstr(path), 0, pathlastslashpos));
-    model->directory = bstr2cstr(result, '\0');
-    printf("njin::assimp::model->directory::'%s'\n", model->directory);
-    bdestroy(result);
-    modelProcessNode(arena, model, scene->mRootNode, scene);
-}
+// void modelProcessNode(Arena *arena, Model *model, struct aiNode *node, const struct aiScene *scene) {
+//     for (u32 i = 0; i < node->mNumMeshes; i++) {
+//         struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
+//         Mesh mesh = {0};
+//         meshProcess(arena, &mesh, aimesh, scene);
+//         Array_Mesh_append(arena, &model->meshes, mesh);
+//     }
+//     for (u32 i = 0; i < node->mNumChildren; i++) {
+//         modelProcessNode(arena, model, node->mChildren[i], scene);
+//     }
+// }
+// 
+// void modelLoad(Arena *arena, Model *model, char *path) {
+//     const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
+//     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
+//         printf("njin::assimp::error::%s\n", aiGetErrorString());
+//         return;
+//     }
+//     bstring result = cstr2bstr("C:/devel/njin/");
+//     int pathlastslashpos = binstrr(cstr2bstr(path), cstr2bstr(path)->slen, cstr2bstr("/"));
+//     bconcat(result, bmidstr(cstr2bstr(path), 0, pathlastslashpos));
+//     model->directory = bstr2cstr(result, '\0');
+//     printf("njin::assimp::model->directory::'%s'\n", model->directory);
+//     bdestroy(result);
+//     modelProcessNode(arena, model, scene->mRootNode, scene);
+// }
 
 //---------------------------------------------------------------------------------------------------
 // assimp skin model
 //---------------------------------------------------------------------------------------------------
-void vertexSkinSetBoneDataToDefault(VertexSkin *vertex) {
+void sops_vertex_skin_set_bone_data_to_default(sops_vertex_skin *vertex) {
     for (i32 i = 0; i < max_bone_influence; i++) {
         vertex->boneids[i] = -1;
         vertex->weights[i] = 0.f;
     }
 }
 
-void vertexSkinSetBoneData(VertexSkin *vertex, i32 boneid, f32 weight) {
+void sops_vertex_skin_set_bone_data(sops_vertex_skin *vertex, i32 boneid, f32 weight) {
     for (i32 i = 0; i < max_bone_influence; i++) {
         if (vertex->boneids[i] < 0) {
             vertex->boneids[i] = boneid;
@@ -297,7 +297,7 @@ void vertexSkinSetBoneData(VertexSkin *vertex, i32 boneid, f32 weight) {
     }
 }
 
-void meshSkinSetupRender(MeshSkin *mesh) {
+void sops_mesh_skin_setup_render(sops_mesh_skin *mesh) {
     glGenVertexArrays(1, &mesh->vao);
     glGenBuffers(1, &mesh->vbo);
     glGenBuffers(1, &mesh->ebo);
@@ -305,45 +305,45 @@ void meshSkinSetupRender(MeshSkin *mesh) {
     glBindVertexArray(mesh->vao);
 
     glBindBuffer(GL_ARRAY_BUFFER, mesh->vbo);
-    glBufferData(GL_ARRAY_BUFFER, mesh->vertices.length * sizeof(VertexSkin), mesh->vertices.data, GL_STATIC_DRAW);
+    glBufferData(GL_ARRAY_BUFFER, mesh->vertices.length * sizeof(sops_vertex_skin), mesh->vertices.data, GL_STATIC_DRAW);
 
     glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh->ebo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh->indices.length * sizeof(u32), mesh->indices.data, GL_STATIC_DRAW);
 
     // pos
     glEnableVertexAttribArray(0);  
-    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(VertexSkin), (void*)offsetof(VertexSkin, pos));
+    glVertexAttribPointer(0, 3, GL_FLOAT, GL_FALSE, sizeof(sops_vertex_skin), (void*)offsetof(sops_vertex_skin, pos));
 
     // nor
     glEnableVertexAttribArray(1);  
-    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(VertexSkin), (void*)(offsetof(VertexSkin, nor)));
+    glVertexAttribPointer(1, 3, GL_FLOAT, GL_FALSE, sizeof(sops_vertex_skin), (void*)(offsetof(sops_vertex_skin, nor)));
 
     // tex
     glEnableVertexAttribArray(2);  
-    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(VertexSkin), (void*)(offsetof(VertexSkin, tex)));
+    glVertexAttribPointer(2, 3, GL_FLOAT, GL_FALSE, sizeof(sops_vertex_skin), (void*)(offsetof(sops_vertex_skin, tex)));
 
     // boneids
     glEnableVertexAttribArray(5);  
-    glVertexAttribIPointer(5, 4, GL_INT, sizeof(VertexSkin), (void*)(offsetof(VertexSkin, boneids)));
+    glVertexAttribIPointer(5, 4, GL_INT, sizeof(sops_vertex_skin), (void*)(offsetof(sops_vertex_skin, boneids)));
 
     // weights
     glEnableVertexAttribArray(6);
-    glVertexAttribPointer(6, 4, GL_FLOAT, GL_FALSE, sizeof(VertexSkin), (void*)(offsetof(VertexSkin, weights)));
+    glVertexAttribPointer(6, 4, GL_FLOAT, GL_FALSE, sizeof(sops_vertex_skin), (void*)(offsetof(sops_vertex_skin, weights)));
 
     glBindVertexArray(0);
     return;
 }
 
-void meshSkinProcess(Arena *arena, MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+void sops_mesh_skin_process(Arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
     for (u32 i = 0; i < aimesh->mNumVertices; i++) {
-        VertexSkin vertex = {
+        sops_vertex_skin vertex = {
             // might have to use AssimpGLMHelpers here...
             .pos = ai2glm_vec3s(aimesh->mVertices[i]),
             .nor = ai2glm_vec3s(aimesh->mNormals[i]),
             .tex = ai2glm_vec3s(aimesh->mTextureCoords[0][i]),
         };
-        vertexSkinSetBoneDataToDefault(&vertex);
-        Array_VertexSkin_append(arena, &mesh->vertices, vertex);
+        sops_vertex_skin_set_bone_data_to_default(&vertex);
+        Array_sops_vertex_skin_append(arena, &mesh->vertices, vertex);
     }
     for (u32 i = 0; i < aimesh->mNumFaces; i++) {
         struct aiFace aiface = aimesh->mFaces[i];
@@ -351,13 +351,13 @@ void meshSkinProcess(Arena *arena, MeshSkin *mesh, struct aiMesh *aimesh, const 
             Array_u32_append(arena, &mesh->indices, aiface.mIndices[j]);
         }
     }
-    meshSkinExtractIdAndWeight(arena, mesh, aimesh, scene);
+    sops_mesh_skin_extract_id_and_weight(arena, mesh, aimesh, scene);
     // printf("Number of Bones = %d\n", aimesh->mNumBones);
     // printf("Number of Entries = %llu\n", mesh->boneinfomap.length);
 
     i32 count = 0;
-    MapIterator_BoneInfo boneinfoiterator = MapIterator_BoneInfo_create(arena, &mesh->boneinfomap);
-    while (MapIterator_BoneInfo_next(arena, &boneinfoiterator)) {
+    MapIterator_sops_bone_info boneinfoiterator = MapIterator_sops_bone_info_create(arena, &mesh->boneinfomap);
+    while (MapIterator_sops_bone_info_next(arena, &boneinfoiterator)) {
         char const *name = boneinfoiterator.key;
         i32 id = boneinfoiterator.val.id;
         mat4s xform = boneinfoiterator.val.offset;
@@ -369,20 +369,20 @@ void meshSkinProcess(Arena *arena, MeshSkin *mesh, struct aiMesh *aimesh, const 
     // printf("count = %d\n", count);
 }
 
-void meshSkinExtractIdAndWeight(Arena *arena, MeshSkin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+void sops_mesh_skin_extract_id_and_weight(Arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
     for (i32 bonecount = 0; bonecount < aimesh->mNumBones; bonecount++) {
         i32 boneid = -1;
         const char *bonename = aimesh->mBones[bonecount]->mName.data;
-        if (!Map_BoneInfo_get(arena, &mesh->boneinfomap, bonename)) {
-            BoneInfo boneinfo;
-            boneinfo.id = mesh->bonecounter;
+        if (!Map_sops_bone_info_get(arena, &mesh->boneinfomap, bonename)) {
+            sops_bone_info boneinfo;
+            boneinfo.id = mesh->bone_counter;
             struct aiMatrix4x4 aimatrix = aimesh->mBones[bonecount]->mOffsetMatrix;
             boneinfo.offset = ai2glm_mat4s(aimatrix);
-            Map_BoneInfo_set(arena, &mesh->boneinfomap, bonename, boneinfo);
-            boneid = mesh->bonecounter;
-            mesh->bonecounter += 1;
+            Map_sops_bone_info_set(arena, &mesh->boneinfomap, bonename, boneinfo);
+            boneid = mesh->bone_counter;
+            mesh->bone_counter += 1;
         } else {
-            BoneInfo *boneinfo = Map_BoneInfo_get(arena, &mesh->boneinfomap, bonename);
+            sops_bone_info *boneinfo = Map_sops_bone_info_get(arena, &mesh->boneinfomap, bonename);
             boneid = boneinfo->id;
         }
         assert(boneid != -1);
@@ -394,17 +394,17 @@ void meshSkinExtractIdAndWeight(Arena *arena, MeshSkin *mesh, struct aiMesh *aim
             i32 vertexid = weights[weightcount].mVertexId;
             f32 weight = weights[weightcount].mWeight;
             assert(vertexid <= mesh->vertices.length);
-            vertexSkinSetBoneData(&mesh->vertices.data[vertexid], boneid, weight);
+            sops_vertex_skin_set_bone_data(&mesh->vertices.data[vertexid], boneid, weight);
         }
         // printf("bonecount = %d\n", bonecount);
-        // printf("bonecounter = %d\n", mesh->bonecounter);
+        // printf("bone_counter = %d\n", mesh->bone_counter);
         // printf("boneid = %d\n", boneid);
         // printf("\n");
     }
-    mesh->bonecounter = 0;
+    mesh->bone_counter = 0;
 }
 
-void modelSkinLoad(Arena *arena, ModelSkin *model, char *path) {
+void sops_model_skin_load(Arena *arena, sops_model_skin *model, char *path) {
     // const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
     struct aiPropertyStore *store = aiCreatePropertyStore();
     aiSetImportPropertyInteger(store, AI_CONFIG_PP_LBW_MAX_WEIGHTS, max_bone_influence);
@@ -420,77 +420,77 @@ void modelSkinLoad(Arena *arena, ModelSkin *model, char *path) {
     model->directory = bstr2cstr(result, '\0');
     printf("njin::assimp::model->directory = '%s'\n", model->directory);
     bdestroy(result);
-    modelSkinProcessNode(arena, model, scene->mRootNode, scene);
+    sops_model_skin_process_node(arena, model, scene->mRootNode, scene);
 }
 
-void modelSkinProcessNode(Arena *arena, ModelSkin *model, struct aiNode *node, const struct aiScene *scene) {
+void sops_model_skin_process_node(Arena *arena, sops_model_skin *model, struct aiNode *node, const struct aiScene *scene) {
     for (u32 i = 0; i < node->mNumMeshes; i++) {
         struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
-        MeshSkin meshskin = {0};
-        meshskin.boneinfomap = *Map_BoneInfo_create(arena);
-        meshSkinProcess(arena, &meshskin, aimesh, scene);
-        Array_MeshSkin_append(arena, &model->meshes, meshskin);
+        sops_mesh_skin meshskin = {0};
+        meshskin.boneinfomap = *Map_sops_bone_info_create(arena);
+        sops_mesh_skin_process(arena, &meshskin, aimesh, scene);
+        Array_sops_mesh_skin_append(arena, &model->meshes, meshskin);
     }
     for (u32 i = 0; i < node->mNumChildren; i++) {
-        modelSkinProcessNode(arena, model, node->mChildren[i], scene);
+        sops_model_skin_process_node(arena, model, node->mChildren[i], scene);
     }
 }
 
 //---------------------------------------------------------------------------------------------------
 // bone
 //---------------------------------------------------------------------------------------------------
-Bone boneInitialize(Arena *arena, const char *name, i32 id, const struct aiNodeAnim *channel) {
-    Bone result = (Bone) { 
+sops_bone sops_bone_initialize(Arena *arena, const char *name, i32 id, const struct aiNodeAnim *channel) {
+    sops_bone result = (sops_bone) { 
         .name = name, 
         .id = id, 
-        .localtransform = glms_mat4_identity() 
+        .local_transform = glms_mat4_identity() 
     };
     result.npositions = channel->mNumPositionKeys;
     for (i32 i = 0; i < result.npositions; i++) {
         struct aiVector3D aiposition = channel->mPositionKeys[i].mValue;
         f32 timestamp = channel->mPositionKeys[i].mTime;
         // printf("timestamp[%d] = %f\n", i, timestamp);
-        KeyPosition data = {
+        sops_key_position data = {
             .position = ai2glm_vec3s(aiposition),
             .timestamp = timestamp,
         };
-        Array_KeyPosition_append(arena, &result.positions, data);
+        Array_sops_key_position_append(arena, &result.positions, data);
     }
     result.nrotations = channel->mNumRotationKeys;
     for (i32 i = 0; i < result.nrotations; i++) {
         struct aiQuaternion aiorient = channel->mRotationKeys[i].mValue;
         f32 timestamp = channel->mRotationKeys[i].mTime;
-        KeyRotation data = {
+        sops_key_rotation data = {
             .orient = ai2glm_versors(aiorient),
             .timestamp = timestamp,
         };
-        Array_KeyRotation_append(arena, &result.rotations, data);
+        Array_sops_key_rotation_append(arena, &result.rotations, data);
     }
     result.nscales = channel->mNumScalingKeys;
     for (i32 i = 0; i < result.nscales; i++) {
         struct aiVector3D aiscale = channel->mScalingKeys[i].mValue;
         f32 timestamp = channel->mScalingKeys[i].mTime;
-        KeyScale data = {
+        sops_key_scale data = {
             .scale = ai2glm_vec3s(aiscale),
             .timestamp = timestamp,
         };
-        Array_KeyScale_append(arena, &result.scales, data);
+        Array_sops_key_scale_append(arena, &result.scales, data);
     }
     return result;
 }
 
-void boneUpdate(Bone *bone, f32 animationtime) {
-    mat4s translation = boneInterpolatePosition(bone, animationtime);
-    mat4s rotation = boneInterpolateRotation(bone, animationtime);
-    mat4s scale = boneInterpolateScale(bone, animationtime);
+void sops_bone_update(sops_bone *bone, f32 animationtime) {
+    mat4s translation = sops_bone_interpolate_position(bone, animationtime);
+    mat4s rotation = sops_bone_interpolate_rotation(bone, animationtime);
+    mat4s scale = sops_bone_interpolate_scale(bone, animationtime);
     mat4s result = glms_mat4_identity();
     result = glms_mat4_mul(result, translation);
     result = glms_mat4_mul(result, rotation);
     result = glms_mat4_mul(result, scale);
-    bone->localtransform = result;
+    bone->local_transform = result;
 }
 
-i32 boneGetPositionIndex(Bone *bone, f32 animationtime) {
+i32 sops_bone_get_position_index(sops_bone *bone, f32 animationtime) {
     // printf("npos = %d\n", bone->npositions);
     // printf("len = %llu\n", bone->positions.length);
     for (i32 i = 0; i < bone->npositions - 1; i++) {
@@ -504,7 +504,7 @@ i32 boneGetPositionIndex(Bone *bone, f32 animationtime) {
     return -1;
 }
 
-i32 boneGetRotationIndex(Bone *bone, f32 animationtime) {
+i32 sops_bone_get_rotation_index(sops_bone *bone, f32 animationtime) {
     for (i32 i = 0; i < bone->nrotations - 1; i++) {
         if (animationtime < bone->rotations.data[i + 1].timestamp) {
             return i;
@@ -514,7 +514,7 @@ i32 boneGetRotationIndex(Bone *bone, f32 animationtime) {
     return -1;
 }
 
-i32 boneGetScaleIndex(Bone *bone, f32 animationtime) {
+i32 sops_bone_get_scale_index(sops_bone *bone, f32 animationtime) {
     for (i32 i = 0; i < bone->nscales - 1; i++) {
         if (animationtime < bone->scales.data[i + 1].timestamp) {
             return i;
@@ -524,7 +524,7 @@ i32 boneGetScaleIndex(Bone *bone, f32 animationtime) {
     return -1;
 }
 
-i32 boneGetScaleFactor(Bone *bone, f32 lasttimestep, f32 nexttimestep, f32 animationtime) {
+i32 sops_bone_get_scale_factor(sops_bone *bone, f32 lasttimestep, f32 nexttimestep, f32 animationtime) {
     f32 scalefactor = 0.f;
     f32 midwaylength = animationtime - lasttimestep;
     f32 framesdiff = nexttimestep - lasttimestep;
@@ -532,37 +532,37 @@ i32 boneGetScaleFactor(Bone *bone, f32 lasttimestep, f32 nexttimestep, f32 anima
     return scalefactor;
 }
 
-mat4s boneInterpolatePosition(Bone *bone, f32 animationtime) {
+mat4s sops_bone_interpolate_position(sops_bone *bone, f32 animationtime) {
     if (1 == bone->npositions) {
         return glms_translate(glms_mat4_identity(), bone->positions.data[0].position);
     }
-    i32 p0i = boneGetPositionIndex(bone, animationtime);
+    i32 p0i = sops_bone_get_position_index(bone, animationtime);
     i32 p1i = p0i + 1;
-    f32 scalefactor = boneGetScaleFactor(bone, bone->positions.data[p0i].timestamp, bone->positions.data[p1i].timestamp, animationtime);
+    f32 scalefactor = sops_bone_get_scale_factor(bone, bone->positions.data[p0i].timestamp, bone->positions.data[p1i].timestamp, animationtime);
     vec3s finalposition = glms_vec3_mix(bone->positions.data[p0i].position,  bone->positions.data[p1i].position, scalefactor);
     return glms_translate(glms_mat4_identity(), finalposition);
 }
 
-mat4s boneInterpolateRotation(Bone *bone, f32 animationtime) {
+mat4s sops_bone_interpolate_rotation(sops_bone *bone, f32 animationtime) {
     if (1 == bone->nrotations) {
         versors rotation = glms_quat_normalize(bone->rotations.data[0].orient);
         return glms_quat_mat4(rotation);
     }
-    i32 p0i = boneGetRotationIndex(bone, animationtime);
+    i32 p0i = sops_bone_get_rotation_index(bone, animationtime);
     i32 p1i = p0i + 1;
-    f32 scalefactor = boneGetScaleFactor(bone, bone->rotations.data[p0i].timestamp, bone->rotations.data[p1i].timestamp, animationtime);
+    f32 scalefactor = sops_bone_get_scale_factor(bone, bone->rotations.data[p0i].timestamp, bone->rotations.data[p1i].timestamp, animationtime);
     versors finalrotation = glms_quat_slerp(bone->rotations.data[p0i].orient, bone->rotations.data[p1i].orient, scalefactor);
     finalrotation = glms_quat_normalize(finalrotation);
     return glms_quat_mat4(finalrotation);
 }
 
-mat4s boneInterpolateScale(Bone *bone, f32 animationtime) {
+mat4s sops_bone_interpolate_scale(sops_bone *bone, f32 animationtime) {
     if (1 == bone->nscales) {
         return glms_scale(glms_mat4_identity(), bone->scales.data[0].scale);
     }
-    i32 p0i = boneGetScaleIndex(bone, animationtime);
+    i32 p0i = sops_bone_get_scale_index(bone, animationtime);
     i32 p1i = p0i + 1;
-    f32 scalefactor = boneGetScaleFactor(bone, bone->scales.data[p0i].timestamp, bone->scales.data[p1i].timestamp, animationtime);
+    f32 scalefactor = sops_bone_get_scale_factor(bone, bone->scales.data[p0i].timestamp, bone->scales.data[p1i].timestamp, animationtime);
     vec3s finalscale = glms_vec3_mix(bone->scales.data[p0i].scale, bone->scales.data[p1i].scale, scalefactor);
     return glms_scale(glms_mat4_identity(), finalscale);
 }
@@ -570,7 +570,7 @@ mat4s boneInterpolateScale(Bone *bone, f32 animationtime) {
 //---------------------------------------------------------------------------------------------------
 // animation
 //---------------------------------------------------------------------------------------------------
-Animation animationInitialize(Arena *arena, ModelSkin *model, char const *animationpath) {
+sops_animation sops_animation_initialize(Arena *arena, sops_model_skin *model, char const *animationpath) {
     struct aiPropertyStore *store = aiCreatePropertyStore();
     aiSetImportPropertyInteger(store, AI_CONFIG_PP_LBW_MAX_WEIGHTS, max_bone_influence);
     // const struct aiScene *scene = aiImportFile(animationpath, aiProcess_Triangulate | aiProcess_LimitBoneWeights);
@@ -581,19 +581,20 @@ Animation animationInitialize(Arena *arena, ModelSkin *model, char const *animat
     }
     // assert(scene && scene->mRootNode);
     struct aiAnimation *aianim = scene->mAnimations[0];
-    Animation result = {
+    sops_animation result = {
         .duration = aianim->mDuration,
-        .tickspersecond = aianim->mTicksPerSecond,
+        .ticks_per_second = aianim->mTicksPerSecond,
         // .boneinfomap = model->meshes.data->boneinfomap,
     };
-    animationReadHierarchyData(arena, &result, &result.rootnode, scene->mRootNode);
-    animationReadMissingBones(arena, &result, *aianim, model);
+    sops_animation_read_hierarchy_data(arena, &result, &result.root_node, scene->mRootNode);
+    sops_animation_read_missing_bones(arena, &result, *aianim, model);
     // result.boneinfomap = model->meshes.data->boneinfomap;
     return result;
 }
 
-Bone *animationFindBone(Animation *animation, const char *name) {
+sops_bone *sops_animation_find_bone(sops_animation *animation, const char *name) {
     for (i32 i = 0; i < animation->bones.length; i++) {
+        // todo(ibrahim): kill this clib prob
         if (strcmp(animation->bones.data[i].name, name) == 0) {
             return &animation->bones.data[i];
         }
@@ -601,12 +602,12 @@ Bone *animationFindBone(Animation *animation, const char *name) {
     return NULL;
 }
 
-void animationReadMissingBones(Arena *arena, Animation *animation, struct aiAnimation aianim, ModelSkin *model) {
+void sops_animation_read_missing_bones(Arena *arena, sops_animation *animation, struct aiAnimation aianim, sops_model_skin *model) {
     i32 channellength = aianim.mNumChannels;
 
     for (i32 j = 0; j < model->meshes.length; j++) {
-        Map_BoneInfo boneinfomap = model->meshes.data[j].boneinfomap;
-        // i32 bonecount = model->meshes.data[j].bonecounter;
+        Map_sops_bone_info boneinfomap = model->meshes.data[j].boneinfomap;
+        // i32 bonecount = model->meshes.data[j].bone_counter;
         i32 bonecount = model->meshes.data[j].boneinfomap.length;
         // i32 bonecount = animation->bones.length;
 
@@ -614,29 +615,29 @@ void animationReadMissingBones(Arena *arena, Animation *animation, struct aiAnim
             struct aiNodeAnim *channel = aianim.mChannels[i];
             char *bonename = channel->mNodeName.data;
             // Assume that properly read in
-            if (!Map_BoneInfo_get(arena, &boneinfomap, bonename)) {
+            if (!Map_sops_bone_info_get(arena, &boneinfomap, bonename)) {
                 bonecount += 1;
-                BoneInfo boneinfo = { .id = bonecount };
-                Map_BoneInfo_set(arena, &boneinfomap, bonename, boneinfo);
-                // BoneInfo *boneinfo = Map_BoneInfo_get(&boneinfomap, bonename);
+                sops_bone_info boneinfo = { .id = bonecount };
+                Map_sops_bone_info_set(arena, &boneinfomap, bonename, boneinfo);
+                // sops_bone_info *boneinfo = Map_sops_bone_info_get(&boneinfomap, bonename);
                 // boneinfo->id = bonecount;
                 // bonecount += 1;
             }
-            BoneInfo *boneinfo = Map_BoneInfo_get(arena, &boneinfomap, bonename);
+            sops_bone_info *boneinfo = Map_sops_bone_info_get(arena, &boneinfomap, bonename);
             // "root_$AssimpFbx$_Translation" <---- wtf is this?
             if (boneinfo) { 
                 // || strcmp(bonename, "root_$AssimpFbx$_Translation") == 0 
                 // || strcmp(bonename, "root_$AssimpFbx$_Rotation") == 0 
                 // || strcmp(bonename, "root_$AssimpFbx$_Scaling") == 0 ) { 
-                Array_Bone_append(arena, &animation->bones, boneInitialize(arena, bonename, boneinfo->id, channel));
+                Array_sops_bone_append(arena, &animation->bones, sops_bone_initialize(arena, bonename, boneinfo->id, channel));
             }
         }
-        // Map_BoneInfo_destroy(
+        // Map_sops_bone_info_destroy(
         animation->boneinfomap = boneinfomap;
     }
 }
 
-void animationReadHierarchyData(Arena *arena, Animation *animation, AssimpNodeData *dest, const struct aiNode *src) {
+void sops_animation_read_hierarchy_data(Arena *arena, sops_animation *animation, AssimpNodeData *dest, const struct aiNode *src) {
     assert(src);
     dest->name = src->mName.data;
     dest->transformation = ai2glm_mat4s(src->mTransformation);
@@ -644,7 +645,7 @@ void animationReadHierarchyData(Arena *arena, Animation *animation, AssimpNodeDa
     dest->children = Array_AssimpNodeData_reserve(arena, src->mNumChildren);
     for (i32 i = 0; i < src->mNumChildren; i++) {
         AssimpNodeData newdata = {0};
-        animationReadHierarchyData(arena, animation, &newdata, src->mChildren[i]);
+        sops_animation_read_hierarchy_data(arena, animation, &newdata, src->mChildren[i]);
         Array_AssimpNodeData_append(arena, &dest->children, newdata);
     }
 }
@@ -652,33 +653,33 @@ void animationReadHierarchyData(Arena *arena, Animation *animation, AssimpNodeDa
 //---------------------------------------------------------------------------------------------------
 // animator
 //---------------------------------------------------------------------------------------------------
-Animator animatorInitialize(Arena *arena, Animation *animation) {
-    Animator animator = {
-        .currentanimationtime = 0.f,
-        .currentanimation = animation,
-        .finalbonematrices = Array_mat4s_reserve(arena, max_bones),
+sops_animator sops_animator_initialize(Arena *arena, sops_animation *animation) {
+    sops_animator animator = {
+        .current_animation_time = 0.f,
+        .current_animation = animation,
+        .final_bone_matrices = Array_mat4s_reserve(arena, max_bones),
     };
     for (i32 i = 0; i < max_bones; i++) {
-        Array_mat4s_append(arena, &animator.finalbonematrices, glms_mat4_identity());
-        // animator.finalbonematrices.data[i] = glms_mat4_identity();
-        // animator.finalbonematrices.length += 1;
+        Array_mat4s_append(arena, &animator.final_bone_matrices, glms_mat4_identity());
+        // animator.final_bone_matrices.data[i] = glms_mat4_identity();
+        // animator.final_bone_matrices.length += 1;
     }
     return animator;
 }
 
-void animatorUpdateAnimation(Arena *arena, Animator *animator, MeshSkin *mesh, f32 deltatime) {
+void sops_animator_update_animation(Arena *arena, sops_animator *animator, sops_mesh_skin *mesh, f32 deltatime) {
     animator->deltatime = deltatime;
-    if (animator->currentanimation->bones.data == NULL) {
+    if (animator->current_animation->bones.data == NULL) {
         __debugbreak();
     }
-    if (animator->currentanimation) {
-        animator->currentanimationtime += animator->currentanimation->tickspersecond * deltatime;
-        // animator->currentanimationtime -= 0.1f;
-        animator->currentanimationtime = fmod(animator->currentanimationtime, animator->currentanimation->duration);
-        animatorCalculateBoneTransform(arena, animator, mesh, &animator->currentanimation->rootnode, glms_mat4_identity());
+    if (animator->current_animation) {
+        animator->current_animation_time += animator->current_animation->ticks_per_second * deltatime;
+        // animator->current_animation_time -= 0.1f;
+        animator->current_animation_time = fmod(animator->current_animation_time, animator->current_animation->duration);
+        sops_animator_calculate_bone_transform(arena, animator, mesh, &animator->current_animation->root_node, glms_mat4_identity());
     }
     // for (i32 k = 0; k < max_bones; k++) {
-    //     Array_mat4s transforms = animator->finalbonematrices;
+    //     Array_mat4s transforms = animator->final_bone_matrices;
     //     printf("val[%d] = {\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f,\n%f, %f, %f, %f\n}\n", 
     //         k,
     //         transforms.data[k].m00, transforms.data[k].m01, transforms.data[k].m02, transforms.data[k].m03, 
@@ -690,42 +691,41 @@ void animatorUpdateAnimation(Arena *arena, Animator *animator, MeshSkin *mesh, f
     // printf("end\n");
 }
 
-void animatorPlayAnimation(Animator *animator, Animation *animation) {
-    animator->currentanimation = animation;
-    animator->currentanimationtime = 0.f;
+void sops_animator_play_animation(sops_animator *animator, sops_animation *animation) {
+    animator->current_animation = animation;
+    animator->current_animation_time = 0.f;
 }
 
-// void animatorCalculateBoneTransform(Arena *arena, Animator *animator, const AssimpNodeData *node, mat4s parenttransform) {
-void animatorCalculateBoneTransform(Arena *arena, Animator *animator, MeshSkin *mesh, const AssimpNodeData *node, mat4s parenttransform) {
+void sops_animator_calculate_bone_transform(Arena *arena, sops_animator *animator, sops_mesh_skin *mesh, const AssimpNodeData *node, mat4s parenttransform) {
     char const *nodename = node->name;
     mat4s nodetransform = node->transformation;
 
-    Bone *bone = animationFindBone(animator->currentanimation, nodename);
+    sops_bone *bone = sops_animation_find_bone(animator->current_animation, nodename);
     if (bone) {
-        boneUpdate(bone, animator->currentanimationtime);
-        nodetransform = bone->localtransform;
+        sops_bone_update(bone, animator->current_animation_time);
+        nodetransform = bone->local_transform;
     }
 
     mat4s globaltransformation = glms_mat4_mul(parenttransform, nodetransform);
-    // Map_BoneInfo boneinfomap = animator->currentanimation->boneinfomap;
-    Map_BoneInfo boneinfomap = mesh->boneinfomap;
-    // MapIterator_BoneInfo boneinfoiterator = MapIterator_BoneInfo_create(&boneinfomap);
-    // while (MapIterator_BoneInfo_next(&boneinfoiterator)) {
+    // Map_sops_bone_info boneinfomap = animator->current_animation->boneinfomap;
+    Map_sops_bone_info boneinfomap = mesh->boneinfomap;
+    // MapIterator_sops_bone_info boneinfoiterator = MapIterator_sops_bone_info_create(&boneinfomap);
+    // while (MapIterator_sops_bone_info_next(&boneinfoiterator)) {
     //     i32 index = boneinfoiterator.val.id;
     //     mat4s offset = boneinfoiterator.val.offset;
-    //     animator->finalbonematrices.data[index] = glms_mat4_mul(globaltransformation, offset);
+    //     animator->final_bone_matrices.data[index] = glms_mat4_mul(globaltransformation, offset);
     // }
-    BoneInfo *boneinfo = Map_BoneInfo_get(arena, &boneinfomap, nodename);
+    sops_bone_info *boneinfo = Map_sops_bone_info_get(arena, &boneinfomap, nodename);
     if (boneinfo) {
         i32 index = boneinfo->id;
         mat4s offset = boneinfo->offset;
-        animator->finalbonematrices.data[index] = glms_mat4_mul(globaltransformation, offset);
+        animator->final_bone_matrices.data[index] = glms_mat4_mul(globaltransformation, offset);
     }
     for (i32 i = 0; i < node->childrencount; i++) {
-        animatorCalculateBoneTransform(arena, animator, mesh, &node->children.data[i], globaltransformation);
+        sops_animator_calculate_bone_transform(arena, animator, mesh, &node->children.data[i], globaltransformation);
     }
 }
 
-f32 animationGetFrames(Animation *animation) {
-    return animation->duration / animation->tickspersecond;
+f32 sops_animation_get_frames(sops_animation *animation) {
+    return animation->duration / animation->ticks_per_second;
 }

@@ -47,9 +47,9 @@ include_directories(
 set(SOURCE
     src/win32_njin.c
     src/njin.c
-    src/gamestate.c
+    src/gops.c
     src/sops.c
-    src/physics.c
+    src/phops.c
     src/shops.c
     src/strops.c
     src/primitives.c

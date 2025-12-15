@@ -28,8 +28,8 @@
 //---------------------------------------------------------------------------------------------------
 // enums
 //---------------------------------------------------------------------------------------------------
-// haikal@Array:State:e
-// haikal@Array:Action:e
+// haikal@Array:gops_state:e
+// haikal@Array:gops_action:e
 //---------------------------------------------------------------------------------------------------
 // unions
 //---------------------------------------------------------------------------------------------------
@@ -42,21 +42,21 @@
 // structs
 //---------------------------------------------------------------------------------------------------
 // haikal@Array:AssimpNodeData:s
-// haikal@Array:KeyPosition:s
-// haikal@Array:KeyRotation:s
-// haikal@Array:KeyScale:s
-// haikal@Array:Bone:s
-// haikal@Array:Texture:s
-// haikal@Array:Vertex:s
-// haikal@Array:VertexSkin:s
-// haikal@Array:Mesh:s
-// haikal@Array:MeshSkin:s
-// haikal@Array:ModelSkin:s
-// haikal@Array:Animator:s
-// haikal@Array:Shader:s
-// haikal@Array:ActionStatePayload:s
-// haikal@Array:ActionStateFragment:s
-// haikal@Map:BoneInfo:s
+// haikal@Array:sops_key_position:s
+// haikal@Array:sops_key_rotation:s
+// haikal@Array:sops_key_scale:s
+// haikal@Array:sops_bone:s
+// haikal@Map:sops_bone_info:s
+// haikal@Array:sops_animator:s
+// @Array:Mesh:s
+// haikal@Array:sops_texture:s
+// haikal@Array:sops_vertex:s
+// haikal@Array:sops_vertex_skin:s
+// haikal@Array:sops_mesh_skin:s
+// haikal@Array:sops_model_skin:s
+// haikal@Array:shops_shader:s
+// haikal@Array:gops_action_component_payload:s
+// haikal@Array:gops_action_component_fragment:s
 // haikal@Map:Array_i32:s
 
 // compilation vars
