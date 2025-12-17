@@ -2241,7 +2241,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             glActiveTexture(GL_TEXTURE0);
             glBindTexture(GL_TEXTURE_2D, archetype_slash->textures.data[i]);
             // log(gamelog, "ranges{%f, %f}", archetype_slash->frame_ranges.data[i].x, archetype_slash->frame_ranges.data[i].y);
-            if (i == 0) {
+            if (i == EntityHero) {
                 glUniform4f(shops_shader_uniform_get(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 0.0f, 0.5f, 1.0f, 1.0f);
             } else {
                 glUniform4f(shops_shader_uniform_get(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 1.0f, 0.0f, 1.0f, 1.0f);
