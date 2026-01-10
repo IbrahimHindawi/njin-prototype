@@ -32,6 +32,7 @@ enum ResourceTextureId {
     resource_tex_checkerfloor,
     resource_tex_neo,
     resource_tex_guts,
+    resource_tex_taurus,
     resource_tex_landscape_mask,
     resource_tex_checkerSpec,
     resource_tex_angel,

@@ -10,7 +10,7 @@ uniform vec4 Color;
 uniform float normalized_health;
 
 void main(void) {
-    vec3 bgcolor_srgb  = vec3(0.1, 0.1, 0.1);
+    vec3 bgcolor_srgb  = vec3(0.01, 0.01, 0.01);
     vec3 color_srgb    = Color.rgb;
     vec3 tex_lin       = texture(uTexture, Coord).rgb;   // already linear (GL_SRGB)
     

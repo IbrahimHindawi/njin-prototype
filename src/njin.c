@@ -582,7 +582,7 @@ void resource_load(GameMemory *memory) {
     AnimationDataArray[resource_anim_goat_ultimate] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/ulti.fbx");
     printTimingEnd("goat.fbx");
     printTimingStart();
-    sops_model_skin_load(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/enemy.fbx");
+    sops_model_skin_load(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/taurus.fbx");
     sops_mesh_skin_setup_render(&ModelSkinDataArray[resource_meshskin_d].meshes.data[0]);
     AnimationDataArray[resource_anim_idle] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/idle.fbx");
     AnimationDataArray[resource_anim_run] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/run.fbx");
@@ -670,7 +670,9 @@ void resource_load(GameMemory *memory) {
     shops_texture_process(&texture, "resources/textures/fx_sprite_shockwave.png", &TexDataArray[resource_tex_fx_sprite_shockwave]);
     shops_texture_process(&texture, "resources/textures/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
     shops_texture_process(&texture, "resources/textures/NeoColor.png", &TexDataArray[resource_tex_neo]);
+    // shops_texture_process(&texture, "resources/textures/Guts.png", &TexDataArray[resource_tex_guts]);
     shops_texture_process(&texture, "resources/textures/Guts.png", &TexDataArray[resource_tex_guts]);
+    shops_texture_process(&texture, "resources/textures/taurus.png", &TexDataArray[resource_tex_taurus]);
     shops_texture_load_png_mask(&texture, "resources/textures/mask.png", &TexDataArray[resource_tex_landscape_mask]);
     printTimingEnd("textures");
 
@@ -688,7 +690,8 @@ void resource_load(GameMemory *memory) {
     shops_shader_create(&memory->transient, &ShaderDataArray[resource_shader_light].id, "resources/shaders/mesh.vert.glsl", "resources/shaders/light.frag.glsl");
     ShaderDataArray[resource_shader_light].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_light].name = "light";
-    shops_shader_create(&memory->transient, &ShaderDataArray[resource_shader_skin].id, "resources/shaders/skin.vert.glsl", "resources/shaders/light_mix.frag.glsl");
+    // shops_shader_create(&memory->transient, &ShaderDataArray[resource_shader_skin].id, "resources/shaders/skin.vert.glsl", "resources/shaders/light_mix.frag.glsl");
+    shops_shader_create(&memory->transient, &ShaderDataArray[resource_shader_skin].id, "resources/shaders/skin.vert.glsl", "resources/shaders/light.frag.glsl");
     ShaderDataArray[resource_shader_skin].uniforms = *Map_i32_create(&memory->permanent);
     ShaderDataArray[resource_shader_skin].name = "skin";
     shops_shader_create(&memory->transient, &ShaderDataArray[resource_shader_skin_enemy].id, "resources/shaders/skin.vert.glsl", "resources/shaders/light_mix_enemy.frag.glsl");
@@ -759,8 +762,8 @@ void enemy_initialize_entities() {
         archetype_dynamic->dbgstate.textures.data[entity_index] = TexDataArray[resource_tex_white]; 
         archetype_dynamic->gfx_skin_component.modelskins.data[entity_index] = ModelSkinDataArray[resource_meshskin_d]; 
         archetype_dynamic->gfx_skin_component.skinnedmeshid.data[entity_index] = resource_meshskin_d;
-        archetype_dynamic->gfx_skin_component.shaders.data[entity_index] = ShaderDataArray[resource_shader_skin_enemy]; 
-        archetype_dynamic->gfx_skin_component.textures.data[entity_index] = TexDataArray[resource_tex_red]; 
+        archetype_dynamic->gfx_skin_component.shaders.data[entity_index] = ShaderDataArray[resource_shader_skin]; 
+        archetype_dynamic->gfx_skin_component.textures.data[entity_index] = TexDataArray[resource_tex_taurus]; 
         archetype_dynamic->attribstate.health.data[entity_index] = 100.f; 
         archetype_dynamic->attribstate.maxhealth.data[entity_index] = 100.f; 
         archetype_dynamic->attribstate.damage.data[entity_index] = 10.f; 
@@ -1012,9 +1015,9 @@ void game_component_dynamic_initialize(GameMemory *memory) {
 
     light_sun = (vec4s) {0.3f, -1.0f, -0.3f};
     // light_sun_dif = (vec4s) {1.0f, 0.9f, 0.6}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.7f);
-    light_sun_dif = (vec4s) {0.65f, 0.75f, 1.0f}; light_sun_dif = glms_vec4_scale(light_sun_dif, 1.0f);
-    light_sun_amb = (vec4s) {0.24f, 0.17f, 0.30f}; light_sun_amb = glms_vec4_scale(light_sun_amb, 1.0f);
-    light_sun_spc = (vec4s) {1.0f, 1.0f, 1.0f}; light_sun_spc = glms_vec4_scale(light_sun_spc, 1.0f);
+    light_sun_dif = (vec4s) {0.75f, 0.85f, 1.0f}; light_sun_dif = glms_vec4_scale(light_sun_dif, 1.0f);
+    light_sun_amb = (vec4s) {0.24f, 0.17f, 0.30f}; light_sun_amb = glms_vec4_scale(light_sun_amb, 0.0f);
+    light_sun_spc = (vec4s) {1.0f, 1.0f, 1.0f}; light_sun_spc = glms_vec4_scale(light_sun_spc, 0.0f);
 
     archetype_light->entity_data.entity_length = 0;
     light_pt_pos0 = (vec4s) {4.f, 3.f, 4.f};
@@ -1363,7 +1366,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // archetype_dynamic->game_component.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // archetype_dynamic->game_component.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // archetype_dynamic->game_component.rotations.data[EntityEnemy0].z = glm_rad(val);
-    f32 const enemy_aggro_radius = 1.f;
+    f32 const enemy_aggro_radius = 1000.f;
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < archetype_dynamic->entity_data.entity_length; ++i) {
@@ -1875,14 +1878,14 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     proj = glms_perspective(glm_rad(20.f), cast(f32, gameviewport.width) / cast(f32, gameviewport.height), 0.1f, 100.f);
     // proj = glms_ortho(0.f, cast(f32, gameviewport.width), 0.f, cast(f32, gameviewport.height), 0.1f, 100.f);
     view = glms_mat4_identity();
-    mat4s cameramodel = glms_mat4_identity();
-    view = glms_translate(view, (vec3s){0.f, 0.f, -30.f});
+    mat4s camera_model = glms_mat4_identity();
+    view = glms_translate(view, (vec3s){0.f, 0.f, -25.f});
     view = glms_rotate(view, glm_rad(45.f), (vec3s){1.f, 0.f, 0.f});
     view = glms_rotate(view, glm_rad(-45.f), (vec3s){0.f, 1.f, 0.f});
     view = glms_rotate(view, glm_rad(0.f), (vec3s){0.f, 0.f, 1.f});
     vec4s invpos = glms_vec4_scale(archetype_dynamic->game_component.positions.data[EntityHero], -1.f);
-    cameramodel = glms_translate(cameramodel, (vec3s){invpos.x, invpos.y, invpos.z});
-    view = glms_mat4_mul(view, cameramodel);
+    camera_model = glms_translate(camera_model, (vec3s){invpos.x, invpos.y, invpos.z});
+    view = glms_mat4_mul(view, camera_model);
     glms_frustum_planes(glms_mat4_mul(proj, view), frustum_planes);
     mat4s inv_view = glms_mat4_inv(view);
     cam_pos = (vec4s){inv_view.col[3].x, inv_view.col[3].y, inv_view.col[3].z};
@@ -1935,27 +1938,27 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     for (i32 i = 0; i < archetype_guibars->entity_data.entity_length; ++i) {
         vec4s position = archetype_dynamic->game_component.positions.data[i];
         position.y += 2.f;
-        const f32 guiscalex = 0.5f;
-        const f32 guiscaley = 0.05f;
+        const f32 gui_scale_x = 0.45f;
+        const f32 gui_scale_y = 0.025f;
         archetype_guibars->guibarsstate.models.data[i] = glms_mat4_identity();
         archetype_guibars->guibarsstate.models.data[i] = glms_translate(archetype_guibars->guibarsstate.models.data[i], (vec3s){position.x, position.y, position.z});
         archetype_guibars->guibarsstate.models.data[i] = glms_rotate_z(archetype_guibars->guibarsstate.models.data[i], glm_rad(0.f));
         archetype_guibars->guibarsstate.models.data[i] = glms_rotate_y(archetype_guibars->guibarsstate.models.data[i], glm_rad(45.f));
         archetype_guibars->guibarsstate.models.data[i] = glms_rotate_x(archetype_guibars->guibarsstate.models.data[i], glm_rad(-45.f));
-        archetype_guibars->guibarsstate.models.data[i] = glms_scale(archetype_guibars->guibarsstate.models.data[i], (vec3s){guiscalex, guiscaley, 1.f});
+        archetype_guibars->guibarsstate.models.data[i] = glms_scale(archetype_guibars->guibarsstate.models.data[i], (vec3s){gui_scale_x, gui_scale_y, 1.f});
     }
     for (i32 i = 0; i < archetype_guibuttons->entity_data.entity_length; ++i) {
         // vec4s position = archetype_dynamic->game_component.positions.data[i];
         // vec4s position = (vec4s){0.f};
         vec4s position = archetype_dynamic->game_component.positions.data[0];
-        const f32 guiscalex = 0.5f;
-        const f32 guiscaley = 0.5f;
+        const f32 gui_scale_x = 0.5f;
+        const f32 gui_scale_y = 0.5f;
         archetype_guibuttons->gui_buttons_state.models.data[i] = glms_mat4_identity();
         archetype_guibuttons->gui_buttons_state.models.data[i] = glms_translate(archetype_guibuttons->gui_buttons_state.models.data[i], (vec3s){position.x, position.y, position.z});
         archetype_guibuttons->gui_buttons_state.models.data[i] = glms_rotate_z(archetype_guibuttons->gui_buttons_state.models.data[i], glm_rad(0.f));
         archetype_guibuttons->gui_buttons_state.models.data[i] = glms_rotate_y(archetype_guibuttons->gui_buttons_state.models.data[i], glm_rad(45.f));
         archetype_guibuttons->gui_buttons_state.models.data[i] = glms_rotate_x(archetype_guibuttons->gui_buttons_state.models.data[i], glm_rad(-45.f));
-        archetype_guibuttons->gui_buttons_state.models.data[i] = glms_scale(archetype_guibuttons->gui_buttons_state.models.data[i], (vec3s){guiscalex, guiscaley, 1.f});
+        archetype_guibuttons->gui_buttons_state.models.data[i] = glms_scale(archetype_guibuttons->gui_buttons_state.models.data[i], (vec3s){gui_scale_x, gui_scale_y, 1.f});
     }
     for (i32 i = 0; i < archetype_guibuttons->entity_data.entity_length; ++i) {
         f32 movement = -10.f;
