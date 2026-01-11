@@ -163,7 +163,7 @@ mat4s guimodel;
 
 // lightdata
 u32 light_vao;
-vec4s light_sun;
+vec4s light_sun_dir;
 vec4s light_sun_amb;
 vec4s light_sun_dif;
 vec4s light_sun_spc;
@@ -509,7 +509,7 @@ void game_component_static_initialize(Arena *arena) {
             archetype_static->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
             archetype_static->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
             archetype_static->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
-            archetype_static->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_stone];
+            archetype_static->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_wall];
             archetype_static->gfx_component.bounding_radii.data[entityid] = 3.f;
         } else if (strcmp(name, "landscape") == 0) {
             i32 entityid = gops_entity_data_add(&archetype_landscape->entity_data);
@@ -669,6 +669,7 @@ void resource_load(GameMemory *memory) {
     shops_texture_process(&texture, "resources/textures/angel_diffuse_alter_1024.png", &TexDataArray[resource_tex_angel_alter]);
     shops_texture_process(&texture, "resources/textures/fx_sprite_shockwave.png", &TexDataArray[resource_tex_fx_sprite_shockwave]);
     shops_texture_process(&texture, "resources/textures/lucie-travaux-alpha-texture.png", &TexDataArray[resource_tex_slash]);
+    shops_texture_process(&texture, "resources/textures/wall_diffuse.png", &TexDataArray[resource_tex_wall]);
     shops_texture_process(&texture, "resources/textures/NeoColor.png", &TexDataArray[resource_tex_neo]);
     // shops_texture_process(&texture, "resources/textures/Guts.png", &TexDataArray[resource_tex_guts]);
     shops_texture_process(&texture, "resources/textures/Guts.png", &TexDataArray[resource_tex_guts]);
@@ -1013,10 +1014,11 @@ void game_component_dynamic_initialize(GameMemory *memory) {
     printTimingEnd("config entities");
 
 
-    light_sun = (vec4s) {0.3f, -1.0f, -0.3f};
+    // light_sun_dir = (vec4s) {0.3f, -1.0f, -0.3f};
+    light_sun_dir = (vec4s) {-.4f, -1.0f, -.6f};
     // light_sun_dif = (vec4s) {1.0f, 0.9f, 0.6}; light_sun_dif = glms_vec3_scale(light_sun_dif, 0.7f);
-    light_sun_dif = (vec4s) {0.75f, 0.85f, 1.0f}; light_sun_dif = glms_vec4_scale(light_sun_dif, 1.0f);
-    light_sun_amb = (vec4s) {0.24f, 0.17f, 0.30f}; light_sun_amb = glms_vec4_scale(light_sun_amb, 0.0f);
+    light_sun_dif = (vec4s) {0.65f, 0.85f, 1.0f}; light_sun_dif = glms_vec4_scale(light_sun_dif, 1.0f);
+    light_sun_amb = (vec4s) {0.34f, 0.27f, 0.40f}; light_sun_amb = glms_vec4_scale(light_sun_amb, 1.0f);
     light_sun_spc = (vec4s) {1.0f, 1.0f, 1.0f}; light_sun_spc = glms_vec4_scale(light_sun_spc, 0.0f);
 
     archetype_light->entity_data.entity_length = 0;
@@ -1169,7 +1171,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].constant"), 1.0f);
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].linear"), 0.09f);
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_light], "pointlights[3].quadratic"), 0.032f);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
+        glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.direction"), light_sun_dir.x, light_sun_dir.y, light_sun_dir.z);
         glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
         glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
         glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_light], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
@@ -1203,7 +1205,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].constant"), 1.0f);
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].linear"), 0.09f);
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_skin], "pointlights[3].quadratic"), 0.032f);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
+        glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.direction"), light_sun_dir.x, light_sun_dir.y, light_sun_dir.z);
         glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
         glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
         glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_skin], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
@@ -1237,7 +1239,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].constant"), 1.0f);
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].linear"), 0.09f);
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "pointlights[3].quadratic"), 0.032f);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.direction"), light_sun.x, light_sun.y, light_sun.z);
+        glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.direction"), light_sun_dir.x, light_sun_dir.y, light_sun_dir.z);
         glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.ambient"), light_sun_amb.x, light_sun_amb.y, light_sun_amb.z);
         glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.diffuse"), light_sun_dif.x, light_sun_dif.y, light_sun_dif.z);
         glUniform3f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_landscape], "dirlight.specular"), light_sun_spc.x, light_sun_spc.y, light_sun_spc.z);
@@ -2245,9 +2247,9 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
             glBindTexture(GL_TEXTURE_2D, archetype_slash->textures.data[i]);
             // log(gamelog, "ranges{%f, %f}", archetype_slash->frame_ranges.data[i].x, archetype_slash->frame_ranges.data[i].y);
             if (i == EntityHero) {
-                glUniform4f(shops_shader_uniform_get(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 0.0f, 0.5f, 1.0f, 1.0f);
+                glUniform4f(shops_shader_uniform_get(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 0.0f, 0.4f, 0.8f, 1.0f);
             } else {
-                glUniform4f(shops_shader_uniform_get(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 1.0f, 0.0f, 1.0f, 1.0f);
+                glUniform4f(shops_shader_uniform_get(&memory->permanent, &archetype_slash->shaders.data[i], "uColor"), 0.6f, 0.2f, 0.0f, 1.0f);
             }
             glUniform1f(shops_shader_uniform_get(&memory->permanent, &archetype_slash->shaders.data[i], "uStartTime"), archetype_slash->frame_ranges.data[i].x * gameclocks.fixedtimestep);
             glUniform1f(shops_shader_uniform_get(&memory->permanent, &archetype_slash->shaders.data[i], "uEndTime"), archetype_slash->frame_ranges.data[i].y * gameclocks.fixedtimestep);

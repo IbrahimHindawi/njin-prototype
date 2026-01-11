@@ -1,5 +1,7 @@
 #version 430 core
 
+#include "gamma.glsl"
+
 in vec3 Coord;
 out vec4 FragColor;
 
@@ -34,5 +36,6 @@ void main() {
 
     // ---- Texture Sample & Output ----
     vec4 tex = texture(uTexture, vec2(Coord));
-    FragColor = vec4(tex.rgb * vec3(uColor.r, uColor.g, uColor.b), tex.a * value);
+    // FragColor = vec4(tex.rgb * vec3(uColor.r, uColor.g, uColor.b), tex.a * value);
+    FragColor = finalize_image(tex.rgb * vec3(uColor.r, uColor.g, uColor.b), tex.a * value);
 }

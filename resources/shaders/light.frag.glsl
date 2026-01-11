@@ -20,12 +20,25 @@ uniform vec3 viewpos;
 
 out vec4 FragColor;
 
+// void main() {
+//     vec3 Nws = normalize(NormalWS);
+//     vec3 Vws = normalize(viewpos - FragPosWS);
+//     vec3 result = vec3(0.0);
+//     result += CalcDirLight(dirlight, Nws, Vws);
+//     for (int i = 0; i < point_lights_count; ++i)
+//         result += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS);
+//     FragColor = vec4(linear_to_srgb(result), 1.0);
+// }
+
 void main() {
     vec3 Nws = normalize(NormalWS);
     vec3 Vws = normalize(viewpos - FragPosWS);
-    vec3 Result = vec3(0.0);
-    Result += CalcDirLight(dirlight, Nws, Vws);
-    for (int i = 0; i < point_lights_count; ++i)
-        Result += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS);
-    FragColor = vec4(linear_to_srgb(Result), 1.0);
+    vec3 result = vec3(0.0);
+    result += CalcDirLight(dirlight, Nws, Vws);
+    for (int i = 0; i < point_lights_count; ++i) {
+        result += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS);
+    }
+
+    // FragColor = vec4(linear_to_srgb(result), 1.0);
+    FragColor = finalize_image(result, 1.0);
 }

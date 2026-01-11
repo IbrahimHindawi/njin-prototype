@@ -47,11 +47,13 @@ void main()
 
     // Compute lighting (WITHOUT albedo applied)
     vec3 lighting = CalcDirLight(dirlight, Nws, Vws);
-    for (int i = 0; i < point_lights_count; i++)
+    for (int i = 0; i < point_lights_count; i++) {
         lighting += CalcPointLight(pointlights[i], Nws, Vws, FragPosWS);
+    }
 
     // Apply albedo AFTER lighting
-    vec3 shaded = albedo * lighting;
+    vec3 result = albedo * lighting;
 
-    FragColor = vec4(linear_to_srgb(shaded), 1.0);
+    // FragColor = vec4(linear_to_srgb(result), 1.0);
+    FragColor = finalize_image(result, 1.0);
 }

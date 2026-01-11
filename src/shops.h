@@ -44,6 +44,7 @@ enum ResourceTextureId {
     resource_tex_GanfaulHumanDiff,
     resource_tex_GanfaulSpec,
     resource_tex_squabDiff,
+    resource_tex_wall,
     resource_tex_slash,
     resource_tex_fx_sprite_shockwave,
     resource_gui_button_trait,
