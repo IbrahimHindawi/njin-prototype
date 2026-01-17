@@ -138,15 +138,6 @@ add_custom_command(
 )
 
 add_custom_command(
-    OUTPUT animations.stamp
-    COMMAND ${CMAKE_COMMAND} -E copy_directory
-            ${CMAKE_SOURCE_DIR}/assets/Guts/anim
-            ${CMAKE_SOURCE_DIR}/resources
-    COMMAND ${CMAKE_COMMAND} -E touch animations.stamp
-    DEPENDS ${CMAKE_SOURCE_DIR}/assets/Guts/anim
-)
-
-add_custom_command(
     OUTPUT assimpdll.stamp
     COMMAND ${CMAKE_COMMAND} -E copy_if_different
             "$<TARGET_FILE:assimp::assimp>"
@@ -155,5 +146,4 @@ add_custom_command(
 )
 
 add_custom_target(copy_resources ALL DEPENDS resources.stamp)
-add_custom_target(copy_animations ALL DEPENDS animations.stamp)
 add_custom_target(copy_assimp_dll ALL DEPENDS assimpdll.stamp)
