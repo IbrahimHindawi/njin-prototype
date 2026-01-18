@@ -2,7 +2,6 @@
 
 #include <Array.h>
 #include <cglm/struct.h>
-#include "Array_Mesh.h"
 #include "sops.h"
 #include <saha.h>
 #include "shops.h"
