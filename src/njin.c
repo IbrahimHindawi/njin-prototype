@@ -569,7 +569,7 @@ void resource_load(GameMemory *memory) {
         string8_append_cstr(&memory->permanent, &s, "]");
         Array_string8_append(&memory->permanent, &bone_uniforms, s);
     }
-    sops_model_skin_load(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/Goat.fbx");
+    sops_model_skin_load(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/mesh/Goat.fbx");
     sops_mesh_skin_setup_render(&ModelSkinDataArray[resource_meshskin_goat].meshes.data[0]);
     AnimationDataArray[resource_anim_goat_idle] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/idle.fbx");
     AnimationDataArray[resource_anim_goat_run] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/run.fbx");
@@ -583,33 +583,32 @@ void resource_load(GameMemory *memory) {
     AnimationDataArray[resource_anim_goat_ultimate] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/Goat/anim/ulti.fbx");
     printTimingEnd("goat.fbx");
     printTimingStart();
-    sops_model_skin_load(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/taurus.fbx");
+    sops_model_skin_load(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/mesh/taurus.fbx");
     sops_mesh_skin_setup_render(&ModelSkinDataArray[resource_meshskin_d].meshes.data[0]);
-    AnimationDataArray[resource_anim_idle] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/idle.fbx");
-    AnimationDataArray[resource_anim_run] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/run.fbx");
-    AnimationDataArray[resource_anim_main] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/swipe.fbx");
-    AnimationDataArray[resource_anim_shout] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/bash.fbx");
-    AnimationDataArray[resource_anim_magic] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/impale.fbx");
-    AnimationDataArray[resource_anim_trait] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/trait.fbx");
-    AnimationDataArray[resource_anim_power] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/power.fbx");
-    AnimationDataArray[resource_anim_dash] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/dash.fbx");
-    AnimationDataArray[resource_anim_interact] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/interact.fbx");
-    AnimationDataArray[resource_anim_ultimate] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/ulti.fbx");
-    AnimationDataArray[resource_anim_swipeslow] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/swipeslow.fbx");
-    AnimationDataArray[resource_anim_powerslow] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/anim/powerslow.fbx");
+    AnimationDataArray[resource_anim_idle] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/idle.fbx");
+    AnimationDataArray[resource_anim_run] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/run.fbx");
+    AnimationDataArray[resource_anim_main] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/swipe.fbx");
+    AnimationDataArray[resource_anim_shout] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/bash.fbx");
+    AnimationDataArray[resource_anim_magic] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/impale.fbx");
+    AnimationDataArray[resource_anim_trait] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/trait.fbx");
+    AnimationDataArray[resource_anim_power] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/power.fbx");
+    AnimationDataArray[resource_anim_dash] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/dash.fbx");
+    AnimationDataArray[resource_anim_interact] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/interact.fbx");
+    AnimationDataArray[resource_anim_ultimate] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/ulti.fbx");
+    AnimationDataArray[resource_anim_swipeslow] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/swipeslow.fbx");
+    AnimationDataArray[resource_anim_powerslow] = sops_animation_initialize(&memory->permanent, &ModelSkinDataArray[resource_meshskin_d], "resources/taurus/anim/powerslow.fbx");
     printTimingEnd("enemy.fbx");
-
 
     // $static_meshes
     printTimingStart();
     // i32 m[] = {resource_mesh_circle, resource_mesh_box, resource_mesh_wall, resource_mesh_pig, resource_mesh_crag};
     // MeshDataArray[resource_mesh_pig] = sops_mesh_initialize(pig);
     // MeshDataArray[resource_mesh_crag] = sops_mesh_initialize(crag);
-    MeshDataArray[resource_mesh_column] = sops_mesh_initialize("resources/meshes/column.fbx");
+    MeshDataArray[resource_mesh_wall] = sops_mesh_initialize("resources/wall/mesh/wall.fbx");
+    MeshDataArray[resource_mesh_column] = sops_mesh_initialize("resources/column/mesh/column.fbx");
     MeshDataArray[resource_mesh_circle] = sops_mesh_initialize("resources/meshes/circle.fbx");
     MeshDataArray[resource_mesh_box] = sops_mesh_initialize("resources/meshes/box.fbx");
     MeshDataArray[resource_mesh_square] = sops_mesh_initialize("resources/meshes/square.fbx");
-    MeshDataArray[resource_mesh_wall] = sops_mesh_initialize("resources/meshes/wall.fbx");
     MeshDataArray[resource_mesh_ground] = sops_mesh_initialize("resources/meshes/ground.fbx");
     MeshDataArray[resource_mesh_angel] = sops_mesh_initialize("resources/meshes/angel.fbx");
     MeshDataArray[resource_mesh_sprite] = sops_mesh_initialize("resources/meshes/sprite.fbx");
@@ -673,10 +672,10 @@ void resource_load(GameMemory *memory) {
     shops_texture_process(&texture, "resources/textures/NeoColor.png", &TexDataArray[resource_tex_neo]);
     // shops_texture_process(&texture, "resources/textures/Guts.png", &TexDataArray[resource_tex_guts]);
     // neo-assets
-    shops_texture_process(&texture, "resources/textures/wall_diffuse.png", &TexDataArray[resource_tex_wall]);
-    shops_texture_process(&texture, "resources/textures/column_diffuse.png", &TexDataArray[resource_tex_column]);
-    shops_texture_process(&texture, "resources/textures/Guts.png", &TexDataArray[resource_tex_guts]);
-    shops_texture_process(&texture, "resources/textures/taurus.png", &TexDataArray[resource_tex_taurus]);
+    shops_texture_process(&texture, "resources/wall/tex/wall_diffuse.png", &TexDataArray[resource_tex_wall]);
+    shops_texture_process(&texture, "resources/column/tex/column_diffuse.png", &TexDataArray[resource_tex_column]);
+    shops_texture_process(&texture, "resources/Goat/tex/Goat_diffuse.png", &TexDataArray[resource_tex_guts]);
+    shops_texture_process(&texture, "resources/taurus/tex/taurus_diffuse.png", &TexDataArray[resource_tex_taurus]);
     shops_texture_load_png_mask(&texture, "resources/textures/mask.png", &TexDataArray[resource_tex_landscape_mask]);
     printTimingEnd("textures");
 

@@ -1,0 +1,38 @@
+vault=C:/devel/njin_assets
+engine=C:/devel/njin/resources
+
+# Goat
+Goat/anim/bash.fbx
+Goat/anim/dash.fbx
+Goat/anim/idle.fbx
+Goat/anim/impale.fbx
+Goat/anim/interact.fbx
+Goat/anim/power.fbx
+Goat/anim/run.fbx
+Goat/anim/swipe.fbx
+Goat/anim/trait.fbx
+Goat/anim/ulti.fbx
+Goat/mesh/Goat.fbx
+Goat/tex/Goat_diffuse.png
+
+# taurus
+taurus/anim/bash.fbx
+taurus/anim/dash.fbx
+taurus/anim/idle.fbx
+taurus/anim/impale.fbx
+taurus/anim/interact.fbx
+taurus/anim/power.fbx
+taurus/anim/run.fbx
+taurus/anim/swipe.fbx
+taurus/anim/trait.fbx
+taurus/anim/ulti.fbx
+taurus/mesh/taurus.fbx
+taurus/tex/Goat_diffuse.png
+
+# wall
+wall/mesh/wall.fbx
+wall/tex/wall_diffuse.png
+
+# column
+column/mesh/column.fbx
+column/tex/column_diffuse.png
