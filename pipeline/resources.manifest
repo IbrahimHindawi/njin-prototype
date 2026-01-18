@@ -36,3 +36,6 @@ wall/tex/wall_diffuse.png
 # column
 column/mesh/column.fbx
 column/tex/column_diffuse.png
+
+# angel
+angel/mesh/angel.fbx

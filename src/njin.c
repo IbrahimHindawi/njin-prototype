@@ -538,7 +538,7 @@ void game_component_static_initialize(Arena *arena) {
             archetype_static->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
             archetype_static->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
             archetype_static->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
-            archetype_static->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_stone];
+            archetype_static->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_column];
             archetype_static->gfx_component.bounding_radii.data[entityid] = 2.f;
         } else {
             printf("njin::levelparse::unknown type found\n");
@@ -610,7 +610,7 @@ void resource_load(GameMemory *memory) {
     MeshDataArray[resource_mesh_box] = sops_mesh_initialize("resources/meshes/box.fbx");
     MeshDataArray[resource_mesh_square] = sops_mesh_initialize("resources/meshes/square.fbx");
     MeshDataArray[resource_mesh_ground] = sops_mesh_initialize("resources/meshes/ground.fbx");
-    MeshDataArray[resource_mesh_angel] = sops_mesh_initialize("resources/meshes/angel.fbx");
+    MeshDataArray[resource_mesh_angel] = sops_mesh_initialize("resources/angel/mesh/angel.fbx");
     MeshDataArray[resource_mesh_sprite] = sops_mesh_initialize("resources/meshes/sprite.fbx");
     MeshDataArray[resource_mesh_slash] = sops_mesh_initialize("resources/meshes/slash.fbx");
     MeshDataArray[resource_mesh_slashf] = sops_mesh_initialize("resources/meshes/slashf.fbx");
@@ -2373,14 +2373,18 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
 #endif
 
     glDisable(GL_DEPTH_TEST);
-    for (i32 i = 0; i < archetype_guibars->entity_data.entity_length; ++i) {
+    for (i32 entity_index = 0; entity_index < archetype_guibars->entity_data.entity_length; ++entity_index) {
         glUseProgram(ShaderDataArray[resource_shader_gui].id);
         glActiveTexture(GL_TEXTURE0);
         glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_white]);
-        glUniform4f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_gui], "Color"), 1.0f, 0.0f, 0.0f, 1.0f);
-        f32 hpscale = archetype_dynamic->attribstate.health.data[i] / archetype_dynamic->attribstate.maxhealth.data[i];
+        if (entity_index == 0) {
+            glUniform4f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_gui], "Color"), 0.0f, 1.0f, 0.0f, 1.0f);
+        } else {
+            glUniform4f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_gui], "Color"), 1.0f, 0.0f, 0.0f, 1.0f);
+        }
+        f32 hpscale = archetype_dynamic->attribstate.health.data[entity_index] / archetype_dynamic->attribstate.maxhealth.data[entity_index];
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &ShaderDataArray[resource_shader_gui], "normalized_health"), hpscale);
-        shops_uniform_mvp_bind(ubo_mvp, archetype_guibars->guibarsstate.models.data[i], view, proj);
+        shops_uniform_mvp_bind(ubo_mvp, archetype_guibars->guibarsstate.models.data[entity_index], view, proj);
         glBindVertexArray(MeshDataArray[resource_mesh_sprite].vao);
         glDrawElements(GL_TRIANGLES, MeshDataArray[resource_mesh_sprite].indices_count, GL_UNSIGNED_INT, 0);
     }
