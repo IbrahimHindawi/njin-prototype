@@ -59,7 +59,7 @@ def parse_manifest(path: Path) -> tuple[str, str, list[str]]:
             if s.startswith("#"):
                 continue
 
-            if "=" in s and not s.startswith(("/", "\\", ".")):
+            if "=" in s:
                 k, v = s.split("=", 1)
                 k = k.strip()
                 v = v.strip().strip('"').strip("'")
@@ -69,10 +69,8 @@ def parse_manifest(path: Path) -> tuple[str, str, list[str]]:
                 if k == "engine":
                     engine = v
                     continue
-                # unknown key=value -> ignore (future-proof)
                 continue
 
-            # file path line
             files.append(s)
 
     if not vault:
@@ -113,12 +111,6 @@ def main() -> int:
         print(f"ERROR: engine path not found: {engine_root}", file=sys.stderr)
         return 1
 
-    vault_resources = vault_root / "resources"
-    if not vault_resources.exists():
-        print(f"ERROR: expected vault resources folder: {vault_resources}", file=sys.stderr)
-        print("Put your files under: <vault>/resources/<paths-from-manifest>", file=sys.stderr)
-        return 1
-
     missing: list[str] = []
     copied = 0
     skipped = 0
@@ -131,7 +123,7 @@ def main() -> int:
             print(f"ERROR: bad path '{rel}': {e}", file=sys.stderr)
             return 1
 
-        src = vault_resources / rel
+        src = vault_root / rel
         dst = engine_root / rel
 
         if not src.exists():
