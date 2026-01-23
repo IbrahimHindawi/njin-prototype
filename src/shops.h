@@ -108,9 +108,9 @@ void shops_shader_link_check(u32 shader, const char *shader_source);
 u32 shops_shader_compile(const char* shader_source, GLenum shader_type, const char *shader_path);
 u32 shops_shader_link(u32 vertex_shader, u32 fragment_shader, const char *shader_source);
 void shops_shader_link_ubos(GLuint program);
-void shops_shader_create(Arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
-i32 shops_shader_uniform_get(Arena *arena, shops_shader *shader, const char *uniform_name);
-string8 shops_shader_preprocess(Arena *arena, const char *source, const char *include_dir);
+void shops_shader_create(memops_arena *arena, i32 *out_shader_id, const char *vertex_shader_path, const char *fragment_shader_path);
+i32 shops_shader_uniform_get(memops_arena *arena, shops_shader *shader, const char *uniform_name);
+string8 shops_shader_preprocess(memops_arena *arena, const char *source, const char *include_dir);
 
 #ifdef COOK
 #define shops_texture_process(texture, assetpath, texdataarray) \

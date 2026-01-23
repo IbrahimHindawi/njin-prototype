@@ -25,8 +25,8 @@ struct GameViewport {
 //---------------------------------------------------------------------------------------------------
 typedef struct GameMemory GameMemory;
 struct GameMemory {
-    Arena permanent;
-    Arena transient;
+    memops_arena permanent;
+    memops_arena transient;
     bool initialized;
 };
 

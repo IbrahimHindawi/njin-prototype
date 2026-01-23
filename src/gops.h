@@ -27,7 +27,7 @@ struct gops_attribute_component {
     Array_f32 damage;
     Array_i8 alive;
 };
-gops_attribute_component gops_attribute_component_allocate(Arena *arena, usize max_capacity);
+gops_attribute_component gops_attribute_component_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_gfx_component gops_gfx_component;
 struct gops_gfx_component {
@@ -42,7 +42,7 @@ struct gops_gfx_component {
     Array_shops_shader shaders;
     Array_u32 textures;
 };
-gops_gfx_component gops_gfx_component_allocate(Arena *arena, usize max_capacity);
+gops_gfx_component gops_gfx_component_allocate(memops_arena *arena, usize max_capacity);
 i32 gops_gfx_component_initialize(gops_entity_data *entity_data, gops_gfx_component *gfx_component, vec4s pos, vec4s rot, vec4s scale, f32 bounding_radius, i32 mesh, i32 shader, i32 tex);
 
 typedef struct gops_gfx_landscape_component gops_gfx_landscape_component;
@@ -61,7 +61,7 @@ struct gops_gfx_landscape_component {
     Array_u32 textures_2;
     Array_u32 textures_mask;
 };
-gops_gfx_landscape_component gops_gfx_landscape_component_allocate(Arena *arena, usize max_capacity);
+gops_gfx_landscape_component gops_gfx_landscape_component_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_gfx_skin_component gops_gfx_skin_component;
 struct gops_gfx_skin_component {
@@ -74,7 +74,7 @@ struct gops_gfx_skin_component {
     Array_u32 textures;
     Array_u32 skinnedmeshid;
 };
-gops_gfx_skin_component gops_gfx_skin_component_allocate(Arena *arena, usize max_capacity);
+gops_gfx_skin_component gops_gfx_skin_component_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_game_component gops_game_component;
 struct gops_game_component {
@@ -85,7 +85,7 @@ struct gops_game_component {
     Array_f32 speeds;
     Array_u32 shapes;
 };
-gops_game_component gops_game_component_allocate(Arena *arena, usize max_capacity);
+gops_game_component gops_game_component_allocate(memops_arena *arena, usize max_capacity);
 
 // structdef(InputState) {
 //     Array_bool attack;
@@ -175,7 +175,7 @@ struct gops_action_component {
 
     Array_gops_action_component_payload action_component_payloads;
 };
-gops_action_component gops_action_component_allocate(Arena *arena, usize max_capacity);
+gops_action_component gops_action_component_allocate(memops_arena *arena, usize max_capacity);
 void gops_action_component_integrate(i32 entityid, gops_action_component *actionstate, gops_action action);
 
 typedef struct gops_debug_component gops_debug_component;
@@ -186,21 +186,21 @@ struct gops_debug_component {
     Array_shops_shader shaders;
     Array_u32 textures;
 };
-gops_debug_component gops_debug_component_allocate(Arena *arena, usize max_capacity);
+gops_debug_component gops_debug_component_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_gui_bars_component gops_gui_bars_component;
 struct gops_gui_bars_component {
     Array_mat4s models;
     Array_u32 textures;
 };
-gops_gui_bars_component gops_gui_bars_component_allocate(Arena *arena, usize max_capacity);
+gops_gui_bars_component gops_gui_bars_component_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_gui_buttons_component gops_gui_buttons_component;
 struct gops_gui_buttons_component {
     Array_mat4s models;
     Array_u32 textures;
 };
-gops_gui_buttons_component gops_gui_buttons_component_allocate(Arena *arena, usize max_capacity);
+gops_gui_buttons_component gops_gui_buttons_component_allocate(memops_arena *arena, usize max_capacity);
 
 //-------------------------------------------------------------------------
 // archetypes
@@ -210,21 +210,21 @@ struct gops_archetype_ground {
     gops_gfx_component gfx_component;
     gops_entity_data entity_data;
 };
-gops_archetype_ground *gops_archetype_ground_allocate(Arena *arena, usize max_capacity);
+gops_archetype_ground *gops_archetype_ground_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_archetype_landscape gops_archetype_landscape;
 struct gops_archetype_landscape {
     gops_gfx_landscape_component gfx_landscape_component;
     gops_entity_data entity_data;
 };
-gops_archetype_landscape *gops_archetype_landscape_allocate(Arena *arena, usize max_capacity);
+gops_archetype_landscape *gops_archetype_landscape_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_archetype_light gops_archetype_light;
 struct gops_archetype_light {
     gops_gfx_component gfx_component;
     gops_entity_data entity_data;
 };
-gops_archetype_light *gops_archetype_light_allocate(Arena *arena, usize max_capacity);
+gops_archetype_light *gops_archetype_light_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_archetype_static gops_archetype_static;
 struct gops_archetype_static {
@@ -233,7 +233,7 @@ struct gops_archetype_static {
     gops_debug_component dbgstate;
     gops_entity_data entity_data;
 };
-gops_archetype_static *gops_archetype_static_allocate(Arena *arena, usize max_capacity);
+gops_archetype_static *gops_archetype_static_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_archetype_dynamic gops_archetype_dynamic;
 struct gops_archetype_dynamic {
@@ -246,21 +246,21 @@ struct gops_archetype_dynamic {
     // AiState *ai_state;
     gops_entity_data entity_data;
 };
-gops_archetype_dynamic *gops_archetype_dynamic_allocate(Arena *arena, usize max_capacity);
+gops_archetype_dynamic *gops_archetype_dynamic_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_archetype_gui_bars gops_archetype_gui_bars;
 struct gops_archetype_gui_bars {
     gops_gui_bars_component guibarsstate;
     gops_entity_data entity_data;
 };
-gops_archetype_gui_bars *gops_archetype_gui_bars_allocate(Arena *arena, usize max_capacity);
+gops_archetype_gui_bars *gops_archetype_gui_bars_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_archetype_gui_buttons gops_archetype_gui_buttons;
 struct gops_archetype_gui_buttons {
     gops_gui_buttons_component gui_buttons_state;
     gops_entity_data entity_data;
 };
-gops_archetype_gui_buttons *gops_archetype_gui_buttons_allocate(Arena *arena, usize max_capacity);
+gops_archetype_gui_buttons *gops_archetype_gui_buttons_allocate(memops_arena *arena, usize max_capacity);
 void gops_archetype_gui_buttons_copy_data_to_gpu(gops_archetype_dynamic *dynamicarchetype, f32 *gpubuffer, i32 gpubufferlen);
 
 typedef struct gops_archetype_sprite gops_archetype_sprite;
@@ -274,7 +274,7 @@ struct gops_archetype_sprite {
     Array_u32 idxcounts;
     gops_entity_data entity_data;
 };
-gops_archetype_sprite *gops_archetype_sprite_allocate(Arena *arena, usize max_capacity);
+gops_archetype_sprite *gops_archetype_sprite_allocate(memops_arena *arena, usize max_capacity);
 
 typedef struct gops_archetype_slash gops_archetype_slash;
 struct gops_archetype_slash {
@@ -288,4 +288,4 @@ struct gops_archetype_slash {
     Array_f32 frame_elapsed_times;
     gops_entity_data entity_data;
 };
-gops_archetype_slash *gops_archetype_slash_allocate(Arena *arena, usize max_capacity);
+gops_archetype_slash *gops_archetype_slash_allocate(memops_arena *arena, usize max_capacity);

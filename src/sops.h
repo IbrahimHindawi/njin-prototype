@@ -63,15 +63,15 @@ struct sops_texture {
 //     u32 ebo;
 // };
 // void meshSetupRender(Mesh *mesh);
-// void meshProcess(Arena *arena, Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
+// void meshProcess(memops_arena *arena, Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
 // typedef struct Model Model;
 // struct Model {
 //     Array_Mesh meshes;
 //     char *directory;
 // };
-// void modelLoad(Arena *arena, Model *model, char *path);
-// void modelProcessNode(Arena *arena, Model *model, struct aiNode *node, const struct aiScene *scene);
+// void modelLoad(memops_arena *arena, Model *model, char *path);
+// void modelProcessNode(memops_arena *arena, Model *model, struct aiNode *node, const struct aiScene *scene);
 
 //---------------------------------------------------------------------------------------------------
 // assimp skin model
@@ -105,16 +105,16 @@ struct sops_mesh_skin {
     u32 ebo;
 };
 void sops_mesh_skin_setup_render(sops_mesh_skin *mesh);
-void sops_mesh_skin_extract_id_and_weight(Arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
-void sops_mesh_skin_process(Arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
+void sops_mesh_skin_extract_id_and_weight(memops_arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
+void sops_mesh_skin_process(memops_arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene);
 
 typedef struct sops_model_skin sops_model_skin;
 struct sops_model_skin {
     Array_sops_mesh_skin meshes;
     char *directory;
 };
-void sops_model_skin_load(Arena *arena, sops_model_skin *model, char *path);
-void sops_model_skin_process_node(Arena *arena, sops_model_skin *model, struct aiNode *node, const struct aiScene *scene);
+void sops_model_skin_load(memops_arena *arena, sops_model_skin *model, char *path);
+void sops_model_skin_process_node(memops_arena *arena, sops_model_skin *model, struct aiNode *node, const struct aiScene *scene);
 
 //---------------------------------------------------------------------------------------------------
 // bone
@@ -149,7 +149,7 @@ struct sops_bone {
     char const *name;
     i32 id;
 };
-sops_bone sops_bone_initialize(Arena *arena, const char *name, i32 id, const struct aiNodeAnim *channel);
+sops_bone sops_bone_initialize(memops_arena *arena, const char *name, i32 id, const struct aiNodeAnim *channel);
 void sops_bone_update(sops_bone *bone, f32 animationtime);
 i32 sops_bone_get_position_index(sops_bone *bone, f32 animationtime);
 i32 sops_bone_get_rotation_index(sops_bone *bone, f32 animationtime);
@@ -170,10 +170,10 @@ struct sops_animation {
     f32 duration;
     i32 ticks_per_second;
 };
-sops_animation sops_animation_initialize(Arena *arena, sops_model_skin *model, char const *animationpath);
+sops_animation sops_animation_initialize(memops_arena *arena, sops_model_skin *model, char const *animationpath);
 sops_bone *sops_animation_find_bone(sops_animation *animation, char const *name);
-void sops_animation_read_missing_bones(Arena *arena, sops_animation *animation, struct aiAnimation aianim, sops_model_skin *model);
-void sops_animation_read_hierarchy_data(Arena *arena, sops_animation *animation, AssimpNodeData *dest, const struct aiNode *src);
+void sops_animation_read_missing_bones(memops_arena *arena, sops_animation *animation, struct aiAnimation aianim, sops_model_skin *model);
+void sops_animation_read_hierarchy_data(memops_arena *arena, sops_animation *animation, AssimpNodeData *dest, const struct aiNode *src);
 f32 sops_animation_get_frames(sops_animation *animation);
 
 typedef struct sops_animator sops_animator;
@@ -183,9 +183,9 @@ struct sops_animator {
     f32 current_animation_time;
     f32 deltatime;
 };
-sops_animator sops_animator_initialize(Arena *arena, sops_animation *animation);
-void sops_animator_update_animation(Arena *arena, sops_animator *animator, sops_mesh_skin *mesh, f32 deltatime);
+sops_animator sops_animator_initialize(memops_arena *arena, sops_animation *animation);
+void sops_animator_update_animation(memops_arena *arena, sops_animator *animator, sops_mesh_skin *mesh, f32 deltatime);
 void sops_animator_play_animation(sops_animator *animator, sops_animation *animation);
-void sops_animator_calculate_bone_transform(Arena *arena, sops_animator *animator, sops_mesh_skin *mesh, const AssimpNodeData *node, mat4s parenttransform);
+void sops_animator_calculate_bone_transform(memops_arena *arena, sops_animator *animator, sops_mesh_skin *mesh, const AssimpNodeData *node, mat4s parenttransform);
 
 // #endif

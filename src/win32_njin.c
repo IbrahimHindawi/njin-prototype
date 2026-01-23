@@ -737,9 +737,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             // game_memory.permanent = VirtualAlloc(0, game_memory.permanent, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
             // game_memory.TransientStorageSize = Gigabytes(4);
             // game_memory.transient = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
-            arenaInit(&game_memory.permanent);
-            arenaInit(&game_memory.transient);
-            // gamelog = arenaPushStruct(&game_memory.permanent, Log);
+            memops_arena_initialize(&game_memory.permanent);
+            memops_arena_initialize(&game_memory.transient);
+            // gamelog = memops_arena_push_struct(&game_memory.permanent, Log);
             gamelog = (Log *)malloc(sizeof(Log));
             ZeroMemory(gamelog, sizeof(Log));
             // *gamelog = {0};

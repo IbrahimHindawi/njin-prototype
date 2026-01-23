@@ -66,9 +66,9 @@ void shops_shader_link_ubos(GLuint program) {
     }
 }
 
-void shops_shader_create(Arena *arena, i32 *out_shader_id, const char *vs_path, const char *fs_path) {
+void shops_shader_create(memops_arena *arena, i32 *out_shader_id, const char *vs_path, const char *fs_path) {
     const char *include_dir = "./resources/shaders/";
-    void *pos = arenaGetPos(arena);
+    void *pos = memops_arena_get_pos(arena);
 
     // Vertex
     platformReadFile(vs_path);
@@ -83,7 +83,7 @@ void shops_shader_create(Arena *arena, i32 *out_shader_id, const char *vs_path, 
     // u32 fs = shader_compile(fops_buffer, GL_FRAGMENT_SHADER);
 
     // NOW we can rewind safely
-    arenaSetPos(arena, pos);
+    memops_arena_set_pos(arena, pos);
 
     *out_shader_id = shops_shader_link(vs, fs, vs_path);
 
@@ -91,7 +91,7 @@ void shops_shader_create(Arena *arena, i32 *out_shader_id, const char *vs_path, 
     glDeleteShader(fs);
 }
 
-string8 shops_shader_preprocess(Arena *arena, const char *source, const char *include_dir) {
+string8 shops_shader_preprocess(memops_arena *arena, const char *source, const char *include_dir) {
     string8 out = string8_reserve(arena, 1024);
 
     const char *p = source;
@@ -376,7 +376,7 @@ void shops_texture_load_png_mask(njinTexture *texture, char const *texturepath, 
 //// }
 
 // static u64 iter = 0;
-i32 shops_shader_uniform_get(Arena *arena, shops_shader *shader, const char *uniform_name) {
+i32 shops_shader_uniform_get(memops_arena *arena, shops_shader *shader, const char *uniform_name) {
     i32 *uniform_id = Map_i32_get(arena, &shader->uniforms, uniform_name);
     if (!uniform_id) {
         // iter += 1;

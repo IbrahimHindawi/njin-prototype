@@ -231,7 +231,7 @@ union GridEncoding {
 };
 
 #define gridcellsize 10.f
-void gridUpdateEntities(Arena *arena, gops_archetype_dynamic *archetype_dynamic, f32 cellsize) {
+void gridUpdateEntities(memops_arena *arena, gops_archetype_dynamic *archetype_dynamic, f32 cellsize) {
     grid = Map_Array_i32_create(arena);
     for (i32 i = 0; i < archetype_dynamic->entity_data.entity_length; i++) {
         vec4s position = archetype_dynamic->game_component.positions.data[i];
@@ -251,7 +251,7 @@ void gridUpdateEntities(Arena *arena, gops_archetype_dynamic *archetype_dynamic,
             // printf("cellcontainer = %p\n", cellcontainer);
         }
         // if the thing is the last element you can expand it
-        // arenaSetPos();
+        // memops_arena_set_pos();
         Array_i32_append(arena, cellcontainer, i);
         gridkeybuffer[0] = 0;
         gridkeybuffer[1] = 0;
@@ -259,7 +259,7 @@ void gridUpdateEntities(Arena *arena, gops_archetype_dynamic *archetype_dynamic,
     }
 }
 
-void gridPopulateKeys(Arena *arena) {
+void gridPopulateKeys(memops_arena *arena) {
     grid = Map_Array_i32_create(arena);
     i32 const numberofcells = 32;
     i32 const halfcount = numberofcells / 2;
@@ -278,7 +278,7 @@ void gridPopulateKeys(Arena *arena) {
     }
 }
 
-void gridUpdateEntitiesDestroy(Arena *arena) {
+void gridUpdateEntitiesDestroy(memops_arena *arena) {
     // seems like the iterator doesnt mutate the original data
     // which forces us to nuke the hashmap. custom allocator would be great!
     MapIterator_Array_i32 iter = MapIterator_Array_i32_create(arena, grid);
@@ -294,7 +294,7 @@ void damageApply(gops_attribute_component *attribstate, i32 instigatorid, i32 re
     attribstate->health.data[receiverid] = glm_clamp(attribstate->health.data[receiverid], 0.f, attribstate->maxhealth.data[receiverid]);
 }
 
-void damageApplyPierce(Arena *arena, gops_archetype_dynamic *archetype_dynamic) {
+void damageApplyPierce(memops_arena *arena, gops_archetype_dynamic *archetype_dynamic) {
     // printf("execute: damageApplyPierce\n");
     for (i32 i = 0; i < archetype_dynamic->entity_data.entity_length; ++i) {
         for (i32 j = 0; j < archetype_dynamic->entity_data.entity_length; ++j) {
@@ -319,14 +319,14 @@ void damageApplyPierce(Arena *arena, gops_archetype_dynamic *archetype_dynamic) 
     }
 }
 
-void damageApplyCleaved(Arena *arena, gops_archetype_dynamic *archetype_dynamic, i32 entityid) {
+void damageApplyCleaved(memops_arena *arena, gops_archetype_dynamic *archetype_dynamic, i32 entityid) {
     // printf("execute: damageApplyCleaved\n");
     // log("entityheropos = {%f, %f, %f}", archetype_dynamic->game_component.positions.data[entityid].x, archetype_dynamic->game_component.positions.data[entityid].y, archetype_dynamic->game_component.positions.data[entityid].z); 
     // log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
     // log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
     // log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
-    // NOTE: Arena sub_arena = arenaFrame(&current_arena)
-    void *memory_location = arenaGetPos(arena);
+    // NOTE: memops_arena sub_arena = arenaFrame(&current_arena)
+    void *memory_location = memops_arena_get_pos(arena);
     vec4s position = archetype_dynamic->game_component.positions.data[entityid];
     visibilitytriangle4 = phops_triangle4_build_from_triangle3(visibilitytriangle3); // object space
     tmodel = glms_mat4_identity();
@@ -357,11 +357,11 @@ void damageApplyCleaved(Arena *arena, gops_archetype_dynamic *archetype_dynamic,
         }
     }
     Array_i32_destroy(arena, &entitiestodamage);
-    arenaSetPos(arena, memory_location);
+    memops_arena_set_pos(arena, memory_location);
 }
 
-void damageApplyRadial(Arena *arena, gops_archetype_dynamic *archetype_dynamic, i32 entityid) {
-    void *memory_location = arenaGetPos(arena);
+void damageApplyRadial(memops_arena *arena, gops_archetype_dynamic *archetype_dynamic, i32 entityid) {
+    void *memory_location = memops_arena_get_pos(arena);
     // printf("execute: damageApplyRadial\n");
     Array_i32 entitiestodamage = {0};
     for (i32 i = 0; i < archetype_dynamic->entity_data.entity_length; ++i) {
@@ -383,11 +383,11 @@ void damageApplyRadial(Arena *arena, gops_archetype_dynamic *archetype_dynamic, 
         }
     }
     Array_i32_destroy(arena, &entitiestodamage);
-    arenaSetPos(arena, memory_location);
+    memops_arena_set_pos(arena, memory_location);
 }
 // action could come from stimulus or from `action` variable
 // action here gets reset to zero
-void damageProcessType(Arena *arena, gops_archetype_dynamic *archetype_dynamic, i32 entityid, gops_action action) {
+void damageProcessType(memops_arena *arena, gops_archetype_dynamic *archetype_dynamic, i32 entityid, gops_action action) {
     switch (archetype_dynamic->actionstate.action_component_payloads.data[entityid].action_state_fragments.data[action].damage_type) {
         case DamagePierce: {
             damageApplyPierce(arena, archetype_dynamic);
@@ -416,10 +416,10 @@ DWORD WINAPI threadProc(LPVOID lpParameter) {
     return 0;
 }
 
-void game_component_static_allocate(Arena *arena) {
+void game_component_static_allocate(memops_arena *arena) {
     printTimingStart();
 
-    void *memory_location = arenaGetPos(arena);
+    void *memory_location = memops_arena_get_pos(arena);
 
     // Read file into arena
     string8 text = string8_read_file(arena, level_name);
@@ -434,7 +434,7 @@ void game_component_static_allocate(Arena *arena) {
         Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
 
         // Temporary convert first chunk to cstr to check type
-        void *temp = arenaGetPos(arena);
+        void *temp = memops_arena_get_pos(arena);
         char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
 
         if (strcmp(name, "ground") == 0 || strcmp(name, "column") == 0) {
@@ -447,10 +447,10 @@ void game_component_static_allocate(Arena *arena) {
             printf("njin::levelparse::unknown type found\n");
         }
 
-        arenaSetPos(arena, temp);
+        memops_arena_set_pos(arena, temp);
     }
 
-    arenaSetPos(arena, memory_location);
+    memops_arena_set_pos(arena, memory_location);
 
     // Allocate archetypes using exact required capacities
     archetype_static = gops_archetype_static_allocate(arena, archetype_static_alloc_max_capacity);
@@ -459,9 +459,9 @@ void game_component_static_allocate(Arena *arena) {
     archetype_landscape = gops_archetype_landscape_allocate(arena, archetype_landscape_alloc_max_capacity);
 }
 
-void game_component_static_initialize(Arena *arena) {
+void game_component_static_initialize(memops_arena *arena) {
     printTimingStart();
-    void *memory_location = arenaGetPos(arena);
+    void *memory_location = memops_arena_get_pos(arena);
     string8 text = string8_read_file(arena, level_name);
     // printf("file contents = \n%s\n", text.data);
     Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
@@ -469,7 +469,7 @@ void game_component_static_initialize(Arena *arena) {
         // printf("[%d]:", i);
         // string8slice_print(lines.data[i]);
         Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
-        void *temp = arenaGetPos(arena);
+        void *temp = memops_arena_get_pos(arena);
         char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
         f32 x = strtof(string8slice_to_cstr_temp(arena, chunk.data[1]), NULL);
         f32 y = strtof(string8slice_to_cstr_temp(arena, chunk.data[2]), NULL);
@@ -477,7 +477,7 @@ void game_component_static_initialize(Arena *arena) {
         f32 rx = strtof(string8slice_to_cstr_temp(arena, chunk.data[4]), NULL);
         f32 ry = strtof(string8slice_to_cstr_temp(arena, chunk.data[5]), NULL);
         f32 rz = strtof(string8slice_to_cstr_temp(arena, chunk.data[6]), NULL);
-        arenaSetPos(arena, temp);
+        memops_arena_set_pos(arena, temp);
         if (strcmp(name, "ground") == 0) {
             i32 entityid = gops_entity_data_add(&archetype_ground->entity_data); 
             // printf("entityid = %d\n", entityid);
@@ -544,7 +544,7 @@ void game_component_static_initialize(Arena *arena) {
             printf("njin::levelparse::unknown type found\n");
         }
     }
-    arenaSetPos(arena, memory_location);
+    memops_arena_set_pos(arena, memory_location);
 }
 
 void resource_load(GameMemory *memory) {
@@ -559,7 +559,7 @@ void resource_load(GameMemory *memory) {
     printTimingStart();
     // sops_model_skin_load(&memory->permanent, &ModelSkinDataArray[resource_meshskin_goat], "resources/anim/charac.fbx");
     bone_uniforms = Array_string8_reserve(&memory->permanent, 100);
-    void *memory_location = arenaGetPos(&memory->permanent);
+    void *memory_location = memops_arena_get_pos(&memory->permanent);
     for (i32 i = 0; i < 100; i++) {
         string8 s = string8_reserve(&memory->permanent, 32);
         string8_append_cstr(&memory->permanent, &s, "finalBonesMatrices[");
@@ -794,14 +794,14 @@ void enemy_initialize_entities() {
 }
 
 void enemy_initialize_entities_from_file(GameMemory *memory, const char *level_file) {
-    void *memory_location = arenaGetPos(&memory->transient);
+    void *memory_location = memops_arena_get_pos(&memory->transient);
 
     string8 text = string8_read_file(&memory->transient, level_file);
     Array_string8slice lines = string8slice_split_from_string8(&memory->transient, text, '\n');
 
     for (i32 i = 0; i < lines.length - 1; i++) {
         // Temp arena for cstr conversions
-        void *temp = arenaGetPos(&memory->transient);
+        void *temp = memops_arena_get_pos(&memory->transient);
 
         // Split "enemy,x,y,z,g"
         Array_string8slice chunk = string8slice_split(&memory->transient, lines.data[i], ',');
@@ -817,7 +817,7 @@ void enemy_initialize_entities_from_file(GameMemory *memory, const char *level_f
         float z = strtof(zstr, NULL);
         i32   g = atoi(gstr);
 
-        arenaSetPos(&memory->transient, temp);
+        memops_arena_set_pos(&memory->transient, temp);
 
         // ---- ENTITY PARSE ----
         if (strcmp(name, "enemy") == 0) {
@@ -835,7 +835,7 @@ void enemy_initialize_entities_from_file(GameMemory *memory, const char *level_f
         }
     }
 
-    arenaSetPos(&memory->transient, memory_location);
+    memops_arena_set_pos(&memory->transient, memory_location);
 }
 
 void enemyInitializePositionRectangular() {
@@ -850,8 +850,8 @@ void enemyInitializePositionRectangular() {
     }
 }
 
-void game_component_dynamic_allocate(Arena *arena) {
-    void *memory_location = arenaGetPos(arena);
+void game_component_dynamic_allocate(memops_arena *arena) {
+    void *memory_location = memops_arena_get_pos(arena);
 
     i32 archetype_dynamic_alloc_max_capacity = 0;
 
@@ -863,7 +863,7 @@ void game_component_dynamic_allocate(Arena *arena) {
 
         Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
 
-        void *temp = arenaGetPos(arena);
+        void *temp = memops_arena_get_pos(arena);
         char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
 
         if (strcmp(name, "enemy") == 0 ||
@@ -875,11 +875,11 @@ void game_component_dynamic_allocate(Arena *arena) {
             printf("njin::levelparse::unknown type found: %s\n", name);
         }
 
-        arenaSetPos(arena, temp);
+        memops_arena_set_pos(arena, temp);
     }
 
     // ---- CLEAN TEMP ----
-    arenaSetPos(arena, memory_location);
+    memops_arena_set_pos(arena, memory_location);
 
     // ---- ALLOCATE ARCHETYPES ----
     archetype_dynamic = gops_archetype_dynamic_allocate(arena, archetype_dynamic_alloc_max_capacity);
@@ -2094,7 +2094,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // ropsCheckError_();
     void *memory_position = NULL;
     Array_i32 frustum_cull_indices;
-    memory_position = arenaGetPos(&memory->transient);
+    memory_position = memops_arena_get_pos(&memory->transient);
     frustum_cull_indices = Array_i32_reserve(&memory->transient, 1024);
 
     for (i32 i = 0; i < archetype_ground->entity_data.entity_length; ++i) {
@@ -2122,7 +2122,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glDrawElements(GL_TRIANGLES, archetype_ground->gfx_component.idxcounts.data[index], GL_UNSIGNED_INT, 0);
     }
     frustum_cull_indices.length = frustum_cull_indices.border = 0;
-    arenaSetPos(&memory->transient, memory_position);
+    memops_arena_set_pos(&memory->transient, memory_position);
 
     for (i32 i = 0; i < archetype_landscape->entity_data.entity_length; ++i) {
         glUseProgram(archetype_landscape->gfx_landscape_component.shaders.data[i].id);
@@ -2189,7 +2189,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glDrawElements(GL_TRIANGLES, archetype_dynamic->gfx_skin_component.modelskins.data[i].meshes.data[0].indices.length, GL_UNSIGNED_INT, 0);
     }
 
-    memory_position = arenaGetPos(&memory->transient);
+    memory_position = memops_arena_get_pos(&memory->transient);
     for (i32 i = 0; i < archetype_static->entity_data.entity_length; ++i) {
         if(frustum_sphere_test(archetype_static->game_component.positions.data[i], archetype_static->gfx_component.bounding_radii.data[i], frustum_planes)) {
             Array_i32_append(&memory->transient, &frustum_cull_indices, i);
@@ -2237,7 +2237,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glDrawElements(GL_TRIANGLES, archetype_static->gfx_component.idxcounts.data[index], GL_UNSIGNED_INT, 0);
     }
     frustum_cull_indices.length = frustum_cull_indices.border = 0;
-    arenaSetPos(&memory->transient, memory_position);
+    memops_arena_set_pos(&memory->transient, memory_position);
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);

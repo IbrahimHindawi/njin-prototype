@@ -27,7 +27,7 @@ i32 gops_entity_data_add(gops_entity_data *entity_data) {
 //-------------------------------------------------------------------------
 // components
 //-------------------------------------------------------------------------
-gops_attribute_component gops_attribute_component_allocate(Arena *arena, usize max_capacity) {
+gops_attribute_component gops_attribute_component_allocate(memops_arena *arena, usize max_capacity) {
     return (gops_attribute_component) {
         .health = Array_f32_reserve(arena, max_capacity),
         .maxhealth = Array_f32_reserve(arena, max_capacity),
@@ -36,7 +36,7 @@ gops_attribute_component gops_attribute_component_allocate(Arena *arena, usize m
     };
 }
 
-gops_gfx_component gops_gfx_component_allocate(Arena *arena, usize max_capacity) {
+gops_gfx_component gops_gfx_component_allocate(memops_arena *arena, usize max_capacity) {
     gops_gfx_component gfx_component = {
         .models = Array_mat4s_reserve(arena, max_capacity),
         .positions = Array_vec4s_reserve(arena, max_capacity),
@@ -51,7 +51,7 @@ gops_gfx_component gops_gfx_component_allocate(Arena *arena, usize max_capacity)
     return gfx_component;
 }
 
-gops_gfx_landscape_component gops_gfx_landscape_component_allocate(Arena *arena, usize max_capacity) {
+gops_gfx_landscape_component gops_gfx_landscape_component_allocate(memops_arena *arena, usize max_capacity) {
     gops_gfx_landscape_component gfx_component = {
         .models = Array_mat4s_reserve(arena, max_capacity),
         .positions = Array_vec4s_reserve(arena, max_capacity),
@@ -82,7 +82,7 @@ i32 gops_gfx_component_initialize(gops_entity_data *entity_data, gops_gfx_compon
     return entityid;
 }
 
-gops_gfx_skin_component gops_gfx_skin_component_allocate(Arena *arena, usize max_capacity) {
+gops_gfx_skin_component gops_gfx_skin_component_allocate(memops_arena *arena, usize max_capacity) {
     gops_gfx_skin_component gfx_skin_component = {
         .modelskins = Array_sops_model_skin_reserve(arena, max_capacity),
         .models = Array_mat4s_reserve(arena, max_capacity),
@@ -97,7 +97,7 @@ gops_gfx_skin_component gops_gfx_skin_component_allocate(Arena *arena, usize max
 }
 
 // game
-gops_game_component gops_game_component_allocate(Arena *arena, usize max_capacity) {
+gops_game_component gops_game_component_allocate(memops_arena *arena, usize max_capacity) {
     gops_game_component game_component = {
         .positions = Array_vec4s_reserve(arena, max_capacity), 
         .velocities = Array_vec4s_reserve(arena, max_capacity), 
@@ -123,7 +123,7 @@ gops_action_component_fragment gops_action_component_fragment_initialize(sops_an
 }
 
 // actionstate
-gops_action_component gops_action_component_allocate(Arena *arena, usize max_capacity) {
+gops_action_component gops_action_component_allocate(memops_arena *arena, usize max_capacity) {
     gops_action_component actionstate = {
         .action_stimulus = Array_gops_action_reserve(arena, max_capacity),
         .action_in_flight = Array_gops_action_reserve(arena, max_capacity),
@@ -171,7 +171,7 @@ void gops_action_component_integrate(i32 entityid, gops_action_component *action
 }
 
 // debugstate
-gops_debug_component gops_debug_component_allocate(Arena *arena, usize max_capacity) {
+gops_debug_component gops_debug_component_allocate(memops_arena *arena, usize max_capacity) {
     gops_debug_component debugstate = {
         .models = Array_mat4s_reserve(arena, max_capacity),
         .vaos = Array_u32_reserve(arena, max_capacity),
@@ -182,7 +182,7 @@ gops_debug_component gops_debug_component_allocate(Arena *arena, usize max_capac
     return debugstate;
 }
 
-gops_gui_bars_component gops_gui_bars_component_allocate(Arena *arena, usize max_capacity) {
+gops_gui_bars_component gops_gui_bars_component_allocate(memops_arena *arena, usize max_capacity) {
     gops_gui_bars_component guibarsstate = {
         .models = Array_mat4s_reserve(arena, max_capacity),
         .textures = Array_u32_reserve(arena, max_capacity),
@@ -190,7 +190,7 @@ gops_gui_bars_component gops_gui_bars_component_allocate(Arena *arena, usize max
     return guibarsstate;
 }
 
-gops_gui_buttons_component gops_gui_buttons_component_allocate(Arena *arena, usize max_capacity) {
+gops_gui_buttons_component gops_gui_buttons_component_allocate(memops_arena *arena, usize max_capacity) {
     gops_gui_buttons_component gui_button_state = {
         .models = Array_mat4s_reserve(arena, max_capacity),
         .textures = Array_u32_reserve(arena, max_capacity),
@@ -200,24 +200,24 @@ gops_gui_buttons_component gops_gui_buttons_component_allocate(Arena *arena, usi
 //-------------------------------------------------------------------------
 // archetypes
 //-------------------------------------------------------------------------
-gops_archetype_ground *gops_archetype_ground_allocate(Arena *arena, usize max_capacity) {
-    gops_archetype_ground *archetype_ground = arenaPushStruct(arena, gops_archetype_ground);
+gops_archetype_ground *gops_archetype_ground_allocate(memops_arena *arena, usize max_capacity) {
+    gops_archetype_ground *archetype_ground = memops_arena_push_struct(arena, gops_archetype_ground);
     archetype_ground->entity_data.entity_length = 0;
     archetype_ground->entity_data.entity_border = max_capacity;
     archetype_ground->gfx_component = gops_gfx_component_allocate(arena, max_capacity);
     return archetype_ground;
 }
 
-gops_archetype_landscape *gops_archetype_landscape_allocate(Arena *arena, usize max_capacity) {
-    gops_archetype_landscape *archetype_landscape = arenaPushStruct(arena, gops_archetype_landscape);
+gops_archetype_landscape *gops_archetype_landscape_allocate(memops_arena *arena, usize max_capacity) {
+    gops_archetype_landscape *archetype_landscape = memops_arena_push_struct(arena, gops_archetype_landscape);
     archetype_landscape->entity_data.entity_length = 0;
     archetype_landscape->entity_data.entity_border = max_capacity;
     archetype_landscape->gfx_landscape_component = gops_gfx_landscape_component_allocate(arena, max_capacity);
     return archetype_landscape;
 }
 
-gops_archetype_light *gops_archetype_light_allocate(Arena *arena, usize max_capacity) {
-    gops_archetype_light *archetype_light = arenaPushStruct(arena, gops_archetype_light);
+gops_archetype_light *gops_archetype_light_allocate(memops_arena *arena, usize max_capacity) {
+    gops_archetype_light *archetype_light = memops_arena_push_struct(arena, gops_archetype_light);
     archetype_light->entity_data.entity_length = 0;
     archetype_light->entity_data.entity_border = max_capacity;
     archetype_light->gfx_component = gops_gfx_component_allocate(arena, max_capacity);
@@ -225,8 +225,8 @@ gops_archetype_light *gops_archetype_light_allocate(Arena *arena, usize max_capa
 }
 
 // staticarchetype
-gops_archetype_static *gops_archetype_static_allocate(Arena *arena, usize max_capacity) {
-    gops_archetype_static *archetype_static = arenaPushStruct(arena, gops_archetype_static);
+gops_archetype_static *gops_archetype_static_allocate(memops_arena *arena, usize max_capacity) {
+    gops_archetype_static *archetype_static = memops_arena_push_struct(arena, gops_archetype_static);
     archetype_static->entity_data.entity_length = 0;
     archetype_static->entity_data.entity_border = max_capacity;
     archetype_static->game_component = gops_game_component_allocate(arena, max_capacity);
@@ -236,8 +236,8 @@ gops_archetype_static *gops_archetype_static_allocate(Arena *arena, usize max_ca
 }
 
 // dynamicarchetype
-gops_archetype_dynamic *gops_archetype_dynamic_allocate(Arena *arena, usize max_capacity) {
-    gops_archetype_dynamic *dynamic_archetype = arenaPushStruct(arena, gops_archetype_dynamic);
+gops_archetype_dynamic *gops_archetype_dynamic_allocate(memops_arena *arena, usize max_capacity) {
+    gops_archetype_dynamic *dynamic_archetype = memops_arena_push_struct(arena, gops_archetype_dynamic);
     dynamic_archetype->entity_data.entity_length = 0;
     dynamic_archetype->entity_data.entity_border = max_capacity;
     dynamic_archetype->game_component = gops_game_component_allocate(arena, max_capacity);
@@ -249,8 +249,8 @@ gops_archetype_dynamic *gops_archetype_dynamic_allocate(Arena *arena, usize max_
 }
 
 // guibars archetype
-gops_archetype_gui_bars *gops_archetype_gui_bars_allocate(Arena *arena, usize max_capacity) {
-    gops_archetype_gui_bars *gui_bars_archetype = arenaPushStruct(arena, gops_archetype_gui_bars);
+gops_archetype_gui_bars *gops_archetype_gui_bars_allocate(memops_arena *arena, usize max_capacity) {
+    gops_archetype_gui_bars *gui_bars_archetype = memops_arena_push_struct(arena, gops_archetype_gui_bars);
     gui_bars_archetype->entity_data.entity_length = 0;
     gui_bars_archetype->entity_data.entity_border = max_capacity;
     gui_bars_archetype->guibarsstate = gops_gui_bars_component_allocate(arena, max_capacity);
@@ -258,16 +258,16 @@ gops_archetype_gui_bars *gops_archetype_gui_bars_allocate(Arena *arena, usize ma
 }
 
 // guibuttons archetype
-gops_archetype_gui_buttons *gops_archetype_gui_buttons_allocate(Arena *arena, usize max_capacity) {
-    gops_archetype_gui_buttons *gui_buttons_archetype = arenaPushStruct(arena, gops_archetype_gui_buttons);
+gops_archetype_gui_buttons *gops_archetype_gui_buttons_allocate(memops_arena *arena, usize max_capacity) {
+    gops_archetype_gui_buttons *gui_buttons_archetype = memops_arena_push_struct(arena, gops_archetype_gui_buttons);
     gui_buttons_archetype->entity_data.entity_length = 0;
     gui_buttons_archetype->entity_data.entity_border = max_capacity;
     gui_buttons_archetype->gui_buttons_state = gops_gui_buttons_component_allocate(arena, max_capacity);
     return gui_buttons_archetype;
 }
 
-gops_archetype_sprite *gops_archetype_sprite_allocate(Arena *arena, usize max_capacity) {
-    gops_archetype_sprite *sprite_archetype = arenaPushStruct(arena, gops_archetype_sprite);
+gops_archetype_sprite *gops_archetype_sprite_allocate(memops_arena *arena, usize max_capacity) {
+    gops_archetype_sprite *sprite_archetype = memops_arena_push_struct(arena, gops_archetype_sprite);
     sprite_archetype->entity_data.entity_length = 0;
     sprite_archetype->entity_data.entity_border = max_capacity;
     sprite_archetype->models = Array_mat4s_reserve(arena, max_capacity);
@@ -280,8 +280,8 @@ gops_archetype_sprite *gops_archetype_sprite_allocate(Arena *arena, usize max_ca
     return sprite_archetype;
 }
 
-gops_archetype_slash *gops_archetype_slash_allocate(Arena *arena, usize max_capacity) {
-    gops_archetype_slash *slash_archetype = arenaPushStruct(arena, gops_archetype_slash);
+gops_archetype_slash *gops_archetype_slash_allocate(memops_arena *arena, usize max_capacity) {
+    gops_archetype_slash *slash_archetype = memops_arena_push_struct(arena, gops_archetype_slash);
     slash_archetype->entity_data.entity_length = 0;
     slash_archetype->entity_data.entity_border = max_capacity;
     slash_archetype->models = Array_mat4s_reserve(arena, max_capacity);

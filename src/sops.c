@@ -233,7 +233,7 @@ sops_mesh sops_mesh_initialize(const char *path) {
 //     return;
 // }
 // 
-// void meshProcess(Arena *arena, Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+// void meshProcess(memops_arena *arena, Mesh *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
 //     for (u32 i = 0; i < aimesh->mNumVertices; i++) {
 //         sops_vertex vertex = {
 //             .pos = ai2glm_vec3s(aimesh->mVertices[i]),
@@ -250,7 +250,7 @@ sops_mesh sops_mesh_initialize(const char *path) {
 //     }
 // }
 
-// void modelProcessNode(Arena *arena, Model *model, struct aiNode *node, const struct aiScene *scene) {
+// void modelProcessNode(memops_arena *arena, Model *model, struct aiNode *node, const struct aiScene *scene) {
 //     for (u32 i = 0; i < node->mNumMeshes; i++) {
 //         struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
 //         Mesh mesh = {0};
@@ -262,7 +262,7 @@ sops_mesh sops_mesh_initialize(const char *path) {
 //     }
 // }
 // 
-// void modelLoad(Arena *arena, Model *model, char *path) {
+// void modelLoad(memops_arena *arena, Model *model, char *path) {
 //     const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
 //     if (!scene || scene->mFlags & AI_SCENE_FLAGS_INCOMPLETE || !scene->mRootNode) {
 //         printf("njin::assimp::error::%s\n", aiGetErrorString());
@@ -334,7 +334,7 @@ void sops_mesh_skin_setup_render(sops_mesh_skin *mesh) {
     return;
 }
 
-void sops_mesh_skin_process(Arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+void sops_mesh_skin_process(memops_arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
     for (u32 i = 0; i < aimesh->mNumVertices; i++) {
         sops_vertex_skin vertex = {
             // might have to use AssimpGLMHelpers here...
@@ -369,7 +369,7 @@ void sops_mesh_skin_process(Arena *arena, sops_mesh_skin *mesh, struct aiMesh *a
     // printf("count = %d\n", count);
 }
 
-void sops_mesh_skin_extract_id_and_weight(Arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
+void sops_mesh_skin_extract_id_and_weight(memops_arena *arena, sops_mesh_skin *mesh, struct aiMesh *aimesh, const struct aiScene *scene) {
     for (i32 bonecount = 0; bonecount < aimesh->mNumBones; bonecount++) {
         i32 boneid = -1;
         const char *bonename = aimesh->mBones[bonecount]->mName.data;
@@ -404,7 +404,7 @@ void sops_mesh_skin_extract_id_and_weight(Arena *arena, sops_mesh_skin *mesh, st
     mesh->bone_counter = 0;
 }
 
-void sops_model_skin_load(Arena *arena, sops_model_skin *model, char *path) {
+void sops_model_skin_load(memops_arena *arena, sops_model_skin *model, char *path) {
     // const struct aiScene *scene = aiImportFile(path, aiProcess_Triangulate);
     struct aiPropertyStore *store = aiCreatePropertyStore();
     aiSetImportPropertyInteger(store, AI_CONFIG_PP_LBW_MAX_WEIGHTS, max_bone_influence);
@@ -423,7 +423,7 @@ void sops_model_skin_load(Arena *arena, sops_model_skin *model, char *path) {
     sops_model_skin_process_node(arena, model, scene->mRootNode, scene);
 }
 
-void sops_model_skin_process_node(Arena *arena, sops_model_skin *model, struct aiNode *node, const struct aiScene *scene) {
+void sops_model_skin_process_node(memops_arena *arena, sops_model_skin *model, struct aiNode *node, const struct aiScene *scene) {
     for (u32 i = 0; i < node->mNumMeshes; i++) {
         struct aiMesh *aimesh = scene->mMeshes[node->mMeshes[i]];
         sops_mesh_skin meshskin = {0};
@@ -439,7 +439,7 @@ void sops_model_skin_process_node(Arena *arena, sops_model_skin *model, struct a
 //---------------------------------------------------------------------------------------------------
 // bone
 //---------------------------------------------------------------------------------------------------
-sops_bone sops_bone_initialize(Arena *arena, const char *name, i32 id, const struct aiNodeAnim *channel) {
+sops_bone sops_bone_initialize(memops_arena *arena, const char *name, i32 id, const struct aiNodeAnim *channel) {
     sops_bone result = (sops_bone) { 
         .name = name, 
         .id = id, 
@@ -570,7 +570,7 @@ mat4s sops_bone_interpolate_scale(sops_bone *bone, f32 animationtime) {
 //---------------------------------------------------------------------------------------------------
 // animation
 //---------------------------------------------------------------------------------------------------
-sops_animation sops_animation_initialize(Arena *arena, sops_model_skin *model, char const *animationpath) {
+sops_animation sops_animation_initialize(memops_arena *arena, sops_model_skin *model, char const *animationpath) {
     struct aiPropertyStore *store = aiCreatePropertyStore();
     aiSetImportPropertyInteger(store, AI_CONFIG_PP_LBW_MAX_WEIGHTS, max_bone_influence);
     // const struct aiScene *scene = aiImportFile(animationpath, aiProcess_Triangulate | aiProcess_LimitBoneWeights);
@@ -602,7 +602,7 @@ sops_bone *sops_animation_find_bone(sops_animation *animation, const char *name)
     return NULL;
 }
 
-void sops_animation_read_missing_bones(Arena *arena, sops_animation *animation, struct aiAnimation aianim, sops_model_skin *model) {
+void sops_animation_read_missing_bones(memops_arena *arena, sops_animation *animation, struct aiAnimation aianim, sops_model_skin *model) {
     i32 channellength = aianim.mNumChannels;
 
     for (i32 j = 0; j < model->meshes.length; j++) {
@@ -637,7 +637,7 @@ void sops_animation_read_missing_bones(Arena *arena, sops_animation *animation, 
     }
 }
 
-void sops_animation_read_hierarchy_data(Arena *arena, sops_animation *animation, AssimpNodeData *dest, const struct aiNode *src) {
+void sops_animation_read_hierarchy_data(memops_arena *arena, sops_animation *animation, AssimpNodeData *dest, const struct aiNode *src) {
     assert(src);
     dest->name = src->mName.data;
     dest->transformation = ai2glm_mat4s(src->mTransformation);
@@ -653,7 +653,7 @@ void sops_animation_read_hierarchy_data(Arena *arena, sops_animation *animation,
 //---------------------------------------------------------------------------------------------------
 // animator
 //---------------------------------------------------------------------------------------------------
-sops_animator sops_animator_initialize(Arena *arena, sops_animation *animation) {
+sops_animator sops_animator_initialize(memops_arena *arena, sops_animation *animation) {
     sops_animator animator = {
         .current_animation_time = 0.f,
         .current_animation = animation,
@@ -667,7 +667,7 @@ sops_animator sops_animator_initialize(Arena *arena, sops_animation *animation) 
     return animator;
 }
 
-void sops_animator_update_animation(Arena *arena, sops_animator *animator, sops_mesh_skin *mesh, f32 deltatime) {
+void sops_animator_update_animation(memops_arena *arena, sops_animator *animator, sops_mesh_skin *mesh, f32 deltatime) {
     animator->deltatime = deltatime;
     if (animator->current_animation->bones.data == NULL) {
         __debugbreak();
@@ -696,7 +696,7 @@ void sops_animator_play_animation(sops_animator *animator, sops_animation *anima
     animator->current_animation_time = 0.f;
 }
 
-void sops_animator_calculate_bone_transform(Arena *arena, sops_animator *animator, sops_mesh_skin *mesh, const AssimpNodeData *node, mat4s parenttransform) {
+void sops_animator_calculate_bone_transform(memops_arena *arena, sops_animator *animator, sops_mesh_skin *mesh, const AssimpNodeData *node, mat4s parenttransform) {
     char const *nodename = node->name;
     mat4s nodetransform = node->transformation;
 
