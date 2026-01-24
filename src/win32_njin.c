@@ -896,7 +896,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         time_previous_frame = GetTickCount64();
 
                         GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
-                        gameUpdateAndRender(&game_memory, gameclocks, gameinput, gameviewport, gamelog, &game_framebuffer_payload);
+                        njin_update_and_render(&game_memory, gameclocks, gameinput, gameviewport, gamelog, &game_framebuffer_payload);
                         SwapBuffers(hdc);
 
                         LARGE_INTEGER EndCounter;

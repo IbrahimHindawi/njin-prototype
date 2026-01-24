@@ -99,4 +99,6 @@ struct FramebufferPayload {
 void createSceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex, int W, int H);
 void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex);
 
-void gameUpdateAndRender(GameMemory *gamememory, GameClocks gameclocks, GameInput *gameinput, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload);
+void njin_update_and_render(GameMemory *gamememory, GameClocks gameclocks, GameInput *gameinput, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload);
+
+// level loading procs

@@ -466,6 +466,7 @@ void game_component_static_initialize(memops_arena *arena) {
             // printf("[%d]:", i);
             // string8slice_print(lines.data[i]);
             Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+
             {
             memops_arena_temp inner = memops_arena_temp_begin(arena);
 
@@ -1129,7 +1130,7 @@ void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* d
 }
 
 
-void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload) {
+void njin_update_and_render(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload) {
     //---------------------------------------------------------------------------------------------------
     // $initialize
     //---------------------------------------------------------------------------------------------------
