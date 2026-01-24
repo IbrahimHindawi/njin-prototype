@@ -28,8 +28,8 @@
 // #include "models/slasht.h"
 // #include "models/slashu.h"
 
-#define level_name "resources/level_01.csv"
-#define level_enemy_name "resources/level_enemy_01.csv"
+#define level_name "resources/level_00.csv"
+#define level_enemy_name "resources/level_enemy_00.csv"
 
 typedef enum ButtonsOrder ButtonsOrder;
 enum ButtonsOrder {

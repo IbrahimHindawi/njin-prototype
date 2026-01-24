@@ -102,3 +102,4 @@ void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* d
 void njin_update_and_render(GameMemory *gamememory, GameClocks gameclocks, GameInput *gameinput, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload);
 
 // level loading procs
+
