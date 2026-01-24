@@ -350,14 +350,14 @@ static_internal int initOpenGL(HWND window_handle, HDC hdc) {
     wglMakeCurrent(hdc, hglrc);
 
     if (!gladLoadGL()) {
-        printf("njin::OpenGL::Could not initialize GLAD \n");
+        printf("njin: OpenGL: Could not initialize GLAD \n");
     } else {
-        printf("njin::OpenGL::Version: %d.%d\n", GLVersion.major, GLVersion.minor);
+        printf("njin: OpenGL: Version: %d.%d\n", GLVersion.major, GLVersion.minor);
     }
-    printf("njin::OpenGL::Vendor: %s\n", (const char*)glGetString(GL_VENDOR));
-    printf("njin::OpenGL::Renderer: %s\n", (const char*)glGetString(GL_RENDERER));
+    printf("njin: OpenGL: Vendor: %s\n", (const char*)glGetString(GL_VENDOR));
+    printf("njin: OpenGL: Renderer: %s\n", (const char*)glGetString(GL_RENDERER));
     // printf("Version: %s\n", (const char*)glGetString(GL_VERSION));
-    printf("njin::OpenGL::Shading Language: %s\n", (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION));
+    printf("njin: OpenGL: Shading Language: %s\n", (const char*)glGetString(GL_SHADING_LANGUAGE_VERSION));
 
     PFNWGLGETEXTENSIONSSTRINGEXTPROC _wglGetExtensionsStringEXT = (PFNWGLGETEXTENSIONSSTRINGEXTPROC)wglGetProcAddress("wglGetExtensionsStringEXT");
     bool swapControlSupported = strstr(_wglGetExtensionsStringEXT(), "WGL_EXT_swap_control") != 0;
@@ -373,19 +373,19 @@ static_internal int initOpenGL(HWND window_handle, HDC hdc) {
         // printf("i = %d\n", i);
         if (vsyncenable) {
             if (wglSwapIntervalEXT(1)) {
-                printf("njin::OpenGL::VSync enabled \n");
+                printf("njin: OpenGL: VSync enabled \n");
             } else {
-                printf("njin::OpenGL::Could not enable VSync");
+                printf("njin: OpenGL: Could not enable VSync");
             }
         }
     } else {
-        printf("njin::OpenGL::WGL_EXT_swap_control not supported \n");
+        printf("njin: OpenGL: WGL_EXT_swap_control not supported \n");
     }
 
     int flags;
     glGetIntegerv(GL_CONTEXT_FLAGS, &flags);
     if (flags & GL_CONTEXT_FLAG_DEBUG_BIT) {
-        printf("njin::OpenGL::Debug Mode Enabled!\n");
+        printf("njin: OpenGL: Debug Mode Enabled!\n");
         glEnable(GL_DEBUG_OUTPUT);
         glEnable(GL_DEBUG_OUTPUT_SYNCHRONOUS);
         glDebugMessageCallback(glDebugOutput, NULL);
@@ -539,7 +539,7 @@ static_internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardCo
                     }
                     bool altwasdown = (message.lParam & (1 << 29));
                     if((vkcode == VK_F4) && altwasdown) {
-                        printf("njin::shut down\n");
+                        printf("njin: shut down\n");
                         running = false;
                     } else if (vkcode == 'P' && altwasdown) {
                         if (paused) {
@@ -592,9 +592,9 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
 	PAINTSTRUCT ps;
 	switch (message) {
         case WM_SIZE:
-            // printf("njin::Called Window Size\n");
-            // printf("njin::Screen Width = %ld\n", renderwindow.rect.right);
-            // printf("njin::Screen Height = %ld\n", renderwindow.rect.bottom);
+            // printf("njin: Called Window Size\n");
+            // printf("njin: Screen Width = %ld\n", renderwindow.rect.right);
+            // printf("njin: Screen Height = %ld\n", renderwindow.rect.bottom);
             renderwindow.rect.right = LOWORD(lParam);
             renderwindow.rect.bottom = HIWORD(lParam);
 #ifdef MRT
@@ -651,7 +651,7 @@ DWORD WINAPI proc(LPVOID parm) {
     return 0;
 }
 
-char *startstring = "njin::start\n";
+char *startstring = "njin: start\n";
 
 // force discrete GPU
 __declspec(dllexport) DWORD NvOptimusEnablement = 0x00000001;
@@ -719,7 +719,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
     printf("x = %d\n", x);
     CloseHandle(tid0);
 
-	printf("njin::initialized\n");
+	printf("njin: initialized\n");
 	if (RegisterClass(&wndclass)) {
         // window_handle = CreateWindow(window_title, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
         window_handle = CreateWindow(window_title, window_title, window_style, 400, 200, renderwindow.rect.right - renderwindow.rect.left, renderwindow.rect.bottom - renderwindow.rect.top, NULL, NULL, hInstance, NULL);
@@ -746,11 +746,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             logInit(gamelog);
 
             // gameclocks.deltatime = gameclocks.fixedtimestep;
-            // printf("njin::timing::fixedfps = %f\n", gameclocks.framespersecond);
-            // printf("njin::timing::fixedtimestep = %fms\n", gameclocks.fixedtimestep);
+            // printf("njin: timing: fixedfps = %f\n", gameclocks.framespersecond);
+            // printf("njin: timing: fixedtimestep = %fms\n", gameclocks.fixedtimestep);
             int refreshrate = GetDeviceCaps(hdc, VREFRESH);
-            printf("njin::RefreshRate = %d\n", refreshrate);
-            // printf("njin::sizeof(bool) = %llu\n", sizeof(bool));
+            printf("njin: RefreshRate = %d\n", refreshrate);
+            // printf("njin: sizeof(bool) = %llu\n", sizeof(bool));
 #ifdef VSYNC
             GameClocks gameclocks = {
                 .framespersecond = refreshrate,
@@ -903,8 +903,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         QueryPerformanceCounter(&EndCounter);
                         i64 CounterElapsed = EndCounter.QuadPart - LastCounter.QuadPart;
                         f64 MSPerFrame = (1000 * (f64)CounterElapsed) / (f64)PerfCountFrequency;
-                        // log(gamelog, "njin::FPS  = %f            ", 1000.f / MSPerFrame);
-                        // log(gamelog, "njin::MS/F = %f            ", MSPerFrame);
+                        // log(gamelog, "njin: FPS  = %f            ", 1000.f / MSPerFrame);
+                        // log(gamelog, "njin: MS/F = %f            ", MSPerFrame);
 
                         GameInput *temp = new_input;
                         new_input = old_input;
@@ -973,7 +973,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
                     }
                 }
-            printf("njin::shut down\n");
+            printf("njin: shut down\n");
             } else {
                 MessageBox(NULL, TEXT("Memory Allocation Failure!"), window_title, MB_ICONERROR);
                 return 0;

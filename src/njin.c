@@ -251,7 +251,6 @@ void gridUpdateEntities(memops_arena *arena, gops_archetype_dynamic *archetype_d
             // printf("cellcontainer = %p\n", cellcontainer);
         }
         // if the thing is the last element you can expand it
-        // memops_arena_set_pos();
         Array_i32_append(arena, cellcontainer, i);
         gridkeybuffer[0] = 0;
         gridkeybuffer[1] = 0;
@@ -320,48 +319,50 @@ void damageApplyPierce(memops_arena *arena, gops_archetype_dynamic *archetype_dy
 }
 
 void damageApplyCleaved(memops_arena *arena, gops_archetype_dynamic *archetype_dynamic, i32 entityid) {
-    // printf("execute: damageApplyCleaved\n");
-    // log("entityheropos = {%f, %f, %f}", archetype_dynamic->game_component.positions.data[entityid].x, archetype_dynamic->game_component.positions.data[entityid].y, archetype_dynamic->game_component.positions.data[entityid].z); 
-    // log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
-    // log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
-    // log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
-    // NOTE: memops_arena sub_arena = arenaFrame(&current_arena)
-    void *memory_location = memops_arena_get_pos(arena);
-    vec4s position = archetype_dynamic->game_component.positions.data[entityid];
-    visibilitytriangle4 = phops_triangle4_build_from_triangle3(visibilitytriangle3); // object space
-    tmodel = glms_mat4_identity();
-    tmodel = glms_translate(tmodel, (vec3s){position.x, position.y, position.z});
-    tmodel = glms_rotate_x(tmodel, archetype_dynamic->game_component.rotations.data[entityid].x);
-    tmodel = glms_rotate_y(tmodel, archetype_dynamic->game_component.rotations.data[entityid].y);
-    tmodel = glms_rotate_z(tmodel, archetype_dynamic->game_component.rotations.data[entityid].z);
-    tmodel = glms_scale(tmodel, (vec3s){1.f, 1.f, 1.f});
-    visibilitytriangle4.p0 = glms_mat4_mulv(tmodel, visibilitytriangle4.p0);
-    visibilitytriangle4.p1 = glms_mat4_mulv(tmodel, visibilitytriangle4.p1);
-    visibilitytriangle4.p2 = glms_mat4_mulv(tmodel, visibilitytriangle4.p2);
-    Array_i32 entitiestodamage = {0};
-    for (i32 i = 0; i < archetype_dynamic->entity_data.entity_length; ++i) {
-        if (i != entityid) {
-            if (phops_is_inside_triangle(&archetype_dynamic->game_component, entityid, i, visibilitytriangle4)) {
-                Array_i32_append(arena, &entitiestodamage, i);
+        memops_arena_temp arena_temp = memops_arena_temp_begin(arena);
+        // printf("execute: damageApplyCleaved\n");
+        // log("entityheropos = {%f, %f, %f}", archetype_dynamic->game_component.positions.data[entityid].x, archetype_dynamic->game_component.positions.data[entityid].y, archetype_dynamic->game_component.positions.data[entityid].z); 
+        // log("tpos0 = {%f, %f, %f}", visibilitytriangle4.p0.x, visibilitytriangle4.p0.y, visibilitytriangle4.p0.z);
+        // log("tpos1 = {%f, %f, %f}", visibilitytriangle4.p1.x, visibilitytriangle4.p1.y, visibilitytriangle4.p1.z);
+        // log("tpos2 = {%f, %f, %f}", visibilitytriangle4.p2.x, visibilitytriangle4.p2.y, visibilitytriangle4.p2.z);
+        // NOTE: memops_arena sub_arena = arenaFrame(&current_arena)
+        // void *memory_location = memops_arena_get_pos(arena);
+        vec4s position = archetype_dynamic->game_component.positions.data[entityid];
+        visibilitytriangle4 = phops_triangle4_build_from_triangle3(visibilitytriangle3); // object space
+        tmodel = glms_mat4_identity();
+        tmodel = glms_translate(tmodel, (vec3s){position.x, position.y, position.z});
+        tmodel = glms_rotate_x(tmodel, archetype_dynamic->game_component.rotations.data[entityid].x);
+        tmodel = glms_rotate_y(tmodel, archetype_dynamic->game_component.rotations.data[entityid].y);
+        tmodel = glms_rotate_z(tmodel, archetype_dynamic->game_component.rotations.data[entityid].z);
+        tmodel = glms_scale(tmodel, (vec3s){1.f, 1.f, 1.f});
+        visibilitytriangle4.p0 = glms_mat4_mulv(tmodel, visibilitytriangle4.p0);
+        visibilitytriangle4.p1 = glms_mat4_mulv(tmodel, visibilitytriangle4.p1);
+        visibilitytriangle4.p2 = glms_mat4_mulv(tmodel, visibilitytriangle4.p2);
+        Array_i32 entitiestodamage = {0};
+        for (i32 i = 0; i < archetype_dynamic->entity_data.entity_length; ++i) {
+            if (i != entityid) {
+                if (phops_is_inside_triangle(&archetype_dynamic->game_component, entityid, i, visibilitytriangle4)) {
+                    Array_i32_append(arena, &entitiestodamage, i);
+                }
             }
         }
-    }
-    // log("entitiestodamage.length = %llu", entitiestodamage.length);
-    if ((archetype_dynamic->actionstate.action_time.data[entityid] >= archetype_dynamic->actionstate.action_reset.data[entityid]) && 
-        archetype_dynamic->actionstate.action_actuated.data[entityid] == false) {
-        archetype_dynamic->actionstate.action_actuated.data[entityid] = true;
-        if (entitiestodamage.length > 0) {
-            for (i32 i = 0; i < entitiestodamage.length; ++i) {
-                damageApply(&archetype_dynamic->attribstate, entityid, entitiestodamage.data[i]);
+        // log("entitiestodamage.length = %llu", entitiestodamage.length);
+        if ((archetype_dynamic->actionstate.action_time.data[entityid] >= archetype_dynamic->actionstate.action_reset.data[entityid]) && 
+            archetype_dynamic->actionstate.action_actuated.data[entityid] == false) {
+            archetype_dynamic->actionstate.action_actuated.data[entityid] = true;
+            if (entitiestodamage.length > 0) {
+                for (i32 i = 0; i < entitiestodamage.length; ++i) {
+                    damageApply(&archetype_dynamic->attribstate, entityid, entitiestodamage.data[i]);
+                }
             }
         }
-    }
-    Array_i32_destroy(arena, &entitiestodamage);
-    memops_arena_set_pos(arena, memory_location);
+        Array_i32_destroy(arena, &entitiestodamage);
+        memops_arena_temp_end(arena_temp);
 }
 
 void damageApplyRadial(memops_arena *arena, gops_archetype_dynamic *archetype_dynamic, i32 entityid) {
-    void *memory_location = memops_arena_get_pos(arena);
+    // void *memory_location = memops_arena_get_pos(arena);
+    memops_arena_temp arena_temp = memops_arena_temp_begin(arena);
     // printf("execute: damageApplyRadial\n");
     Array_i32 entitiestodamage = {0};
     for (i32 i = 0; i < archetype_dynamic->entity_data.entity_length; ++i) {
@@ -383,7 +384,7 @@ void damageApplyRadial(memops_arena *arena, gops_archetype_dynamic *archetype_dy
         }
     }
     Array_i32_destroy(arena, &entitiestodamage);
-    memops_arena_set_pos(arena, memory_location);
+    memops_arena_temp_end(arena_temp);
 }
 // action could come from stimulus or from `action` variable
 // action here gets reset to zero
@@ -418,39 +419,33 @@ DWORD WINAPI threadProc(LPVOID lpParameter) {
 
 void game_component_static_allocate(memops_arena *arena) {
     printTimingStart();
-
-    void *memory_location = memops_arena_get_pos(arena);
-
-    // Read file into arena
-    string8 text = string8_read_file(arena, level_name);
-    Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
-
     i32 archetype_static_alloc_max_capacity = 0;
     i32 archetype_ground_alloc_max_capacity = 0;
     i32 archetype_landscape_alloc_max_capacity = 0;
 
-    for (i32 i = 0; i < lines.length; i++) {
-        // Split "name,x,y,z"
-        Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+    {
+    memops_arena_temp outer = memops_arena_temp_begin(arena);
 
-        // Temporary convert first chunk to cstr to check type
-        void *temp = memops_arena_get_pos(arena);
-        char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+        string8 text = string8_read_file(arena, level_name);
+        Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
 
-        if (strcmp(name, "ground") == 0 || strcmp(name, "column") == 0) {
-            archetype_ground_alloc_max_capacity += 1;
-        } else if (strcmp(name, "angel") == 0 || strcmp(name, "wall")  == 0) {
-            archetype_static_alloc_max_capacity += 1;
-        } else if (strcmp(name, "landscape") == 0) {
-            archetype_landscape_alloc_max_capacity += 1;
-        } else {
-            printf("njin::levelparse::unknown type found\n");
+        for (i32 i = 0; i < lines.length; i++) {
+            Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+            char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+
+            if (strcmp(name, "ground") == 0 || strcmp(name, "column") == 0) {
+                archetype_ground_alloc_max_capacity += 1;
+            } else if (strcmp(name, "angel") == 0 || strcmp(name, "wall") == 0) {
+                archetype_static_alloc_max_capacity += 1;
+            } else if (strcmp(name, "landscape") == 0) {
+                archetype_landscape_alloc_max_capacity += 1;
+            } else {
+                printf("njin: levelparse: unknown type found\n");
+            }
         }
 
-        memops_arena_set_pos(arena, temp);
+    memops_arena_temp_end(outer);
     }
-
-    memops_arena_set_pos(arena, memory_location);
 
     // Allocate archetypes using exact required capacities
     archetype_static = gops_archetype_static_allocate(arena, archetype_static_alloc_max_capacity);
@@ -461,90 +456,96 @@ void game_component_static_allocate(memops_arena *arena) {
 
 void game_component_static_initialize(memops_arena *arena) {
     printTimingStart();
-    void *memory_location = memops_arena_get_pos(arena);
-    string8 text = string8_read_file(arena, level_name);
-    // printf("file contents = \n%s\n", text.data);
-    Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
-    for (i32 i = 0; i < lines.length - 1; i++) {
-        // printf("[%d]:", i);
-        // string8slice_print(lines.data[i]);
-        Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
-        void *temp = memops_arena_get_pos(arena);
-        char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
-        f32 x = strtof(string8slice_to_cstr_temp(arena, chunk.data[1]), NULL);
-        f32 y = strtof(string8slice_to_cstr_temp(arena, chunk.data[2]), NULL);
-        f32 z = strtof(string8slice_to_cstr_temp(arena, chunk.data[3]), NULL);
-        f32 rx = strtof(string8slice_to_cstr_temp(arena, chunk.data[4]), NULL);
-        f32 ry = strtof(string8slice_to_cstr_temp(arena, chunk.data[5]), NULL);
-        f32 rz = strtof(string8slice_to_cstr_temp(arena, chunk.data[6]), NULL);
-        memops_arena_set_pos(arena, temp);
-        if (strcmp(name, "ground") == 0) {
-            i32 entityid = gops_entity_data_add(&archetype_ground->entity_data); 
-            // printf("entityid = %d\n", entityid);
-            archetype_ground->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; 
-            archetype_ground->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; 
-            archetype_ground->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light]; 
-            archetype_ground->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
-            archetype_ground->gfx_component.positions.data[entityid] = (vec4s){x, y, z}; 
-            archetype_ground->gfx_component.bounding_radii.data[entityid] = 2.f;
-        } else if (strcmp(name, "column") == 0) {
-            i32 entityid = gops_entity_data_add(&archetype_ground->entity_data); 
-            // printf("entityid = %d\n", entityid);
-            archetype_ground->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_column].vao; 
-            archetype_ground->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_column].indices_count; 
-            archetype_ground->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light]; 
-            archetype_ground->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_column]; 
-            archetype_ground->gfx_component.positions.data[entityid] = (vec4s){x, y, z}; 
-            archetype_ground->gfx_component.bounding_radii.data[entityid] = 4.f;
-        } else if (strcmp(name, "wall") == 0) {
-            i32 entityid = gops_entity_data_add(&archetype_static->entity_data);
-            archetype_static->game_component.positions.data[entityid] = (vec4s){x, y, z};
-            archetype_static->game_component.rotations.data[entityid] = (vec4s){rx, ry, rz};
-            archetype_static->game_component.scales.data[entityid] = (vec4s){1.f, 1.f, 1.f};
-            archetype_static->game_component.speeds.data[entityid] = .0f;
-            archetype_static->game_component.shapes.data[entityid] = shape_box;
-            archetype_static->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_square].vao;
-            archetype_static->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_square].indices_count;
-            archetype_static->dbgstate.shaders.data[entityid] = ShaderDataArray[resource_shader_unlit];
-            archetype_static->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
-            archetype_static->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
-            archetype_static->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
-            archetype_static->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
-            archetype_static->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_wall];
-            archetype_static->gfx_component.bounding_radii.data[entityid] = 3.f;
-        } else if (strcmp(name, "landscape") == 0) {
-            i32 entityid = gops_entity_data_add(&archetype_landscape->entity_data);
-            archetype_landscape->gfx_landscape_component.positions.data[entityid] = (vec4s){x, y, z};
-            archetype_landscape->gfx_landscape_component.rotations.data[entityid] = (vec4s){rx, ry, rz};
-            archetype_landscape->gfx_landscape_component.scales.data[entityid] = (vec4s){1.f, 1.f, 1.f};
-            archetype_landscape->gfx_landscape_component.bounding_radii.data[entityid] = 100.f;
-            archetype_landscape->gfx_landscape_component.shaders.data[entityid] = ShaderDataArray[resource_shader_landscape];
-            archetype_landscape->gfx_landscape_component.textures_0.data[entityid] = TexDataArray[resource_tex_checkerfloor];
-            archetype_landscape->gfx_landscape_component.textures_1.data[entityid] = TexDataArray[resource_tex_stone];
-            archetype_landscape->gfx_landscape_component.textures_2.data[entityid] = TexDataArray[resource_tex_stone];
-            archetype_landscape->gfx_landscape_component.textures_mask.data[entityid] = TexDataArray[resource_tex_landscape_mask];
-            archetype_landscape->gfx_landscape_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_landscape].indices_count;
-            archetype_landscape->gfx_landscape_component.vaos.data[entityid] = MeshDataArray[resource_mesh_landscape].vao;
-        } else if (strcmp(name, "angel") == 0) {
-            i32 entityid = gops_entity_data_add(&archetype_static->entity_data);
-            archetype_static->game_component.positions.data[entityid] = (vec4s){x, y, z};
-            archetype_static->game_component.scales.data[entityid] = (vec4s){1.f, 1.f, 1.f};
-            archetype_static->game_component.speeds.data[entityid] = .0f;
-            archetype_static->game_component.shapes.data[entityid] = shape_circle;
-            archetype_static->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_circle].vao;
-            archetype_static->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_circle].indices_count;
-            archetype_static->dbgstate.shaders.data[entityid] = ShaderDataArray[resource_shader_unlit];
-            archetype_static->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
-            archetype_static->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
-            archetype_static->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
-            archetype_static->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
-            archetype_static->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_column];
-            archetype_static->gfx_component.bounding_radii.data[entityid] = 2.f;
-        } else {
-            printf("njin::levelparse::unknown type found\n");
+    {
+    memops_arena_temp outer = memops_arena_temp_begin(arena);
+
+        string8 text = string8_read_file(arena, level_name);
+        // printf("file contents = \n%s\n", text.data);
+        Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
+        for (i32 i = 0; i < lines.length - 1; i++) {
+            // printf("[%d]:", i);
+            // string8slice_print(lines.data[i]);
+            Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+            {
+            memops_arena_temp inner = memops_arena_temp_begin(arena);
+
+                char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+                f32 x = strtof(string8slice_to_cstr_temp(arena, chunk.data[1]), NULL);
+                f32 y = strtof(string8slice_to_cstr_temp(arena, chunk.data[2]), NULL);
+                f32 z = strtof(string8slice_to_cstr_temp(arena, chunk.data[3]), NULL);
+                f32 rx = strtof(string8slice_to_cstr_temp(arena, chunk.data[4]), NULL);
+                f32 ry = strtof(string8slice_to_cstr_temp(arena, chunk.data[5]), NULL);
+                f32 rz = strtof(string8slice_to_cstr_temp(arena, chunk.data[6]), NULL);
+                if (strcmp(name, "ground") == 0) {
+                    i32 entityid = gops_entity_data_add(&archetype_ground->entity_data); 
+                    // printf("entityid = %d\n", entityid);
+                    archetype_ground->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_ground].vao; 
+                    archetype_ground->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_ground].indices_count; 
+                    archetype_ground->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light]; 
+                    archetype_ground->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_checkerfloor]; 
+                    archetype_ground->gfx_component.positions.data[entityid] = (vec4s){x, y, z}; 
+                    archetype_ground->gfx_component.bounding_radii.data[entityid] = 2.f;
+                } else if (strcmp(name, "column") == 0) {
+                    i32 entityid = gops_entity_data_add(&archetype_ground->entity_data); 
+                    // printf("entityid = %d\n", entityid);
+                    archetype_ground->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_column].vao; 
+                    archetype_ground->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_column].indices_count; 
+                    archetype_ground->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light]; 
+                    archetype_ground->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_column]; 
+                    archetype_ground->gfx_component.positions.data[entityid] = (vec4s){x, y, z}; 
+                    archetype_ground->gfx_component.bounding_radii.data[entityid] = 4.f;
+                } else if (strcmp(name, "wall") == 0) {
+                    i32 entityid = gops_entity_data_add(&archetype_static->entity_data);
+                    archetype_static->game_component.positions.data[entityid] = (vec4s){x, y, z};
+                    archetype_static->game_component.rotations.data[entityid] = (vec4s){rx, ry, rz};
+                    archetype_static->game_component.scales.data[entityid] = (vec4s){1.f, 1.f, 1.f};
+                    archetype_static->game_component.speeds.data[entityid] = .0f;
+                    archetype_static->game_component.shapes.data[entityid] = shape_box;
+                    archetype_static->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_square].vao;
+                    archetype_static->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_square].indices_count;
+                    archetype_static->dbgstate.shaders.data[entityid] = ShaderDataArray[resource_shader_unlit];
+                    archetype_static->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
+                    archetype_static->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_wall].vao;
+                    archetype_static->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_wall].indices_count;
+                    archetype_static->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
+                    archetype_static->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_wall];
+                    archetype_static->gfx_component.bounding_radii.data[entityid] = 3.f;
+                } else if (strcmp(name, "landscape") == 0) {
+                    i32 entityid = gops_entity_data_add(&archetype_landscape->entity_data);
+                    archetype_landscape->gfx_landscape_component.positions.data[entityid] = (vec4s){x, y, z};
+                    archetype_landscape->gfx_landscape_component.rotations.data[entityid] = (vec4s){rx, ry, rz};
+                    archetype_landscape->gfx_landscape_component.scales.data[entityid] = (vec4s){1.f, 1.f, 1.f};
+                    archetype_landscape->gfx_landscape_component.bounding_radii.data[entityid] = 100.f;
+                    archetype_landscape->gfx_landscape_component.shaders.data[entityid] = ShaderDataArray[resource_shader_landscape];
+                    archetype_landscape->gfx_landscape_component.textures_0.data[entityid] = TexDataArray[resource_tex_checkerfloor];
+                    archetype_landscape->gfx_landscape_component.textures_1.data[entityid] = TexDataArray[resource_tex_stone];
+                    archetype_landscape->gfx_landscape_component.textures_2.data[entityid] = TexDataArray[resource_tex_stone];
+                    archetype_landscape->gfx_landscape_component.textures_mask.data[entityid] = TexDataArray[resource_tex_landscape_mask];
+                    archetype_landscape->gfx_landscape_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_landscape].indices_count;
+                    archetype_landscape->gfx_landscape_component.vaos.data[entityid] = MeshDataArray[resource_mesh_landscape].vao;
+                } else if (strcmp(name, "angel") == 0) {
+                    i32 entityid = gops_entity_data_add(&archetype_static->entity_data);
+                    archetype_static->game_component.positions.data[entityid] = (vec4s){x, y, z};
+                    archetype_static->game_component.scales.data[entityid] = (vec4s){1.f, 1.f, 1.f};
+                    archetype_static->game_component.speeds.data[entityid] = .0f;
+                    archetype_static->game_component.shapes.data[entityid] = shape_circle;
+                    archetype_static->dbgstate.vaos.data[entityid] = MeshDataArray[resource_mesh_circle].vao;
+                    archetype_static->dbgstate.idxcounts.data[entityid] = MeshDataArray[resource_mesh_circle].indices_count;
+                    archetype_static->dbgstate.shaders.data[entityid] = ShaderDataArray[resource_shader_unlit];
+                    archetype_static->dbgstate.textures.data[entityid] = TexDataArray[resource_tex_white];
+                    archetype_static->gfx_component.vaos.data[entityid] = MeshDataArray[resource_mesh_angel].vao;
+                    archetype_static->gfx_component.idxcounts.data[entityid] = MeshDataArray[resource_mesh_angel].indices_count;
+                    archetype_static->gfx_component.shaders.data[entityid] = ShaderDataArray[resource_shader_light];
+                    archetype_static->gfx_component.textures.data[entityid] = TexDataArray[resource_tex_column];
+                    archetype_static->gfx_component.bounding_radii.data[entityid] = 2.f;
+                } else {
+                    printf("njin: levelparse: unknown type found\n");
+                }
+            memops_arena_temp_end(inner);
+            }
         }
+    memops_arena_temp_end(outer);
     }
-    memops_arena_set_pos(arena, memory_location);
 }
 
 void resource_load(GameMemory *memory) {
@@ -794,48 +795,50 @@ void enemy_initialize_entities() {
 }
 
 void enemy_initialize_entities_from_file(GameMemory *memory, const char *level_file) {
-    void *memory_location = memops_arena_get_pos(&memory->transient);
+    {
+    memops_arena_temp outer = memops_arena_temp_begin(&memory->transient);
 
-    string8 text = string8_read_file(&memory->transient, level_file);
-    Array_string8slice lines = string8slice_split_from_string8(&memory->transient, text, '\n');
+        string8 text = string8_read_file(&memory->transient, level_file);
+        Array_string8slice lines = string8slice_split_from_string8(&memory->transient, text, '\n');
 
-    for (i32 i = 0; i < lines.length - 1; i++) {
-        // Temp arena for cstr conversions
-        void *temp = memops_arena_get_pos(&memory->transient);
+        for (i32 i = 0; i < lines.length - 1; i++) {
+            // Temp arena for cstr conversions
+            {
+            memops_arena_temp inner = memops_arena_temp_begin(&memory->transient);
 
-        // Split "enemy,x,y,z,g"
-        Array_string8slice chunk = string8slice_split(&memory->transient, lines.data[i], ',');
+                // Split "enemy,x,y,z,g"
+                Array_string8slice chunk = string8slice_split(&memory->transient, lines.data[i], ',');
 
-        char *name = string8slice_to_cstr_temp(&memory->transient, chunk.data[0]);
-        char *xstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[1]);
-        char *ystr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[2]);
-        char *zstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[3]);
-        char *gstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[4]);
+                char *name = string8slice_to_cstr_temp(&memory->transient, chunk.data[0]);
+                char *xstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[1]);
+                char *ystr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[2]);
+                char *zstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[3]);
+                char *gstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[4]);
 
-        float x = strtof(xstr, NULL);
-        float y = strtof(ystr, NULL);
-        float z = strtof(zstr, NULL);
-        i32   g = atoi(gstr);
+                float x = strtof(xstr, NULL);
+                float y = strtof(ystr, NULL);
+                float z = strtof(zstr, NULL);
+                i32   g = atoi(gstr);
 
-        memops_arena_set_pos(&memory->transient, temp);
-
-        // ---- ENTITY PARSE ----
-        if (strcmp(name, "enemy") == 0) {
-            // NOTE: you were using i+1 before; is that deliberate?
-            archetype_dynamic->game_component.positions.data[i + 1] = (vec4s){x, y, z};
+                // ---- ENTITY PARSE ----
+                if (strcmp(name, "enemy") == 0) {
+                    // NOTE: you were using i+1 before; is that deliberate?
+                    archetype_dynamic->game_component.positions.data[i + 1] = (vec4s){x, y, z};
+                }
+                else if (strcmp(name, "wall") == 0) {
+                    // nothing for now
+                }
+                else if (strcmp(name, "angel") == 0) {
+                    // nothing for now
+                }
+                else {
+                    printf("njin: levelenemyparse: unknown type found: %s\n", name);
+                }
+            memops_arena_temp_end(inner);
+            }
         }
-        else if (strcmp(name, "wall") == 0) {
-            // nothing for now
-        }
-        else if (strcmp(name, "angel") == 0) {
-            // nothing for now
-        }
-        else {
-            printf("njin::levelenemyparse::unknown type found: %s\n", name);
-        }
+    memops_arena_temp_end(outer);
     }
-
-    memops_arena_set_pos(&memory->transient, memory_location);
 }
 
 void enemyInitializePositionRectangular() {
@@ -851,37 +854,35 @@ void enemyInitializePositionRectangular() {
 }
 
 void game_component_dynamic_allocate(memops_arena *arena) {
-    void *memory_location = memops_arena_get_pos(arena);
-
     i32 archetype_dynamic_alloc_max_capacity = 0;
 
-    // ---- READ ENEMY FILE ----
-    string8 text = string8_read_file(arena, level_enemy_name);
-    Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
+    {
+    memops_arena_temp outer = memops_arena_temp_begin(arena);
 
-    for (i32 i = 0; i < lines.length; i++) {
+        string8 text = string8_read_file(arena, level_enemy_name);
+        Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
 
-        Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+        for (i32 i = 0; i < lines.length; i++) {
+            Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
 
-        void *temp = memops_arena_get_pos(arena);
-        char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+            {
+            memops_arena_temp inner = memops_arena_temp_begin(arena);
 
-        if (strcmp(name, "enemy") == 0 ||
-            strcmp(name, "enemytype0") == 0 ||   // unused but allowed
-            strcmp(name, "enemytype1") == 0)     // unused but allowed
-        {
-            archetype_dynamic_alloc_max_capacity += 1;
-        } else {
-            printf("njin::levelparse::unknown type found: %s\n", name);
+                char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+
+                if (strcmp(name, "enemy") == 0 || strcmp(name, "enemytype0") == 0 || strcmp(name, "enemytype1") == 0) {
+                    archetype_dynamic_alloc_max_capacity += 1;
+                } else {
+                    printf("njin: levelparse: unknown type found: %s\n", name);
+                }
+
+            memops_arena_temp_end(inner);
+            }
         }
 
-        memops_arena_set_pos(arena, temp);
+    memops_arena_temp_end(outer);
     }
 
-    // ---- CLEAN TEMP ----
-    memops_arena_set_pos(arena, memory_location);
-
-    // ---- ALLOCATE ARCHETYPES ----
     archetype_dynamic = gops_archetype_dynamic_allocate(arena, archetype_dynamic_alloc_max_capacity);
 
     for (i32 i = 0; i < archetype_dynamic->entity_data.entity_border; ++i) {
@@ -1067,9 +1068,9 @@ void game_component_dynamic_initialize(GameMemory *memory) {
     //     printf("arr = %p, %llu, %llu\n", data, border, id);
     // }
 
-    // printf("njin::archetype_dynamic.entity_length = %d\n", archetype_dynamic->entity_data.entity_length);
-    // printf("njin::archetype_static.entity_length = %d\n", archetype_static->entity_data.entity_length);
-    // printf("njin::states initialization::complete\n");
+    // printf("njin: archetype_dynamic.entity_length = %d\n", archetype_dynamic->entity_data.entity_length);
+    // printf("njin: archetype_static.entity_length = %d\n", archetype_static->entity_data.entity_length);
+    // printf("njin: states initialization: complete\n");
     // puts("");
 }
 
@@ -1250,10 +1251,10 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //--------------------------------------------------------------------------------------------------- 
     // $gameloop
     //--------------------------------------------------------------------------------------------------- 
-    // log("njin::timing::fps = %f", gameclocks.framespersecond);
-    // log("njin::timing::fps = %f", 1 / gameclocks.deltatime);
-    // log("njin::timing::deltatime = %fs", gameclocks.deltatime);
-    // log("njin::timing::fixedtimestep = %fs", gameclocks.fixedtimestep);
+    // log("njin: timing: fps = %f", gameclocks.framespersecond);
+    // log("njin: timing: fps = %f", 1 / gameclocks.deltatime);
+    // log("njin: timing: deltatime = %fs", gameclocks.deltatime);
+    // log("njin: timing: fixedtimestep = %fs", gameclocks.fixedtimestep);
     char *param = "Thread started!";
     DWORD thread_id;
     // HANDLE thread_handle = CreateThread(0, 0, threadProc, param, 0, &thread_id);
@@ -1370,7 +1371,7 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     //// // archetype_dynamic->game_component.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // archetype_dynamic->game_component.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // archetype_dynamic->game_component.rotations.data[EntityEnemy0].z = glm_rad(val);
-    f32 const enemy_aggro_radius = 1000.f;
+    f32 const enemy_aggro_radius = 1.f;
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < archetype_dynamic->entity_data.entity_length; ++i) {
@@ -2092,37 +2093,38 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
     // glDrawBuffers(2, bufs);
 
     // ropsCheckError_();
-    void *memory_position = NULL;
-    Array_i32 frustum_cull_indices;
-    memory_position = memops_arena_get_pos(&memory->transient);
-    frustum_cull_indices = Array_i32_reserve(&memory->transient, 1024);
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        Array_i32 frustum_cull_indices;
+        frustum_cull_indices = Array_i32_reserve(&memory->transient, 1024);
 
-    for (i32 i = 0; i < archetype_ground->entity_data.entity_length; ++i) {
-        if(frustum_sphere_test(archetype_ground->gfx_component.positions.data[i], archetype_ground->gfx_component.bounding_radii.data[i], frustum_planes)) {
-            Array_i32_append(&memory->transient, &frustum_cull_indices, i);
+        for (i32 i = 0; i < archetype_ground->entity_data.entity_length; ++i) {
+            if(frustum_sphere_test(archetype_ground->gfx_component.positions.data[i], archetype_ground->gfx_component.bounding_radii.data[i], frustum_planes)) {
+                Array_i32_append(&memory->transient, &frustum_cull_indices, i);
+            }
         }
+        // log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
+        // for (i32 i = 0; i < archetype_ground->entity_data.entity_length; ++i) {
+        for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
+            i32 index = frustum_cull_indices.data[i];
+            glUseProgram(archetype_ground->gfx_component.shaders.data[index].id);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, archetype_ground->gfx_component.textures.data[index]);
+            glActiveTexture(GL_TEXTURE1);
+            // glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerfloor]);
+            glBindTexture(GL_TEXTURE_2D, archetype_ground->gfx_component.textures.data[index]);
+            glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
+            glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
+            glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
+            glUniform1f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "material.shininess"), 32.0f);
+            glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "viewpos"), cam_pos.x, cam_pos.y, cam_pos.z);
+            shops_uniform_mvp_bind(ubo_mvp, archetype_ground->gfx_component.models.data[index], view, proj);
+            glBindVertexArray(archetype_ground->gfx_component.vaos.data[index]);
+            glDrawElements(GL_TRIANGLES, archetype_ground->gfx_component.idxcounts.data[index], GL_UNSIGNED_INT, 0);
+        }
+        Array_i32_destroy(arena_temp.arena, &frustum_cull_indices);
+    memops_arena_temp_end(arena_temp);
     }
-    // log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
-    // for (i32 i = 0; i < archetype_ground->entity_data.entity_length; ++i) {
-    for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
-        i32 index = frustum_cull_indices.data[i];
-        glUseProgram(archetype_ground->gfx_component.shaders.data[index].id);
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, archetype_ground->gfx_component.textures.data[index]);
-        glActiveTexture(GL_TEXTURE1);
-        // glBindTexture(GL_TEXTURE_2D, TexDataArray[resource_tex_checkerfloor]);
-        glBindTexture(GL_TEXTURE_2D, archetype_ground->gfx_component.textures.data[index]);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
-        glUniform1f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "material.shininess"), 32.0f);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_ground->gfx_component.shaders.data[index], "viewpos"), cam_pos.x, cam_pos.y, cam_pos.z);
-        shops_uniform_mvp_bind(ubo_mvp, archetype_ground->gfx_component.models.data[index], view, proj);
-        glBindVertexArray(archetype_ground->gfx_component.vaos.data[index]);
-        glDrawElements(GL_TRIANGLES, archetype_ground->gfx_component.idxcounts.data[index], GL_UNSIGNED_INT, 0);
-    }
-    frustum_cull_indices.length = frustum_cull_indices.border = 0;
-    memops_arena_set_pos(&memory->transient, memory_position);
 
     for (i32 i = 0; i < archetype_landscape->entity_data.entity_length; ++i) {
         glUseProgram(archetype_landscape->gfx_landscape_component.shaders.data[i].id);
@@ -2189,55 +2191,59 @@ void gameUpdateAndRender(GameMemory *memory, GameClocks gameclocks, GameInput *i
         glDrawElements(GL_TRIANGLES, archetype_dynamic->gfx_skin_component.modelskins.data[i].meshes.data[0].indices.length, GL_UNSIGNED_INT, 0);
     }
 
-    memory_position = memops_arena_get_pos(&memory->transient);
-    for (i32 i = 0; i < archetype_static->entity_data.entity_length; ++i) {
-        if(frustum_sphere_test(archetype_static->game_component.positions.data[i], archetype_static->gfx_component.bounding_radii.data[i], frustum_planes)) {
-            Array_i32_append(&memory->transient, &frustum_cull_indices, i);
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        Array_i32 frustum_cull_indices;
+        frustum_cull_indices = Array_i32_reserve(&memory->transient, 1024);
+        for (i32 i = 0; i < archetype_static->entity_data.entity_length; ++i) {
+            if(frustum_sphere_test(archetype_static->game_component.positions.data[i], archetype_static->gfx_component.bounding_radii.data[i], frustum_planes)) {
+                Array_i32_append(&memory->transient, &frustum_cull_indices, i);
+            }
         }
+        // log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
+        // for (i32 i = 0; i < archetype_static->entity_data.entity_length; ++i) {
+        for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
+            i32 index = frustum_cull_indices.data[i];
+            glUseProgram(archetype_static->gfx_component.shaders.data[index].id);
+            glActiveTexture(GL_TEXTURE0);
+            glBindTexture(GL_TEXTURE_2D, archetype_static->gfx_component.textures.data[index]);
+            glActiveTexture(GL_TEXTURE1);
+            glBindTexture(GL_TEXTURE_2D, archetype_static->gfx_component.textures.data[index]);
+            glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_static->gfx_component.shaders.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
+            glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_static->gfx_component.shaders.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
+            glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_static->gfx_component.shaders.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
+            glUniform1f(shops_shader_uniform_get(&memory->permanent, &archetype_static->gfx_component.shaders.data[index], "material.shininess"), 32.0f);
+            shops_uniform_mvp_bind(ubo_mvp, archetype_static->gfx_component.models.data[index], view, proj);
+            glBindVertexArray(archetype_static->gfx_component.vaos.data[index]);
+            //// // GLDEBUG
+            //// // ---
+            //// int ebo_size = 0;
+            //// glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &ebo_size);
+            //// printf("EBO size = %d\n", ebo_size);
+            //// // ---
+            //// int stride = 0;
+            //// glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &stride);
+            //// printf("stride = %d\n", stride);
+            //// // ---
+            //// for (int a = 0; a < 3; ++a) {
+            ////     int enabled = 0;
+            ////     glGetVertexAttribiv(a, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &enabled);
+            ////     printf("attrib %d enabled = %d\n", a, enabled);
+            //// }
+            //// // ---
+            //// int type0 = 0;
+            //// glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_TYPE, &type0);
+            //// printf("type0 = %d (GL_FLOAT=%d)\n", type0, GL_FLOAT);
+            //// // ---
+            //// int ebo = 0;
+            //// glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &ebo);
+            //// printf("EBO binding = %d\n", ebo);
+            //// // ---
+            glDrawElements(GL_TRIANGLES, archetype_static->gfx_component.idxcounts.data[index], GL_UNSIGNED_INT, 0);
+        }
+        Array_i32_destroy(arena_temp.arena, &frustum_cull_indices);
+    memops_arena_temp_end(arena_temp);
     }
-    // log(gamelog, "frustum_cull_indices.length = %llu", frustum_cull_indices.length);
-    // for (i32 i = 0; i < archetype_static->entity_data.entity_length; ++i) {
-    for (i32 i = 0; i < frustum_cull_indices.length; ++i) {
-        i32 index = frustum_cull_indices.data[i];
-        glUseProgram(archetype_static->gfx_component.shaders.data[index].id);
-        glActiveTexture(GL_TEXTURE0);
-        glBindTexture(GL_TEXTURE_2D, archetype_static->gfx_component.textures.data[index]);
-        glActiveTexture(GL_TEXTURE1);
-        glBindTexture(GL_TEXTURE_2D, archetype_static->gfx_component.textures.data[index]);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_static->gfx_component.shaders.data[index], "material.ambient"), 0.7f, 0.9f, 1.0f);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_static->gfx_component.shaders.data[index], "material.diffuse"), 1.0f, 1.0f, 1.0f);
-        glUniform3f(shops_shader_uniform_get(&memory->permanent, &archetype_static->gfx_component.shaders.data[index], "material.specular"), 1.0f, 1.0f, 1.0f);
-        glUniform1f(shops_shader_uniform_get(&memory->permanent, &archetype_static->gfx_component.shaders.data[index], "material.shininess"), 32.0f);
-        shops_uniform_mvp_bind(ubo_mvp, archetype_static->gfx_component.models.data[index], view, proj);
-        glBindVertexArray(archetype_static->gfx_component.vaos.data[index]);
-        //// // GLDEBUG
-        //// // ---
-        //// int ebo_size = 0;
-        //// glGetBufferParameteriv(GL_ELEMENT_ARRAY_BUFFER, GL_BUFFER_SIZE, &ebo_size);
-        //// printf("EBO size = %d\n", ebo_size);
-        //// // ---
-        //// int stride = 0;
-        //// glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_STRIDE, &stride);
-        //// printf("stride = %d\n", stride);
-        //// // ---
-        //// for (int a = 0; a < 3; ++a) {
-        ////     int enabled = 0;
-        ////     glGetVertexAttribiv(a, GL_VERTEX_ATTRIB_ARRAY_ENABLED, &enabled);
-        ////     printf("attrib %d enabled = %d\n", a, enabled);
-        //// }
-        //// // ---
-        //// int type0 = 0;
-        //// glGetVertexAttribiv(0, GL_VERTEX_ATTRIB_ARRAY_TYPE, &type0);
-        //// printf("type0 = %d (GL_FLOAT=%d)\n", type0, GL_FLOAT);
-        //// // ---
-        //// int ebo = 0;
-        //// glGetIntegerv(GL_ELEMENT_ARRAY_BUFFER_BINDING, &ebo);
-        //// printf("EBO binding = %d\n", ebo);
-        //// // ---
-        glDrawElements(GL_TRIANGLES, archetype_static->gfx_component.idxcounts.data[index], GL_UNSIGNED_INT, 0);
-    }
-    frustum_cull_indices.length = frustum_cull_indices.border = 0;
-    memops_arena_set_pos(&memory->transient, memory_position);
 
     glEnable(GL_BLEND);
     glBlendFunc(GL_SRC_ALPHA, GL_ONE_MINUS_SRC_ALPHA);
