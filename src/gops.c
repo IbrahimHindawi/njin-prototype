@@ -294,7 +294,7 @@ gops_archetype_slash *gops_archetype_slash_allocate(memops_arena *arena, usize m
     return slash_archetype;
 }
 
-void gops_archetype_slash_setup(gops_archetype_slash const *archetype_slash, i32 const index, njin_res_mesh_id const resource_mesh_id, njin_res_shader_id const resource_shader_id, njin_res_tex_ids const resource_texture_id, vec2s const frame_ranges) {
+void gops_archetype_slash_setup(gops_archetype_slash *archetype_slash, i32 const index, njin_res_mesh_id const resource_mesh_id, njin_res_shader_id const resource_shader_id, njin_res_tex_ids const resource_texture_id, vec2s const frame_ranges) {
     archetype_slash->vaos.data[index] = njin_res_mesh_array[resource_mesh_id].vao;
     archetype_slash->idxcounts.data[index] = njin_res_mesh_array[resource_mesh_id].indices_count;
     archetype_slash->shaders.data[index] = njin_res_shader_array[resource_shader_id];
@@ -364,7 +364,7 @@ void game_component_static_initialize(memops_arena *arena, gops_world *world, co
         string8 text = string8_read_file(arena, level_name);
         // printf("file contents = \n%s\n", text.data);
         Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
-        for (i32 i = 0; i < lines.length - 1; i++) {
+        for (i32 i = 0; i < lines.length; i++) {
             // printf("[%d]:", i);
             // string8slice_print(lines.data[i]);
             Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
@@ -497,7 +497,7 @@ void enemy_initialize_entities_from_file(GameMemory *memory, gops_world *world, 
         string8 text = string8_read_file(&memory->transient, level_file);
         Array_string8slice lines = string8slice_split_from_string8(&memory->transient, text, '\n');
 
-        for (i32 i = 0; i < lines.length - 1; i++) {
+        for (i32 i = 0; i < lines.length; i++) {
             // Temp arena for cstr conversions
             {
             memops_arena_temp inner = memops_arena_temp_begin(&memory->transient);
@@ -646,9 +646,10 @@ void game_component_dynamic_initialize(GameMemory *memory, gops_world *world, co
     gpubuffer_buttons_max_state[ButtonDash] = 3.f;
     gpubuffer_buttons_max_state[ButtonInteract] = 3.f;
 
-    for (i32 i = 0; i < world->archetype_dynamic->entity_data.entity_border; i++) {
-        world->archetype_dynamic->actionstate.can_move.data[i] = true;
-        world->archetype_dynamic->actionstate.can_rotate.data[i] = true;
+    gops_archetype_dynamic *archetype_dynamic = world->archetype_dynamic;
+    for (i32 i = 0; i < archetype_dynamic->entity_data.entity_border; i++) {
+        archetype_dynamic->actionstate.can_move.data[i] = true;
+        archetype_dynamic->actionstate.can_rotate.data[i] = true;
     }
 
     // hero
@@ -720,15 +721,16 @@ void game_component_dynamic_initialize(GameMemory *memory, gops_world *world, co
     light_sun_amb = (vec4s) {0.34f, 0.27f, 0.40f}; light_sun_amb = glms_vec4_scale(light_sun_amb, 1.0f);
     light_sun_spc = (vec4s) {1.0f, 1.0f, 1.0f}; light_sun_spc = glms_vec4_scale(light_sun_spc, 0.0f);
 
-    world->archetype_light->entity_data.entity_length = 0;
+    gops_archetype_light *archetype_light = world->archetype_light;
+    archetype_light->entity_data.entity_length = 0;
     light_pt_pos0 = (vec4s) {4.f, 3.f, 4.f};
-    EntityLights[0] = gops_gfx_component_initialize(&world->archetype_light->entity_data, &world->archetype_light->gfx_component, light_pt_pos0, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    EntityLights[0] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos0, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
     light_pt_pos1 = (vec4s) {-4.f, 3.f, 4.f};
-    EntityLights[1] = gops_gfx_component_initialize(&world->archetype_light->entity_data, &world->archetype_light->gfx_component, light_pt_pos1, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    EntityLights[1] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos1, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
     light_pt_pos2 = (vec4s) {1.f, 3.f, -1.f};
-    EntityLights[2] = gops_gfx_component_initialize(&world->archetype_light->entity_data, &world->archetype_light->gfx_component, light_pt_pos2, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    EntityLights[2] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos2, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
     light_pt_pos3 = (vec4s) {-1.f, 3.f, -1.f};
-    EntityLights[3] = gops_gfx_component_initialize(&world->archetype_light->entity_data, &world->archetype_light->gfx_component, light_pt_pos3, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    EntityLights[3] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos3, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
 
 
     for (i32 i = 0; i < world->archetype_dynamic->entity_data.entity_length; ++i) {

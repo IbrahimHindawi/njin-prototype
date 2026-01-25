@@ -292,7 +292,7 @@ struct gops_archetype_slash {
     gops_entity_data entity_data;
 };
 gops_archetype_slash *gops_archetype_slash_allocate(memops_arena *arena, usize max_capacity);
-void gops_archetype_slash_setup(gops_archetype_slash const *archetype_slash, i32 const index, njin_res_mesh_id const resource_mesh_id, njin_res_shader_id const resource_shader_id, njin_res_tex_ids const resource_texture_id, vec2s const frame_ranges);
+void gops_archetype_slash_setup(gops_archetype_slash *archetype_slash, i32 const index, njin_res_mesh_id const resource_mesh_id, njin_res_shader_id const resource_shader_id, njin_res_tex_ids const resource_texture_id, vec2s const frame_ranges);
 
 typedef struct gops_world gops_world;
 struct gops_world {
