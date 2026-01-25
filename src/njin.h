@@ -70,8 +70,8 @@ struct njin_game_controller {
     };
 };
 
-typedef enum MouseButton MouseButton;
-enum MouseButton {
+typedef enum njin_mouse_button njin_mouse_button;
+enum njin_mouse_button {
     mouse_left,
     mouse_middle,
     mouse_right,
