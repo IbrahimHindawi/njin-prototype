@@ -490,7 +490,7 @@ void enemy_initialize_entities(gops_world *world) {
     }
 }
 
-void enemy_initialize_entities_from_file(GameMemory *memory, gops_world *world, const char *level_file) {
+void enemy_initialize_entities_from_file(njin_memory *memory, gops_world *world, const char *level_file) {
     {
     memops_arena_temp outer = memops_arena_temp_begin(&memory->transient);
 
@@ -592,7 +592,7 @@ void game_component_dynamic_allocate(memops_arena *arena, gops_world *world, con
     world->archetype_slash = gops_archetype_slash_allocate(arena, archetype_dynamic_alloc_max_capacity);
 }
 
-void game_component_dynamic_initialize(GameMemory *memory, gops_world *world, const char *level_enemy_name) {
+void game_component_dynamic_initialize(njin_memory *memory, gops_world *world, const char *level_enemy_name) {
     // backgroundcolor = (vec4s) {.x = 0.f, .y = 0.f, .z = 0.f};
 
     world->archetype_guibuttons->entity_data.entity_length = 0;

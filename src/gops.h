@@ -6,7 +6,7 @@
 #include <saha.h>
 #include "shops.h"
 
-typedef struct GameMemory GameMemory;
+typedef struct njin_memory njin_memory;
 
 #include "njin_globals.h"
 
@@ -312,6 +312,6 @@ void enemyInitializePositionRectangular(gops_world *world);
 void game_component_static_allocate(memops_arena *arena, gops_world *world, const char *level_name);
 void game_component_static_initialize(memops_arena *arena, gops_world *world, const char *level_name);
 void enemy_initialize_entities(gops_world *world);
-void enemy_initialize_entities_from_file(GameMemory *memory, gops_world *world, const char *level_file);
+void enemy_initialize_entities_from_file(njin_memory *memory, gops_world *world, const char *level_file);
 void game_component_dynamic_allocate(memops_arena *arena, gops_world *world, const char *level_enemy_name);
-void game_component_dynamic_initialize(GameMemory *memory, gops_world *world, const char *level_enemy_name);
+void game_component_dynamic_initialize(njin_memory *memory, gops_world *world, const char *level_enemy_name);

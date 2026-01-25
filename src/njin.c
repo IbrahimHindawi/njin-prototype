@@ -277,7 +277,7 @@ DWORD WINAPI threadProc(LPVOID lpParameter) {
     return 0;
 }
 
-void njin_resource_load(GameMemory *memory) {
+void njin_resource_load(njin_memory *memory) {
     // MVP
     view = glms_mat4_identity();
     proj = glms_mat4_identity();
@@ -547,7 +547,7 @@ void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* d
 }
 
 
-void njin_update_and_render(GameMemory *memory, GameClocks gameclocks, GameInput *input, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload) {
+void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_input *input, njin_viewport gameviewport, Log *gamelog, njin_framebuffer *game_framebuffer_payload) {
     //---------------------------------------------------------------------------------------------------
     // $initialize
     //---------------------------------------------------------------------------------------------------

@@ -118,7 +118,7 @@ static_internal void fatal_error(char *msg) {
     exit(EXIT_FAILURE);
 }
 
-static_global FramebufferPayload game_framebuffer_payload;
+static_global njin_framebuffer game_framebuffer_payload;
 
 //FILEOPS
 //---------------------------------------------------------------------------------------------------
@@ -415,12 +415,12 @@ inline f32 Win32GetSecondsElapsed(LARGE_INTEGER Start, LARGE_INTEGER End) {
     return(Result);
 }
 
-static_internal void Win32ProcessXInputDigitalButton(DWORD XInputButtonState, GameButtonState *old_state, DWORD button_bit, GameButtonState *new_state) {
+static_internal void Win32ProcessXInputDigitalButton(DWORD XInputButtonState, njin_button_state *old_state, DWORD button_bit, njin_button_state *new_state) {
     new_state->EndedDown = (XInputButtonState & button_bit) == button_bit;
     new_state->HalfTransitionCount = (old_state->EndedDown != new_state->EndedDown) ? 1 : 0;
 }
 
-static_internal void Win32ProcessKeyboardMessage(GameButtonState *new_state, bool is_down)
+static_internal void Win32ProcessKeyboardMessage(njin_button_state *new_state, bool is_down)
 {
     // assert(new_state->EndedDown != is_down);
     if (new_state->EndedDown != is_down) {
@@ -464,7 +464,7 @@ static_internal vec2s Win32ProcessXInputStickValueVector(SHORT x, SHORT y) {
     return(result);
 }
 
-static_internal void Win32ProcessPendingMessages(GameControllerInput *KeyboardController) {
+static_internal void Win32ProcessPendingMessages(njin_game_controller *KeyboardController) {
     MSG message;
     while(PeekMessage(&message, 0, 0, 0, PM_REMOVE)) {
         switch(message.message) {
@@ -731,10 +731,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         UpdateWindow(window_handle);
         if (window_handle) {
             running = true;
-            GameInput gameinput[2] = {0};
-            GameInput *new_input = &gameinput[0];
-            GameInput *old_input = &gameinput[1];
-            GameMemory game_memory = {0};
+            njin_input gameinput[2] = {0};
+            njin_input *new_input = &gameinput[0];
+            njin_input *old_input = &gameinput[1];
+            njin_memory game_memory = {0};
             // game_memory.permanent = Megabytes(64);
             // game_memory.permanent = VirtualAlloc(0, game_memory.permanent, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
             // game_memory.TransientStorageSize = Gigabytes(4);
@@ -754,12 +754,12 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             printf("njin: RefreshRate = %d\n", refreshrate);
             // printf("njin: sizeof(bool) = %llu\n", sizeof(bool));
 #ifdef VSYNC
-            GameClocks gameclocks = {
+            njin_clocks gameclocks = {
                 .framespersecond = refreshrate,
                 .fixedtimestep = 1.f / cast(f32, refreshrate),
             };
 #else
-            GameClocks gameclocks = {
+            njin_clocks gameclocks = {
                 .framespersecond = FPS,
                 .fixedtimestep = 1.f / cast(f32, FPS),
             };
@@ -781,9 +781,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                 while (running) {
                     //game input
                     // keyboard
-                    GameControllerInput *old_keyboard_controller = &old_input->Controllers[0];
-                    GameControllerInput *new_keyboard_controller = &new_input->Controllers[0];
-                    GameControllerInput zero_controller = {0};
+                    njin_game_controller *old_keyboard_controller = &old_input->Controllers[0];
+                    njin_game_controller *new_keyboard_controller = &new_input->Controllers[0];
+                    njin_game_controller zero_controller = {0};
                     *new_keyboard_controller = zero_controller;
                     new_keyboard_controller->IsConnected = true;
                     for (i32 button_index = 0; button_index < sizeofarray(new_keyboard_controller->Buttons); ++button_index) {
@@ -809,8 +809,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     }
                     for (int controller_index = 0; controller_index < MaxControllerCount; ++controller_index) {
                         i32 pad_controller_index = 1 + controller_index;
-                        GameControllerInput *old_controller = &old_input->Controllers[pad_controller_index];
-                        GameControllerInput *new_controller = &new_input->Controllers[pad_controller_index];
+                        njin_game_controller *old_controller = &old_input->Controllers[pad_controller_index];
+                        njin_game_controller *new_controller = &new_input->Controllers[pad_controller_index];
                         XINPUT_STATE controller_state = {0};
                         if (XInputGetState(controller_index, &controller_state) == ERROR_SUCCESS) {
                             XINPUT_GAMEPAD *pad = &controller_state.Gamepad;
@@ -897,7 +897,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
                         time_previous_frame = GetTickCount64();
 
-                        GameViewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
+                        njin_viewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
                         njin_update_and_render(&game_memory, gameclocks, gameinput, gameviewport, gamelog, &game_framebuffer_payload);
                         SwapBuffers(hdc);
 
@@ -908,7 +908,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         // log(gamelog, "njin: FPS  = %f            ", 1000.f / MSPerFrame);
                         // log(gamelog, "njin: MS/F = %f            ", MSPerFrame);
 
-                        GameInput *temp = new_input;
+                        njin_input *temp = new_input;
                         new_input = old_input;
                         old_input = temp;
 

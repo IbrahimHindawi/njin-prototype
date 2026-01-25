@@ -6,16 +6,16 @@
 #include "phops.h"
 #include "log.h"
 
-typedef struct GameClocks GameClocks;
-struct GameClocks {
+typedef struct njin_clocks njin_clocks;
+struct njin_clocks {
     u64 timeelapsed;
     f32 deltatime;
     f32 fixedtimestep;
     f32 framespersecond;
 };
 
-typedef struct GameViewport GameViewport;
-struct GameViewport {
+typedef struct njin_viewport njin_viewport;
+struct njin_viewport {
     i32 width;
     i32 height;
 };
@@ -23,8 +23,8 @@ struct GameViewport {
 //---------------------------------------------------------------------------------------------------
 // memory
 //---------------------------------------------------------------------------------------------------
-typedef struct GameMemory GameMemory;
-struct GameMemory {
+typedef struct njin_memory njin_memory;
+struct njin_memory {
     memops_arena permanent;
     memops_arena transient;
     bool initialized;
@@ -36,36 +36,36 @@ struct GameMemory {
 #define AllInputControllersKeyBoolTest(Key) (input->Controllers[0].Key.EndedDown || input->Controllers[1].Key.EndedDown || input->Controllers[2].Key.EndedDown || input->Controllers[3].Key.EndedDown || input->Controllers[4].Key.EndedDown)
 #define AllInputControllersKeyAnalogueTest(Key) ((input->Controllers[0].Key > 0) || (input->Controllers[1].Key > 0) || (input->Controllers[2].Key > 0) || (input->Controllers[3].Key > 0) || (input->Controllers[4].Key > 0))
 
-typedef struct GameButtonState GameButtonState;
-struct GameButtonState {
+typedef struct njin_button_state njin_button_state;
+struct njin_button_state {
     int HalfTransitionCount;
     bool EndedDown;
 };
 
-typedef struct GameControllerInput GameControllerInput;
-struct GameControllerInput {
+typedef struct njin_game_controller njin_game_controller;
+struct njin_game_controller {
     bool IsAnalogue;
     bool IsConnected;
     vec3s StickAverage;
     u8 LeftTrigger;
     u8 RightTrigger;
     union {
-        GameButtonState Buttons[14];
+        njin_button_state Buttons[14];
         struct {
-            GameButtonState Up;
-            GameButtonState Down;
-            GameButtonState Left;
-            GameButtonState Right;
-            GameButtonState Start;
-            GameButtonState Back;
-            GameButtonState LeftThumb;
-            GameButtonState RightThumb;
-            GameButtonState LeftShoulder;
-            GameButtonState RightShoulder;
-            GameButtonState A;
-            GameButtonState B;
-            GameButtonState X;
-            GameButtonState Y;
+            njin_button_state Up;
+            njin_button_state Down;
+            njin_button_state Left;
+            njin_button_state Right;
+            njin_button_state Start;
+            njin_button_state Back;
+            njin_button_state LeftThumb;
+            njin_button_state RightThumb;
+            njin_button_state LeftShoulder;
+            njin_button_state RightShoulder;
+            njin_button_state A;
+            njin_button_state B;
+            njin_button_state X;
+            njin_button_state Y;
         };
     };
 };
@@ -80,15 +80,15 @@ enum MouseButton {
     mousebutton_count,
 };
 
-typedef struct GameInput GameInput;
-struct GameInput {
-    GameButtonState MouseButtons[5];
+typedef struct njin_input njin_input;
+struct njin_input {
+    njin_button_state MouseButtons[5];
     vec3s MousePos;
-    GameControllerInput Controllers[5];
+    njin_game_controller Controllers[5];
 };
 
-typedef struct FramebufferPayload FramebufferPayload;
-struct FramebufferPayload {
+typedef struct njin_framebuffer njin_framebuffer;
+struct njin_framebuffer {
     GLuint fbo;
     GLuint color_tex;
     GLuint normal_tex;
@@ -99,7 +99,7 @@ struct FramebufferPayload {
 void createSceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex, int W, int H);
 void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex);
 
-void njin_update_and_render(GameMemory *gamememory, GameClocks gameclocks, GameInput *gameinput, GameViewport gameviewport, Log *gamelog, FramebufferPayload *game_framebuffer_payload);
+void njin_update_and_render(njin_memory *gamememory, njin_clocks gameclocks, njin_input *gameinput, njin_viewport gameviewport, Log *gamelog, njin_framebuffer *game_framebuffer_payload);
 
 // level loading procs
 
