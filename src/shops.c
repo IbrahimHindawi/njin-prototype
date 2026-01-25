@@ -10,6 +10,13 @@
 //---------------------------------------------------------------------------------------------------
 // shops
 //---------------------------------------------------------------------------------------------------
+
+shops_shader njin_res_shader_array[resource_shader_count];
+u32 njin_res_tex_array[resource_tex_count];
+GLuint ubo_mvp;
+GLuint ubo_bones;
+
+
 void shops_shader_compile_check(u32 shader, const char *shader_source) {
     int success;
     char info_log[512];

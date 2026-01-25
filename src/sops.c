@@ -5,6 +5,9 @@
 #include <bstrlib.h>
 
 
+sops_mesh njin_res_mesh_array[resource_mesh_count];
+sops_model_skin njin_res_modelskin_array[resource_meshskin_count];
+sops_animation njin_res_anim_array[resource_anim_count];
 //---------------------------------------------------------------------------------------------------
 // convert
 //---------------------------------------------------------------------------------------------------

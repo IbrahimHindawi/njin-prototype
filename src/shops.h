@@ -16,8 +16,8 @@ struct njinTexture {
     i32 nchannels;
 };
 
-typedef enum ResourceTextureId ResourceTextureId;
-enum ResourceTextureId {
+typedef enum njin_res_tex_ids njin_res_tex_ids;
+enum njin_res_tex_ids {
     resource_tex_CragColor,
     resource_tex_CragColor2,
     resource_tex_CragSpec,
@@ -58,10 +58,10 @@ enum ResourceTextureId {
     resource_gui_button_interact,
     resource_tex_count
 };
-u32 TexDataArray[resource_tex_count];
+extern u32 njin_res_tex_array[resource_tex_count];
 
-typedef enum ResourceShaderId ResourceShaderId;
-enum ResourceShaderId {
+typedef enum njin_res_shader_id njin_res_shader_id;
+enum njin_res_shader_id {
     resource_shader_fs_triangle,
     resource_shader_landscape,
     resource_shader_unlit,
@@ -83,7 +83,7 @@ struct shops_shader {
     const char *name;
     i32 id;
 };
-shops_shader ShaderDataArray[resource_shader_count];
+extern shops_shader njin_res_shader_array[resource_shader_count];
 
 #define uniform_mvp_binding 0
 typedef struct uniform_mvp uniform_mvp;
@@ -92,7 +92,7 @@ struct uniform_mvp {
     mat4s view;
     mat4s proj;
 };
-GLuint ubo_mvp;
+extern GLuint ubo_mvp;
 void shops_uniform_mvp_bind(GLuint ubo_mvp, mat4s model, mat4s view, mat4s proj);
 
 #define uniform_bones_binding 1
@@ -100,7 +100,7 @@ typedef struct uniform_bones uniform_bones;
 struct uniform_bones {
     mat4s bones[100];
 };
-GLuint ubo_bones;
+extern GLuint ubo_bones;
 void shops_uniform_bones_bind(GLuint ubo_bones, const mat4s *bone_mats, i32 bone_count);
 
 void shops_shader_compile_check(u32 shader, const char *shader_source);

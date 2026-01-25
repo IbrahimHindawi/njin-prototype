@@ -1,4 +1,5 @@
 #include "phops.h"
+#include "sops.h"
 
 void phops_collide_circles(gops_game_component *gamestate, i32 entity_a, i32 entity_b) {
     // collisions

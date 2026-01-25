@@ -26,7 +26,7 @@ void logClear(Log *log);
 // #define LOGTIMING
 #ifdef LOGTIMING
 // timing
-u64 now, after;
+extern u64 now, after;
 #define printTimingStart() now = GetTickCount64();
 #define printTimingEnd(message) after = GetTickCount64(); printf("njin::Executed " #message " in: %f seconds.\n", cast(f32, (after - now) / 1000.f));
 // logtiming

@@ -6,6 +6,9 @@
 #include <saha.h>
 #include "shops.h"
 
+typedef struct GameMemory GameMemory;
+
+#include "njin_globals.h"
 
 //-------------------------------------------------------------------------
 // entities
@@ -289,3 +292,26 @@ struct gops_archetype_slash {
     gops_entity_data entity_data;
 };
 gops_archetype_slash *gops_archetype_slash_allocate(memops_arena *arena, usize max_capacity);
+void gops_archetype_slash_setup(gops_archetype_slash const *archetype_slash, i32 const index, njin_res_mesh_id const resource_mesh_id, njin_res_shader_id const resource_shader_id, njin_res_tex_ids const resource_texture_id, vec2s const frame_ranges);
+
+typedef struct gops_world gops_world;
+struct gops_world {
+    gops_archetype_static *archetype_static;
+    gops_archetype_landscape *archetype_landscape;
+    gops_archetype_ground *archetype_ground;
+    gops_archetype_light *archetype_light;
+    gops_archetype_dynamic *archetype_dynamic;
+    gops_archetype_gui_bars *archetype_guibars;
+    gops_archetype_gui_buttons *archetype_guibuttons;
+    gops_archetype_sprite *archetype_sprite;
+    gops_archetype_slash *archetype_slash;
+};
+
+// level procs
+void enemyInitializePositionRectangular(gops_world *world);
+void game_component_static_allocate(memops_arena *arena, gops_world *world, const char *level_name);
+void game_component_static_initialize(memops_arena *arena, gops_world *world, const char *level_name);
+void enemy_initialize_entities(gops_world *world);
+void enemy_initialize_entities_from_file(GameMemory *memory, gops_world *world, const char *level_file);
+void game_component_dynamic_allocate(memops_arena *arena, gops_world *world, const char *level_enemy_name);
+void game_component_dynamic_initialize(GameMemory *memory, gops_world *world, const char *level_enemy_name);

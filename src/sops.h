@@ -16,6 +16,7 @@
 #include <core.h>
 #include <saha.h>
 
+
 //---------------------------------------------------------------------------------------------------
 // sops
 //---------------------------------------------------------------------------------------------------
@@ -188,4 +189,66 @@ void sops_animator_update_animation(memops_arena *arena, sops_animator *animator
 void sops_animator_play_animation(sops_animator *animator, sops_animation *animation);
 void sops_animator_calculate_bone_transform(memops_arena *arena, sops_animator *animator, sops_mesh_skin *mesh, const AssimpNodeData *node, mat4s parenttransform);
 
-// #endif
+
+typedef enum njin_res_mesh_id njin_res_mesh_id;
+enum njin_res_mesh_id {
+    resource_mesh_circle,
+    resource_mesh_box,
+    resource_mesh_square,
+    resource_mesh_wall,
+    resource_mesh_pig,
+    resource_mesh_crag,
+    resource_mesh_column,
+    resource_mesh_ground,
+    resource_mesh_angel,
+    resource_mesh_squab,
+    resource_mesh_sprite,
+    resource_mesh_slash,
+    resource_mesh_slashf,
+    resource_mesh_slashp,
+    resource_mesh_slasht,
+    resource_mesh_slashu,
+    resource_mesh_landscape,
+    resource_mesh_triangle,
+    resource_mesh_count
+};
+extern sops_mesh njin_res_mesh_array[resource_mesh_count];
+
+typedef enum njin_res_meshskin_id njin_res_meshskin_id;
+enum  njin_res_meshskin_id {
+    resource_meshskin_g,
+    resource_meshskin_goat,
+    resource_meshskin_d,
+    resource_meshskin_count,
+};
+extern sops_model_skin njin_res_modelskin_array[resource_meshskin_count];
+
+typedef enum njin_res_anim_id njin_res_anim_id;
+enum njin_res_anim_id {
+    // goat
+    resource_anim_goat_idle,
+    resource_anim_goat_run,
+    resource_anim_goat_main,
+    resource_anim_goat_shout,
+    resource_anim_goat_magic,
+    resource_anim_goat_trait,
+    resource_anim_goat_power,
+    resource_anim_goat_dash,
+    resource_anim_goat_interact,
+    resource_anim_goat_ultimate,
+    // enemy
+    resource_anim_idle,
+    resource_anim_run,
+    resource_anim_main,
+    resource_anim_shout,
+    resource_anim_magic,
+    resource_anim_trait,
+    resource_anim_power,
+    resource_anim_dash,
+    resource_anim_interact,
+    resource_anim_ultimate,
+    resource_anim_swipeslow,
+    resource_anim_powerslow,
+    resource_anim_count,
+};
+extern sops_animation njin_res_anim_array[resource_anim_count];

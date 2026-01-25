@@ -1,5 +1,8 @@
 #include "log.h"
 
+
+u64 now, after;
+
 #ifdef LOG
 void logInit(Log *log) {
     log->prologue = "\033[";

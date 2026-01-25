@@ -3,7 +3,7 @@
 #include <stdio.h>
 
 #define fops_buffer_size 1024 * 1024
-char fops_buffer[fops_buffer_size];
+extern char fops_buffer[fops_buffer_size];
 
 void platformReadFile(const char *file_path);
 #include "strops.h"

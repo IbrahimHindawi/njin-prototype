@@ -47,6 +47,7 @@ include_directories(
 set(SOURCE
     src/win32_njin.c
     src/njin.c
+    src/njin_globals.c
     src/gops.c
     src/sops.c
     src/phops.c
@@ -91,6 +92,36 @@ add_definitions(-DLOGTIMING)
 # add_definitions(-DDEBUGRENDER)
 add_definitions(-DDEBUGRENDERCALLBACK)
 # add_definitions(-DMRT)dd_definitions(-DLOGTIMING)
+
+if (CMAKE_C_COMPILER_ID STREQUAL "Clang")
+    if (MSVC)
+        target_compile_options(${PROJECT_NAME} PRIVATE /clang:-Wno-microsoft-enum-forward-reference)
+    else()
+        target_compile_options(${PROJECT_NAME} PRIVATE -Wno-microsoft-enum-forward-reference)
+    endif()
+endif()
+
+## # Turn on CMake's general color support (helps some generators/tools)
+## set(CMAKE_COLOR_DIAGNOSTICS ON)
+## if (CMAKE_C_COMPILER_ID STREQUAL "Clang")
+##     # clang or clang-cl
+##     if (MSVC)
+##         target_compile_options(${PROJECT_NAME} PRIVATE
+##             /clang:-fcolor-diagnostics
+##             /clang:-fansi-escape-codes
+##         )
+##     else()
+##         target_compile_options(${PROJECT_NAME} PRIVATE
+##             -fcolor-diagnostics
+##         )
+##     endif()
+## elseif (MSVC)
+##     # real cl.exe
+##     target_compile_options(${PROJECT_NAME} PRIVATE
+##         /diagnostics:caret
+##         /diagnostics:color
+##     )
+## endif()
 
 # ---------------------------
 # Windows linking
