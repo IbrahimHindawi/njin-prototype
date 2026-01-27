@@ -27,6 +27,7 @@ typedef struct njin_memory njin_memory;
 struct njin_memory {
     memops_arena permanent;
     memops_arena transient;
+    memops_arena world;
     bool initialized;
 };
 
@@ -96,7 +97,7 @@ struct njin_framebuffer {
     GLuint fsVAO;
 };
 
-void createSceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex, int W, int H);
+void njin_fbo_scene_create(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex, int W, int H);
 void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex);
 
 void njin_update_and_render(njin_memory *gamememory, njin_clocks gameclocks, njin_input *gameinput, njin_viewport gameviewport, Log *gamelog, njin_framebuffer *game_framebuffer_payload);

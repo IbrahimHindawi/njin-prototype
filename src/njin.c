@@ -503,7 +503,7 @@ bool frustum_sphere_test(vec4s position, f32 radius, vec4s frustum_planes[6]) {
     return true;
 }
 
-void createSceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex, int W, int H) {
+void njin_fbo_scene_create(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex, int W, int H) {
     glGenFramebuffers(1, fbo);
     glBindFramebuffer(GL_FRAMEBUFFER, *fbo);
 
@@ -554,12 +554,12 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     if (!memory->initialized) {
         memory->initialized = true;
         njin_resource_load(memory);
-        game_component_static_allocate(&memory->permanent, &world, level_name);
-        game_component_static_initialize(&memory->permanent, &world, level_name);
-        game_component_dynamic_allocate(&memory->permanent, &world, level_enemy_name);
-        game_component_dynamic_initialize(memory, &world, level_enemy_name);
+        gops_archetype_static_allocate_from_file(&memory->permanent, &world, level_name);
+        gops_archetype_static_initialize_from_file(&memory->permanent, &world, level_name);
+        gops_archetype_dynamic_allocate_from_file(&memory->permanent, &world, level_enemy_name);
+        gops_archetype_dynamic_initialize(memory, &world, level_enemy_name);
 #ifdef MRT
-        createSceneFBO(&game_framebuffer_payload->fbo, &game_framebuffer_payload->color_tex, &game_framebuffer_payload->normal_tex, &game_framebuffer_payload->depth_tex, gameviewport.width, gameviewport.height);
+        njin_fbo_scene_create(&game_framebuffer_payload->fbo, &game_framebuffer_payload->color_tex, &game_framebuffer_payload->normal_tex, &game_framebuffer_payload->depth_tex, gameviewport.width, gameviewport.height);
         glGenVertexArrays(1, &game_framebuffer_payload->fsVAO);
 #endif
         // $light_config
@@ -743,7 +743,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = ActionSpecial;
     } 
     if (AllInputControllersKeyBoolTest(Back)) {
-        game_component_dynamic_initialize(memory, &world, level_enemy_name);
+        gops_archetype_dynamic_initialize(memory, &world, level_enemy_name);
     }
     if (AllInputControllersKeyAnalogueTest(LeftTrigger)) {
         world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = ActionInteract;

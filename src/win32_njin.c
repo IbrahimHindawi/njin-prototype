@@ -1,4 +1,3 @@
-#define UNICODE
 #define WIN32_LEAN_AND_MEAN
 #define _CONSOLE
 
@@ -741,6 +740,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             // game_memory.transient = VirtualAlloc(0, game_memory.TransientStorageSize, MEM_RESERVE|MEM_COMMIT, PAGE_READWRITE);
             memops_arena_initialize(&game_memory.permanent);
             memops_arena_initialize(&game_memory.transient);
+            memops_arena_initialize(&game_memory.world);
             // gamelog = memops_arena_push_struct(&game_memory.permanent, Log);
             gamelog = (Log *)malloc(sizeof(Log));
             ZeroMemory(gamelog, sizeof(Log));

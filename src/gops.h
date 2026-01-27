@@ -308,10 +308,11 @@ struct gops_world {
 };
 
 // level procs
-void enemyInitializePositionRectangular(gops_world *world);
-void game_component_static_allocate(memops_arena *arena, gops_world *world, const char *level_name);
-void game_component_static_initialize(memops_arena *arena, gops_world *world, const char *level_name);
-void enemy_initialize_entities(gops_world *world);
-void enemy_initialize_entities_from_file(njin_memory *memory, gops_world *world, const char *level_file);
-void game_component_dynamic_allocate(memops_arena *arena, gops_world *world, const char *level_enemy_name);
-void game_component_dynamic_initialize(njin_memory *memory, gops_world *world, const char *level_enemy_name);
+void gops_archetype_static_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_name);
+void gops_archetype_static_initialize_from_file(memops_arena *arena, gops_world *world, const char *level_name);
+void gops_archetype_dynamic_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_enemy_name);
+void gops_archetype_dynamic_initialize(njin_memory *memory, gops_world *world, const char *level_enemy_name);
+void gops_archetype_dynamic_enemy_initialize(gops_world *world);
+void gops_archetype_dynamic_hero_initialize(gops_world *world);
+void gops_archetype_dynamic_enemy_initialize_from_file(njin_memory *memory, gops_world *world, const char *level_file);
+void gops_archetype_dynamic_enemy_initialize_position_rectangular(gops_world *world);

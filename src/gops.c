@@ -319,7 +319,7 @@ void gops_archetype_gui_buttons_copy_data_to_gpu(gops_archetype_dynamic *dynamic
     gpubuffer[7] = dynamicarchetype->actionstate.action_interact_cooldown.data[heroid];
 }
 
-void game_component_static_allocate(memops_arena *arena, gops_world *world, const char *level_name) {
+void gops_archetype_static_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_name) {
     printTimingStart();
     i32 archetype_static_alloc_max_capacity = 0;
     i32 archetype_ground_alloc_max_capacity = 0;
@@ -356,7 +356,7 @@ void game_component_static_allocate(memops_arena *arena, gops_world *world, cons
     world->archetype_landscape = gops_archetype_landscape_allocate(arena, archetype_landscape_alloc_max_capacity);
 }
 
-void game_component_static_initialize(memops_arena *arena, gops_world *world, const char *level_name) {
+void gops_archetype_static_initialize_from_file(memops_arena *arena, gops_world *world, const char *level_name) {
     printTimingStart();
     {
     memops_arena_temp outer = memops_arena_temp_begin(arena);
@@ -451,7 +451,7 @@ void game_component_static_initialize(memops_arena *arena, gops_world *world, co
     }
 }
 
-void enemy_initialize_entities(gops_world *world) {
+void gops_archetype_dynamic_enemy_initialize(gops_world *world) {
     for (i32 entity_index = 1; entity_index < world->archetype_dynamic->entity_data.entity_border; ++entity_index) {
         world->archetype_dynamic->game_component.scales.data[entity_index] = (vec4s){.5f, .5f, .5f};
         world->archetype_dynamic->game_component.speeds.data[entity_index] = 1.f;
@@ -490,7 +490,7 @@ void enemy_initialize_entities(gops_world *world) {
     }
 }
 
-void enemy_initialize_entities_from_file(njin_memory *memory, gops_world *world, const char *level_file) {
+void gops_archetype_dynamic_enemy_initialize_from_file(njin_memory *memory, gops_world *world, const char *level_file) {
     {
     memops_arena_temp outer = memops_arena_temp_begin(&memory->transient);
 
@@ -537,7 +537,7 @@ void enemy_initialize_entities_from_file(njin_memory *memory, gops_world *world,
     }
 }
 
-void enemyInitializePositionRectangular(gops_world *world) {
+void gops_archetype_dynamic_enemy_initialize_position_rectangular(gops_world *world) {
     f32 xpos[3] = {-2.f, 0.f, 4.f};
     f32 z = 2.f;
     for (i32 i = 1; i < world->archetype_dynamic->entity_data.entity_border; ++i) {
@@ -549,7 +549,7 @@ void enemyInitializePositionRectangular(gops_world *world) {
     }
 }
 
-void game_component_dynamic_allocate(memops_arena *arena, gops_world *world, const char *level_enemy_name) {
+void gops_archetype_dynamic_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_enemy_name) {
     i32 archetype_dynamic_alloc_max_capacity = 0;
 
     {
@@ -592,7 +592,7 @@ void game_component_dynamic_allocate(memops_arena *arena, gops_world *world, con
     world->archetype_slash = gops_archetype_slash_allocate(arena, archetype_dynamic_alloc_max_capacity);
 }
 
-void game_component_dynamic_initialize(njin_memory *memory, gops_world *world, const char *level_enemy_name) {
+void gops_archetype_dynamic_initialize(njin_memory *memory, gops_world *world, const char *level_enemy_name) {
     // backgroundcolor = (vec4s) {.x = 0.f, .y = 0.f, .z = 0.f};
 
     world->archetype_guibuttons->entity_data.entity_length = 0;
@@ -652,61 +652,12 @@ void game_component_dynamic_initialize(njin_memory *memory, gops_world *world, c
         archetype_dynamic->actionstate.can_rotate.data[i] = true;
     }
 
-    // hero
-    // EntityHero = gops_entity_data_add(&world.archetype_dynamic->entity_data);
-        world->archetype_dynamic->game_component.positions.data[EntityHero] = (vec4s){0.f, 0.f, 0.f};
-        world->archetype_dynamic->game_component.scales.data[EntityHero] = (vec4s){.5f, .5f, .5f};
-        // world.archetype_dynamic->game_component.scales.data[EntityHero] = (vec4s){1.f, 1.f, 1.f};
-        world->archetype_dynamic->game_component.speeds.data[EntityHero] = 8.f;
-        world->archetype_dynamic->game_component.shapes.data[EntityHero] = shape_circle;
-        world->archetype_dynamic->dbgstate.vaos.data[EntityHero] = njin_res_mesh_array[resource_mesh_circle].vao;
-        world->archetype_dynamic->dbgstate.idxcounts.data[EntityHero] = njin_res_mesh_array[resource_mesh_circle].indices_count;
-        world->archetype_dynamic->dbgstate.shaders.data[EntityHero] = njin_res_shader_array[resource_shader_unlit];
-        world->archetype_dynamic->dbgstate.textures.data[EntityHero] = njin_res_tex_array[resource_tex_white];
-
-        world->archetype_dynamic->gfx_skin_component.modelskins.data[EntityHero] = njin_res_modelskin_array[resource_meshskin_goat];
-        world->archetype_dynamic->gfx_skin_component.skinnedmeshid.data[EntityHero] = resource_meshskin_goat;
-        world->archetype_dynamic->gfx_skin_component.shaders.data[EntityHero] = njin_res_shader_array[resource_shader_skin];
-        world->archetype_dynamic->gfx_skin_component.textures.data[EntityHero] = njin_res_tex_array[resource_tex_guts];
-
-        world->archetype_dynamic->attribstate.health.data[EntityHero] = 100.f;
-        world->archetype_dynamic->attribstate.maxhealth.data[EntityHero] = 100.f;
-        world->archetype_dynamic->attribstate.damage.data[EntityHero] = 20.f;
-        world->archetype_dynamic->attribstate.alive.data[EntityHero] = true;
-
-        world->archetype_dynamic->actionstate.action_main_cooldown.data[EntityHero] = 0.f;
-        world->archetype_dynamic->actionstate.action_special_cooldown.data[EntityHero] = 0.f;
-        world->archetype_dynamic->actionstate.action_defense_cooldown.data[EntityHero] = 0.f;
-        world->archetype_dynamic->actionstate.action_dash_cooldown.data[EntityHero] = 0.f;
-        world->archetype_dynamic->actionstate.action_power_cooldown.data[EntityHero] = 0.f;
-        world->archetype_dynamic->actionstate.action_trait_cooldown.data[EntityHero] = 0.f;
-        world->archetype_dynamic->actionstate.action_ultimate_cooldown.data[EntityHero] = 0.f;
-        world->archetype_dynamic->actionstate.action_interact_cooldown.data[EntityHero] = 0.f;
-
-        world->archetype_dynamic->actionstate.action_actuated.data[EntityHero] = false;
-        world->archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = false;
-        world->archetype_dynamic->actionstate.action_in_flight.data[EntityHero] = false;
-        world->archetype_dynamic->actionstate.action_time.data[EntityHero] = 0.f;
-        world->archetype_dynamic->actionstate.action_reset.data[EntityHero] = sops_animation_get_frames(&njin_res_anim_array[resource_anim_goat_main]) * .5f;
-        world->archetype_dynamic->actionstate.animation_time.data[EntityHero] = 0.f;
-        world->archetype_dynamic->actionstate.animation_reset.data[EntityHero] = sops_animation_get_frames(&njin_res_anim_array[resource_anim_goat_main]);
-        world->archetype_dynamic->actionstate.can_move.data[EntityHero] = false;
-        world->archetype_dynamic->actionstate.anim_state_initialized.data[EntityHero] = StateIdle;
-        world->archetype_dynamic->actionstate.anim_states.data[EntityHero] = StateIdle;
-        // world.archetype_dynamic->actionstate.animators.data[EntityHero] = animatorInitialize(&memory->permanent, &njin_res_anim_array[resource_anim_goat_idle]);
-        world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionMain] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_main], false, false, DamageCleave);
-        world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionSpecial] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_magic], false, false, DamageCleave);
-        world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionDefense] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_shout], false, false, DamageCleave);
-        world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionDash] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_dash], false, false, DamageNone);
-        world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionPower] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_power], false, false, DamageCleave);
-        world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionTrait] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_trait], false, false, DamageRadial);
-        world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionUltimate] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_ultimate], false, false, DamageRadial);
-        world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionInteract] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_interact], false, false, DamageNone);
-
+    gops_archetype_dynamic_hero_initialize(world);
     printTimingStart();
-    enemy_initialize_entities(world);
-    // enemyInitializePositionRectangular();
-    enemy_initialize_entities_from_file(memory, world, level_enemy_name);
+    gops_archetype_dynamic_enemy_initialize(world);
+
+    // gops_archetype_dynamic_enemy_initialize_position_rectangular();
+    gops_archetype_dynamic_enemy_initialize_from_file(memory, world, level_enemy_name);
     // cache initial positions
     for (i32 i = 0; i < world->archetype_dynamic->entity_data.entity_length; ++i) {
         archetype_dynamic_initial_positions[i] = world->archetype_dynamic->game_component.positions.data[i];
@@ -762,4 +713,56 @@ void game_component_dynamic_initialize(njin_memory *memory, gops_world *world, c
     // printf("njin: world.archetype_static.entity_length = %d\n", world.archetype_static->entity_data.entity_length);
     // printf("njin: states initialization: complete\n");
     // puts("");
+}
+
+void gops_archetype_dynamic_hero_initialize(gops_world *world) {
+    // EntityHero = gops_entity_data_add(&world.archetype_dynamic->entity_data);
+    world->archetype_dynamic->game_component.positions.data[EntityHero] = (vec4s){0.f, 0.f, 0.f};
+    world->archetype_dynamic->game_component.scales.data[EntityHero] = (vec4s){.5f, .5f, .5f};
+    // world.archetype_dynamic->game_component.scales.data[EntityHero] = (vec4s){1.f, 1.f, 1.f};
+    world->archetype_dynamic->game_component.speeds.data[EntityHero] = 8.f;
+    world->archetype_dynamic->game_component.shapes.data[EntityHero] = shape_circle;
+    world->archetype_dynamic->dbgstate.vaos.data[EntityHero] = njin_res_mesh_array[resource_mesh_circle].vao;
+    world->archetype_dynamic->dbgstate.idxcounts.data[EntityHero] = njin_res_mesh_array[resource_mesh_circle].indices_count;
+    world->archetype_dynamic->dbgstate.shaders.data[EntityHero] = njin_res_shader_array[resource_shader_unlit];
+    world->archetype_dynamic->dbgstate.textures.data[EntityHero] = njin_res_tex_array[resource_tex_white];
+
+    world->archetype_dynamic->gfx_skin_component.modelskins.data[EntityHero] = njin_res_modelskin_array[resource_meshskin_goat];
+    world->archetype_dynamic->gfx_skin_component.skinnedmeshid.data[EntityHero] = resource_meshskin_goat;
+    world->archetype_dynamic->gfx_skin_component.shaders.data[EntityHero] = njin_res_shader_array[resource_shader_skin];
+    world->archetype_dynamic->gfx_skin_component.textures.data[EntityHero] = njin_res_tex_array[resource_tex_guts];
+
+    world->archetype_dynamic->attribstate.health.data[EntityHero] = 100.f;
+    world->archetype_dynamic->attribstate.maxhealth.data[EntityHero] = 100.f;
+    world->archetype_dynamic->attribstate.damage.data[EntityHero] = 20.f;
+    world->archetype_dynamic->attribstate.alive.data[EntityHero] = true;
+
+    world->archetype_dynamic->actionstate.action_main_cooldown.data[EntityHero] = 0.f;
+    world->archetype_dynamic->actionstate.action_special_cooldown.data[EntityHero] = 0.f;
+    world->archetype_dynamic->actionstate.action_defense_cooldown.data[EntityHero] = 0.f;
+    world->archetype_dynamic->actionstate.action_dash_cooldown.data[EntityHero] = 0.f;
+    world->archetype_dynamic->actionstate.action_power_cooldown.data[EntityHero] = 0.f;
+    world->archetype_dynamic->actionstate.action_trait_cooldown.data[EntityHero] = 0.f;
+    world->archetype_dynamic->actionstate.action_ultimate_cooldown.data[EntityHero] = 0.f;
+    world->archetype_dynamic->actionstate.action_interact_cooldown.data[EntityHero] = 0.f;
+
+    world->archetype_dynamic->actionstate.action_actuated.data[EntityHero] = false;
+    world->archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = false;
+    world->archetype_dynamic->actionstate.action_in_flight.data[EntityHero] = false;
+    world->archetype_dynamic->actionstate.action_time.data[EntityHero] = 0.f;
+    world->archetype_dynamic->actionstate.action_reset.data[EntityHero] = sops_animation_get_frames(&njin_res_anim_array[resource_anim_goat_main]) * .5f;
+    world->archetype_dynamic->actionstate.animation_time.data[EntityHero] = 0.f;
+    world->archetype_dynamic->actionstate.animation_reset.data[EntityHero] = sops_animation_get_frames(&njin_res_anim_array[resource_anim_goat_main]);
+    world->archetype_dynamic->actionstate.can_move.data[EntityHero] = false;
+    world->archetype_dynamic->actionstate.anim_state_initialized.data[EntityHero] = StateIdle;
+    world->archetype_dynamic->actionstate.anim_states.data[EntityHero] = StateIdle;
+    // world.archetype_dynamic->actionstate.animators.data[EntityHero] = animatorInitialize(&memory->permanent, &njin_res_anim_array[resource_anim_goat_idle]);
+    world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionMain] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_main], false, false, DamageCleave);
+    world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionSpecial] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_magic], false, false, DamageCleave);
+    world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionDefense] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_shout], false, false, DamageCleave);
+    world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionDash] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_dash], false, false, DamageNone);
+    world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionPower] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_power], false, false, DamageCleave);
+    world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionTrait] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_trait], false, false, DamageRadial);
+    world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionUltimate] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_ultimate], false, false, DamageRadial);
+    world->archetype_dynamic->actionstate.action_component_payloads.data[EntityHero].action_state_fragments.data[ActionInteract] = gops_action_component_fragment_initialize(njin_res_anim_array[resource_anim_goat_interact], false, false, DamageNone);
 }

@@ -80,6 +80,7 @@ set(SOURCE
 )
 
 add_executable(${PROJECT_NAME} ${SOURCE})
+target_compile_definitions(njin PRIVATE UNICODE _UNICODE NOMINMAX) # _CRT_SECURE_NO_WARNINGS  
 target_precompile_headers(njin PRIVATE
     <cglm/struct.h>
     <Windows.h>
