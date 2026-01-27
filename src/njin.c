@@ -16,13 +16,13 @@
 //---------------------------------------------------------------------------------------------------
 // entity
 //---------------------------------------------------------------------------------------------------
-
 gops_action last_stimulus = ActionNone;
 f32 down_time = 0.f;
 
 //---------------------------------------------------------------------------------------------------
 // $globals
 //---------------------------------------------------------------------------------------------------
+u64 level_id = 0;
 vec4s cam_pos;
 static_global gops_world world;
 
@@ -554,10 +554,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     if (!memory->initialized) {
         memory->initialized = true;
         njin_resource_load(memory);
-        gops_archetype_static_allocate_from_file(&memory->permanent, &world, level_name);
-        gops_archetype_static_initialize_from_file(&memory->permanent, &world, level_name);
-        gops_archetype_dynamic_allocate_from_file(&memory->permanent, &world, level_enemy_name);
-        gops_archetype_dynamic_initialize(memory, &world, level_enemy_name);
+        gops_world_load(memory, &world, level_id);
 #ifdef MRT
         njin_fbo_scene_create(&game_framebuffer_payload->fbo, &game_framebuffer_payload->color_tex, &game_framebuffer_payload->normal_tex, &game_framebuffer_payload->depth_tex, gameviewport.width, gameviewport.height);
         glGenVertexArrays(1, &game_framebuffer_payload->fsVAO);
@@ -743,7 +740,8 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = ActionSpecial;
     } 
     if (AllInputControllersKeyBoolTest(Back)) {
-        gops_archetype_dynamic_initialize(memory, &world, level_enemy_name);
+        // gops_archetype_dynamic_initialize(memory, &world, level_enemy_name);
+        gops_world_reload(memory, &world, level_id);
     }
     if (AllInputControllersKeyAnalogueTest(LeftTrigger)) {
         world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = ActionInteract;
@@ -1479,17 +1477,18 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         // world.archetype_landscape->dbgstate.models.data[i] = world.archetype_landscape->gfx_landscape_component.models.data[i];
         // world.archetype_landscape->gfx_landscape_component.models.data[i] = world.archetype_landscape->gfx_landscape_component.models.data[i];
     }
-    for (i32 i = 0; i < world.archetype_light->entity_data.entity_length; ++i) {
-        world.archetype_light->gfx_component.models.data[i] = glms_mat4_identity();
-        vec4s position = world.archetype_static->game_component.positions.data[i];
-        vec4s scales = world.archetype_static->game_component.scales.data[i];
-        // log("light archetype position = %f, %f, %f", world.archetype_light->gfx_component.positions.data[i].x, world.archetype_light->gfx_component.positions.data[i].y, world.archetype_light->gfx_component.positions.data[i].z);
-        world.archetype_light->gfx_component.models.data[i] = glms_translate(world.archetype_light->gfx_component.models.data[i], (vec3s){position.x, position.y, position.z});
-        world.archetype_light->gfx_component.models.data[i] = glms_rotate_x(world.archetype_light->gfx_component.models.data[i], world.archetype_light->gfx_component.rotations.data[i].x);
-        world.archetype_light->gfx_component.models.data[i] = glms_rotate_x(world.archetype_light->gfx_component.models.data[i], world.archetype_light->gfx_component.rotations.data[i].y);
-        world.archetype_light->gfx_component.models.data[i] = glms_rotate_x(world.archetype_light->gfx_component.models.data[i], world.archetype_light->gfx_component.rotations.data[i].z);
-        world.archetype_light->gfx_component.models.data[i] = glms_scale(world.archetype_light->gfx_component.models.data[i], (vec3s){scales.x, scales.y, scales.z});
-    }
+    // note(ibrahim): fix later!
+    // for (i32 i = 0; i < world.archetype_light->entity_data.entity_length; ++i) {
+    //     world.archetype_light->gfx_component.models.data[i] = glms_mat4_identity();
+    //     vec4s position = world.archetype_static->game_component.positions.data[i];
+    //     vec4s scales = world.archetype_static->game_component.scales.data[i];
+    //     // log("light archetype position = %f, %f, %f", world.archetype_light->gfx_component.positions.data[i].x, world.archetype_light->gfx_component.positions.data[i].y, world.archetype_light->gfx_component.positions.data[i].z);
+    //     world.archetype_light->gfx_component.models.data[i] = glms_translate(world.archetype_light->gfx_component.models.data[i], (vec3s){position.x, position.y, position.z});
+    //     world.archetype_light->gfx_component.models.data[i] = glms_rotate_x(world.archetype_light->gfx_component.models.data[i], world.archetype_light->gfx_component.rotations.data[i].x);
+    //     world.archetype_light->gfx_component.models.data[i] = glms_rotate_x(world.archetype_light->gfx_component.models.data[i], world.archetype_light->gfx_component.rotations.data[i].y);
+    //     world.archetype_light->gfx_component.models.data[i] = glms_rotate_x(world.archetype_light->gfx_component.models.data[i], world.archetype_light->gfx_component.rotations.data[i].z);
+    //     world.archetype_light->gfx_component.models.data[i] = glms_scale(world.archetype_light->gfx_component.models.data[i], (vec3s){scales.x, scales.y, scales.z});
+    // }
 
     //--------------------------------------------------------------------------------------------------- 
     // $render

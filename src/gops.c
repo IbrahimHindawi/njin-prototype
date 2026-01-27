@@ -7,6 +7,8 @@
 #include "string8.h"
 #include "string8slice.h"
 #include "string8slice_containers.h"
+#include "strops.h"
+#include <string.h>
 
 //-------------------------------------------------------------------------
 // entities
@@ -294,18 +296,6 @@ gops_archetype_slash *gops_archetype_slash_allocate(memops_arena *arena, usize m
     return slash_archetype;
 }
 
-void gops_archetype_slash_setup(gops_archetype_slash *archetype_slash, i32 const index, njin_res_mesh_id const resource_mesh_id, njin_res_shader_id const resource_shader_id, njin_res_tex_ids const resource_texture_id, vec2s const frame_ranges) {
-    archetype_slash->vaos.data[index] = njin_res_mesh_array[resource_mesh_id].vao;
-    archetype_slash->idxcounts.data[index] = njin_res_mesh_array[resource_mesh_id].indices_count;
-    archetype_slash->shaders.data[index] = njin_res_shader_array[resource_shader_id];
-    archetype_slash->textures.data[index] = njin_res_tex_array[resource_texture_id];
-    archetype_slash->models.data[index] = glms_mat4_identity();
-    // world.archetype_slash->is_active.data[index] = true;
-    archetype_slash->frame_ranges.data[index] = frame_ranges;
-}
-
-// game
-
 void gops_archetype_gui_buttons_copy_data_to_gpu(gops_archetype_dynamic *dynamicarchetype, f32 *gpubuffer, i32 gpubufferlen) {
     i32 const heroid = 0;
     // for (i32 i = 0; i < gpubufferlen; ++i) { }
@@ -319,45 +309,127 @@ void gops_archetype_gui_buttons_copy_data_to_gpu(gops_archetype_dynamic *dynamic
     gpubuffer[7] = dynamicarchetype->actionstate.action_interact_cooldown.data[heroid];
 }
 
-void gops_archetype_static_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_name) {
-    printTimingStart();
-    i32 archetype_static_alloc_max_capacity = 0;
-    i32 archetype_ground_alloc_max_capacity = 0;
-    i32 archetype_landscape_alloc_max_capacity = 0;
-
-    {
-    memops_arena_temp outer = memops_arena_temp_begin(arena);
-
-        string8 text = string8_read_file(arena, level_name);
-        Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
-
-        for (i32 i = 0; i < lines.length; i++) {
-            Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
-            char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
-
-            if (strcmp(name, "ground") == 0 || strcmp(name, "column") == 0) {
-                archetype_ground_alloc_max_capacity += 1;
-            } else if (strcmp(name, "angel") == 0 || strcmp(name, "wall") == 0) {
-                archetype_static_alloc_max_capacity += 1;
-            } else if (strcmp(name, "landscape") == 0) {
-                archetype_landscape_alloc_max_capacity += 1;
-            } else {
-                printf("njin: levelparse: unknown type found\n");
-            }
-        }
-
-    memops_arena_temp_end(outer);
-    }
-
-    // Allocate archetypes using exact required capacities
-    world->archetype_static = gops_archetype_static_allocate(arena, archetype_static_alloc_max_capacity);
-    world->archetype_ground = gops_archetype_ground_allocate(arena, archetype_ground_alloc_max_capacity);
-    world->archetype_light  = gops_archetype_light_allocate(arena, 4);  // still fixed for now
-    world->archetype_landscape = gops_archetype_landscape_allocate(arena, archetype_landscape_alloc_max_capacity);
+void gops_archetype_slash_setup(gops_archetype_slash *archetype_slash, i32 const index, njin_res_mesh_id const resource_mesh_id, njin_res_shader_id const resource_shader_id, njin_res_tex_ids const resource_texture_id, vec2s const frame_ranges) {
+    archetype_slash->vaos.data[index] = njin_res_mesh_array[resource_mesh_id].vao;
+    archetype_slash->idxcounts.data[index] = njin_res_mesh_array[resource_mesh_id].indices_count;
+    archetype_slash->shaders.data[index] = njin_res_shader_array[resource_shader_id];
+    archetype_slash->textures.data[index] = njin_res_tex_array[resource_texture_id];
+    archetype_slash->models.data[index] = glms_mat4_identity();
+    // world.archetype_slash->is_active.data[index] = true;
+    archetype_slash->frame_ranges.data[index] = frame_ranges;
 }
 
-void gops_archetype_static_initialize_from_file(memops_arena *arena, gops_world *world, const char *level_name) {
-    printTimingStart();
+void gops_world_load(njin_memory *memory, gops_world *world, u64 id) {
+    char world_id_string_buffer[256];
+    i32 world_id_string_buffer_len = itos(id, world_id_string_buffer);
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/static.");
+        string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
+        string8_append_cstr(&memory->transient, &level_name, ".csv");
+        gops_archetype_static_allocate_from_file(&memory->world, world, level_name.data);
+        gops_archetype_static_initialize(&memory->world, world, level_name.data);
+    memops_arena_temp_end(arena_temp);
+    }
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/ground.");
+        string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
+        string8_append_cstr(&memory->transient, &level_name, ".csv");
+        gops_archetype_ground_allocate_from_file(&memory->world, world, level_name.data);
+        gops_archetype_ground_initialize(&memory->world, world, level_name.data);
+    memops_arena_temp_end(arena_temp);
+    }
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/landscape.");
+        string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
+        string8_append_cstr(&memory->transient, &level_name, ".csv");
+        gops_archetype_landscape_allocate_from_file(&memory->world, world, level_name.data);
+        gops_archetype_landscape_initialize(&memory->world, world, level_name.data);
+    memops_arena_temp_end(arena_temp);
+    }
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/enemy.");
+        string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
+        string8_append_cstr(&memory->transient, &level_name, ".csv");
+        gops_archetype_dynamic_allocate_from_file(&memory->world, world, level_name.data);
+        gops_archetype_dynamic_initialize(memory, world, level_name.data);
+    memops_arena_temp_end(arena_temp);
+    }
+}
+
+void gops_world_reload(njin_memory *memory, gops_world *world, u64 id) {
+    char world_id_string_buffer[256];
+    i32 world_id_string_buffer_len = itos(id, world_id_string_buffer);
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/static.");
+        string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
+        string8_append_cstr(&memory->transient, &level_name, ".csv");
+        gops_archetype_static_initialize(&memory->world, world, level_name.data);
+    memops_arena_temp_end(arena_temp);
+    }
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/ground.");
+        string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
+        string8_append_cstr(&memory->transient, &level_name, ".csv");
+        gops_archetype_ground_initialize(&memory->world, world, level_name.data);
+    memops_arena_temp_end(arena_temp);
+    }
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/landscape.");
+        string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
+        string8_append_cstr(&memory->transient, &level_name, ".csv");
+        gops_archetype_landscape_initialize(&memory->world, world, level_name.data);
+    memops_arena_temp_end(arena_temp);
+    }
+    {
+    memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+        string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/enemy.");
+        string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
+        string8_append_cstr(&memory->transient, &level_name, ".csv");
+        gops_archetype_dynamic_initialize(memory, world, level_name.data);
+    memops_arena_temp_end(arena_temp);
+    }
+}
+
+void gops_world_unload(njin_memory *memory, gops_world *world) {
+    memops_arena *arena = &memory->world;
+    memset(arena, 0, arena->used);
+    memops_arena_clear(arena);
+    world->archetype_landscape->entity_data.entity_length = world->archetype_landscape->entity_data.entity_length = 0;
+    // destroy rest
+}
+
+static i32 gops_count_lines(const char *data, usize len) {
+    i32 count = 0;
+    bool in_line = false;
+
+    for (usize i = 0; i < len; ++i) {
+        char c = data[i];
+        if (c == '\n') {
+            if (in_line) count++;
+            in_line = false;
+        } else if (c != ' ' && c != '\t' && c != '\r') {
+            in_line = true;
+        }
+    }
+
+    if (in_line) count++;
+    return count;
+}
+
+void gops_archetype_static_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_name) {
+    string8 text = string8_read_file(arena, level_name);
+    i32 archetype_static_alloc_max_capacity = gops_count_lines((char *)text.data, text.length);
+    world->archetype_static = gops_archetype_static_allocate(arena, archetype_static_alloc_max_capacity);
+}
+
+void gops_archetype_static_initialize(memops_arena *arena, gops_world *world, const char *level_name) {
     {
     memops_arena_temp outer = memops_arena_temp_begin(arena);
 
@@ -379,25 +451,7 @@ void gops_archetype_static_initialize_from_file(memops_arena *arena, gops_world 
                 f32 rx = strtof(string8slice_to_cstr_temp(arena, chunk.data[4]), NULL);
                 f32 ry = strtof(string8slice_to_cstr_temp(arena, chunk.data[5]), NULL);
                 f32 rz = strtof(string8slice_to_cstr_temp(arena, chunk.data[6]), NULL);
-                if (strcmp(name, "ground") == 0) {
-                    i32 entityid = gops_entity_data_add(&world->archetype_ground->entity_data); 
-                    // printf("entityid = %d\n", entityid);
-                    world->archetype_ground->gfx_component.vaos.data[entityid] = njin_res_mesh_array[resource_mesh_ground].vao; 
-                    world->archetype_ground->gfx_component.idxcounts.data[entityid] = njin_res_mesh_array[resource_mesh_ground].indices_count; 
-                    world->archetype_ground->gfx_component.shaders.data[entityid] = njin_res_shader_array[resource_shader_light]; 
-                    world->archetype_ground->gfx_component.textures.data[entityid] = njin_res_tex_array[resource_tex_checkerfloor]; 
-                    world->archetype_ground->gfx_component.positions.data[entityid] = (vec4s){x, y, z}; 
-                    world->archetype_ground->gfx_component.bounding_radii.data[entityid] = 2.f;
-                } else if (strcmp(name, "column") == 0) {
-                    i32 entityid = gops_entity_data_add(&world->archetype_ground->entity_data); 
-                    // printf("entityid = %d\n", entityid);
-                    world->archetype_ground->gfx_component.vaos.data[entityid] = njin_res_mesh_array[resource_mesh_column].vao; 
-                    world->archetype_ground->gfx_component.idxcounts.data[entityid] = njin_res_mesh_array[resource_mesh_column].indices_count; 
-                    world->archetype_ground->gfx_component.shaders.data[entityid] = njin_res_shader_array[resource_shader_light]; 
-                    world->archetype_ground->gfx_component.textures.data[entityid] = njin_res_tex_array[resource_tex_column]; 
-                    world->archetype_ground->gfx_component.positions.data[entityid] = (vec4s){x, y, z}; 
-                    world->archetype_ground->gfx_component.bounding_radii.data[entityid] = 4.f;
-                } else if (strcmp(name, "wall") == 0) {
+                if (strcmp(name, "wall") == 0) {
                     i32 entityid = gops_entity_data_add(&world->archetype_static->entity_data);
                     world->archetype_static->game_component.positions.data[entityid] = (vec4s){x, y, z};
                     world->archetype_static->game_component.rotations.data[entityid] = (vec4s){rx, ry, rz};
@@ -413,19 +467,6 @@ void gops_archetype_static_initialize_from_file(memops_arena *arena, gops_world 
                     world->archetype_static->gfx_component.shaders.data[entityid] = njin_res_shader_array[resource_shader_light];
                     world->archetype_static->gfx_component.textures.data[entityid] = njin_res_tex_array[resource_tex_wall];
                     world->archetype_static->gfx_component.bounding_radii.data[entityid] = 3.f;
-                } else if (strcmp(name, "landscape") == 0) {
-                    i32 entityid = gops_entity_data_add(&world->archetype_landscape->entity_data);
-                    world->archetype_landscape->gfx_landscape_component.positions.data[entityid] = (vec4s){x, y, z};
-                    world->archetype_landscape->gfx_landscape_component.rotations.data[entityid] = (vec4s){rx, ry, rz};
-                    world->archetype_landscape->gfx_landscape_component.scales.data[entityid] = (vec4s){1.f, 1.f, 1.f};
-                    world->archetype_landscape->gfx_landscape_component.bounding_radii.data[entityid] = 100.f;
-                    world->archetype_landscape->gfx_landscape_component.shaders.data[entityid] = njin_res_shader_array[resource_shader_landscape];
-                    world->archetype_landscape->gfx_landscape_component.textures_0.data[entityid] = njin_res_tex_array[resource_tex_checkerfloor];
-                    world->archetype_landscape->gfx_landscape_component.textures_1.data[entityid] = njin_res_tex_array[resource_tex_stone];
-                    world->archetype_landscape->gfx_landscape_component.textures_2.data[entityid] = njin_res_tex_array[resource_tex_stone];
-                    world->archetype_landscape->gfx_landscape_component.textures_mask.data[entityid] = njin_res_tex_array[resource_tex_landscape_mask];
-                    world->archetype_landscape->gfx_landscape_component.idxcounts.data[entityid] = njin_res_mesh_array[resource_mesh_landscape].indices_count;
-                    world->archetype_landscape->gfx_landscape_component.vaos.data[entityid] = njin_res_mesh_array[resource_mesh_landscape].vao;
                 } else if (strcmp(name, "angel") == 0) {
                     i32 entityid = gops_entity_data_add(&world->archetype_static->entity_data);
                     world->archetype_static->game_component.positions.data[entityid] = (vec4s){x, y, z};
@@ -441,6 +482,117 @@ void gops_archetype_static_initialize_from_file(memops_arena *arena, gops_world 
                     world->archetype_static->gfx_component.shaders.data[entityid] = njin_res_shader_array[resource_shader_light];
                     world->archetype_static->gfx_component.textures.data[entityid] = njin_res_tex_array[resource_tex_column];
                     world->archetype_static->gfx_component.bounding_radii.data[entityid] = 2.f;
+                } else if (strcmp(name, "landscape") == 0) {
+                    i32 entityid = gops_entity_data_add(&world->archetype_landscape->entity_data);
+                    world->archetype_landscape->gfx_landscape_component.positions.data[entityid] = (vec4s){x, y, z};
+                    world->archetype_landscape->gfx_landscape_component.rotations.data[entityid] = (vec4s){rx, ry, rz};
+                    world->archetype_landscape->gfx_landscape_component.scales.data[entityid] = (vec4s){1.f, 1.f, 1.f};
+                    world->archetype_landscape->gfx_landscape_component.bounding_radii.data[entityid] = 100.f;
+                    world->archetype_landscape->gfx_landscape_component.shaders.data[entityid] = njin_res_shader_array[resource_shader_landscape];
+                    world->archetype_landscape->gfx_landscape_component.textures_0.data[entityid] = njin_res_tex_array[resource_tex_checkerfloor];
+                    world->archetype_landscape->gfx_landscape_component.textures_1.data[entityid] = njin_res_tex_array[resource_tex_stone];
+                    world->archetype_landscape->gfx_landscape_component.textures_2.data[entityid] = njin_res_tex_array[resource_tex_stone];
+                    world->archetype_landscape->gfx_landscape_component.textures_mask.data[entityid] = njin_res_tex_array[resource_tex_landscape_mask];
+                    world->archetype_landscape->gfx_landscape_component.idxcounts.data[entityid] = njin_res_mesh_array[resource_mesh_landscape].indices_count;
+                    world->archetype_landscape->gfx_landscape_component.vaos.data[entityid] = njin_res_mesh_array[resource_mesh_landscape].vao;
+                } else {
+                    printf("njin: levelparse: unknown type found\n");
+                }
+            memops_arena_temp_end(inner);
+            }
+        }
+    memops_arena_temp_end(outer);
+    }
+}
+
+void gops_archetype_ground_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_name) {
+    string8 text = string8_read_file(arena, level_name);
+    i32 archetype_ground_alloc_max_capacity = gops_count_lines((char *)text.data, text.length);
+    world->archetype_ground = gops_archetype_ground_allocate(arena, archetype_ground_alloc_max_capacity);
+}
+
+void gops_archetype_ground_initialize(memops_arena *arena, gops_world *world, const char *level_name) {
+    {
+    memops_arena_temp outer = memops_arena_temp_begin(arena);
+
+        string8 text = string8_read_file(arena, level_name);
+        // printf("file contents = \n%s\n", text.data);
+        Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
+        for (i32 i = 0; i < lines.length; i++) {
+            // printf("[%d]:", i);
+            // string8slice_print(lines.data[i]);
+            Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+
+            {
+            memops_arena_temp inner = memops_arena_temp_begin(arena);
+
+                char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+                f32 x = strtof(string8slice_to_cstr_temp(arena, chunk.data[1]), NULL);
+                f32 y = strtof(string8slice_to_cstr_temp(arena, chunk.data[2]), NULL);
+                f32 z = strtof(string8slice_to_cstr_temp(arena, chunk.data[3]), NULL);
+                f32 rx = strtof(string8slice_to_cstr_temp(arena, chunk.data[4]), NULL);
+                f32 ry = strtof(string8slice_to_cstr_temp(arena, chunk.data[5]), NULL);
+                f32 rz = strtof(string8slice_to_cstr_temp(arena, chunk.data[6]), NULL);
+                if (strcmp(name, "column") == 0) {
+                    i32 entityid = gops_entity_data_add(&world->archetype_ground->entity_data); 
+                    // printf("entityid = %d\n", entityid);
+                    world->archetype_ground->gfx_component.vaos.data[entityid] = njin_res_mesh_array[resource_mesh_column].vao; 
+                    world->archetype_ground->gfx_component.idxcounts.data[entityid] = njin_res_mesh_array[resource_mesh_column].indices_count; 
+                    world->archetype_ground->gfx_component.shaders.data[entityid] = njin_res_shader_array[resource_shader_light]; 
+                    world->archetype_ground->gfx_component.textures.data[entityid] = njin_res_tex_array[resource_tex_column]; 
+                    world->archetype_ground->gfx_component.positions.data[entityid] = (vec4s){x, y, z}; 
+                    world->archetype_ground->gfx_component.bounding_radii.data[entityid] = 4.f;
+                } else {
+                    printf("njin: levelparse: unknown type found\n");
+                }
+            memops_arena_temp_end(inner);
+            }
+        }
+    memops_arena_temp_end(outer);
+    }
+}
+
+void gops_archetype_landscape_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_name) {
+    string8 text = string8_read_file(arena, level_name);
+    i32 archetype_landscape_alloc_max_capacity = gops_count_lines((char *)text.data, text.length);
+    world->archetype_landscape = gops_archetype_landscape_allocate(arena, archetype_landscape_alloc_max_capacity);
+}
+
+void gops_archetype_landscape_initialize(memops_arena *arena, gops_world *world, const char *level_name) {
+    {
+    memops_arena_temp outer = memops_arena_temp_begin(arena);
+
+        string8 text = string8_read_file(arena, level_name);
+        // printf("file contents = \n%s\n", text.data);
+        Array_string8slice lines = string8slice_split_from_string8(arena, text, '\n');
+        for (i32 i = 0; i < lines.length; i++) {
+            // printf("[%d]:", i);
+            // string8slice_print(lines.data[i]);
+            Array_string8slice chunk = string8slice_split(arena, lines.data[i], ',');
+
+            {
+            memops_arena_temp inner = memops_arena_temp_begin(arena);
+
+                char *name = string8slice_to_cstr_temp(arena, chunk.data[0]);
+                f32 x = strtof(string8slice_to_cstr_temp(arena, chunk.data[1]), NULL);
+                f32 y = strtof(string8slice_to_cstr_temp(arena, chunk.data[2]), NULL);
+                f32 z = strtof(string8slice_to_cstr_temp(arena, chunk.data[3]), NULL);
+                f32 rx = strtof(string8slice_to_cstr_temp(arena, chunk.data[4]), NULL);
+                f32 ry = strtof(string8slice_to_cstr_temp(arena, chunk.data[5]), NULL);
+                f32 rz = strtof(string8slice_to_cstr_temp(arena, chunk.data[6]), NULL);
+                if (strcmp(name, "landscape") == 0) {
+                    i32 entityid = gops_entity_data_add(&world->archetype_landscape->entity_data);
+                    world->archetype_landscape->gfx_landscape_component.positions.data[entityid] = (vec4s){x, y, z};
+                    world->archetype_landscape->gfx_landscape_component.rotations.data[entityid] = (vec4s){rx, ry, rz};
+                    world->archetype_landscape->gfx_landscape_component.scales.data[entityid] = (vec4s){1.f, 1.f, 1.f};
+                    world->archetype_landscape->gfx_landscape_component.bounding_radii.data[entityid] = 100.f;
+                    world->archetype_landscape->gfx_landscape_component.shaders.data[entityid] = njin_res_shader_array[resource_shader_landscape];
+                    world->archetype_landscape->gfx_landscape_component.textures_0.data[entityid] = njin_res_tex_array[resource_tex_checkerfloor];
+                    world->archetype_landscape->gfx_landscape_component.textures_1.data[entityid] = njin_res_tex_array[resource_tex_stone];
+                    world->archetype_landscape->gfx_landscape_component.textures_2.data[entityid] = njin_res_tex_array[resource_tex_stone];
+                    world->archetype_landscape->gfx_landscape_component.textures_mask.data[entityid] = njin_res_tex_array[resource_tex_landscape_mask];
+                    world->archetype_landscape->gfx_landscape_component.idxcounts.data[entityid] = njin_res_mesh_array[resource_mesh_landscape].indices_count;
+                    world->archetype_landscape->gfx_landscape_component.vaos.data[entityid] = njin_res_mesh_array[resource_mesh_landscape].vao;
                 } else {
                     printf("njin: levelparse: unknown type found\n");
                 }
@@ -511,10 +663,10 @@ void gops_archetype_dynamic_enemy_initialize_from_file(njin_memory *memory, gops
                 char *zstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[3]);
                 char *gstr  = string8slice_to_cstr_temp(&memory->transient, chunk.data[4]);
 
-                float x = strtof(xstr, NULL);
-                float y = strtof(ystr, NULL);
-                float z = strtof(zstr, NULL);
-                i32   g = atoi(gstr);
+                f32 x = strtof(xstr, NULL);
+                f32 y = strtof(ystr, NULL);
+                f32 z = strtof(zstr, NULL);
+                i32 g = atoi(gstr);
 
                 // ---- ENTITY PARSE ----
                 if (strcmp(name, "enemy") == 0) {
@@ -653,7 +805,6 @@ void gops_archetype_dynamic_initialize(njin_memory *memory, gops_world *world, c
     }
 
     gops_archetype_dynamic_hero_initialize(world);
-    printTimingStart();
     gops_archetype_dynamic_enemy_initialize(world);
 
     // gops_archetype_dynamic_enemy_initialize_position_rectangular();
@@ -662,7 +813,6 @@ void gops_archetype_dynamic_initialize(njin_memory *memory, gops_world *world, c
     for (i32 i = 0; i < world->archetype_dynamic->entity_data.entity_length; ++i) {
         archetype_dynamic_initial_positions[i] = world->archetype_dynamic->game_component.positions.data[i];
     }
-    printTimingEnd("config entities");
 
 
     // light_sun_dir = (vec4s) {0.3f, -1.0f, -0.3f};
@@ -672,16 +822,17 @@ void gops_archetype_dynamic_initialize(njin_memory *memory, gops_world *world, c
     light_sun_amb = (vec4s) {0.34f, 0.27f, 0.40f}; light_sun_amb = glms_vec4_scale(light_sun_amb, 1.0f);
     light_sun_spc = (vec4s) {1.0f, 1.0f, 1.0f}; light_sun_spc = glms_vec4_scale(light_sun_spc, 0.0f);
 
-    gops_archetype_light *archetype_light = world->archetype_light;
-    archetype_light->entity_data.entity_length = 0;
-    light_pt_pos0 = (vec4s) {4.f, 3.f, 4.f};
-    EntityLights[0] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos0, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
-    light_pt_pos1 = (vec4s) {-4.f, 3.f, 4.f};
-    EntityLights[1] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos1, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
-    light_pt_pos2 = (vec4s) {1.f, 3.f, -1.f};
-    EntityLights[2] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos2, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
-    light_pt_pos3 = (vec4s) {-1.f, 3.f, -1.f};
-    EntityLights[3] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos3, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    // note(ibrahim): fix later!
+    // gops_archetype_light *archetype_light = world->archetype_light;
+    // archetype_light->entity_data.entity_length = 0;
+    // light_pt_pos0 = (vec4s) {4.f, 3.f, 4.f};
+    // EntityLights[0] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos0, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    // light_pt_pos1 = (vec4s) {-4.f, 3.f, 4.f};
+    // EntityLights[1] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos1, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    // light_pt_pos2 = (vec4s) {1.f, 3.f, -1.f};
+    // EntityLights[2] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos2, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
+    // light_pt_pos3 = (vec4s) {-1.f, 3.f, -1.f};
+    // EntityLights[3] = gops_gfx_component_initialize(&archetype_light->entity_data, &archetype_light->gfx_component, light_pt_pos3, (vec4s) {0.f, 0.f, 0.f}, (vec4s) {.2f, .2f, .2f}, 1.f, resource_mesh_box, resource_shader_unlit, resource_tex_white);
 
 
     for (i32 i = 0; i < world->archetype_dynamic->entity_data.entity_length; ++i) {

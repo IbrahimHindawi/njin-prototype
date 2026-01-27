@@ -296,23 +296,37 @@ void gops_archetype_slash_setup(gops_archetype_slash *archetype_slash, i32 const
 
 typedef struct gops_world gops_world;
 struct gops_world {
-    gops_archetype_static *archetype_static;
-    gops_archetype_landscape *archetype_landscape;
-    gops_archetype_ground *archetype_ground;
-    gops_archetype_light *archetype_light;
     gops_archetype_dynamic *archetype_dynamic;
+    gops_archetype_static *archetype_static;
+    gops_archetype_ground *archetype_ground;
+    gops_archetype_landscape *archetype_landscape;
+    gops_archetype_light *archetype_light;
     gops_archetype_gui_bars *archetype_guibars;
     gops_archetype_gui_buttons *archetype_guibuttons;
     gops_archetype_sprite *archetype_sprite;
     gops_archetype_slash *archetype_slash;
 };
 
-// level procs
+void gops_world_load(njin_memory *memory, gops_world *world, u64 id);
+void gops_world_reload(njin_memory *memory, gops_world *world, u64 id);
+void gops_world_unload(njin_memory *memory, gops_world *world);
+
+i32 gops_count_lines(const char *data, usize len);
+
 void gops_archetype_static_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_name);
-void gops_archetype_static_initialize_from_file(memops_arena *arena, gops_world *world, const char *level_name);
+void gops_archetype_static_initialize(memops_arena *arena, gops_world *world, const char *level_name);
+
+void gops_archetype_landscape_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_name);
+void gops_archetype_landscape_initialize(memops_arena *arena, gops_world *world, const char *level_name);
+
+void gops_archetype_ground_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_name);
+void gops_archetype_ground_initialize(memops_arena *arena, gops_world *world, const char *level_name);
+
 void gops_archetype_dynamic_allocate_from_file(memops_arena *arena, gops_world *world, const char *level_enemy_name);
 void gops_archetype_dynamic_initialize(njin_memory *memory, gops_world *world, const char *level_enemy_name);
+
 void gops_archetype_dynamic_enemy_initialize(gops_world *world);
 void gops_archetype_dynamic_hero_initialize(gops_world *world);
 void gops_archetype_dynamic_enemy_initialize_from_file(njin_memory *memory, gops_world *world, const char *level_file);
 void gops_archetype_dynamic_enemy_initialize_position_rectangular(gops_world *world);
+
