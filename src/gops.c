@@ -399,10 +399,9 @@ void gops_world_reload(njin_memory *memory, gops_world *world, u64 id) {
 
 void gops_world_unload(njin_memory *memory, gops_world *world) {
     memops_arena *arena = &memory->world;
-    memset(arena, 0, arena->used);
     memops_arena_clear(arena);
-    world->archetype_landscape->entity_data.entity_length = world->archetype_landscape->entity_data.entity_length = 0;
-    // destroy rest
+    memset(arena->base, 0, arena->used);
+    memset(world, 0, sizeof(gops_world));
 }
 
 static i32 gops_count_lines(const char *data, usize len) {
@@ -885,7 +884,7 @@ void gops_archetype_dynamic_hero_initialize(gops_world *world) {
 
     world->archetype_dynamic->attribstate.health.data[EntityHero] = 100.f;
     world->archetype_dynamic->attribstate.maxhealth.data[EntityHero] = 100.f;
-    world->archetype_dynamic->attribstate.damage.data[EntityHero] = 20.f;
+    world->archetype_dynamic->attribstate.damage.data[EntityHero] = 60.f;
     world->archetype_dynamic->attribstate.alive.data[EntityHero] = true;
 
     world->archetype_dynamic->actionstate.action_main_cooldown.data[EntityHero] = 0.f;

@@ -9,6 +9,7 @@
 #include "string8_containers.h"
 #include "string8slice.h"
 #include "string8slice_containers.h"
+#include <stdio.h>
 
 #define level_name "resources/level_00.csv"
 #define level_enemy_name "resources/level_enemy_00.csv"
@@ -22,7 +23,15 @@ f32 down_time = 0.f;
 //---------------------------------------------------------------------------------------------------
 // $globals
 //---------------------------------------------------------------------------------------------------
-u64 level_id = 0;
+typedef struct gops_gameplay_data gops_gameplay_data;
+struct gops_gameplay_data {
+    i32 level_id;
+    i32 enemies_dead;
+    i32 enemies_total;
+    bool request_next_level;
+};
+gops_gameplay_data gameplay_data = {};
+
 vec4s cam_pos;
 static_global gops_world world;
 
@@ -554,7 +563,8 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     if (!memory->initialized) {
         memory->initialized = true;
         njin_resource_load(memory);
-        gops_world_load(memory, &world, level_id);
+        gops_world_load(memory, &world, gameplay_data.level_id);
+        gameplay_data.enemies_total = world.archetype_dynamic->entity_data.entity_length - 1; // remove hero
 #ifdef MRT
         njin_fbo_scene_create(&game_framebuffer_payload->fbo, &game_framebuffer_payload->color_tex, &game_framebuffer_payload->normal_tex, &game_framebuffer_payload->depth_tex, gameviewport.width, gameviewport.height);
         glGenVertexArrays(1, &game_framebuffer_payload->fsVAO);
@@ -741,7 +751,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     } 
     if (AllInputControllersKeyBoolTest(Back)) {
         // gops_archetype_dynamic_initialize(memory, &world, level_enemy_name);
-        gops_world_reload(memory, &world, level_id);
+        gops_world_reload(memory, &world, gameplay_data.level_id);
     }
     if (AllInputControllersKeyAnalogueTest(LeftTrigger)) {
         world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = ActionInteract;
@@ -787,7 +797,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     //// // world.archetype_dynamic->game_component.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // world.archetype_dynamic->game_component.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // world.archetype_dynamic->game_component.rotations.data[EntityEnemy0].z = glm_rad(val);
-    f32 const enemy_aggro_radius = 1.f;
+    f32 const enemy_aggro_radius = 1000.f;
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < world.archetype_dynamic->entity_data.entity_length; ++i) {
@@ -1045,7 +1055,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     log(gamelog, "animation_reset: %f", world.archetype_dynamic->actionstate.animation_reset.data[EntityHero]);
     log(gamelog, "action_time: %f", world.archetype_dynamic->actionstate.action_time.data[EntityHero]);
     log(gamelog, "action_reset: %f", world.archetype_dynamic->actionstate.action_reset.data[EntityHero]);
-    log(gamelog, "currentanimation_time: %f", world.archetype_dynamic->actionstate.animators.data[EntityHero].currentanimation_time);
+    log(gamelog, "currentanimation_time: %f", world.archetype_dynamic->actionstate.animators.data[EntityHero].current_animation_time);
     log(gamelog, "+-------------------------+");
 
     // $advancetimers
@@ -1181,6 +1191,19 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         if (world.archetype_dynamic->attribstate.health.data[i] == 0.f) {
             world.archetype_dynamic->game_component.positions.data[i] = (vec4s){1000.f, 1000.f, 1000.f};
         }
+    }
+
+    i32 enemies_dead_count = 0;
+    for (i32 i = 1; i < world.archetype_dynamic->entity_data.entity_length; ++i) {
+        if (world.archetype_dynamic->attribstate.health.data[i] <= 0.f) {
+            enemies_dead_count += 1;
+        }
+    }
+    gameplay_data.enemies_dead = enemies_dead_count;
+    log(gamelog, "gameplay: enemies total: %d, enemies dead: %d", gameplay_data.enemies_total, gameplay_data.enemies_dead);
+
+    if (gameplay_data.enemies_dead == gameplay_data.enemies_total) {
+        gameplay_data.request_next_level = true;
     }
 
     // $integration
@@ -1825,5 +1848,11 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     }
     glEnable(GL_DEPTH_TEST);
 
+    if (gameplay_data.request_next_level == true) {
+        gameplay_data.request_next_level = false;
+        gops_world_unload(memory, &world);
+        gameplay_data.level_id += 1;
+        gops_world_load(memory, &world, gameplay_data.level_id);
+    }
     return;
 }
