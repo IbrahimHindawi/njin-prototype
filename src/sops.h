@@ -23,11 +23,13 @@
 
 typedef struct sops_mesh sops_mesh;
 struct sops_mesh {
-    const f32 *vertices;
+    f32 *vertices;
     u32 vertices_count;
-    const u32 *indices;
+    u32 *indices;
     u32 indices_count;
     u32 vao;
+    u32 vbo;
+    u32 ebo;
 };
 
 // h2o
@@ -36,6 +38,7 @@ void sops_mesh_vao_gen(sops_mesh *mesh_data);
 // sops_mesh MeshDataInitialize_(const f32 *vertices, u32 vertices_count, const u32 *indices, u32 indices_count);
 void sops_mesh_vao_gen_pos(sops_mesh *mesh_data);
 sops_mesh sops_mesh_initialize(const char *path);
+void sops_mesh_deinitialize(sops_mesh *mesh_data);
 
 //---------------------------------------------------------------------------------------------------
 // assimp model

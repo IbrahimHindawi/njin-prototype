@@ -276,6 +276,7 @@ void shops_texture_load_png(njinTexture *texture, char const *texturepath, u32 *
     unsigned char *pixels = stbi_load(texturepath, &w, &h, &n, 4);
     if (!pixels) {
         printf("Failed to load texture: %s\n", texturepath);
+        DebugBreak();
         return;
     }
 
@@ -313,6 +314,7 @@ void shops_texture_load_png_mask(njinTexture *texture, char const *texturepath, 
     unsigned char *pixels = stbi_load(texturepath, &w, &h, &n, 4);
     if (!pixels) {
         printf("Failed to load texture: %s\n", texturepath);
+        DebugBreak();
         return;
     }
 
@@ -336,6 +338,16 @@ void shops_texture_load_png_mask(njinTexture *texture, char const *texturepath, 
     glTexParameteri(GL_TEXTURE_2D, GL_TEXTURE_MAG_FILTER, GL_LINEAR);
 
     stbi_image_free(pixels);
+}
+
+void shops_texture_deinitialize(u32 *textureid) {
+    if (!textureid || *textureid == 0) return;
+
+    glActiveTexture(GL_TEXTURE0);
+    glBindTexture(GL_TEXTURE_2D, 0);
+
+    glDeleteTextures(1, textureid);
+    *textureid = 0;
 }
 
 //// void shops_texture_load_png(njinTexture *texture, char const *texturepath, u32 *textureid) {

@@ -125,4 +125,5 @@ void shops_texture_create(u32 *texture, char *texture_path);
 void shops_texture_load(njinTexture *texture, char const *texturepath, u32 *textureid);
 void shops_texture_load_png(njinTexture *texture, char const *texturepath, u32 *textureid);
 void shops_texture_load_png_mask(njinTexture *texture, char const *texturepath, u32 *textureid);
+void shops_texture_deinitialize(u32 *textureid);
 bool shops_texture_validate(char const *texturepath);

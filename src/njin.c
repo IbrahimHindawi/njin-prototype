@@ -11,8 +11,8 @@
 #include "string8slice_containers.h"
 #include <stdio.h>
 
-#define level_name "resources/level_00.csv"
-#define level_enemy_name "resources/level_enemy_00.csv"
+// #define level_name "resources/level_00.csv"
+// #define level_enemy_name "resources/level_enemy_00.csv"
 
 //---------------------------------------------------------------------------------------------------
 // entity
@@ -31,6 +31,41 @@ struct gops_gameplay_data {
     bool request_next_level;
 };
 gops_gameplay_data gameplay_data = {};
+
+void gops_world_load_on_request(njin_memory *memory, gops_world *world, gops_gameplay_data *gameplay_data) {
+    if (gameplay_data->request_next_level == true) {
+        gameplay_data->level_id += 1;
+        gameplay_data->request_next_level = false;
+        // unload landscape & landscape mask
+        sops_mesh_deinitialize(&njin_res_mesh_array[resource_mesh_landscape]);
+        shops_texture_deinitialize(&njin_res_tex_array[resource_tex_landscape_mask]);
+        njinTexture texture = {};
+        // load new landscape & landscape mask
+        {
+        memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+            char world_id_string_buffer[256];
+            i32 world_id_string_buffer_len = itos(gameplay_data->level_id, world_id_string_buffer);
+            string8 landscape_texture_resource_path = string8_from_cstr(&memory->transient, "resources/landscape/mesh/landscape.");
+            string8_append_cstr(&memory->transient, &landscape_texture_resource_path, world_id_string_buffer);
+            string8_append_cstr(&memory->transient, &landscape_texture_resource_path, ".fbx");
+            njin_res_mesh_array[resource_mesh_landscape] = sops_mesh_initialize((char *)landscape_texture_resource_path.data);
+        memops_arena_temp_end(arena_temp);
+        }
+        {
+        memops_arena_temp arena_temp = memops_arena_temp_begin(&memory->transient);
+            char world_id_string_buffer[256];
+            i32 world_id_string_buffer_len = itos(gameplay_data->level_id, world_id_string_buffer);
+            string8 landscape_mask_resource_path = string8_from_cstr(&memory->transient, "resources/landscape/texture/mask.");
+            string8_append_cstr(&memory->transient, &landscape_mask_resource_path, world_id_string_buffer);
+            string8_append_cstr(&memory->transient, &landscape_mask_resource_path, ".png");
+            shops_texture_load_png_mask(&texture, (char *)landscape_mask_resource_path.data, &njin_res_tex_array[resource_tex_landscape_mask]);
+        memops_arena_temp_end(arena_temp);
+        }
+        // nuke arena
+        gops_world_unload(memory, world);
+        gops_world_load(memory, world, gameplay_data->level_id);
+    }
+}
 
 vec4s cam_pos;
 static_global gops_world world;
@@ -364,7 +399,7 @@ void njin_resource_load(njin_memory *memory) {
     njin_res_mesh_array[resource_mesh_slashp] = sops_mesh_initialize("resources/meshes/slashp.fbx");
     njin_res_mesh_array[resource_mesh_slasht] = sops_mesh_initialize("resources/meshes/slasht.fbx");
     njin_res_mesh_array[resource_mesh_slashu] = sops_mesh_initialize("resources/meshes/slashu.fbx");
-    njin_res_mesh_array[resource_mesh_landscape] = sops_mesh_initialize("resources/meshes/landscape.fbx");
+    njin_res_mesh_array[resource_mesh_landscape] = sops_mesh_initialize("resources/landscape/mesh/landscape.0.fbx");
     // vec4s verts[] = {{1.f, 0.f, 1.f}, {-1.f, 0.f, 1.f}, {0.f, 0.f, 0.f}};;
     visibilitytriangle3 = phops_triangle3_build(3.f, 3.f, .1f);
     njin_res_mesh_array[resource_mesh_triangle] = (sops_mesh) {
@@ -389,41 +424,41 @@ void njin_resource_load(njin_memory *memory) {
     // $textures
     printTimingStart();
     njinTexture texture = {};
-    shops_texture_process(&texture, "resources/textures/enemy_diffuse_128.png", &njin_res_tex_array[resource_tex_GanfaulDiff]);
-    shops_texture_process(&texture, "resources/textures/hero_diffuse_128.png", &njin_res_tex_array[resource_tex_GanfaulHumanDiff]);
-    shops_texture_process(&texture, "resources/textures/Ganfaul_specular_256.png", &njin_res_tex_array[resource_tex_GanfaulSpec]);
-    shops_texture_process(&texture, "resources/textures/stone_desat_128.png", &njin_res_tex_array[resource_tex_stone]);
-    shops_texture_process(&texture, "resources/textures/white.png", &njin_res_tex_array[resource_tex_white]);
-    shops_texture_process(&texture, "resources/textures/grey.png", &njin_res_tex_array[resource_tex_grey]);
-    shops_texture_process(&texture, "resources/textures/black.png", &njin_res_tex_array[resource_tex_black]);
-    shops_texture_process(&texture, "resources/textures/blueish.png", &njin_res_tex_array[resource_tex_blueish]);
-    shops_texture_process(&texture, "resources/textures/blue.png", &njin_res_tex_array[resource_tex_blue]);
-    shops_texture_process(&texture, "resources/textures/red.png", &njin_res_tex_array[resource_tex_red]);
-    shops_texture_process(&texture, "resources/textures/precast_stone.png", &njin_res_tex_array[resource_tex_checkerfloor]);
-    shops_texture_process(&texture, "resources/textures/checker.png", &njin_res_tex_array[resource_tex_checker]);
-    shops_texture_process(&texture, "resources/textures/checkerfloorSpec.png", &njin_res_tex_array[resource_tex_checkerSpec]);
-    shops_texture_process(&texture, "resources/textures/angel_diffuse_128.png", &njin_res_tex_array[resource_tex_angel]);
-    shops_texture_process(&texture, "resources/textures/angel_specular_128.png", &njin_res_tex_array[resource_tex_angelSpec]);
-    shops_texture_process(&texture, "resources/textures/button_trait.png", &njin_res_tex_array[resource_gui_button_trait]);
-    shops_texture_process(&texture, "resources/textures/button_attack.png", &njin_res_tex_array[resource_gui_button_attack]);
-    shops_texture_process(&texture, "resources/textures/button_power.png", &njin_res_tex_array[resource_gui_button_power]);
-    shops_texture_process(&texture, "resources/textures/button_special.png", &njin_res_tex_array[resource_gui_button_special]);
-    shops_texture_process(&texture, "resources/textures/button_defense.png", &njin_res_tex_array[resource_gui_button_defense]);
-    shops_texture_process(&texture, "resources/textures/button_ultimate.png", &njin_res_tex_array[resource_gui_button_ultimate]);
-    shops_texture_process(&texture, "resources/textures/button_Blink_29_icon.png", &njin_res_tex_array[resource_gui_button_dash]);
-    shops_texture_process(&texture, "resources/textures/button_Degen_Aura_icon.png", &njin_res_tex_array[resource_gui_button_interact]);
-    shops_texture_process(&texture, "resources/textures/button_Dark_Pact_icon.png", &njin_res_tex_array[resource_tex_squabDiff]);
-    shops_texture_process(&texture, "resources/textures/angel_diffuse_alter_1024.png", &njin_res_tex_array[resource_tex_angel_alter]);
-    shops_texture_process(&texture, "resources/textures/fx_sprite_shockwave.png", &njin_res_tex_array[resource_tex_fx_sprite_shockwave]);
-    shops_texture_process(&texture, "resources/textures/lucie-travaux-alpha-texture.png", &njin_res_tex_array[resource_tex_slash]);
-    shops_texture_process(&texture, "resources/textures/NeoColor.png", &njin_res_tex_array[resource_tex_neo]);
-    // shops_texture_process(&texture, "resources/textures/Guts.png", &njin_res_tex_array[resource_tex_guts]);
+    shops_texture_load_png(&texture, "resources/textures/enemy_diffuse_128.png", &njin_res_tex_array[resource_tex_GanfaulDiff]);
+    shops_texture_load_png(&texture, "resources/textures/hero_diffuse_128.png", &njin_res_tex_array[resource_tex_GanfaulHumanDiff]);
+    shops_texture_load_png(&texture, "resources/textures/Ganfaul_specular_256.png", &njin_res_tex_array[resource_tex_GanfaulSpec]);
+    shops_texture_load_png(&texture, "resources/textures/stone_desat_128.png", &njin_res_tex_array[resource_tex_stone]);
+    shops_texture_load_png(&texture, "resources/textures/white.png", &njin_res_tex_array[resource_tex_white]);
+    shops_texture_load_png(&texture, "resources/textures/grey.png", &njin_res_tex_array[resource_tex_grey]);
+    shops_texture_load_png(&texture, "resources/textures/black.png", &njin_res_tex_array[resource_tex_black]);
+    shops_texture_load_png(&texture, "resources/textures/blueish.png", &njin_res_tex_array[resource_tex_blueish]);
+    shops_texture_load_png(&texture, "resources/textures/blue.png", &njin_res_tex_array[resource_tex_blue]);
+    shops_texture_load_png(&texture, "resources/textures/red.png", &njin_res_tex_array[resource_tex_red]);
+    shops_texture_load_png(&texture, "resources/textures/precast_stone.png", &njin_res_tex_array[resource_tex_checkerfloor]);
+    shops_texture_load_png(&texture, "resources/textures/checker.png", &njin_res_tex_array[resource_tex_checker]);
+    shops_texture_load_png(&texture, "resources/textures/checkerfloorSpec.png", &njin_res_tex_array[resource_tex_checkerSpec]);
+    shops_texture_load_png(&texture, "resources/textures/angel_diffuse_128.png", &njin_res_tex_array[resource_tex_angel]);
+    shops_texture_load_png(&texture, "resources/textures/angel_specular_128.png", &njin_res_tex_array[resource_tex_angelSpec]);
+    shops_texture_load_png(&texture, "resources/textures/button_trait.png", &njin_res_tex_array[resource_gui_button_trait]);
+    shops_texture_load_png(&texture, "resources/textures/button_attack.png", &njin_res_tex_array[resource_gui_button_attack]);
+    shops_texture_load_png(&texture, "resources/textures/button_power.png", &njin_res_tex_array[resource_gui_button_power]);
+    shops_texture_load_png(&texture, "resources/textures/button_special.png", &njin_res_tex_array[resource_gui_button_special]);
+    shops_texture_load_png(&texture, "resources/textures/button_defense.png", &njin_res_tex_array[resource_gui_button_defense]);
+    shops_texture_load_png(&texture, "resources/textures/button_ultimate.png", &njin_res_tex_array[resource_gui_button_ultimate]);
+    shops_texture_load_png(&texture, "resources/textures/button_Blink_29_icon.png", &njin_res_tex_array[resource_gui_button_dash]);
+    shops_texture_load_png(&texture, "resources/textures/button_Degen_Aura_icon.png", &njin_res_tex_array[resource_gui_button_interact]);
+    shops_texture_load_png(&texture, "resources/textures/button_Dark_Pact_icon.png", &njin_res_tex_array[resource_tex_squabDiff]);
+    shops_texture_load_png(&texture, "resources/textures/angel_diffuse_alter_1024.png", &njin_res_tex_array[resource_tex_angel_alter]);
+    shops_texture_load_png(&texture, "resources/textures/fx_sprite_shockwave.png", &njin_res_tex_array[resource_tex_fx_sprite_shockwave]);
+    shops_texture_load_png(&texture, "resources/textures/lucie-travaux-alpha-texture.png", &njin_res_tex_array[resource_tex_slash]);
+    shops_texture_load_png(&texture, "resources/textures/NeoColor.png", &njin_res_tex_array[resource_tex_neo]);
+    // shops_texture_load_png(&texture, "resources/textures/Guts.png", &njin_res_tex_array[resource_tex_guts]);
     // neo-assets
-    shops_texture_process(&texture, "resources/wall/tex/wall_diffuse.png", &njin_res_tex_array[resource_tex_wall]);
-    shops_texture_process(&texture, "resources/column/tex/column_diffuse.png", &njin_res_tex_array[resource_tex_column]);
-    shops_texture_process(&texture, "resources/Goat/tex/Goat_diffuse.png", &njin_res_tex_array[resource_tex_guts]);
-    shops_texture_process(&texture, "resources/taurus/tex/taurus_diffuse.png", &njin_res_tex_array[resource_tex_taurus]);
-    shops_texture_load_png_mask(&texture, "resources/textures/mask.png", &njin_res_tex_array[resource_tex_landscape_mask]);
+    shops_texture_load_png(&texture, "resources/wall/tex/wall_diffuse.png", &njin_res_tex_array[resource_tex_wall]);
+    shops_texture_load_png(&texture, "resources/column/tex/column_diffuse.png", &njin_res_tex_array[resource_tex_column]);
+    shops_texture_load_png(&texture, "resources/Goat/tex/Goat_diffuse.png", &njin_res_tex_array[resource_tex_guts]);
+    shops_texture_load_png(&texture, "resources/taurus/tex/taurus_diffuse.png", &njin_res_tex_array[resource_tex_taurus]);
+    shops_texture_load_png_mask(&texture, "resources/landscape/texture/mask.0.png", &njin_res_tex_array[resource_tex_landscape_mask]);
     printTimingEnd("textures");
 
     // $shaders
@@ -560,6 +595,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     //---------------------------------------------------------------------------------------------------
     // $initialize
     //---------------------------------------------------------------------------------------------------
+    gops_world_load_on_request(memory, &world, &gameplay_data);
     if (!memory->initialized) {
         memory->initialized = true;
         njin_resource_load(memory);
@@ -1848,11 +1884,5 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     }
     glEnable(GL_DEPTH_TEST);
 
-    if (gameplay_data.request_next_level == true) {
-        gameplay_data.request_next_level = false;
-        gops_world_unload(memory, &world);
-        gameplay_data.level_id += 1;
-        gops_world_load(memory, &world, gameplay_data.level_id);
-    }
     return;
 }

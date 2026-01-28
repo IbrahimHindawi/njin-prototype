@@ -38,19 +38,16 @@ mat4s ai2glm_mat4s(struct aiMatrix4x4 in) {
 }
 
 void sops_mesh_vao_gen(sops_mesh *mesh_data) {
-    u32 vbo = 0;
-    u32 ebo = 0;
-
     glGenVertexArrays(1, &mesh_data->vao);
-    glGenBuffers(1, &vbo);
-    glGenBuffers(1, &ebo);
+    glGenBuffers(1, &mesh_data->vbo);
+    glGenBuffers(1, &mesh_data->ebo);
 
     glBindVertexArray(mesh_data->vao);
 
-    glBindBuffer(GL_ARRAY_BUFFER, vbo);
+    glBindBuffer(GL_ARRAY_BUFFER, mesh_data->vbo);
     glBufferData(GL_ARRAY_BUFFER, mesh_data->vertices_count * sizeof(f32), mesh_data->vertices, GL_STATIC_DRAW);
 
-    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, ebo);
+    glBindBuffer(GL_ELEMENT_ARRAY_BUFFER, mesh_data->ebo);
     glBufferData(GL_ELEMENT_ARRAY_BUFFER, mesh_data->indices_count * sizeof(i32), mesh_data->indices, GL_STATIC_DRAW);
 
     // pos
@@ -121,7 +118,7 @@ sops_mesh sops_mesh_initialize(const char *path) {
     );
 
     if (!scene || scene->mNumMeshes == 0) {
-        printf("FBX load FAILED: %s\n", path);
+        printf("njin: fbx load failed: %s, mesh not found.\n", path);
         DebugBreak();
     }
 
@@ -202,6 +199,22 @@ sops_mesh sops_mesh_initialize(const char *path) {
     aiReleaseImport(scene);
 
     return result;
+}
+
+void sops_mesh_deinitialize(sops_mesh *mesh_data) {
+    if (!mesh_data) return;
+
+    // GPU: delete in "unbind-safe" order
+    if (mesh_data->ebo) { glDeleteBuffers(1, &mesh_data->ebo); mesh_data->ebo = 0; }
+    if (mesh_data->vbo) { glDeleteBuffers(1, &mesh_data->vbo); mesh_data->vbo = 0; }
+    if (mesh_data->vao) { glDeleteVertexArrays(1, &mesh_data->vao); mesh_data->vao = 0; }
+
+    // CPU
+    if (mesh_data->vertices) { free(mesh_data->vertices); mesh_data->vertices = 0; }
+    if (mesh_data->indices) { free(mesh_data->indices); mesh_data->indices = 0; }
+
+    mesh_data->vertices_count = 0;
+    mesh_data->indices_count = 0;
 }
 
 //---------------------------------------------------------------------------------------------------
