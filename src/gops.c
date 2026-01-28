@@ -429,6 +429,7 @@ void gops_archetype_static_allocate_from_file(memops_arena *arena, gops_world *w
 }
 
 void gops_archetype_static_initialize(memops_arena *arena, gops_world *world, const char *level_name) {
+    world->archetype_static->entity_data.entity_length = 0;
     {
     memops_arena_temp outer = memops_arena_temp_begin(arena);
 
@@ -511,6 +512,7 @@ void gops_archetype_ground_allocate_from_file(memops_arena *arena, gops_world *w
 }
 
 void gops_archetype_ground_initialize(memops_arena *arena, gops_world *world, const char *level_name) {
+    world->archetype_ground->entity_data.entity_length = 0;
     {
     memops_arena_temp outer = memops_arena_temp_begin(arena);
 
@@ -558,6 +560,7 @@ void gops_archetype_landscape_allocate_from_file(memops_arena *arena, gops_world
 }
 
 void gops_archetype_landscape_initialize(memops_arena *arena, gops_world *world, const char *level_name) {
+    world->archetype_landscape->entity_data.entity_length = 0;
     {
     memops_arena_temp outer = memops_arena_temp_begin(arena);
 
