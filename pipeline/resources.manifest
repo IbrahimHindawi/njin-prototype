@@ -41,24 +41,5 @@ column/tex/column_diffuse.png
 angel/mesh/angel.fbx
 
 #landscape
-landscape/mesh/landscape.fbx
-landscape/mesh/landscape.0.fbx
-landscape/mesh/landscape.1.fbx
-landscape/mesh/landscape.2.fbx
-landscape/mesh/landscape.3.fbx
-landscape/mesh/landscape.4.fbx
-landscape/mesh/landscape.5.fbx
-landscape/mesh/landscape.6.fbx
-landscape/mesh/landscape.7.fbx
-landscape/mesh/landscape.8.fbx
-landscape/mesh/landscape.9.fbx
-landscape/texture/mask.0.png
-landscape/texture/mask.1.png
-landscape/texture/mask.2.png
-landscape/texture/mask.3.png
-landscape/texture/mask.4.png
-landscape/texture/mask.5.png
-landscape/texture/mask.6.png
-landscape/texture/mask.7.png
-landscape/texture/mask.8.png
-landscape/texture/mask.9.png
+landscape/mesh/landscape.*.fbx
+landscape/texture/mask.*.png

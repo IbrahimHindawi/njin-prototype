@@ -3,6 +3,7 @@ import hashlib
 import shutil
 import sys
 from pathlib import Path
+import glob
 
 def sha256_file(path: Path, chunk_size: int = 1024 * 1024) -> str:
     h = hashlib.sha256()
@@ -79,12 +80,52 @@ def parse_manifest(path: Path) -> tuple[str, str, list[str]]:
         raise ValueError("missing engine=...")
     return vault, engine, files
 
-def main() -> int:
-    ap = argparse.ArgumentParser(description="Stage selected resources from vault into engine/resources using a simple manifest.")
-    ap.add_argument("--manifest", required=True, help="Path to manifest (vault=..., engine=..., then file lines).")
+def expand_glob_rel(vault_root: Path, rel: str) -> list[str]:
+    # rel is normalized with forward slashes.
+    # Expand only if it contains glob meta.
+    if not any(ch in rel for ch in ("*", "?", "[")):
+        return [rel]
+
+    pattern = (vault_root / rel).as_posix()
+    matches = glob.glob(pattern, recursive=True)
+
+    out: list[str] = []
+    for m in matches:
+        p = Path(m)
+        try:
+            r = p.resolve().relative_to(vault_root.resolve())
+        except Exception:
+            continue
+        r = r.as_posix()
+        if r:
+            out.append(r)
+
+    # Keep deterministic order
+    out.sort()
+    return out
+
+def build_parser() -> argparse.ArgumentParser:
+    ap = argparse.ArgumentParser(
+        description="Stage selected resources from vault into engine/resources using a simple manifest."
+    )
+    ap.add_argument(
+        "--manifest",
+        help="Path to manifest (vault=..., engine=..., then file lines). Defaults to ./resources.manifest if omitted."
+    )
     ap.add_argument("--hash", action="store_true", help="Use sha256 compare instead of size+mtime (slower, safer).")
     ap.add_argument("--dry-run", action="store_true", help="Print actions without copying.")
-    args = ap.parse_args()
+    return ap
+
+def main(argv: list[str]) -> int:
+    ap = build_parser()
+
+    # If user runs with no args, default to ./resources.manifest
+    if len(argv) == 0:
+        args = ap.parse_args(["--manifest", "resources.manifest"])
+    else:
+        args = ap.parse_args(argv)
+        if not args.manifest:
+            args.manifest = "resources.manifest"
 
     manifest_path = Path(args.manifest).resolve()
     if not manifest_path.exists():
@@ -92,12 +133,12 @@ def main() -> int:
         return 1
 
     try:
-        vault_str, engine_str, rel_files = parse_manifest(manifest_path)
+        vault_str, engine_str, rel_entries = parse_manifest(manifest_path)
     except Exception as e:
         print(f"ERROR: {e}", file=sys.stderr)
         return 1
 
-    if not rel_files:
+    if not rel_entries:
         print("ERROR: no files listed in manifest", file=sys.stderr)
         return 1
 
@@ -111,11 +152,9 @@ def main() -> int:
         print(f"ERROR: engine path not found: {engine_root}", file=sys.stderr)
         return 1
 
-    missing: list[str] = []
-    copied = 0
-    skipped = 0
-
-    for rel in rel_files:
+    # Expand globs into concrete rel paths
+    expanded_rel_files: list[str] = []
+    for rel in rel_entries:
         rel = normalize_rel_path(rel)
         try:
             validate_rel_path(rel)
@@ -123,6 +162,21 @@ def main() -> int:
             print(f"ERROR: bad path '{rel}': {e}", file=sys.stderr)
             return 1
 
+        matches = expand_glob_rel(vault_root, rel)
+        if not matches:
+            # keep the original entry for nicer missing reporting
+            expanded_rel_files.append(rel)
+        else:
+            expanded_rel_files.extend(matches)
+
+    # De-dup but keep deterministic order
+    expanded_rel_files = sorted(set(expanded_rel_files))
+
+    missing: list[str] = []
+    copied = 0
+    skipped = 0
+
+    for rel in expanded_rel_files:
         src = vault_root / rel
         dst = engine_root / rel
 
@@ -148,8 +202,8 @@ def main() -> int:
             print(m, file=sys.stderr)
         return 2
 
-    print(f"\nDone. copied={copied} skipped={skipped} total={len(rel_files)}")
+    print(f"\nDone. copied={copied} skipped={skipped} total={len(expanded_rel_files)}")
     return 0
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(main(sys.argv[1:]))
