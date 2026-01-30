@@ -1236,7 +1236,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         }
     }
     gameplay_data.enemies_dead = enemies_dead_count;
-    log(gamelog, "gameplay: enemies total: %d, enemies dead: %d", gameplay_data.enemies_total, gameplay_data.enemies_dead);
+    log(gamelog, "gameplay: level: %d, enemies total: %d, enemies dead: %d", gameplay_data.level_id, gameplay_data.enemies_total, gameplay_data.enemies_dead);
 
     if (gameplay_data.enemies_dead == gameplay_data.enemies_total) {
         gameplay_data.request_next_level = true;
