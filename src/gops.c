@@ -327,8 +327,8 @@ void gops_world_load(njin_memory *memory, gops_world *world, u64 id) {
         string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/static.");
         string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
         string8_append_cstr(&memory->transient, &level_name, ".csv");
-        gops_archetype_static_allocate_from_file(&memory->world, world, level_name.data);
-        gops_archetype_static_initialize(&memory->world, world, level_name.data);
+        gops_archetype_static_allocate_from_file(&memory->world, world, (char *)level_name.data);
+        gops_archetype_static_initialize(&memory->world, world, (char *)level_name.data);
     memops_arena_temp_end(arena_temp);
     }
     {
@@ -336,8 +336,8 @@ void gops_world_load(njin_memory *memory, gops_world *world, u64 id) {
         string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/ground.");
         string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
         string8_append_cstr(&memory->transient, &level_name, ".csv");
-        gops_archetype_ground_allocate_from_file(&memory->world, world, level_name.data);
-        gops_archetype_ground_initialize(&memory->world, world, level_name.data);
+        gops_archetype_ground_allocate_from_file(&memory->world, world, (char *)level_name.data);
+        gops_archetype_ground_initialize(&memory->world, world, (char *)level_name.data);
     memops_arena_temp_end(arena_temp);
     }
     {
@@ -345,8 +345,8 @@ void gops_world_load(njin_memory *memory, gops_world *world, u64 id) {
         string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/landscape.");
         string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
         string8_append_cstr(&memory->transient, &level_name, ".csv");
-        gops_archetype_landscape_allocate_from_file(&memory->world, world, level_name.data);
-        gops_archetype_landscape_initialize(&memory->world, world, level_name.data);
+        gops_archetype_landscape_allocate_from_file(&memory->world, world, (char *)level_name.data);
+        gops_archetype_landscape_initialize(&memory->world, world, (char *)level_name.data);
     memops_arena_temp_end(arena_temp);
     }
     {
@@ -354,8 +354,8 @@ void gops_world_load(njin_memory *memory, gops_world *world, u64 id) {
         string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/enemy.");
         string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
         string8_append_cstr(&memory->transient, &level_name, ".csv");
-        gops_archetype_dynamic_allocate_from_file(&memory->world, world, level_name.data);
-        gops_archetype_dynamic_initialize(memory, world, level_name.data);
+        gops_archetype_dynamic_allocate_from_file(&memory->world, world, (char *)level_name.data);
+        gops_archetype_dynamic_initialize(memory, world, (char *)level_name.data);
     memops_arena_temp_end(arena_temp);
     }
 }
@@ -368,7 +368,7 @@ void gops_world_reload(njin_memory *memory, gops_world *world, u64 id) {
         string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/static.");
         string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
         string8_append_cstr(&memory->transient, &level_name, ".csv");
-        gops_archetype_static_initialize(&memory->world, world, level_name.data);
+        gops_archetype_static_initialize(&memory->world, world, (char *)level_name.data);
     memops_arena_temp_end(arena_temp);
     }
     {
@@ -376,7 +376,7 @@ void gops_world_reload(njin_memory *memory, gops_world *world, u64 id) {
         string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/ground.");
         string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
         string8_append_cstr(&memory->transient, &level_name, ".csv");
-        gops_archetype_ground_initialize(&memory->world, world, level_name.data);
+        gops_archetype_ground_initialize(&memory->world, world, (char *)level_name.data);
     memops_arena_temp_end(arena_temp);
     }
     {
@@ -384,7 +384,7 @@ void gops_world_reload(njin_memory *memory, gops_world *world, u64 id) {
         string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/landscape.");
         string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
         string8_append_cstr(&memory->transient, &level_name, ".csv");
-        gops_archetype_landscape_initialize(&memory->world, world, level_name.data);
+        gops_archetype_landscape_initialize(&memory->world, world, (char *)level_name.data);
     memops_arena_temp_end(arena_temp);
     }
     {
@@ -392,7 +392,7 @@ void gops_world_reload(njin_memory *memory, gops_world *world, u64 id) {
         string8 level_name = string8_from_cstr(&memory->transient, "resources/levels/enemy.");
         string8_append_cstr(&memory->transient, &level_name, world_id_string_buffer);
         string8_append_cstr(&memory->transient, &level_name, ".csv");
-        gops_archetype_dynamic_initialize(memory, world, level_name.data);
+        gops_archetype_dynamic_initialize(memory, world, (char *)level_name.data);
     memops_arena_temp_end(arena_temp);
     }
 }

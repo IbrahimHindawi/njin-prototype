@@ -290,6 +290,7 @@ void damageApplyRadial(memops_arena *arena, gops_archetype_dynamic *archetype_dy
     Array_i32_destroy(arena, &entitiestodamage);
     memops_arena_temp_end(arena_temp);
 }
+
 // action could come from stimulus or from `action` variable
 // action here gets reset to zero
 void damageProcessType(memops_arena *arena, gops_archetype_dynamic *archetype_dynamic, i32 entityid, gops_action action) {
@@ -1214,6 +1215,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
             // world.archetype_dynamic->actionstate.action_actuated.data[i] = false;
         }
     }
+    // note(ibrahim): make this for all entities
     last_stimulus = world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero];
 
     // $death

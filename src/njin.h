@@ -101,6 +101,10 @@ void njin_fbo_scene_create(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLu
 void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex);
 
 void njin_update_and_render(njin_memory *gamememory, njin_clocks gameclocks, njin_input *gameinput, njin_viewport gameviewport, Log *gamelog, njin_framebuffer *game_framebuffer_payload);
-
-// level loading procs
-
+/*
+void njin_break() {
+    #ifdef njin_ndbg
+    DebugBreak();
+    #endif
+}
+*/
