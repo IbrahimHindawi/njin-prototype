@@ -12,6 +12,8 @@ struct guiops_input {
     bool mouse_down;
     bool mouse_pressed;
     bool mouse_released;
+    i32 hot_item;
+    i32 active_item;
 };
 
 inline guiops_input guiops_input_from_njin(njin_input *input) {
@@ -25,7 +27,7 @@ inline guiops_input guiops_input_from_njin(njin_input *input) {
 }
 
 // Check whether current mouse position is within a rectangle
-i32 guiops_input_region_hit(guiops_input *input, int x, int y, int w, int h) {
+i32 guiops_input_region_hit(guiops_input *input, i32 x, i32 y, i32 w, i32 h) {
     if (input->mouse_x < x || input->mouse_y < y || input->mouse_x >= x + w || input->mouse_y >= y + h) {
         return 0;
     }
@@ -141,4 +143,43 @@ static void guiops_rect_filled(guiops_drawlist *dl, f32 x, f32 y, f32 w, f32 h, 
     dl->vtx_count += 6;
 }
 
+void guiops_begin(guiops_input *input) {
+    input->hot_item = 0;
+}
 
+void guiops_end(guiops_input *input) {
+    if (input->mouse_down == 0) {
+        input->active_item = 0;    
+    } else {
+        if (input->active_item == 0) {
+            input->active_item  = 0;
+        }
+    }
+}
+
+static bool guiops_button(guiops_input *input, guiops_drawlist *draw_list, i32 id, i32 x, i32 y, i32 w, i32 h, u32 color) {
+    if (guiops_input_region_hit(input, x, y, w, h)) {
+        input->hot_item = id;
+        if (input->active_item == 0 && input->mouse_down) {
+            input->active_item = id;
+        }
+    }
+    // shadow?
+    guiops_rect_filled(draw_list, x+8, y+8, w, h, guiops_pack_rgba8(0.f, 0.f, 0.f, 1.f));
+    if (input->hot_item == id) {
+        if (input->active_item == id) {
+            // hot & active
+            guiops_rect_filled(draw_list, x+2, y+2, w, h, guiops_pack_rgba8(.6f, .6f, .6f, 1.f));
+        } else {
+            // hot
+            guiops_rect_filled(draw_list, x, y, w, h, guiops_pack_rgba8(.3f, .3f, .6f, 1.f));
+        }
+    } else {
+        // normal
+        guiops_rect_filled(draw_list, x, y, w, h, color);
+    }
+    if (input->mouse_down == 0 && input->hot_item == id && input->active_item == id) {
+        return true;
+    }
+    return false;
+}

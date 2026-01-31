@@ -1900,6 +1900,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
 
     #define njin_imgui
     #ifdef njin_imgui
+    guiops_begin(&ui_input);
     {
     memops_arena_temp gui_memory = memops_arena_temp_begin(&memory->transient);
         guiops_drawlist dl = {0};
@@ -1914,8 +1915,9 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         u32 panel = guiops_pack_rgba8(0.08f, 0.08f, 0.10f, 0.85f);
         guiops_rect_filled(&dl, width_mid - (f32)panel_width * .5f, height_mid - (f32)panel_height * .5f, panel_width, panel_height, panel);
 
-        u32 button = guiops_pack_rgba8(0.2f, 0.6f, 1.0f, 1.0f);
-        guiops_rect_filled(&dl, width_mid - (f32)200 * .5f, height_mid - (f32)panel_height * .5f + 30, 200, 40, button);
+        u32 button_color = guiops_pack_rgba8(0.f, 0.f, 0.5f, 1.0f);
+        // guiops_rect_filled(&dl, width_mid - (f32)200 * .5f, height_mid - (f32)panel_height * .5f + 30, 200, 40, button_color);
+        guiops_button(&ui_input, &dl, 1, width_mid - (f32)200 * .5f, height_mid - (f32)panel_height * .5f + 30, 200, 40, button_color);
 
         u32 mouse_color = guiops_pack_rgba8(1.0f, 0.6f, 0.0f + (0.5f * ui_input.mouse_down), 1.0f);
         guiops_rect_filled(&dl, ui_input.mouse_x, ui_input.mouse_y, 16, 16, mouse_color);
@@ -1923,6 +1925,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         guiops_draw(memory, &ui_gpu, dl.vtx, dl.vtx_count, gameviewport, njin_res_shader_array[resource_shader_imgui], njin_res_tex_array[resource_tex_white]);
     memops_arena_temp_end(gui_memory);
     }
+    guiops_end(&ui_input);
     #endif
     
     return;
