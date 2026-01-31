@@ -66,6 +66,7 @@ enum njin_res_shader_id {
     resource_shader_landscape,
     resource_shader_unlit,
     resource_shader_gui,
+    resource_shader_imgui,
     resource_shader_debug,
     resource_shader_action,
     resource_shader_fx_sprite,

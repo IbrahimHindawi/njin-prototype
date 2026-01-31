@@ -88,17 +88,20 @@
 #define STB_IMAGE_IMPLEMENTATION
 #include "stb_image.h"
 
-structdef(njWindow) {
+typedef struct njin_window njin_window;
+struct njin_window {
     // i32 width;
     // i32 height;
     RECT rect;
 };
-static_global njWindow renderwindow;
+static_global njin_window render_window;
 // static_global HWND window_handle;
 static_global HWND window_handle;
 static_global Log *gamelog;
 #define WIDTH 1280
 #define HEIGHT 720
+
+static HCURSOR g_cursor_arrow;
 
 char fops_buffer[fops_buffer_size];
 
@@ -106,11 +109,13 @@ char fops_buffer[fops_buffer_size];
 // global
 //---------------------------------------------------------------------------------------------------
 static_global TCHAR window_title[] = TEXT("njin");
-static_global njWindow njinwindow = {0};
+static_global njin_window njinwindow = {0};
+static_global u64 global_performance_counter_frequency;
+static_global u64 time_previous_frame;
 static_global bool running = false;
 static_global bool paused = false;
-static_global u64 GlobalPerfCountFrequency;
-static_global u64 time_previous_frame;
+static_global bool window_is_active = true;
+static_global bool window_was_active = true;
 
 static_internal void fatal_error(char *msg) {
     MessageBoxA(NULL, msg, "Error", MB_OK | MB_ICONEXCLAMATION);
@@ -410,22 +415,33 @@ inline LARGE_INTEGER Win32GetWallClock(void) {
 }
 
 inline f32 Win32GetSecondsElapsed(LARGE_INTEGER Start, LARGE_INTEGER End) {
-    f32 Result = ((f32)(End.QuadPart - Start.QuadPart) / (f32)GlobalPerfCountFrequency);
+    f32 Result = ((f32)(End.QuadPart - Start.QuadPart) / (f32)global_performance_counter_frequency);
     return(Result);
 }
 
-static_internal void Win32ProcessXInputDigitalButton(DWORD XInputButtonState, njin_button_state *old_state, DWORD button_bit, njin_button_state *new_state) {
-    new_state->EndedDown = (XInputButtonState & button_bit) == button_bit;
-    new_state->HalfTransitionCount = (old_state->EndedDown != new_state->EndedDown) ? 1 : 0;
+static_internal void win32_process_xinput_digital_button(DWORD XInputButtonState, njin_button_state *old_state, DWORD button_bit, njin_button_state *new_state) {
+    new_state->ended_down = (XInputButtonState & button_bit) == button_bit;
+    new_state->half_transition_count = (old_state->ended_down != new_state->ended_down) ? 1 : 0;
 }
 
-static_internal void Win32ProcessKeyboardMessage(njin_button_state *new_state, bool is_down)
-{
-    // assert(new_state->EndedDown != is_down);
-    if (new_state->EndedDown != is_down) {
-        new_state->EndedDown = is_down;
-        ++new_state->HalfTransitionCount;
+static_internal void win32_process_keyboard_message(njin_button_state *new_state, bool is_down) {
+    if (new_state->ended_down != is_down) {
+        new_state->ended_down = is_down;
+        ++new_state->half_transition_count;
     }
+}
+
+static_internal void win32_input_reset(njin_input *input) {
+    for (i32 controller_count = 0; controller_count < sizeofarray(input->Controllers); ++controller_count) {
+        input->Controllers[controller_count].StickAverage = (vec3s){};
+        for (i32 button_count = 0; button_count < sizeofarray(input->Controllers->Buttons); ++button_count) {
+            input->Controllers[controller_count].Buttons[button_count] = (njin_button_state){};
+        }
+    }
+    for (i32 mouse_button_count = 0; mouse_button_count < sizeofarray(input->MouseButtons); ++mouse_button_count) {
+        input->MouseButtons[mouse_button_count] = (njin_button_state){};
+    }
+    // input->MousePos = (vec3s){};
 }
 
 static_internal f32 Win32ProcessXInputStickValue(SHORT value) {
@@ -463,12 +479,177 @@ static_internal vec2s Win32ProcessXInputStickValueVector(SHORT x, SHORT y) {
     return(result);
 }
 
-static_internal void Win32ProcessPendingMessages(njin_game_controller *KeyboardController) {
+static void win32_raw_mouse_set_nolegacy(HWND hwnd, bool nolegacy) {
+    RAWINPUTDEVICE rid = {0};
+    rid.usUsagePage = 0x01;
+    rid.usUsage = 0x02; // mouse
+    rid.dwFlags = nolegacy ? RIDEV_NOLEGACY : 0;
+    rid.hwndTarget = hwnd;
+
+    if (!RegisterRawInputDevices(&rid, 1, sizeof(rid))) {
+        DebugBreak();
+    }
+}
+
+static void win32_raw_mouse_disable_legacy(HWND hwnd) {
+    RAWINPUTDEVICE rid = {0};
+    rid.usUsagePage = 0x01;
+    rid.usUsage = 0x02; // mouse
+    rid.dwFlags = RIDEV_INPUTSINK | RIDEV_NOLEGACY;
+    rid.hwndTarget = hwnd;
+
+    if (!RegisterRawInputDevices(&rid, 1, sizeof(rid))) {
+        DebugBreak();
+    }
+}
+
+// static_internal void win32_process_pending_messages(njin_game_controller *KeyboardController) {
+//     MSG message;
+// 
+//     while (PeekMessage(&message, 0, 0, 0, PM_REMOVE)) {
+//         switch (message.message) {
+// 
+//             case WM_QUIT: {
+//                 running = false;
+//             } break;
+// 
+//             case WM_MOUSEMOVE: {
+//                 // Keep only the most recent mouse move for this frame.
+//                 MSG m;
+//                 while (PeekMessage(&m, 0, WM_MOUSEMOVE, WM_MOUSEMOVE, PM_REMOVE)) {
+//                     message = m;
+//                 }
+// 
+//                 // Optionally extract coords from message instead of polling:
+//                 // int x = GET_X_LPARAM(message.lParam);
+//                 // int y = GET_Y_LPARAM(message.lParam);
+//                 // new_input->MousePos = {x, y};
+//             } break;
+// 
+//             case WM_SYSKEYDOWN:
+//             case WM_SYSKEYUP:
+//             case WM_KEYDOWN:
+//            case WM_KEYUP: {
+//                u32 vkcode = (u32)message.wParam;
+//                bool was_down = ((message.lParam & (1 << 30)) != 0);
+//                bool is_down = ((message.lParam & (1 << 31)) == 0);
+//                if (was_down != is_down) {
+//                    if (vkcode == VK_ESCAPE) {
+//                        win32_process_keyboard_message(&KeyboardController->Start, is_down);
+//                        running = false;
+//                    } else if (vkcode == 'W') {
+//                        win32_process_keyboard_message(&KeyboardController->Up, is_down);
+//                        // printf("w: ");
+//                        // if (is_down) {
+//                        //     printf("is down");
+//                        // }
+//                        // if (was_down) {
+//                        //     printf("was down");
+//                        // }
+//                        // printf("\n");
+//                    } else if (vkcode == 'S') {
+//                        win32_process_keyboard_message(&KeyboardController->Down, is_down);
+//                        // printf("s\n");
+//                    } else if (vkcode == 'A') {
+//                        win32_process_keyboard_message(&KeyboardController->Left, is_down);
+//                        // printf("a\n");
+//                    } else if (vkcode == 'D') {
+//                        win32_process_keyboard_message(&KeyboardController->Right, is_down);
+//                        // printf("d\n");
+//                    } else if (vkcode == VK_SPACE) {
+//                        win32_process_keyboard_message(&KeyboardController->A, is_down);
+//                        // printf("space\n");
+//                    } else if (vkcode == VK_SHIFT) {
+//                        win32_process_keyboard_message(&KeyboardController->B, is_down);
+//                        // printf("s\n");
+//                    } else if (vkcode == 'Q') {
+//                        win32_process_keyboard_message(&KeyboardController->LeftShoulder, is_down);
+//                        // printf("a\n");
+//                    } else if (vkcode == '6') {
+//                        win32_process_keyboard_message(&KeyboardController->Back, is_down);
+//                        // printf("6\n");
+//                    } else if (vkcode == 'E') {
+//                        win32_process_keyboard_message(&KeyboardController->Y, is_down);
+//                        // printf("s\n");
+//                    } else if (vkcode == 'R') {
+//                        win32_process_keyboard_message(&KeyboardController->RightShoulder, is_down);
+//                        // printf("a\n");
+//                    } else if (vkcode == VK_UP) {
+//                        win32_process_keyboard_message(&KeyboardController->Up, is_down);
+//                        // printf("up\n");
+//                    } else if (vkcode == VK_DOWN) {
+//                        win32_process_keyboard_message(&KeyboardController->Down, is_down);
+//                        // printf("down\n");
+//                    } else if (vkcode == VK_LEFT) {
+//                        win32_process_keyboard_message(&KeyboardController->Left, is_down);
+//                        // printf("left\n");
+//                    } else if (vkcode == VK_RIGHT) {
+//                        win32_process_keyboard_message(&KeyboardController->Right, is_down);
+//                        // printf("right\n");
+//                    } else if (vkcode == 'P') {
+//                        // paused = paused == true ? false : true;
+//                        if (!paused) {
+//                            paused = true;
+//                        }
+//                        // if (!paused) { paused = true; }
+//                    }
+//                    bool altwasdown = (message.lParam & (1 << 29));
+//                    if((vkcode == VK_F4) && altwasdown) {
+//                        printf("njin: shut down\n");
+//                        running = false;
+//                    } else if (vkcode == 'P' && altwasdown) {
+//                        if (paused) {
+//                            paused = false;
+//                        }
+//                    }
+//                }
+//            } break;
+//             default: {
+//                 TranslateMessage(&message);
+//                 DispatchMessageA(&message);
+//             } break;
+//         }
+//     }
+// }
+
+void win32_set_borderless_fullscreen(HWND hwnd) {
+    HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+
+    MONITORINFO mi = { sizeof(mi) };
+    GetMonitorInfo(monitor, &mi);
+
+    SetWindowLong(hwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+
+    SetWindowPos(hwnd, HWND_TOP,
+        mi.rcMonitor.left,
+        mi.rcMonitor.top,
+        mi.rcMonitor.right  - mi.rcMonitor.left,
+        mi.rcMonitor.bottom - mi.rcMonitor.top,
+        SWP_FRAMECHANGED);
+}
+
+static_internal void win32_process_pending_messages(njin_game_controller *KeyboardController) {
     MSG message;
+    i32 msg_count = 0;
+    // i32 processed = 0;
+    // i32 const msg_max_count = 128;
     while(PeekMessage(&message, 0, 0, 0, PM_REMOVE)) {
+    // while(processed < msg_max_count && PeekMessage(&message, 0, 0, 0, PM_REMOVE)) {
+        // if (msg_count > 128) {
+        //     // print some of them
+        //     printf("msg=%u\n", (u32)message.message);
+        // }
+        ++msg_count;
+        // ++processed;
         switch(message.message) {
             case WM_QUIT: {
                 running = false;
+            } break;
+            case WM_MOUSEMOVE:
+            case WM_NCMOUSEMOVE:
+            case WM_MOUSEHOVER:
+            case WM_NCMOUSEHOVER: {
+                // ignore; we poll mouse position anyway
             } break;
             // case WM_MOUSE: // should we process mouse from here?
             case WM_SYSKEYDOWN:
@@ -480,10 +661,13 @@ static_internal void Win32ProcessPendingMessages(njin_game_controller *KeyboardC
                 bool is_down = ((message.lParam & (1 << 31)) == 0);
                 if (was_down != is_down) {
                     if (vkcode == VK_ESCAPE) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Start, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Start, is_down);
                         running = false;
+                        // note(ibrahim): make it pausable
+                        // if (!paused) { paused = true; } else { paused = false; }
+                        // paused = paused == true ? false : true;
                     } else if (vkcode == 'W') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Up, is_down);
                         // printf("w: ");
                         // if (is_down) {
                         //     printf("is down");
@@ -493,60 +677,57 @@ static_internal void Win32ProcessPendingMessages(njin_game_controller *KeyboardC
                         // }
                         // printf("\n");
                     } else if (vkcode == 'S') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Down, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Down, is_down);
                         // printf("s\n");
                     } else if (vkcode == 'A') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Left, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Left, is_down);
                         // printf("a\n");
                     } else if (vkcode == 'D') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Right, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Right, is_down);
                         // printf("d\n");
                     } else if (vkcode == VK_SPACE) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->A, is_down);
+                        win32_process_keyboard_message(&KeyboardController->A, is_down);
                         // printf("space\n");
                     } else if (vkcode == VK_SHIFT) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->B, is_down);
+                        win32_process_keyboard_message(&KeyboardController->B, is_down);
                         // printf("s\n");
                     } else if (vkcode == 'Q') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->LeftShoulder, is_down);
+                        win32_process_keyboard_message(&KeyboardController->LeftShoulder, is_down);
                         // printf("a\n");
                     } else if (vkcode == '6') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Back, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Back, is_down);
                         // printf("6\n");
                     } else if (vkcode == 'E') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Y, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Y, is_down);
                         // printf("s\n");
                     } else if (vkcode == 'R') {
-                        Win32ProcessKeyboardMessage(&KeyboardController->RightShoulder, is_down);
+                        win32_process_keyboard_message(&KeyboardController->RightShoulder, is_down);
                         // printf("a\n");
                     } else if (vkcode == VK_UP) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Up, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Up, is_down);
                         // printf("up\n");
                     } else if (vkcode == VK_DOWN) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Down, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Down, is_down);
                         // printf("down\n");
                     } else if (vkcode == VK_LEFT) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Left, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Left, is_down);
                         // printf("left\n");
                     } else if (vkcode == VK_RIGHT) {
-                        Win32ProcessKeyboardMessage(&KeyboardController->Right, is_down);
+                        win32_process_keyboard_message(&KeyboardController->Right, is_down);
                         // printf("right\n");
                     } else if (vkcode == 'P') {
                         // paused = paused == true ? false : true;
-                        if (!paused) {
-                            paused = true;
-                        }
                         // if (!paused) { paused = true; }
                     }
                     bool altwasdown = (message.lParam & (1 << 29));
                     if((vkcode == VK_F4) && altwasdown) {
                         printf("njin: shut down\n");
                         running = false;
-                    } else if (vkcode == 'P' && altwasdown) {
+                    } /* else if (vkcode == 'P' && altwasdown) {
                         if (paused) {
                             paused = false;
                         }
-                    }
+                    } */
                 }
             } break;
             default: {
@@ -555,6 +736,16 @@ static_internal void Win32ProcessPendingMessages(njin_game_controller *KeyboardC
             } break;
         }
     }
+    MSG dummy;
+    // Nuke remaining mouse move spam without per-message work
+    while (PeekMessage(&dummy, 0, WM_MOUSEMOVE, WM_MOUSEMOVE, PM_REMOVE)) {}
+    while (PeekMessage(&dummy, 0, WM_NCMOUSEMOVE, WM_NCMOUSEMOVE, PM_REMOVE)) {}
+    // log(gamelog, "------------------------------");
+    // log(gamelog, "njin: msg_count = %d          ",  msg_count);
+    // log(gamelog, "------------------------------");
+    // printf("------------------------------\n");
+    // printf("njin: msg_count = %d          \n",  msg_count);
+    // printf("------------------------------\n");
 }
 
 // BOOL WindowResize(HWND hWnd, WPARAM wParam, LPARAM lParam) {
@@ -584,7 +775,7 @@ static_internal void Win32ProcessPendingMessages(njin_game_controller *KeyboardC
 //     return true;
 // }
 
-LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
+LRESULT CALLBACK win32_prock(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam) {
 	// static int cxChar;
 	// static int cxCaps;
 	// static int cyChar;
@@ -592,20 +783,35 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
 	HDC hdc;
 	PAINTSTRUCT ps;
 	switch (message) {
-        case WM_SIZE:
+        case WM_ACTIVATEAPP: {
+            // wParam -> is app activated?
+            window_is_active = (wParam != 0);
+            return 0;
+        }
+        case WM_KILLFOCUS: {
+            window_is_active = false;
+            return 0;
+        }
+        case WM_SETFOCUS: {
+            window_is_active = true;
+            return 0;
+        }
+        case WM_SIZE: {
             // printf("njin: Called Window Size\n");
-            // printf("njin: Screen Width = %ld\n", renderwindow.rect.right);
-            // printf("njin: Screen Height = %ld\n", renderwindow.rect.bottom);
-            renderwindow.rect.right = LOWORD(lParam);
-            renderwindow.rect.bottom = HIWORD(lParam);
+            // printf("njin: Screen Width = %ld\n", render_window.rect.right);
+            // printf("njin: Screen Height = %ld\n", render_window.rect.bottom);
+            render_window.rect.right = LOWORD(lParam);
+            render_window.rect.bottom = HIWORD(lParam);
 #ifdef MRT
             destroySceneFBO(&game_framebuffer_payload.fbo, &game_framebuffer_payload.color_tex, &game_framebuffer_payload.normal_tex, &game_framebuffer_payload.depth_tex);
-            createSceneFBO(&game_framebuffer_payload.fbo, &game_framebuffer_payload.color_tex, &game_framebuffer_payload.normal_tex, &game_framebuffer_payload.depth_tex, renderwindow.rect.right, renderwindow.rect.bottom);
+            createSceneFBO(&game_framebuffer_payload.fbo, &game_framebuffer_payload.color_tex, &game_framebuffer_payload.normal_tex, &game_framebuffer_payload.depth_tex, render_window.rect.right, render_window.rect.bottom);
 #endif
-            glViewport(0, 0, renderwindow.rect.right, renderwindow.rect.bottom);
+            // note(ibrahim): fix this!
+            // glViewport(0, 0, render_window.rect.right, render_window.rect.bottom);
             return 0;
+        }
         // break;
-        case WM_CREATE:
+        case WM_CREATE: {
             hdc = GetDC(hwnd);
             // GetTextMetrics(hdc, &tm);
             // cxChar = tm.tmAveCharWidth;
@@ -613,6 +819,7 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
             // cyChar = tm.tmHeight + tm.tmExternalLeading;
             ReleaseDC(hwnd, hdc);
             return 0;
+        }
         // case WM_DEADCHAR:
         // case WM_SYSCHAR:
         // case WM_SYSKEYDOWN:
@@ -622,17 +829,29 @@ LRESULT CALLBACK win32Proc(HWND hwnd, UINT message, WPARAM wParam, LPARAM lParam
         // case WM_KEYUP: {
         //     // printf("Keyboard input came in through a non-dispatch message!\n");
         // }
-        case WM_PAINT:
+        case WM_PAINT: {
             hdc = BeginPaint(hwnd, &ps);
             // GetClientRect(hwnd, &rect);
             // // DrawText(hdc, window_title, -1, &rect, DT_SINGLELINE | DT_CENTER | DT_VCENTER);
             EndPaint(hwnd, &ps);
             return 0;
-        case WM_DESTROY:
+        }
+        case WM_DESTROY: {
             PostQuitMessage(0);
             return 0;
-        default:
+        }
+        // case WM_SETCURSOR: {
+        //     if ((HWND)wParam == hwnd) {
+        //         // mouse over window
+        //         if (LOWORD(lParam) == HTCLIENT) {
+        //             SetCursor(g_cursor_arrow);
+        //             return TRUE;
+        //         }
+        //     }
+        // }
+        default: {
             break;
+        }
 	}
 	return DefWindowProc(hwnd, message, wParam, lParam);
 }
@@ -681,7 +900,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 #endif
 	WNDCLASS wndclass = {0};
 	wndclass.style = CS_HREDRAW | CS_VREDRAW;
-	wndclass.lpfnWndProc = win32Proc;
+	wndclass.lpfnWndProc = win32_prock;
 	wndclass.cbClsExtra = 0;
 	wndclass.cbWndExtra = 0;
 	wndclass.hInstance = hInstance;
@@ -691,10 +910,10 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 	wndclass.lpszMenuName = NULL;
 	wndclass.lpszClassName = window_title;
     // RECT rect = {0};
-    renderwindow.rect.right = WIDTH;
-    renderwindow.rect.bottom = HEIGHT;
+    render_window.rect.right = WIDTH;
+    render_window.rect.bottom = HEIGHT;
     DWORD window_style = WS_OVERLAPPEDWINDOW;
-    AdjustWindowRect(&renderwindow.rect, window_style, false);
+    AdjustWindowRect(&render_window.rect, window_style, false);
 
     // DEBUGReadFileResult result = DEBUGWin32ReadEntireFile(TEXT("src/win32_njin.c"));
     // if (result.ContentMemory) {
@@ -723,7 +942,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 	printf("njin: initialized\n");
 	if (RegisterClass(&wndclass)) {
         // window_handle = CreateWindow(window_title, window_title, window_style, CW_USEDEFAULT, CW_USEDEFAULT, rect.right - rect.left, rect.bottom - rect.top, NULL, NULL, hInstance, NULL);
-        window_handle = CreateWindow(window_title, window_title, window_style, 400, 200, renderwindow.rect.right - renderwindow.rect.left, renderwindow.rect.bottom - renderwindow.rect.top, NULL, NULL, hInstance, NULL);
+        g_cursor_arrow = wndclass.hCursor;
+        window_handle = CreateWindow(window_title, window_title, window_style, 400, 200, render_window.rect.right - render_window.rect.left, render_window.rect.bottom - render_window.rect.top, NULL, NULL, hInstance, NULL);
+        win32_set_borderless_fullscreen(window_handle);
+        // win32_raw_mouse_disable_legacy(window_handle);
+
         HDC hdc = GetDC(window_handle);
         initOpenGL(window_handle, hdc);
         ShowWindow(window_handle, nShowCmd);
@@ -776,10 +999,11 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
             i64 LastCycleCount = __rdtsc();
             time_previous_frame = GetTickCount64();
+            ShowCursor(FALSE);
             // if (game_memory.permanent && game_memory.transient) {
             if (game_memory.transient.base && game_memory.permanent.base) {
                 while (running) {
-                    //game input
+                    // game input
                     // keyboard
                     njin_game_controller *old_keyboard_controller = &old_input->Controllers[0];
                     njin_game_controller *new_keyboard_controller = &new_input->Controllers[0];
@@ -787,21 +1011,25 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                     *new_keyboard_controller = zero_controller;
                     new_keyboard_controller->IsConnected = true;
                     for (i32 button_index = 0; button_index < sizeofarray(new_keyboard_controller->Buttons); ++button_index) {
-                        new_keyboard_controller->Buttons[button_index].EndedDown = old_keyboard_controller->Buttons[button_index].EndedDown;
+                        new_keyboard_controller->Buttons[button_index].ended_down = old_keyboard_controller->Buttons[button_index].ended_down;
                     }
 
-                    Win32ProcessPendingMessages(new_keyboard_controller);
+                    win32_process_pending_messages(new_keyboard_controller);
                     // mouse
                     POINT mousepos;
                     GetCursorPos(&mousepos);
                     ScreenToClient(window_handle, &mousepos);
                     new_input->MousePos.x = mousepos.x;
                     new_input->MousePos.y = mousepos.y;
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_left], GetKeyState(VK_LBUTTON) & (1 << 15));
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_middle], GetKeyState(VK_MBUTTON) & (1 << 15));
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_right], GetKeyState(VK_RBUTTON) & (1 << 15));
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_x1], GetKeyState(VK_XBUTTON1) & (1 << 15));
-                    Win32ProcessKeyboardMessage(&new_input->MouseButtons[mouse_x2], GetKeyState(VK_XBUTTON2) & (1 << 15));
+                    for (i32 b = 0; b < sizeofarray(new_input->MouseButtons); ++b) {
+                        new_input->MouseButtons[b].half_transition_count = 0;
+                        new_input->MouseButtons[b].ended_down = old_input->MouseButtons[b].ended_down;
+                    }
+                    win32_process_keyboard_message(&new_input->MouseButtons[mouse_left], (GetAsyncKeyState(VK_LBUTTON) & (1 << 15)) != 0);
+                    win32_process_keyboard_message(&new_input->MouseButtons[mouse_middle], (GetAsyncKeyState(VK_MBUTTON) & (1 << 15)) != 0);
+                    win32_process_keyboard_message(&new_input->MouseButtons[mouse_right], (GetAsyncKeyState(VK_RBUTTON) & (1 << 15)) != 0);
+                    win32_process_keyboard_message(&new_input->MouseButtons[mouse_x1], (GetAsyncKeyState(VK_XBUTTON1) & (1 << 15)) != 0);
+                    win32_process_keyboard_message(&new_input->MouseButtons[mouse_x2], (GetAsyncKeyState(VK_XBUTTON2) & (1 << 15)) != 0);
                     // gamepad
                     i32 MaxControllerCount = XUSER_MAX_COUNT;
                     if (MaxControllerCount > sizeofarray(new_input->Controllers) - 1) {
@@ -827,27 +1055,39 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                             old_controller->LeftTrigger = pad->bLeftTrigger;
                             // log(gamelog, "RightTrigger = %d    ", pad->bRightTrigger);
                             old_controller->RightTrigger = pad->bRightTrigger;
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->X, XINPUT_GAMEPAD_X, &new_controller->X);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Y, XINPUT_GAMEPAD_Y, &new_controller->Y);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Up, XINPUT_GAMEPAD_DPAD_UP, &new_controller->Up);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Down, XINPUT_GAMEPAD_DPAD_DOWN, &new_controller->Down);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Left, XINPUT_GAMEPAD_DPAD_LEFT, &new_controller->Left);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Right, XINPUT_GAMEPAD_DPAD_RIGHT, &new_controller->Right);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Start, XINPUT_GAMEPAD_START, &new_controller->Start);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->Back, XINPUT_GAMEPAD_BACK, &new_controller->Back);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->LeftThumb, XINPUT_GAMEPAD_LEFT_THUMB, &new_controller->LeftThumb);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightThumb, XINPUT_GAMEPAD_RIGHT_THUMB, &new_controller->RightThumb);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->LeftShoulder, XINPUT_GAMEPAD_LEFT_SHOULDER, &new_controller->LeftShoulder);
-                            Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightShoulder, XINPUT_GAMEPAD_RIGHT_SHOULDER, &new_controller->RightShoulder);
-                            // Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->LeftTrigger, XINPUT_GAMEPAD_RIGHT_, &new_controller->LeftShoulder);
-                            // Win32ProcessXInputDigitalButton(pad->wButtons, &old_controller->RightTrigger, XINPUT_GAMEPAD_RIGHT_SHOULDER, &new_controller->RightShoulder);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->A, XINPUT_GAMEPAD_A, &new_controller->A);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->B, XINPUT_GAMEPAD_B, &new_controller->B);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->X, XINPUT_GAMEPAD_X, &new_controller->X);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->Y, XINPUT_GAMEPAD_Y, &new_controller->Y);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->Up, XINPUT_GAMEPAD_DPAD_UP, &new_controller->Up);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->Down, XINPUT_GAMEPAD_DPAD_DOWN, &new_controller->Down);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->Left, XINPUT_GAMEPAD_DPAD_LEFT, &new_controller->Left);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->Right, XINPUT_GAMEPAD_DPAD_RIGHT, &new_controller->Right);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->Start, XINPUT_GAMEPAD_START, &new_controller->Start);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->Back, XINPUT_GAMEPAD_BACK, &new_controller->Back);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->LeftThumb, XINPUT_GAMEPAD_LEFT_THUMB, &new_controller->LeftThumb);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->RightThumb, XINPUT_GAMEPAD_RIGHT_THUMB, &new_controller->RightThumb);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->LeftShoulder, XINPUT_GAMEPAD_LEFT_SHOULDER, &new_controller->LeftShoulder);
+                            win32_process_xinput_digital_button(pad->wButtons, &old_controller->RightShoulder, XINPUT_GAMEPAD_RIGHT_SHOULDER, &new_controller->RightShoulder);
+                            // win32_process_xinput_digital_button(pad->wButtons, &old_controller->LeftTrigger, XINPUT_GAMEPAD_RIGHT_, &new_controller->LeftShoulder);
+                            // win32_process_xinput_digital_button(pad->wButtons, &old_controller->RightTrigger, XINPUT_GAMEPAD_RIGHT_SHOULDER, &new_controller->RightShoulder);
                         } else {
                             // controller unavailable
                             new_controller->IsConnected = false;
                         }
+                        // log(gamelog, "new=%p old=%p gameinput=%p new_mouse=(%d,%d) game_mouse=(%d,%d)", new_input, old_input, gameinput, new_input->MousePos.x, new_input->MousePos.y, gameinput->MousePos.x, gameinput->MousePos.y);
                     }
+                    if (window_was_active != window_is_active) {
+                        if (!window_is_active) { // lost focus
+                            win32_input_reset(new_input);
+                            win32_raw_mouse_set_nolegacy(window_handle, false);
+                        } else { // gained focus
+                            win32_input_reset(new_input);
+                            win32_raw_mouse_set_nolegacy(window_handle, true);
+                        }
+                        window_was_active = window_is_active;
+                    }
+                    // gameinput = new_input;
                     // log("paused = %d", paused);
                     if (!paused) {
                         gameclocks.timeelapsed = GetTickCount64();
@@ -897,8 +1137,8 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
 
                         time_previous_frame = GetTickCount64();
 
-                        njin_viewport gameviewport = { renderwindow.rect.right, renderwindow.rect.bottom };
-                        njin_update_and_render(&game_memory, gameclocks, gameinput, gameviewport, gamelog, &game_framebuffer_payload);
+                        njin_viewport gameviewport = { render_window.rect.right, render_window.rect.bottom };
+                        njin_update_and_render(&game_memory, gameclocks, new_input, gameviewport, gamelog, &game_framebuffer_payload);
                         SwapBuffers(hdc);
 
                         LARGE_INTEGER EndCounter;

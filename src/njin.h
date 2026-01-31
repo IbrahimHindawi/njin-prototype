@@ -34,13 +34,13 @@ struct njin_memory {
 //---------------------------------------------------------------------------------------------------
 // input
 //---------------------------------------------------------------------------------------------------
-#define AllInputControllersKeyBoolTest(Key) (input->Controllers[0].Key.EndedDown || input->Controllers[1].Key.EndedDown || input->Controllers[2].Key.EndedDown || input->Controllers[3].Key.EndedDown || input->Controllers[4].Key.EndedDown)
+#define AllInputControllersKeyBoolTest(Key) (input->Controllers[0].Key.ended_down || input->Controllers[1].Key.ended_down || input->Controllers[2].Key.ended_down || input->Controllers[3].Key.ended_down || input->Controllers[4].Key.ended_down)
 #define AllInputControllersKeyAnalogueTest(Key) ((input->Controllers[0].Key > 0) || (input->Controllers[1].Key > 0) || (input->Controllers[2].Key > 0) || (input->Controllers[3].Key > 0) || (input->Controllers[4].Key > 0))
 
 typedef struct njin_button_state njin_button_state;
 struct njin_button_state {
-    int HalfTransitionCount;
-    bool EndedDown;
+    int half_transition_count;
+    bool ended_down;
 };
 
 typedef struct njin_game_controller njin_game_controller;
@@ -88,6 +88,12 @@ struct njin_input {
     njin_game_controller Controllers[5];
 };
 
+static inline bool njin_input_pressed(njin_button_state b) { return (b.half_transition_count > 0) && b.ended_down; }
+static inline bool njin_input_released(njin_button_state b) { return (b.half_transition_count > 0) && !b.ended_down; }
+static inline bool njin_input_down(njin_button_state b) { return b.ended_down; }
+
+// 
+
 typedef struct njin_framebuffer njin_framebuffer;
 struct njin_framebuffer {
     GLuint fbo;
@@ -101,10 +107,8 @@ void njin_fbo_scene_create(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLu
 void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex);
 
 void njin_update_and_render(njin_memory *gamememory, njin_clocks gameclocks, njin_input *gameinput, njin_viewport gameviewport, Log *gamelog, njin_framebuffer *game_framebuffer_payload);
-/*
-void njin_break() {
-    #ifdef njin_ndbg
-    DebugBreak();
-    #endif
-}
-*/
+#ifdef njin_ndebug
+    #define njin_break() DebugBreak();
+#else
+    #define njin_break()
+#endif

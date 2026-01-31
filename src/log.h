@@ -1,7 +1,10 @@
+#pragma once
 #define WIN_LEAN_AND_MEAN
 #include <windows.h>
 #include <core.h>
 #include "strops.h"
+#include "njin_globals.h"
+
 
 #define clearcodebuffersize 128
 typedef struct Log Log;
@@ -26,15 +29,15 @@ void logClear(Log *log);
 // #define LOGTIMING
 #ifdef LOGTIMING
 // timing
-extern u64 now, after;
-#define printTimingStart() now = GetTickCount64();
-#define printTimingEnd(message) after = GetTickCount64(); printf("njin::Executed " #message " in: %f seconds.\n", cast(f32, (after - now) / 1000.f));
+// extern u64 njin_log_now, njin_log_after;
+#define printTimingStart() njin_log_now = GetTickCount64();
+#define printTimingEnd(message) njin_log_after = GetTickCount64(); printf("njin::Executed " #message " in: %f seconds.\n", cast(f32, (njin_log_after - njin_log_now) / 1000.f));
 // logtiming
-#define logTimingStart() now = GetTickCount64();
-#define logTimingEnd(gamelog, message) after = GetTickCount64(); log(gamelog, "njin::Executed " #message " in: %f seconds.", cast(f32, (after - now) / 1000.f));
+#define logTimingStart() njin_log_now = GetTickCount64();
+#define logTimingEnd(gamelog, message) njin_log_after = GetTickCount64(); log(gamelog, "njin::Executed " #message " in: %f seconds.", cast(f32, (njin_log_after - njin_log_now) / 1000.f));
 #else
 // timing
-u64 now, after;
+// u64 njin_log_now, njin_log_after;
 #define printTimingStart()
 #define printTimingEnd(message)
 // logtiming

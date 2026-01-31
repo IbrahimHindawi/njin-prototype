@@ -48,3 +48,5 @@ njin_extern vec4s light_pt_pos3;
 
 njin_extern vec4s archetype_dynamic_initial_positions[1024];
 
+njin_extern u64 njin_log_now;
+njin_extern u64 njin_log_after;

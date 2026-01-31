@@ -5,20 +5,24 @@
 #include "saha.h"
 #include "sops.h"
 #include "shops.h"
+#include "guiops.h"
 
 #include "string8_containers.h"
 #include "string8slice.h"
 #include "string8slice_containers.h"
 #include <stdio.h>
 
-// #define level_name "resources/level_00.csv"
-// #define level_enemy_name "resources/level_enemy_00.csv"
-
 //---------------------------------------------------------------------------------------------------
 // entity
 //---------------------------------------------------------------------------------------------------
 gops_action last_stimulus = ActionNone;
 f32 down_time = 0.f;
+
+//---------------------------------------------------------------------------------------------------
+// $imgui
+//---------------------------------------------------------------------------------------------------
+guiops_ui_gpu ui_gpu;
+guiops_input ui_input;
 
 //---------------------------------------------------------------------------------------------------
 // $globals
@@ -492,6 +496,9 @@ void njin_resource_load(njin_memory *memory) {
     shops_shader_create(&memory->transient, &njin_res_shader_array[resource_shader_fx_slash].id, "resources/shaders/mesh.vert.glsl", "resources/shaders/fx_slash.frag.glsl");
     njin_res_shader_array[resource_shader_fx_slash].uniforms = *Map_i32_create(&memory->permanent);
     njin_res_shader_array[resource_shader_fx_slash].name = "fx_slash";
+    shops_shader_create(&memory->transient, &njin_res_shader_array[resource_shader_imgui].id, "resources/shaders/imgui.vert.glsl", "resources/shaders/imgui.frag.glsl");
+    njin_res_shader_array[resource_shader_imgui].uniforms = *Map_i32_create(&memory->permanent);
+    njin_res_shader_array[resource_shader_imgui].name = "imgui";
     // shops_shader_create(&memory->transient, &njin_res_shader_array[resource_shader_fs_triangle].id, "resources/shaders/fs_triangle.vert.glsl", "resources/shaders/sobel.frag.glsl");
     // njin_res_shader_array[resource_shader_fs_triangle].uniforms = *Map_i32_create(&memory->permanent);
     // njin_res_shader_array[resource_shader_fs_triangle].name = "fs_triangle";
@@ -517,6 +524,8 @@ void njin_resource_load(njin_memory *memory) {
     glUniform1i(shops_shader_uniform_get(&memory->permanent, &njin_res_shader_array[resource_shader_landscape], "uMask"), 3);
     glUniform1i(shops_shader_uniform_get(&memory->permanent, &njin_res_shader_array[resource_shader_landscape], "material.diffusemap"), 4);
     glUniform1i(shops_shader_uniform_get(&memory->permanent, &njin_res_shader_array[resource_shader_landscape], "material.specularmap"), 5);
+    glUseProgram(njin_res_shader_array[resource_shader_imgui].id);
+    glUniform1i(shops_shader_uniform_get(&memory->permanent, &njin_res_shader_array[resource_shader_imgui], "u_tex"), 0);
 
     // $UBOs
     glGenBuffers(1, &ubo_mvp);
@@ -602,6 +611,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         njin_resource_load(memory);
         gops_world_load(memory, &world, gameplay_data.level_id);
         gameplay_data.enemies_total = world.archetype_dynamic->entity_data.entity_length - 1; // remove hero
+        guiops_uigpu_initialize(&ui_gpu, 4096 * 6);
 #ifdef MRT
         njin_fbo_scene_create(&game_framebuffer_payload->fbo, &game_framebuffer_payload->color_tex, &game_framebuffer_payload->normal_tex, &game_framebuffer_payload->depth_tex, gameviewport.width, gameviewport.height);
         glGenVertexArrays(1, &game_framebuffer_payload->fsVAO);
@@ -725,6 +735,8 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     //--------------------------------------------------------------------------------------------------- 
     // $input
     //--------------------------------------------------------------------------------------------------- 
+    // imgui: update input
+    ui_input = guiops_input_from_njin(input);
     // run only on index zero (which is keyboard)
     world.archetype_dynamic->game_component.velocities.data[EntityHero].x = 0.f;
     world.archetype_dynamic->game_component.velocities.data[EntityHero].z = 0.f;
@@ -732,7 +744,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     // controllerindex[0] is keyboard, 1..4 is controllers
     for (i32 controllerindex = 1; controllerindex < sizeofarray(input->Controllers); ++controllerindex) {
         if (input->Controllers[controllerindex].IsAnalogue && input->Controllers[controllerindex].IsConnected) {
-            // attackstimulus[EntityHero] = input->Controllers[controllerindex].RightShoulder.EndedDown;
+            // attackstimulus[EntityHero] = input->Controllers[controllerindex].RightShoulder.ended_down;
             vec3s rotated_input = (vec3s){input->Controllers[controllerindex].StickAverage.x, 0.f, input->Controllers[controllerindex].StickAverage.z};
             // log("{%f, %f, %f}", rotated_input.x, rotated_input.y, rotated_input.z);
             rotated_input.z *= -1.f;
@@ -744,27 +756,27 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         }
     }
     // this would have to be remapped to WASD if different buttons are to be used on the controller
-    if (input->Controllers[0].Left.EndedDown) {
+    if (input->Controllers[0].Left.ended_down) {
         world.archetype_dynamic->game_component.velocities.data[EntityHero].x = -speed * gameclocks.deltatime;
     }
-    if (input->Controllers[0].Right.EndedDown) {
+    if (input->Controllers[0].Right.ended_down) {
         world.archetype_dynamic->game_component.velocities.data[EntityHero].x = speed * gameclocks.deltatime;
     }
-    if (input->Controllers[0].Up.EndedDown) {
+    if (input->Controllers[0].Up.ended_down) {
         world.archetype_dynamic->game_component.velocities.data[EntityHero].z = -speed * gameclocks.deltatime;
     }
-    if (input->Controllers[0].Down.EndedDown) {
+    if (input->Controllers[0].Down.ended_down) {
         world.archetype_dynamic->game_component.velocities.data[EntityHero].z = speed * gameclocks.deltatime;
     }
     // BUG: fix this to work with controller, maybe switch between kb/ctrlr mode or just make two separate modes that we switch between
-    // world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = input->Controllers[0].RightShoulder.EndedDown;
+    // world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = input->Controllers[0].RightShoulder.ended_down;
 
     world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = ActionNone;
     // mouse
-    if (input->MouseButtons[mouse_left].EndedDown) {
+    if (input->MouseButtons[mouse_left].ended_down) {
         world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = ActionMain;
     }
-    if (input->MouseButtons[mouse_right].EndedDown) {
+    if (input->MouseButtons[mouse_right].ended_down) {
         world.archetype_dynamic->actionstate.action_stimulus.data[EntityHero] = ActionPower;
     }
     // keyboard/controller
@@ -809,7 +821,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     // log(gamelog, "LeftTrigger = %d\n", input->Controllers[0].LeftTrigger);
     // log(gamelog, "RightTrigger = %d\n", input->Controllers[0].RightTrigger);
     // in case of keyboard input for movement
-    if (glms_vec4_norm(world.archetype_dynamic->game_component.velocities.data[EntityHero]) > 0.f && (input->Controllers[0].Left.EndedDown || input->Controllers[0].Right.EndedDown || input->Controllers[0].Up.EndedDown || input->Controllers[0].Down.EndedDown)) {
+    if (glms_vec4_norm(world.archetype_dynamic->game_component.velocities.data[EntityHero]) > 0.f && (input->Controllers[0].Left.ended_down || input->Controllers[0].Right.ended_down || input->Controllers[0].Up.ended_down || input->Controllers[0].Down.ended_down)) {
         vec4s hero_velocity = world.archetype_dynamic->game_component.velocities.data[EntityHero];
         vec3s rotation = glms_vec3_rotate((vec3s){hero_velocity.x, hero_velocity.y, hero_velocity.z}, glm_rad(45.f), (vec3s){0.f, 1.f, 0.f});
         world.archetype_dynamic->game_component.velocities.data[EntityHero] = (vec4s){rotation.x, rotation.y, rotation.z};
@@ -1399,8 +1411,8 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     // game_component->models.data[EntityHero] = glms_translate(game_component->models.data[EntityHero], game_component->positions.data[EntityHero]);
     // game_component->models.data[EntityHero] = glms_rotate(game_component->models.data[EntityHero], glm_rad(rot), (vec4s){1.f, 0.f, 1.f});
     static_local bool s = true;
-    // printf("%d\n", input->MouseButtons[0].EndedDown);
-    if (input->MouseButtons[0].EndedDown) { s = false; } else { s = true; }
+    // printf("%d\n", input->MouseButtons[0].ended_down);
+    if (input->MouseButtons[0].ended_down) { s = false; } else { s = true; }
     // glUniform1f(glGetUniformLocation(game_component->shaders.data[EntityHero], "scl"), s);
     // // glUniform3f(glGetUniformLocation(game_component->shaders.data[EntityHero], "inputPos"), input->MousePos.x, 0.f, 0.f);
     // // glUniform3f(glGetUniformLocation(game_component->shaders.data[EntityHero], "inputPos"), 0.f, 0.f, 0.f);
@@ -1886,5 +1898,32 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     }
     glEnable(GL_DEPTH_TEST);
 
+    #define njin_imgui
+    #ifdef njin_imgui
+    {
+    memops_arena_temp gui_memory = memops_arena_temp_begin(&memory->transient);
+        guiops_drawlist dl = {0};
+        dl.vtx_cap = ui_gpu.max_vtx;
+        dl.vtx = memops_arena_push_array(&memory->transient, guiops_vtx, dl.vtx_cap);
+        dl.vtx_count = 0;
+
+        i32 height_mid = gameviewport.height * .5f;
+        i32 width_mid = gameviewport.width * .5f;
+        i32 panel_width = 300;
+        i32 panel_height = 600;
+        u32 panel = guiops_pack_rgba8(0.08f, 0.08f, 0.10f, 0.85f);
+        guiops_rect_filled(&dl, width_mid - (f32)panel_width * .5f, height_mid - (f32)panel_height * .5f, panel_width, panel_height, panel);
+
+        u32 button = guiops_pack_rgba8(0.2f, 0.6f, 1.0f, 1.0f);
+        guiops_rect_filled(&dl, width_mid - (f32)200 * .5f, height_mid - (f32)panel_height * .5f + 30, 200, 40, button);
+
+        u32 mouse_color = guiops_pack_rgba8(1.0f, 0.6f, 0.0f + (0.5f * ui_input.mouse_down), 1.0f);
+        guiops_rect_filled(&dl, ui_input.mouse_x, ui_input.mouse_y, 16, 16, mouse_color);
+
+        guiops_draw(memory, &ui_gpu, dl.vtx, dl.vtx_count, gameviewport, njin_res_shader_array[resource_shader_imgui], njin_res_tex_array[resource_tex_white]);
+    memops_arena_temp_end(gui_memory);
+    }
+    #endif
+    
     return;
 }
