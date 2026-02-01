@@ -1901,8 +1901,6 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     }
     glEnable(GL_DEPTH_TEST);
 
-
-
     #if 0
     guiops_begin(&ui_input);
     {
