@@ -1930,8 +1930,15 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         guiops_text_mono(&draw_list, 40, 40, white, "guiops online");
         guiops_text_mono(&draw_list, 40, 40 + guiops_font_cell_h, white, "1234567890");
 
-        guiops_icon(&draw_list, guiops_id("spell.fireball"), 40, 120, 64, 64, white);
-        guiops_text_mono(&draw_list, 40, 120 + 70, white, "fireball");
+        u32 icon_size = 100;
+        guiops_icon(&draw_list, guiops_id("spell.trait"), icon_size*1+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
+        guiops_icon(&draw_list, guiops_id("spell.attack"), icon_size*2+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
+        guiops_icon(&draw_list, guiops_id("spell.power"), icon_size*3+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
+        guiops_icon(&draw_list, guiops_id("spell.special"), icon_size*4+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
+        guiops_icon(&draw_list, guiops_id("spell.defense"), icon_size*5+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
+        guiops_icon(&draw_list, guiops_id("spell.ulti"), icon_size*6+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
+        guiops_icon(&draw_list, guiops_id("spell.blink"), icon_size*7+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
+        guiops_icon(&draw_list, guiops_id("spell.interact"), icon_size*8+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
 
         u32 mouse_size = 64;
         guiops_icon(&draw_list, guiops_id("spell.cursor"), ui_input.mouse_x, ui_input.mouse_y, mouse_size, mouse_size, white);
