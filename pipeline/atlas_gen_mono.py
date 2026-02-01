@@ -1,6 +1,7 @@
 from PIL import Image, ImageFont, ImageDraw
 from pathlib import Path
 import math
+import shutil
 
 def fnv1a_32(s: str) -> int:
     data = s.encode("utf-8")
@@ -46,41 +47,28 @@ class ShelfPacker:
         self.row_h = max(self.row_h, rh)
         return (x0, y0)
 
-def render_glyph_cell(font: ImageFont.FreeTypeFont, ch: str, cell_w: int, cell_h: int, pad: int):
-    # Draw into a fixed-size mono cell with consistent baseline.
-    # We'll place the glyph using its bbox so it doesn't get clipped.
-    bbox = font.getbbox(ch)
-    if bbox is None:
-        img = Image.new("L", (cell_w, cell_h), 0)
-        return img
-
-    x0, y0, x1, y1 = bbox
-    gw = max(1, x1 - x0)
-    gh = max(1, y1 - y0)
-
+def render_glyph_cell(font: ImageFont.FreeTypeFont, ch: str, cell_w: int, cell_h: int, pad: int, ascent: int):
+    # Fixed baseline. This prevents glyphs like 'g'/'p' from "jumping".
     img = Image.new("L", (cell_w, cell_h), 0)
     d = ImageDraw.Draw(img)
 
-    # Center-ish horizontally, baseline-ish vertically.
-    # Because it's monospace, this stays stable.
-    # You can tweak these two lines if you want "tighter" packing later.
-    dx = pad + (cell_w - 2 * pad - gw) // 2 - x0
-    dy = pad + (cell_h - 2 * pad - gh) // 2 - y0
-
-    d.text((dx, dy), ch, font=font, fill=255)
+    baseline_y = pad + ascent
+    # 'ls' = left + baseline anchor (Pillow)
+    d.text((pad, baseline_y), ch, font=font, fill=255, anchor="ls")
     return img
 
 def main():
     # ---------- config ----------
     out_dir = Path("resources/gui")
     icons_dir = out_dir / "icons"
-    font_path = Path("resources/fonts/JetBrainsMono-SemiBold.ttf")
+    # font_path = Path("resources/fonts/JetBrainsMono-SemiBold.ttf")
+    font_path = Path("resources/fonts/IosevkaEtoile-SemiBold.ttc")
 
     atlas_w = 1024
     atlas_h = 1024
     pad = 2
     font_px = 28          # tweak as you like
-    flip_v = True         # if your textures appear upside-down, set False
+    flip_v = False        # if your textures appear upside-down, set False
 
     ascii_first = 32
     ascii_last = 126
@@ -90,22 +78,15 @@ def main():
     out_dir.mkdir(parents=True, exist_ok=True)
     font = ImageFont.truetype(str(font_path), font_px)
 
-    # Determine mono cell size (simple + safe):
-    # use a couple of "wide" glyphs and add padding.
-    sample = "MW@#0"
-    max_w = 0
-    max_h = 0
-    for ch in sample:
-        bbox = font.getbbox(ch)
-        if bbox:
-            x0, y0, x1, y1 = bbox
-            max_w = max(max_w, x1 - x0)
-            max_h = max(max_h, y1 - y0)
+    # Font metrics and mono cell size.
+    ascent, descent = font.getmetrics()
+    cell_h = int(ascent + descent + pad * 2)
 
-    cell_w = int(max_w + pad * 4)
-    cell_h = int(max_h + pad * 4)
+    # Monospace advance width: use advance (getlength), not bbox.
+    cell_w = int(math.ceil(font.getlength("M")) + pad * 2)
 
     # ---------- atlas ----------
+
     atlas = Image.new("RGBA", (atlas_w, atlas_h), (0, 0, 0, 0))
     pack = ShelfPacker(atlas_w, atlas_h, pad)
 
@@ -120,7 +101,7 @@ def main():
     glyphs = []
     for cp in range(ascii_first, ascii_last + 1):
         ch = chr(cp)
-        img_l = render_glyph_cell(font, ch, cell_w, cell_h, pad)
+        img_l = render_glyph_cell(font, ch, cell_w, cell_h, pad, ascent)
 
         p = pack.alloc(cell_w, cell_h)
         if not p:
@@ -192,6 +173,14 @@ def main():
         f.write("};\n\n")
 
         f.write(f"static const u32 guiops_icon_count = {len(icons)}u;\n")
+
+    
+    # copy header into engine src directory
+    dst_dir = Path("src")
+    dst_dir.mkdir(parents=True, exist_ok=True)
+    dst_h = dst_dir / meta_h.name
+    shutil.copyfile(meta_h, dst_h)
+    print("copied", meta_h, "->", dst_h)
 
     print("wrote", atlas_png)
     print("wrote", meta_h)

@@ -4,6 +4,7 @@
 #include "njin.h"
 #include "shops.h"
 #include "string8.h"
+#include "gui_atlas_meta.h"
 
 #define guiops_null 0
 
@@ -297,4 +298,65 @@ static i32 guiops_slider(guiops_input *input, guiops_drawlist *draw_list, i32 id
     }
 
     return 0;
+}
+
+static void guiops_rect_uv(guiops_drawlist *dl, f32 x, f32 y, f32 w, f32 h, f32 u0, f32 v0, f32 u1, f32 v1, u32 rgba) {
+    if (dl->vtx_count + 6 > dl->vtx_cap) return;
+
+    f32 x0 = x;
+    f32 y0 = y;
+    f32 x1 = x + w;
+    f32 y1 = y + h;
+
+    guiops_vtx *dst = dl->vtx + dl->vtx_count;
+
+    dst[0] = (guiops_vtx){x0, y0, u0, v0, rgba};
+    dst[1] = (guiops_vtx){x1, y0, u1, v0, rgba};
+    dst[2] = (guiops_vtx){x1, y1, u1, v1, rgba};
+
+    dst[3] = (guiops_vtx){x0, y0, u0, v0, rgba};
+    dst[4] = (guiops_vtx){x1, y1, u1, v1, rgba};
+    dst[5] = (guiops_vtx){x0, y1, u0, v1, rgba};
+
+    dl->vtx_count += 6;
+}
+
+static void guiops_text_mono(guiops_drawlist *dl, f32 x, f32 y, u32 rgba, const char *s) {
+    f32 px = x;
+    f32 py = y;
+
+    f32 cw = (f32)guiops_font_cell_w;
+    f32 ch = (f32)guiops_font_cell_h;
+
+    for (; *s; ++s) {
+        unsigned char c = (unsigned char)(*s);
+
+        if (c == '\n') {
+            px = x;
+            py += ch;
+            continue;
+        }
+
+        guiops_glyph_uv g = guiops_glyph_uv_ascii((u32)c);
+        if (g.u0 == 0 && g.v0 == 0 && g.u1 == 0 && g.v1 == 0) {
+            px += cw;
+            continue;
+        }
+
+        guiops_rect_uv(dl, px, py, cw, ch, g.u0, g.v0, g.u1, g.v1, rgba);
+        px += cw;
+    }
+}
+
+static const guiops_atlas_region *guiops_icon_find(u32 id) {
+    for (u32 i = 0; i < guiops_icon_count; ++i) {
+        if (guiops_icons[i].id == id) return &guiops_icons[i];
+    }
+    return 0;
+}
+
+static void guiops_icon(guiops_drawlist *dl, u32 icon_id, f32 x, f32 y, f32 w, f32 h, u32 rgba) {
+    const guiops_atlas_region *r = guiops_icon_find(icon_id);
+    if (!r) return;
+    guiops_rect_uv(dl, x, y, w, h, r->u0, r->v0, r->u1, r->v1, rgba);
 }

@@ -23,5 +23,6 @@ void main() {
 
     gl_Position = vec4(ndc, 0.0, 1.0);
     v_uv = a_uv;
+    v_uv.y = 1.0 - v_uv.y;
     v_col = unpack_rgba8(a_rgba);
 }

@@ -31,6 +31,7 @@ enum njin_res_tex_ids {
     resource_tex_checker,
     resource_tex_checkerfloor,
     resource_tex_neo,
+    resource_tex_gui_atlas,
     resource_tex_guts,
     resource_tex_taurus,
     resource_tex_landscape_mask,
