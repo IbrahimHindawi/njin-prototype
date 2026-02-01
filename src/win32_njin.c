@@ -116,6 +116,7 @@ static_global bool running = false;
 static_global bool paused = false;
 static_global bool window_is_active = true;
 static_global bool window_was_active = true;
+static_global bool window_gpu_ready = false;
 
 static_internal void fatal_error(char *msg) {
     MessageBoxA(NULL, msg, "Error", MB_OK | MB_ICONEXCLAMATION);
@@ -357,6 +358,7 @@ static_internal int initOpenGL(HWND window_handle, HDC hdc) {
 
     if (!gladLoadGL()) {
         printf("njin: OpenGL: Could not initialize GLAD \n");
+        return  false;
     } else {
         printf("njin: OpenGL: Version: %d.%d\n", GLVersion.major, GLVersion.minor);
     }
@@ -382,6 +384,7 @@ static_internal int initOpenGL(HWND window_handle, HDC hdc) {
                 printf("njin: OpenGL: VSync enabled \n");
             } else {
                 printf("njin: OpenGL: Could not enable VSync");
+                return  false;
             }
         }
     } else {
@@ -398,7 +401,7 @@ static_internal int initOpenGL(HWND window_handle, HDC hdc) {
         glDebugMessageControl(GL_DONT_CARE, GL_DONT_CARE, GL_DONT_CARE, 0, NULL, GL_TRUE);
     }
     // glDebugMessageInsert(GL_DEBUG_SOURCE_APPLICATION, GL_DEBUG_TYPE_ERROR, 1337, GL_DEBUG_SEVERITY_HIGH, -1, "RAX TEST CALLBACK ***** SHOULD PRINT *****");
-    return 0;
+    return true;
 }
 
 //WIN32
@@ -613,19 +616,40 @@ static void win32_raw_mouse_disable_legacy(HWND hwnd) {
 // }
 
 void win32_set_borderless_fullscreen(HWND hwnd) {
+    // HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
+
+    // MONITORINFO mi = { sizeof(mi) };
+    // GetMonitorInfo(monitor, &mi);
+
+    // SetWindowLong(hwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+
+    // SetWindowPos(hwnd, HWND_TOP,
+    //     mi.rcMonitor.left,
+    //     mi.rcMonitor.top,
+    //     mi.rcMonitor.right  - mi.rcMonitor.left,
+    //     mi.rcMonitor.bottom - mi.rcMonitor.top,
+    //     SWP_FRAMECHANGED);
     HMONITOR monitor = MonitorFromWindow(hwnd, MONITOR_DEFAULTTONEAREST);
 
-    MONITORINFO mi = { sizeof(mi) };
+    MONITORINFO mi = {0};
+    mi.cbSize = sizeof(mi);
     GetMonitorInfo(monitor, &mi);
 
-    SetWindowLong(hwnd, GWL_STYLE, WS_POPUP | WS_VISIBLE);
+    LONG style = GetWindowLong(hwnd, GWL_STYLE);
+    style &= ~(WS_CAPTION | WS_THICKFRAME | WS_SYSMENU | WS_MINIMIZE | WS_MAXIMIZE);
+    style |= WS_VISIBLE;
+    SetWindowLong(hwnd, GWL_STYLE, style);
 
-    SetWindowPos(hwnd, HWND_TOP,
+    LONG ex = GetWindowLong(hwnd, GWL_EXSTYLE);
+    ex &= ~(WS_EX_DLGMODALFRAME | WS_EX_CLIENTEDGE | WS_EX_STATICEDGE);
+    SetWindowLong(hwnd, GWL_EXSTYLE, ex);
+
+    SetWindowPos(hwnd, 0,
         mi.rcMonitor.left,
         mi.rcMonitor.top,
-        mi.rcMonitor.right  - mi.rcMonitor.left,
+        mi.rcMonitor.right - mi.rcMonitor.left,
         mi.rcMonitor.bottom - mi.rcMonitor.top,
-        SWP_FRAMECHANGED);
+        SWP_NOZORDER | SWP_NOOWNERZORDER | SWP_FRAMECHANGED);
 }
 
 static_internal void win32_process_pending_messages(njin_game_controller *KeyboardController) {
@@ -807,7 +831,9 @@ LRESULT CALLBACK win32_prock(HWND hwnd, UINT message, WPARAM wParam, LPARAM lPar
             createSceneFBO(&game_framebuffer_payload.fbo, &game_framebuffer_payload.color_tex, &game_framebuffer_payload.normal_tex, &game_framebuffer_payload.depth_tex, render_window.rect.right, render_window.rect.bottom);
 #endif
             // note(ibrahim): fix this!
-            // glViewport(0, 0, render_window.rect.right, render_window.rect.bottom);
+            if (window_gpu_ready) {
+                glViewport(0, 0, render_window.rect.right, render_window.rect.bottom);
+            }
             return 0;
         }
         // break;
@@ -948,7 +974,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
         // win32_raw_mouse_disable_legacy(window_handle);
 
         HDC hdc = GetDC(window_handle);
-        initOpenGL(window_handle, hdc);
+        window_gpu_ready = initOpenGL(window_handle, hdc);
         ShowWindow(window_handle, nShowCmd);
         UpdateWindow(window_handle);
         if (window_handle) {

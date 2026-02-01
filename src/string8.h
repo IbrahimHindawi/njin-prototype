@@ -16,6 +16,8 @@ struct string8 {
     u64 capacity;
 };
 
+#define string8_immutable(string_literal) (string8){.data = (u8 *)(string_literal), .length = sizeof(string_literal) - 1, .capacity = sizeof(string_literal) - 1}
+
 string8 string8_reserve(memops_arena *arena, u64 capacity);
 string8 string8_from_cstr(memops_arena *arena, const char *cstr);
 string8 string8_copy_from_slice(memops_arena *arena, u8 *data, u64 length);

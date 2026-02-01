@@ -3,26 +3,100 @@
 #include <glad/glad.h>
 #include "njin.h"
 #include "shops.h"
+#include "string8.h"
+
+#define guiops_null 0
+
+static_internal u32 guiops_fnv1a_32(const void *data, usize size) {
+    const u8 *p = (const u8 *)data;
+    u32 hash = 2166136261u; // FNV offset basis
+    for (usize i = 0; i < size; ++i) {
+        hash ^= p[i];
+        hash *= 16777619u; // FNV prime
+    }
+    return hash;
+}
+
+// this proc might yield zero in a 1 in 2^32 chance
+#define guiops_id(payload) guiops_id_from_string8(string8_immutable(payload))
+// #define guiops_id(payload) guiops_fnv1a_32(string8_immutable(payload))
+// #define guiops_id(payload) guiops_fnv1a_32(payload, sizeof(payload) - 1)
+
+static_internal u32 guiops_id_from_string8(string8 s) {
+    u32 hash = guiops_fnv1a_32(s.data, s.length);
+    assert(hash != guiops_null);
+    return hash;
+}
 
 // $input
+typedef enum guiops_key guiops_key;
+enum guiops_key {
+    guiops_key_confirm,
+    guiops_key_cancel,
+    guiops_key_up,
+    guiops_key_down,
+    guiops_key_left,
+    guiops_key_right,
+    guiops_key_tab_next,
+    guiops_key_tab_prev,
+    guiops_key_count,
+};
+
 typedef struct guiops_input guiops_input;
 struct guiops_input {
+    i32 hot_item;
+    i32 active_item;
+    // mouse
     f32 mouse_x;
     f32 mouse_y;
     bool mouse_down;
     bool mouse_pressed;
     bool mouse_released;
-    i32 hot_item;
-    i32 active_item;
+    // keyboard
+    // i32 kbd_item;
+    // i32 key_entered;
+    // i32 key_mod;
+    // controller
+    b32 key_down[guiops_key_count];
+    b32 key_pressed[guiops_key_count];
+    b32 key_released[guiops_key_count];
+    i32 last_widget;
 };
 
 inline guiops_input guiops_input_from_njin(njin_input *input) {
     guiops_input out;
+    // mouse
     out.mouse_x = (f32)input->MousePos.x;
     out.mouse_y = (f32)input->MousePos.y;
     out.mouse_down = njin_input_down(input->MouseButtons[mouse_left]);
     out.mouse_pressed = njin_input_pressed(input->MouseButtons[mouse_left]);
     out.mouse_released = njin_input_released(input->MouseButtons[mouse_left]);
+
+    // controller
+    for (i32 i = 0; i < sizeofarray(input->Controllers); ++i) {
+        njin_game_controller *c = &input->Controllers[i];
+        if (!c->IsConnected) { continue; } // if you have this flag
+
+        out.key_pressed[guiops_key_confirm] |= njin_input_pressed(c->A);
+        out.key_down[guiops_key_confirm] |= njin_input_down(c->A);
+        out.key_released[guiops_key_confirm] |= njin_input_released(c->A);
+
+        out.key_pressed[guiops_key_cancel] |= njin_input_pressed(c->B);
+        out.key_down[guiops_key_cancel] |= njin_input_down(c->B);
+        out.key_released[guiops_key_cancel] |= njin_input_released(c->B);
+
+        out.key_pressed[guiops_key_up] |= njin_input_pressed(c->Up);
+        out.key_down[guiops_key_up] |= njin_input_down(c->Up);
+
+        out.key_pressed[guiops_key_down] |= njin_input_pressed(c->Down);
+        out.key_down[guiops_key_down] |= njin_input_down(c->Down);
+
+        out.key_pressed[guiops_key_left] |= njin_input_pressed(c->Left);
+        out.key_down[guiops_key_left] |= njin_input_down(c->Left);
+
+        out.key_pressed[guiops_key_right] |= njin_input_pressed(c->Right);
+        out.key_down[guiops_key_right] |= njin_input_down(c->Right);
+    }
     return out;
 }
 
@@ -144,15 +218,15 @@ static void guiops_rect_filled(guiops_drawlist *dl, f32 x, f32 y, f32 w, f32 h, 
 }
 
 void guiops_begin(guiops_input *input) {
-    input->hot_item = 0;
+    input->hot_item = guiops_null;
 }
 
 void guiops_end(guiops_input *input) {
     if (input->mouse_down == 0) {
-        input->active_item = 0;    
+        input->active_item = guiops_null;    
     } else {
         if (input->active_item == 0) {
-            input->active_item  = 0;
+            input->active_item  = guiops_null;
         }
     }
 }
@@ -182,4 +256,45 @@ static bool guiops_button(guiops_input *input, guiops_drawlist *draw_list, i32 i
         return true;
     }
     return false;
+}
+
+static i32 guiops_slider(guiops_input *input, guiops_drawlist *draw_list, i32 id, i32 x, i32 y, i32 max, i32 *value) {
+    // Calculate mouse cursor's relative y offset
+    i32 ypos = ((256 - 16) * *value) / max;
+
+    // Check for hotness
+    if (guiops_input_region_hit(input, x+8, y+8, 16, 255)) {
+        input->hot_item = id;
+        if (input->active_item == 0 && input->mouse_down) {
+            input->active_item = id;
+        }
+    }
+
+    // Render the scrollbar
+    guiops_rect_filled(draw_list, x, y, 32, 256+16, guiops_pack_rgba8(0.f, 0.f, 0.f, 1.f));
+  
+    if (input->active_item == id || input->hot_item == id) {
+        guiops_rect_filled(draw_list, x+8, y+8 + ypos, 16, 16, guiops_pack_rgba8(1.f, 1.f, 0.f, 1.f));
+    }
+    else {
+        guiops_rect_filled(draw_list, x+8, y+8 + ypos, 16, 16, guiops_pack_rgba8(0.f, 1.f, 0.f, 1.f));
+    }
+
+    // Update widget value
+    if (input->active_item == id) {
+        i32 mousepos = input->mouse_y - (y + 8);
+        if (mousepos < 0) {
+            mousepos = 0;
+        }
+        if (mousepos > 255) {
+            mousepos = 255;
+        }
+        i32 v = (mousepos * max) / 255;
+        if (v != *value) {
+            *value = v;
+            return 1;
+        }
+    }
+
+    return 0;
 }

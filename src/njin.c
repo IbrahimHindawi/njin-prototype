@@ -735,7 +735,6 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     //--------------------------------------------------------------------------------------------------- 
     // $input
     //--------------------------------------------------------------------------------------------------- 
-    // imgui: update input
     ui_input = guiops_input_from_njin(input);
     // run only on index zero (which is keyboard)
     world.archetype_dynamic->game_component.velocities.data[EntityHero].x = 0.f;
@@ -846,7 +845,11 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     //// // world.archetype_dynamic->game_component.rotations.data[EntityEnemy0].x = glm_rad(val);
     //// // world.archetype_dynamic->game_component.rotations.data[EntityEnemy0].y = glm_rad(val);
     //// // world.archetype_dynamic->game_component.rotations.data[EntityEnemy0].z = glm_rad(val);
+    #if 1
+    f32 const enemy_aggro_radius = 1.f;
+    #else
     f32 const enemy_aggro_radius = 1000.f;
+    #endif
     f32 const enemy_attack_range = 2.f;
     f32 const enemy_return_satisfied_distance = 1.f;
     for (i32 i = 1; i < world.archetype_dynamic->entity_data.entity_length; ++i) {
@@ -1898,31 +1901,36 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
     }
     glEnable(GL_DEPTH_TEST);
 
-    #define njin_imgui
-    #ifdef njin_imgui
+
+
+    #if 0
     guiops_begin(&ui_input);
     {
     memops_arena_temp gui_memory = memops_arena_temp_begin(&memory->transient);
-        guiops_drawlist dl = {0};
-        dl.vtx_cap = ui_gpu.max_vtx;
-        dl.vtx = memops_arena_push_array(&memory->transient, guiops_vtx, dl.vtx_cap);
-        dl.vtx_count = 0;
+        guiops_drawlist draw_list = {0};
+        draw_list.vtx_cap = ui_gpu.max_vtx;
+        draw_list.vtx = memops_arena_push_array(&memory->transient, guiops_vtx, draw_list.vtx_cap);
+        draw_list.vtx_count = 0;
 
         i32 height_mid = gameviewport.height * .5f;
         i32 width_mid = gameviewport.width * .5f;
         i32 panel_width = 300;
         i32 panel_height = 600;
         u32 panel = guiops_pack_rgba8(0.08f, 0.08f, 0.10f, 0.85f);
-        guiops_rect_filled(&dl, width_mid - (f32)panel_width * .5f, height_mid - (f32)panel_height * .5f, panel_width, panel_height, panel);
+        guiops_rect_filled(&draw_list, width_mid - (f32)panel_width * .5f, height_mid - (f32)panel_height * .5f, panel_width, panel_height, panel);
 
         u32 button_color = guiops_pack_rgba8(0.f, 0.f, 0.5f, 1.0f);
-        // guiops_rect_filled(&dl, width_mid - (f32)200 * .5f, height_mid - (f32)panel_height * .5f + 30, 200, 40, button_color);
-        guiops_button(&ui_input, &dl, 1, width_mid - (f32)200 * .5f, height_mid - (f32)panel_height * .5f + 30, 200, 40, button_color);
+        // guiops_rect_filled(&draw_list, width_mid - (f32)200 * .5f, height_mid - (f32)panel_height * .5f + 30, 200, 40, button_color);
+        guiops_button(&ui_input, &draw_list, guiops_id("button.00"), width_mid - (f32)200 * .5f, height_mid - (f32)panel_height * .5f + 30, 200, 40, button_color);
+        guiops_button(&ui_input, &draw_list, guiops_id("button.01"), width_mid - (f32)200 * .5f, height_mid - (f32)panel_height * .5f + 100, 200, 40, button_color);
+
+        static i32 slider_value = 25;
+        guiops_slider(&ui_input, &draw_list, guiops_id("slider.00"), 10, 10, 255, &slider_value);
 
         u32 mouse_color = guiops_pack_rgba8(1.0f, 0.6f, 0.0f + (0.5f * ui_input.mouse_down), 1.0f);
-        guiops_rect_filled(&dl, ui_input.mouse_x, ui_input.mouse_y, 16, 16, mouse_color);
+        guiops_rect_filled(&draw_list, ui_input.mouse_x, ui_input.mouse_y, 16, 16, mouse_color);
 
-        guiops_draw(memory, &ui_gpu, dl.vtx, dl.vtx_count, gameviewport, njin_res_shader_array[resource_shader_imgui], njin_res_tex_array[resource_tex_white]);
+        guiops_draw(memory, &ui_gpu, draw_list.vtx, draw_list.vtx_count, gameviewport, njin_res_shader_array[resource_shader_imgui], njin_res_tex_array[resource_tex_white]);
     memops_arena_temp_end(gui_memory);
     }
     guiops_end(&ui_input);
