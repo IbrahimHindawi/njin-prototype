@@ -91,11 +91,17 @@ def main():
     pack = ShelfPacker(atlas_w, atlas_h, pad)
 
     # White pixel (handy for solid-color rects via UV)
-    p = pack.alloc(1, 1)
+    white_w = 16
+    white_h = 16
+    p = pack.alloc(white_w, white_h)
     if not p:
-        raise RuntimeError("atlas full (white pixel)")
-    atlas.putpixel(p, (255, 255, 255, 255))
-    white_uv = uv_rect(p[0], p[1], 1, 1, atlas_w, atlas_h, flip_v)
+        raise RuntimeError("atlas full (white block)")
+    x0, y0 = p
+
+    d = ImageDraw.Draw(atlas)
+    d.rectangle((x0, y0, x0 + white_w - 1, y0 + white_h - 1), fill=(255, 255, 255, 255))
+
+    white_uv = uv_rect(x0 + 1, y0 + 1, white_w - 2, white_h - 2, atlas_w, atlas_h, flip_v)
 
     # ASCII glyphs in fixed cells
     glyphs = []

@@ -195,6 +195,29 @@ static u32 guiops_pack_rgba8(f32 r, f32 g, f32 b, f32 a) {
     return (R << 0) | (G << 8) | (B << 16) | (A << 24);
 }
 
+// static void guiops_rect_filled(guiops_drawlist *dl, f32 x, f32 y, f32 w, f32 h, u32 rgba) {
+//     if (dl->vtx_count + 6 > dl->vtx_cap) return; // or Assert
+// 
+//     f32 x0 = x;
+//     f32 y0 = y;
+//     f32 x1 = x + w;
+//     f32 y1 = y + h;
+// 
+//     guiops_vtx *dst = dl->vtx + dl->vtx_count;
+// 
+//     // tri 1
+//     dst[0] = (guiops_vtx){x0, y0, 0.0f, 0.0f, rgba};
+//     dst[1] = (guiops_vtx){x1, y0, 1.0f, 0.0f, rgba};
+//     dst[2] = (guiops_vtx){x1, y1, 1.0f, 1.0f, rgba};
+// 
+//     // tri 2
+//     dst[3] = (guiops_vtx){x0, y0, 0.0f, 0.0f, rgba};
+//     dst[4] = (guiops_vtx){x1, y1, 1.0f, 1.0f, rgba};
+//     dst[5] = (guiops_vtx){x0, y1, 0.0f, 1.0f, rgba};
+// 
+//     dl->vtx_count += 6;
+// }
+
 static void guiops_rect_filled(guiops_drawlist *dl, f32 x, f32 y, f32 w, f32 h, u32 rgba) {
     if (dl->vtx_count + 6 > dl->vtx_cap) return; // or Assert
 
@@ -203,17 +226,20 @@ static void guiops_rect_filled(guiops_drawlist *dl, f32 x, f32 y, f32 w, f32 h, 
     f32 x1 = x + w;
     f32 y1 = y + h;
 
+    f32 u0 = guiops_white_uv[0];
+    f32 v0 = guiops_white_uv[1];
+    f32 u1 = guiops_white_uv[2];
+    f32 v1 = guiops_white_uv[3];
+
     guiops_vtx *dst = dl->vtx + dl->vtx_count;
 
-    // tri 1
-    dst[0] = (guiops_vtx){x0, y0, 0.0f, 0.0f, rgba};
-    dst[1] = (guiops_vtx){x1, y0, 1.0f, 0.0f, rgba};
-    dst[2] = (guiops_vtx){x1, y1, 1.0f, 1.0f, rgba};
+    dst[0] = (guiops_vtx){x0, y0, u0, v0, rgba};
+    dst[1] = (guiops_vtx){x1, y0, u1, v0, rgba};
+    dst[2] = (guiops_vtx){x1, y1, u1, v1, rgba};
 
-    // tri 2
-    dst[3] = (guiops_vtx){x0, y0, 0.0f, 0.0f, rgba};
-    dst[4] = (guiops_vtx){x1, y1, 1.0f, 1.0f, rgba};
-    dst[5] = (guiops_vtx){x0, y1, 0.0f, 1.0f, rgba};
+    dst[3] = (guiops_vtx){x0, y0, u0, v0, rgba};
+    dst[4] = (guiops_vtx){x1, y1, u1, v1, rgba};
+    dst[5] = (guiops_vtx){x0, y1, u0, v1, rgba};
 
     dl->vtx_count += 6;
 }

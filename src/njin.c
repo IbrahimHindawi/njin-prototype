@@ -1178,15 +1178,15 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         }
     }
     // log cooldowns
-    // log(gamelog, "state:action[%d]        ", world.archetype_dynamic->actionstate.action_states.data[0]);
-    // log(gamelog, "EntityHero: main = %f", world.archetype_dynamic->actionstate.action_main_cooldown.data[0]);
-    // log(gamelog, "EntityHero: special = %f", world.archetype_dynamic->actionstate.action_special_cooldown.data[0]);
-    // log(gamelog, "EntityHero: defense = %f", world.archetype_dynamic->actionstate.action_defense_cooldown.data[0]);
-    // log(gamelog, "EntityHero: dash = %f", world.archetype_dynamic->actionstate.action_dash_cooldown.data[0]);
-    // log(gamelog, "EntityHero: power = %f", world.archetype_dynamic->actionstate.action_power_cooldown.data[0]);
-    // log(gamelog, "EntityHero: trait = %f", world.archetype_dynamic->actionstate.action_trait_cooldown.data[0]);
-    // log(gamelog, "EntityHero: ultimate = %f", world.archetype_dynamic->actionstate.action_ultimate_cooldown.data[0]);
-    // log(gamelog, "EntityHero: interact = %f", world.archetype_dynamic->actionstate.action_interact_cooldown.data[0]);
+    log(gamelog, "state:action[%d]        ", world.archetype_dynamic->actionstate.action_states.data[0]);
+    log(gamelog, "EntityHero: main = %f", world.archetype_dynamic->actionstate.action_main_cooldown.data[0]);
+    log(gamelog, "EntityHero: special = %f", world.archetype_dynamic->actionstate.action_special_cooldown.data[0]);
+    log(gamelog, "EntityHero: defense = %f", world.archetype_dynamic->actionstate.action_defense_cooldown.data[0]);
+    log(gamelog, "EntityHero: dash = %f", world.archetype_dynamic->actionstate.action_dash_cooldown.data[0]);
+    log(gamelog, "EntityHero: power = %f", world.archetype_dynamic->actionstate.action_power_cooldown.data[0]);
+    log(gamelog, "EntityHero: trait = %f", world.archetype_dynamic->actionstate.action_trait_cooldown.data[0]);
+    log(gamelog, "EntityHero: ultimate = %f", world.archetype_dynamic->actionstate.action_ultimate_cooldown.data[0]);
+    log(gamelog, "EntityHero: interact = %f", world.archetype_dynamic->actionstate.action_interact_cooldown.data[0]);
     for (i32 i = 0; i < world.archetype_dynamic->entity_data.entity_length; ++i) {
         world.archetype_dynamic->actionstate.action_main_cooldown.data[i]  = glm_clamp(world.archetype_dynamic->actionstate.action_main_cooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonAttack]);
         world.archetype_dynamic->actionstate.action_special_cooldown.data[i] = glm_clamp(world.archetype_dynamic->actionstate.action_special_cooldown.data[i] - gameclocks.deltatime, 0.f, gpubuffer_buttons_max_state[ButtonSpecial]);
@@ -1898,7 +1898,7 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         glUniform1f(shops_shader_uniform_get(&memory->permanent, &njin_res_shader_array[resource_shader_action], "normalized_value"), gpubuffer_buttons_state[i] / gpubuffer_buttons_max_state[i]);
         shops_uniform_mvp_bind(ubo_mvp, world.archetype_guibuttons->gui_buttons_state.models.data[i], view, proj);
         glBindVertexArray(njin_res_mesh_array[resource_mesh_sprite].vao);
-        glDrawElements(GL_TRIANGLES, njin_res_mesh_array[resource_mesh_sprite].indices_count, GL_UNSIGNED_INT, 0);
+        // glDrawElements(GL_TRIANGLES, njin_res_mesh_array[resource_mesh_sprite].indices_count, GL_UNSIGNED_INT, 0);
     }
     glEnable(GL_DEPTH_TEST);
 
@@ -1926,24 +1926,95 @@ void njin_update_and_render(njin_memory *memory, njin_clocks gameclocks, njin_in
         //  static i32 slider_value = 25;
         //  guiops_slider(&ui_input, &draw_list, guiops_id("slider.00"), 10, 10, 255, &slider_value);
         u32 white = 0xffffffff;
+        u32 green = guiops_pack_rgba8(0.f, 1.f, 0.f, 1.f);
 
-        guiops_text_mono(&draw_list, 40, 40, white, "guiops online");
-        guiops_text_mono(&draw_list, 40, 40 + guiops_font_cell_h, white, "1234567890");
+        guiops_text_mono(&draw_list, 40, 40, green, "njinn");
+        guiops_text_mono(&draw_list, 40, 40 + guiops_font_cell_h, white, "guiops online");
+        guiops_text_mono(&draw_list, 40, 40 + guiops_font_cell_h * 2, white, "1234567890");
 
-        u32 icon_size = 100;
-        guiops_icon(&draw_list, guiops_id("spell.trait"), icon_size*1+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
-        guiops_icon(&draw_list, guiops_id("spell.attack"), icon_size*2+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
-        guiops_icon(&draw_list, guiops_id("spell.power"), icon_size*3+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
-        guiops_icon(&draw_list, guiops_id("spell.special"), icon_size*4+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
-        guiops_icon(&draw_list, guiops_id("spell.defense"), icon_size*5+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
-        guiops_icon(&draw_list, guiops_id("spell.ulti"), icon_size*6+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
-        guiops_icon(&draw_list, guiops_id("spell.blink"), icon_size*7+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
-        guiops_icon(&draw_list, guiops_id("spell.interact"), icon_size*8+gameviewport.width*.5f, gameviewport.height*.5f+200, icon_size, icon_size, white);
+        {
+            u32 ability_names[] = {
+                guiops_id("spell.trait"), 
+                guiops_id("spell.attack"), 
+                guiops_id("spell.power"), 
+                guiops_id("spell.special"), 
+                guiops_id("spell.defense"), 
+                guiops_id("spell.ulti"), 
+                guiops_id("spell.blink"), 
+                guiops_id("spell.interact")
+            };
+            // gui horizontal box
+            u32 ability_count = sizeofarray(ability_names);
+            u32 icon_size = 100;
+            f32 gap = 12.f;
+            f32 pad = 16.f;
+            f32 bar_w = pad*2 + (f32)ability_count*icon_size + (f32)(ability_count - 1)*gap;
+            f32 bar_h = pad*2 + (f32)icon_size;
+            f32 bar_x = gameviewport.width * 0.5f - bar_w * 0.5f;   // left of bar
+            f32 bar_y = gameviewport.height * 0.5f + 300.0f;        // top of bar
+            f32 x0 = bar_x + pad;
+            f32 y0 = bar_y + pad;
+            for (i32 i = 0; i < ability_count; i++) {
+                f32 x = x0 + (f32)i * (icon_size + gap);
+                f32 y = y0;
+                guiops_icon(&draw_list, ability_names[i], x, y, icon_size, icon_size, white);
+            }
 
+            // cooldown gui overlays
+            for (i32 i = 0; i < ability_count; i++) {
+                f32 x = x0 + (f32)i * (icon_size + gap);
+                f32 y = y0;
+
+                guiops_icon(&draw_list, ability_names[i], x, y, icon_size, icon_size, white);
+
+                f32 cooldown_total = gpubuffer_buttons_max_state[i];
+                assert(cooldown_total > 0.0f);
+
+                f32 cooldown_value = gpubuffer_buttons_state[i];
+                f32 norm = cooldown_value / cooldown_total;
+
+                if (norm < 0.0f) norm = 0.0f;
+                if (norm > 1.0f) norm = 1.0f;
+
+                if (norm > 0.001f) {
+                    f32 cover_h = norm * (f32)icon_size;
+                    u32 overlay = guiops_pack_rgba8(0.0f, 0.0f, 0.0f, 0.8f);
+                    guiops_rect_filled(&draw_list, x, y + (f32)icon_size - cover_h, (f32)icon_size, cover_h, overlay);
+
+                    u32 edge = guiops_pack_rgba8(1.0f, 1.0f, 1.0f, 0.6f);
+                    guiops_rect_filled(&draw_list, x, y + (f32)icon_size - cover_h - 2.0f, (f32)icon_size, 2.0f, edge);
+                }
+            }
+        }
+
+
+        {
+            f32 hp = world.archetype_dynamic->attribstate.health.data[EntityHero];
+            f32 hpmax = world.archetype_dynamic->attribstate.maxhealth.data[EntityHero];
+            assert(hpmax > 0.0f);
+
+            f32 hpscale = hp / hpmax;
+            if (hpscale < 0.0f) hpscale = 0.0f;
+            if (hpscale > 1.0f) hpscale = 1.0f;
+
+            f32 bar_w = 500.f;
+            f32 bar_h = 20.f;
+            f32 bar_x = gameviewport.width * 0.5f - bar_w * 0.5f;
+            f32 bar_y = gameviewport.height * 0.5f + 410.f;
+
+            u32 bg = guiops_pack_rgba8(0.05f, 0.05f, 0.05f, 1.f);
+            u32 fg = guiops_pack_rgba8(0.0f, 1.f, 0.f, 1.f);
+            // u32 edge = guiops_pack_rgba8(1.0f, 1.0f, 1.0f, 0.12f);
+
+            guiops_rect_filled(&draw_list, bar_x, bar_y, bar_w, bar_h, bg);
+            guiops_rect_filled(&draw_list, bar_x, bar_y, bar_w * hpscale, bar_h, fg);
+            // guiops_rect_filled(&draw_list, bar_x, bar_y, bar_w, 2.0f, edge);
+            // guiops_rect_filled(&draw_list, bar_x, bar_y + bar_h - 2.0f, bar_w, 2.0f, edge);
+        }
+
+        // mouse
         u32 mouse_size = 64;
         guiops_icon(&draw_list, guiops_id("spell.cursor"), ui_input.mouse_x, ui_input.mouse_y, mouse_size, mouse_size, white);
-        // u32 mouse_color = guiops_pack_rgba8(1.0f, 0.6f, 0.0f + (0.5f * ui_input.mouse_down), 1.0f);
-        // guiops_rect_filled(&draw_list, ui_input.mouse_x, ui_input.mouse_y, 16, 16, mouse_color);
 
         guiops_draw(memory, &ui_gpu, draw_list.vtx, draw_list.vtx_count, gameviewport, njin_res_shader_array[resource_shader_imgui], njin_res_tex_array[resource_tex_gui_atlas]);
     memops_arena_temp_end(gui_memory);
