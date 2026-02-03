@@ -135,6 +135,7 @@ struct gops_action_component_fragment {
     // f32 cooldownreset;
     bool can_move;
     bool can_rotate;
+    // bool can_dash;
     gops_damage_type damage_type;
 };
 gops_action_component_fragment gops_action_component_fragment_initialize(sops_animation animation, bool can_move, bool can_rotate, gops_damage_type damage_type);

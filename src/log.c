@@ -2,10 +2,10 @@
 
 
 #ifdef LOG
-void logInit(Log *log) {
+void logInit(njin_log *log) {
     log->prologue = "\033[";
 }
-void logClear(Log *log) {
+void logClear(njin_log *log) {
     printf("\r");
     i32 const prologue_len = prologue_len_constant;
     log->clearcodebuffer[0] = log->prologue[0];

@@ -50,9 +50,9 @@ struct guiops_input {
     // mouse
     f32 mouse_x;
     f32 mouse_y;
-    bool mouse_down;
-    bool mouse_pressed;
-    bool mouse_released;
+    b32 mouse_down;
+    b32 mouse_pressed;
+    b32 mouse_released;
     // keyboard
     // i32 kbd_item;
     // i32 key_entered;
@@ -64,41 +64,39 @@ struct guiops_input {
     i32 last_widget;
 };
 
-inline guiops_input guiops_input_from_njin(njin_input *input) {
-    guiops_input out;
-    // mouse
-    out.mouse_x = (f32)input->MousePos.x;
-    out.mouse_y = (f32)input->MousePos.y;
-    out.mouse_down = njin_input_down(input->MouseButtons[mouse_left]);
-    out.mouse_pressed = njin_input_pressed(input->MouseButtons[mouse_left]);
-    out.mouse_released = njin_input_released(input->MouseButtons[mouse_left]);
+static inline void guiops_input_update_from_njin(guiops_input *ui, njin_input *input) {
+    ui->mouse_x = (f32)input->MousePos.x;
+    ui->mouse_y = (f32)input->MousePos.y;
+    ui->mouse_down = njin_input_down(input->MouseButtons[mouse_left]);
+    ui->mouse_pressed = njin_input_pressed(input->MouseButtons[mouse_left]);
+    ui->mouse_released = njin_input_released(input->MouseButtons[mouse_left]);
 
-    // controller
+    for (i32 k = 0; k < guiops_key_count; ++k) { ui->key_down[k] = 0; ui->key_pressed[k] = 0; ui->key_released[k] = 0; }
+
     for (i32 i = 0; i < sizeofarray(input->Controllers); ++i) {
         njin_game_controller *c = &input->Controllers[i];
-        if (!c->IsConnected) { continue; } // if you have this flag
+        if (!c->IsConnected) continue;
 
-        out.key_pressed[guiops_key_confirm] |= njin_input_pressed(c->A);
-        out.key_down[guiops_key_confirm] |= njin_input_down(c->A);
-        out.key_released[guiops_key_confirm] |= njin_input_released(c->A);
+        ui->key_pressed[guiops_key_confirm] |= njin_input_pressed(c->A);
+        ui->key_down[guiops_key_confirm] |= njin_input_down(c->A);
+        ui->key_released[guiops_key_confirm] |= njin_input_released(c->A);
 
-        out.key_pressed[guiops_key_cancel] |= njin_input_pressed(c->B);
-        out.key_down[guiops_key_cancel] |= njin_input_down(c->B);
-        out.key_released[guiops_key_cancel] |= njin_input_released(c->B);
+        ui->key_pressed[guiops_key_cancel] |= njin_input_pressed(c->B);
+        ui->key_down[guiops_key_cancel] |= njin_input_down(c->B);
+        ui->key_released[guiops_key_cancel] |= njin_input_released(c->B);
 
-        out.key_pressed[guiops_key_up] |= njin_input_pressed(c->Up);
-        out.key_down[guiops_key_up] |= njin_input_down(c->Up);
+        ui->key_pressed[guiops_key_up] |= njin_input_pressed(c->Up);
+        ui->key_down[guiops_key_up] |= njin_input_down(c->Up);
 
-        out.key_pressed[guiops_key_down] |= njin_input_pressed(c->Down);
-        out.key_down[guiops_key_down] |= njin_input_down(c->Down);
+        ui->key_pressed[guiops_key_down] |= njin_input_pressed(c->Down);
+        ui->key_down[guiops_key_down] |= njin_input_down(c->Down);
 
-        out.key_pressed[guiops_key_left] |= njin_input_pressed(c->Left);
-        out.key_down[guiops_key_left] |= njin_input_down(c->Left);
+        ui->key_pressed[guiops_key_left] |= njin_input_pressed(c->Left);
+        ui->key_down[guiops_key_left] |= njin_input_down(c->Left);
 
-        out.key_pressed[guiops_key_right] |= njin_input_pressed(c->Right);
-        out.key_down[guiops_key_right] |= njin_input_down(c->Right);
+        ui->key_pressed[guiops_key_right] |= njin_input_pressed(c->Right);
+        ui->key_down[guiops_key_right] |= njin_input_down(c->Right);
     }
-    return out;
 }
 
 // Check whether current mouse position is within a rectangle
@@ -258,7 +256,7 @@ void guiops_end(guiops_input *input) {
     }
 }
 
-static bool guiops_button(guiops_input *input, guiops_drawlist *draw_list, i32 id, i32 x, i32 y, i32 w, i32 h, u32 color) {
+static b32 guiops_button(guiops_input *input, guiops_drawlist *draw_list, i32 id, i32 x, i32 y, i32 w, i32 h, u32 color) {
     if (guiops_input_region_hit(input, x, y, w, h)) {
         input->hot_item = id;
         if (input->active_item == 0 && input->mouse_down) {

@@ -97,7 +97,7 @@ struct njin_window {
 static_global njin_window render_window;
 // static_global HWND window_handle;
 static_global HWND window_handle;
-static_global Log *gamelog;
+static_global njin_log *gamelog;
 #define WIDTH 1280
 #define HEIGHT 720
 
@@ -686,7 +686,7 @@ static_internal void win32_process_pending_messages(njin_game_controller *Keyboa
                 if (was_down != is_down) {
                     if (vkcode == VK_ESCAPE) {
                         win32_process_keyboard_message(&KeyboardController->Start, is_down);
-                        running = false;
+                        // running = false;
                         // note(ibrahim): make it pausable
                         // if (!paused) { paused = true; } else { paused = false; }
                         // paused = paused == true ? false : true;
@@ -990,9 +990,9 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
             memops_arena_initialize(&game_memory.permanent);
             memops_arena_initialize(&game_memory.transient);
             memops_arena_initialize(&game_memory.world);
-            // gamelog = memops_arena_push_struct(&game_memory.permanent, Log);
-            gamelog = (Log *)malloc(sizeof(Log));
-            ZeroMemory(gamelog, sizeof(Log));
+            // gamelog = memops_arena_push_struct(&game_memory.permanent, njin_log);
+            gamelog = (njin_log *)malloc(sizeof(njin_log));
+            ZeroMemory(gamelog, sizeof(njin_log));
             // *gamelog = {0};
             logInit(gamelog);
 
@@ -1164,7 +1164,7 @@ int WINAPI WinMain(HINSTANCE hInstance, HINSTANCE hPrevInstance, LPSTR szCmdLine
                         time_previous_frame = GetTickCount64();
 
                         njin_viewport gameviewport = { render_window.rect.right, render_window.rect.bottom };
-                        njin_update_and_render(&game_memory, gameclocks, new_input, gameviewport, gamelog, &game_framebuffer_payload);
+                        njin_frame(&game_memory, gameclocks, new_input, gameviewport, gamelog, &game_framebuffer_payload);
                         SwapBuffers(hdc);
 
                         LARGE_INTEGER EndCounter;

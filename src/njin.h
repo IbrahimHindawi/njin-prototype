@@ -106,7 +106,10 @@ struct njin_framebuffer {
 void njin_fbo_scene_create(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex, int W, int H);
 void destroySceneFBO(GLuint* fbo, GLuint* colorTex, GLuint* normalTex, GLuint* depthTex);
 
-void njin_update_and_render(njin_memory *gamememory, njin_clocks gameclocks, njin_input *gameinput, njin_viewport gameviewport, Log *gamelog, njin_framebuffer *game_framebuffer_payload);
+void njin_input_process(njin_memory *memory, njin_clocks game_clocks, njin_input *input);
+void njin_update_level(njin_memory *memory, njin_clocks game_clocks, njin_input *gameinput, njin_viewport game_viewport, njin_log *game_log);
+void njin_render(njin_memory *memory, njin_clocks game_clocks, njin_viewport game_viewport);
+void njin_frame(njin_memory *gamememory, njin_clocks game_clocks, njin_input *gameinput, njin_viewport game_viewport, njin_log *game_log, njin_framebuffer *game_framebuffer_payload);
 #ifdef njin_ndebug
     #define njin_break() DebugBreak();
 #else

@@ -7,15 +7,15 @@
 
 
 #define clearcodebuffersize 128
-typedef struct Log Log;
-struct Log {
+typedef struct njin_log njin_log;
+struct njin_log {
     char clearcodebuffer[clearcodebuffersize];
     const char *prologue;
     i32 newlinecount;
 };
 
-void logInit(Log *log);
-void logClear(Log *log);
+void logInit(njin_log *log);
+void logClear(njin_log *log);
 
 #define lognln(gamelog) printf("\n"); gamelog->newlinecount += 1
 #ifdef LOG
