@@ -23,10 +23,13 @@ cd njin-prototype
 scripts\build.bat -mb    :: build haikal, the code generator
 scripts\build.bat -mc    :: generate the containers
 scripts\build.bat -b     :: configure (Debug); -br for Release
-scripts\build.bat -cr    :: compile and run
+scripts\build.bat -c     :: run haikal, then compile
+build\njin.exe           :: run from the repo root
 ```
 
-A clean build of the latest commit takes about 15 seconds.
+`build.bat -cr` runs `build\<folder name>.exe`, so it only works if you clone into a folder named `njin` (`git clone --recursive https://github.com/IbrahimHindawi/njin-prototype njin`).
+
+A fresh recursive clone takes a few minutes (about 170 MB of history plus assimp and cglm). The engine itself compiles in about 15 seconds.
 
 ## History
 
