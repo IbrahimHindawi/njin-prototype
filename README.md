@@ -20,8 +20,8 @@ Windows with the MSVC compiler, CMake 3.28+ and Ninja:
 ```
 git clone --recursive https://github.com/IbrahimHindawi/njin-prototype
 cd njin-prototype
-scripts\build.bat -mb    :: build haikal, the code generator
-scripts\build.bat -mc    :: generate the containers
+scripts\build.bat -mb    :: configure haikal, the code generator
+scripts\build.bat -mc    :: compile haikal
 scripts\build.bat -b     :: configure (Debug); -br for Release
 scripts\build.bat -c     :: run haikal, then compile
 build\njin.exe           :: run from the repo root
