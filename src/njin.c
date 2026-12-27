@@ -1099,6 +1099,7 @@ void njin_update_level(njin_memory *memory, njin_clocks game_clocks, njin_input 
             world.archetype_dynamic->actionstate.action_time.data[i] = 0.f;
             world.archetype_dynamic->actionstate.action_actuated.data[i] = false;
             world.archetype_dynamic->actionstate.action_stimulus.data[i] = ActionNone;
+            world.archetype_dynamic->actionstate.anim_state_initialized.data[i] = StateCount; // re-run the next state's init, so a chained attack spawns its slash
             // world.archetype_sprite->is_active.data[i] = false;
             // down_time = 1.f;
         }
