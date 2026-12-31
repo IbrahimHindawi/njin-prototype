@@ -15,7 +15,7 @@ A prototype 3D game engine in C99, written by hand, for a top-down action roguel
 
 ## Build
 
-Windows with the MSVC compiler, CMake 3.28+ and Ninja:
+Windows with Clang or MSVC, CMake 3.28+ and Ninja. CMake uses the compiler it finds: in a normal terminal that is Clang if LLVM is on your `PATH`, and in an "x64 Native Tools Command Prompt" it is MSVC. Clang still needs the Visual Studio Build Tools installed, for the Windows SDK and libraries.
 
 ```
 git clone --recursive https://github.com/IbrahimHindawi/njin-prototype
@@ -33,7 +33,7 @@ A fresh recursive clone takes a few minutes (about 170 MB of history plus assimp
 
 ## History
 
-Every commit in the history is kept, so you can check out any point and build it. [BUILDS.md](BUILDS.md) lists the result of building each one.
+Every commit in the history is kept, so you can check out any point. The project started on MSVC and moved to Clang partway through: the latest commit builds with both, and older commits are best built with MSVC. [BUILDS.md](BUILDS.md) lists the result of building each one, and which ones work with Clang.
 
 Some character models and textures in older commits were Mixamo assets. They have been replaced throughout the history by stand-ins with the same file names, skeletons and clip lengths: box figures with simple procedural motion and grey checker textures. The code is unchanged, so those commits still build and load them. The original models were in `resources/G*.fbx`, `resources/D.fbx` and `resources/dancing_vampire.dae`.
 

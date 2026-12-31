@@ -7,7 +7,24 @@ Every commit on `main` was checked out fresh and built on Windows with MSVC 19.5
 - **Before that:** haikal is part of the njin build. Configure with `cmake -B build -G Ninja`, build the generator with `cmake --build build --target haikal`, run `build\extern\haikal\haikal.exe` from the repo root, then `cmake --build build`.
 - **November 2024 (assimp linked from `extern/assimp/lib/Debug`):** first build `extern/assimp` on its own and copy its `.lib` and `.dll` to `extern/assimp/lib/Debug` and `extern/assimp/bin/Debug` under the names the CMakeLists expects.
 
-Commits that don't build:
+## Building with Clang
+
+The project started on MSVC and moved to Clang partway through. The results on this page are for MSVC, except in this section, which was tested with Clang 22.
+
+- **The latest commit** builds with the normal steps in the [README](README.md).
+- **From `317ff4b` (2026-01-27) on**, every commit builds with Clang, but the older ones need assimp's warnings-as-errors turned off when you configure:
+
+```
+scripts\build.bat -mb
+scripts\build.bat -mc
+extern\haikal\build\haikal.exe
+cmake -B build -G Ninja -DCMAKE_BUILD_TYPE=Debug -DASSIMP_WARNINGS_AS_ERRORS=OFF
+cmake --build build
+```
+
+- **Before `317ff4b`**, use MSVC. Some commits do build with Clang and that flag, but others have code that only MSVC accepts.
+
+## Commits that don't build with MSVC
 
 | Commits | Dates | Why |
 |---|---|---|
